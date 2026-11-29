@@ -1,0 +1,137 @@
+// Edit this list when the app names, descriptions, platforms, or download links are ready.
+// Keep downloadUrl empty until a real, trusted download destination is available.
+const apps = [
+  { id: "app-01", name: "Proyecto Uno", category: "Productividad", description: "Una herramienta sencilla para organizar tus tareas y mantener el día en marcha.", symbol: "✓", theme: "green", platforms: "Android · Windows", status: "En preparación", downloadUrl: "" },
+  { id: "app-02", name: "Proyecto Dos", category: "Utilidades", description: "Funciones prácticas para resolver pequeñas necesidades desde un solo lugar.", symbol: "◈", theme: "purple", platforms: "Android · Web", status: "En preparación", downloadUrl: "" },
+  { id: "app-03", name: "Proyecto Tres", category: "Entretenimiento", description: "Una propuesta para disfrutar tus ratos libres con una experiencia diferente.", symbol: "✦", theme: "orange", platforms: "Android · iOS", status: "Próximamente", downloadUrl: "" }
+];
+
+const grid = document.querySelector("#app-grid");
+const searchInput = document.querySelector("#app-search");
+const emptyState = document.querySelector("#empty-state");
+const resultCount = document.querySelector("#result-count");
+const dialog = document.querySelector("#app-dialog");
+const dialogContent = document.querySelector("#dialog-content");
+let activeFilter = "Todas";
+
+const iconFor = (app) => `<span class="visual-icon" aria-hidden="true">${app.symbol}</span>`;
+
+function renderApps() {
+  const query = searchInput.value.trim().toLocaleLowerCase("es");
+  const visibleApps = apps.filter((app) => {
+    const matchesFilter = activeFilter === "Todas" || app.category === activeFilter;
+    const matchesSearch = `${app.name} ${app.category} ${app.description}`.toLocaleLowerCase("es").includes(query);
+    return matchesFilter && matchesSearch;
+  });
+
+  grid.innerHTML = visibleApps.map((app, index) => `
+    <article class="app-card" style="animation-delay:${index * 70}ms">
+      <div class="card-visual visual-${app.theme}">
+        <span class="visual-label">AI TECHNOLOGIES / ${String(index + 1).padStart(2, "0")}</span>
+        <span class="visual-orbit" aria-hidden="true"></span>${iconFor(app)}
+      </div>
+      <div class="card-body">
+        <div class="card-meta"><span class="category-label">${app.category}</span><span class="status-pill ${app.downloadUrl ? "" : "soon"}">${app.status}</span></div>
+        <h3 class="card-title">${app.name}</h3>
+        <p class="card-description">${app.description}</p>
+        <div class="card-actions"><span class="platforms">${app.platforms}</span><button class="card-link" type="button" data-app-id="${app.id}">Ver detalles <span aria-hidden="true">↗</span></button></div>
+      </div>
+    </article>`).join("");
+
+  resultCount.textContent = String(visibleApps.length).padStart(2, "0");
+  emptyState.hidden = visibleApps.length !== 0;
+  grid.hidden = visibleApps.length === 0;
+}
+
+document.querySelectorAll(".filter-chip").forEach((button) => {
+  button.addEventListener("click", () => {
+    activeFilter = button.dataset.filter;
+    document.querySelectorAll(".filter-chip").forEach((chip) => {
+      const selected = chip === button;
+      chip.classList.toggle("selected", selected);
+      chip.setAttribute("aria-pressed", String(selected));
+    });
+    renderApps();
+  });
+  button.setAttribute("aria-pressed", String(button.classList.contains("selected")));
+});
+
+searchInput.addEventListener("input", renderApps);
+grid.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-app-id]");
+  if (!button) return;
+  const app = apps.find((item) => item.id === button.dataset.appId);
+  if (!app) return;
+  const icon = document.createElement("div");
+  icon.className = `dialog-icon visual-${app.theme}`;
+  icon.textContent = app.symbol;
+  const title = document.createElement("h2");
+  title.id = "dialog-title";
+  title.textContent = app.name;
+  const description = document.createElement("p");
+  description.textContent = app.description;
+  const detail = document.createElement("div");
+  detail.className = "dialog-detail";
+  const category = document.createElement("p");
+  category.textContent = `Categoría: ${app.category} · Disponible para: ${app.platforms}`;
+  detail.append(category);
+  if (app.downloadUrl) {
+    const link = document.createElement("a");
+    link.className = "button button-primary";
+    link.href = app.downloadUrl;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = "Descargar aplicación ↗";
+    detail.append(link);
+  } else {
+    const note = document.createElement("span");
+    note.className = "dialog-ready";
+    note.textContent = "Enlace de descarga pendiente";
+    detail.append(note);
+  }
+  dialogContent.replaceChildren(icon, title, description, detail);
+  dialog.showModal();
+});
+
+document.querySelector(".dialog-close").addEventListener("click", () => dialog.close());
+dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
+document.addEventListener("keydown", (event) => {
+  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+    event.preventDefault();
+    searchInput.focus();
+  }
+});
+document.querySelector("#year").textContent = new Date().getFullYear();
+document.querySelector("#all-count").textContent = String(apps.length).padStart(2, "0");
+
+// Reveal sections as they enter the viewport, with a graceful no-JS fallback.
+if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  document.body.classList.add("motion-ready");
+  const revealObserver = new IntersectionObserver((entries, observer) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add("is-visible");
+      observer.unobserve(entry.target);
+    });
+  }, { threshold: 0.14 });
+  document.querySelectorAll(".reveal").forEach((item) => revealObserver.observe(item));
+}
+
+const progressFill = document.querySelector("#scroll-progress-fill");
+const backToTop = document.querySelector(".back-to-top");
+let scrollQueued = false;
+function updateScrollDecorations() {
+  const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+  const progress = scrollable > 0 ? Math.min(100, (window.scrollY / scrollable) * 100) : 0;
+  progressFill.style.width = `${progress}%`;
+  backToTop.classList.toggle("visible", window.scrollY > 500);
+  scrollQueued = false;
+}
+window.addEventListener("scroll", () => {
+  if (scrollQueued) return;
+  scrollQueued = true;
+  window.requestAnimationFrame(updateScrollDecorations);
+}, { passive: true });
+updateScrollDecorations();
+
+renderApps();
