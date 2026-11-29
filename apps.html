@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0b0d12" />
+    <meta name="description" content="Explora las aplicaciones de AI technologies: ideas digitales para ayudarte a avanzar." />
+    <title>Aplicaciones — AI technologies</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body class="apps-body">
+    <a class="skip-link" href="#catalogo">Saltar al catálogo</a>
+    <div class="scroll-progress" aria-hidden="true"><span id="scroll-progress-fill"></span></div>
+    <div class="site-shell">
+      <header class="topbar">
+        <a class="brand" href="index.html" aria-label="AI technologies, bienvenida">
+          <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span>AI <span class="brand-light">technologies</span></span>
+        </a>
+        <nav class="main-nav" aria-label="Navegación principal">
+          <a class="nav-link" href="index.html">Inicio</a>
+          <a class="nav-link active" href="#catalogo">Aplicaciones</a>
+          <a class="nav-link" href="#sobre">Acerca de</a>
+        </nav>
+        <a class="top-cta" href="#catalogo">Ir al catálogo <span aria-hidden="true">↗</span></a>
+      </header>
+
+      <main id="inicio">
+        <section class="hero" aria-labelledby="hero-title">
+          <div class="hero-copy">
+            <div class="eyebrow"><span class="live-dot"></span> EXPLORA AI TECHNOLOGIES</div>
+            <h1 id="hero-title">Buenas ideas.<br /><span>Apps para avanzar.</span></h1>
+            <p class="hero-tagline">Soluciones a todo</p>
+            <p>Descubre herramientas y proyectos digitales pensados para ayudarte, inspirarte y hacer que cada día fluya un poco mejor.</p>
+            <a class="button button-primary" href="#catalogo">Descubrir aplicaciones <span aria-hidden="true">↓</span></a>
+            <div class="hero-note"><span class="note-icon">✳</span><span>Un mundo de posibilidades.<br /><b>Empieza por una buena idea.</b></span></div>
+          </div>
+          <div class="hero-art" aria-label="Ilustración de dispositivos y aplicaciones">
+            <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+            <div class="spark spark-a">✳</div><div class="spark spark-b">✦</div><div class="spark spark-c">+</div>
+            <div class="app-tile tile-back"><span class="tile-symbol">◈</span><span class="tile-lines"><i></i><i></i></span></div>
+            <div class="app-tile tile-front"><div class="tile-app-icon"><span>AI</span></div><span class="tile-lines"><i></i><i></i></span><span class="tile-check">✓</span></div>
+            <div class="floating-tag tag-top"><span>✳</span> ideas en movimiento</div>
+            <div class="floating-tag tag-bottom"><span class="tag-dot"></span> experiencia multidispositivo</div>
+            <div class="art-caption"><span class="caption-line"></span> IDEAS LISTAS PARA DESCUBRIR</div>
+          </div>
+          <div class="hero-index">01 <span>/</span> 03</div>
+        </section>
+
+        <section class="catalog section-wrap" id="catalogo" aria-labelledby="catalog-title">
+          <div class="section-heading">
+            <div><div class="eyebrow muted-eyebrow">EL CATÁLOGO</div><h2 id="catalog-title">Buenas ideas, listas para ti<span>.</span></h2></div>
+            <p>Explora soluciones pensadas para aportar algo positivo<br class="desktop-break" /> a tu día, con una experiencia sencilla y agradable.</p>
+          </div>
+
+          <div class="catalog-controls">
+            <div class="filter-list" role="group" aria-label="Filtrar aplicaciones por categoría">
+              <button class="filter-chip selected" type="button" data-filter="Todas">Todas <span class="filter-count" id="all-count">03</span></button>
+              <button class="filter-chip" type="button" data-filter="Productividad">Productividad</button>
+              <button class="filter-chip" type="button" data-filter="Utilidades">Utilidades</button>
+              <button class="filter-chip" type="button" data-filter="Entretenimiento">Entretenimiento</button>
+            </div>
+            <label class="search-box"><span class="search-icon" aria-hidden="true">⌕</span><span class="sr-only">Buscar aplicaciones</span><input id="app-search" type="search" placeholder="Buscar una app..." autocomplete="off" /><kbd>Ctrl K</kbd></label>
+          </div>
+
+          <div class="app-grid" id="app-grid" aria-live="polite"></div>
+          <div class="empty-state" id="empty-state" hidden><span>◌</span><h3>No encontramos esa app</h3><p>Prueba con otra palabra o categoría.</p></div>
+          <div class="catalog-footer"><span><i></i> <b id="result-count">03</b> aplicaciones para descubrir</span><span>Nuevas ideas vienen en camino <b class="footer-star">✳</b></span></div>
+        </section>
+
+        <section class="discovery section-wrap" aria-labelledby="discovery-title">
+          <div class="discovery-heading reveal"><div class="eyebrow muted-eyebrow">CREADA PARA AYUDARTE</div><h2 id="discovery-title">Todo comienza con una buena idea<span>.</span></h2><p>Una experiencia cercana para descubrir soluciones útiles y disfrutar de la tecnología.</p></div>
+          <div class="discovery-grid">
+            <article class="discovery-card reveal"><div class="discovery-icon icon-lime">↗</div><span class="discovery-number">01 / FÁCIL DE EXPLORAR</span><h3>Encuentra lo que buscas</h3><p>Busca por nombre o categoría y llega fácilmente a las soluciones que te interesan.</p><div class="discovery-decoration deco-search">⌕</div></article>
+            <article class="discovery-card reveal"><div class="discovery-icon icon-violet">▣</div><span class="discovery-number">02 / PARA TUS DISPOSITIVOS</span><h3>Se adapta a tu pantalla</h3><p>Disfruta la misma experiencia cómoda en el móvil, la tablet y la computadora.</p><div class="device-stack"><i></i><i></i><i></i></div></article>
+            <article class="discovery-card reveal"><div class="discovery-icon icon-orange">↓</div><span class="discovery-number">03 / DESCARGA SENCILLA</span><h3>Acceso directo a tus apps</h3><p>Pronto podrás abrir las fichas y descargar cada app desde su enlace oficial.</p><div class="download-lines"><i></i><i></i><i></i></div></article>
+          </div>
+          <div class="static-note reveal"><span class="static-note-icon">✳</span><p><b>Hecha para llegar más lejos.</b> La tienda es ligera, rápida y se puede publicar sin que tengas que administrar un servidor propio.</p><span class="static-note-arrow">↗</span></div>
+        </section>
+
+        <section class="about section-wrap" id="sobre">
+          <div class="about-decoration" aria-hidden="true">M.</div>
+          <div class="about-copy"><div class="eyebrow muted-eyebrow">AI TECHNOLOGIES · SOLUCIONES A TODO</div><h2>La tecnología puede hacerte el día mejor<span>.</span></h2><p>Creamos este espacio para compartir buenas ideas y herramientas digitales. Cada proyecto busca ayudarte a resolver algo, aprender algo nuevo o disfrutar un poco más.</p></div>
+          <a class="about-link" href="#catalogo">Encuentra algo para ti <span>↗</span></a>
+        </section>
+      </main>
+
+      <footer class="footer"><a class="brand footer-brand" href="index.html"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span>AI <span class="brand-light">technologies</span></span></a><span>Soluciones a todo <span class="footer-heart">♥</span></span><span>© <span id="year"></span> AI technologies</span></footer>
+    </div>
+    <a class="back-to-top" href="#inicio" aria-label="Volver arriba">↑</a>
+
+    <dialog class="app-dialog" id="app-dialog" aria-labelledby="dialog-title">
+      <button class="dialog-close" type="button" aria-label="Cerrar">×</button>
+      <div class="dialog-content" id="dialog-content"></div>
+    </dialog>
+  </body>
+</html>

@@ -25,7 +25,7 @@ function renderApps() {
   });
 
   grid.innerHTML = visibleApps.map((app, index) => `
-    <article class="app-card" style="animation-delay:${index * 70}ms">
+    <article class="app-card" style="animation-delay:${index * 70}ms" data-app-id="${app.id}" role="button" tabindex="0" aria-label="Ver detalles de ${app.name}">
       <div class="card-visual visual-${app.theme}">
         <span class="visual-label">AI TECHNOLOGIES / ${String(index + 1).padStart(2, "0")}</span>
         <span class="visual-orbit" aria-hidden="true"></span>${iconFor(app)}
@@ -34,7 +34,7 @@ function renderApps() {
         <div class="card-meta"><span class="category-label">${app.category}</span><span class="status-pill ${app.downloadUrl ? "" : "soon"}">${app.status}</span></div>
         <h3 class="card-title">${app.name}</h3>
         <p class="card-description">${app.description}</p>
-        <div class="card-actions"><span class="platforms">${app.platforms}</span><button class="card-link" type="button" data-app-id="${app.id}">Ver detalles <span aria-hidden="true">↗</span></button></div>
+        <div class="card-actions"><span class="platforms">${app.platforms}</span><span class="card-link">Ver detalles <span aria-hidden="true">↗</span></span></div>
       </div>
     </article>`).join("");
 
@@ -73,8 +73,24 @@ grid.addEventListener("click", (event) => {
   const detail = document.createElement("div");
   detail.className = "dialog-detail";
   const category = document.createElement("p");
-  category.textContent = `Categoría: ${app.category} · Disponible para: ${app.platforms}`;
-  detail.append(category);
+  category.className = "detail-category";
+  category.textContent = `Categoría · ${app.category}`;
+  const platforms = document.createElement("p");
+  platforms.className = "detail-platforms";
+  platforms.textContent = `Disponible para · ${app.platforms}`;
+  const status = document.createElement("div");
+  status.className = `detail-status ${app.downloadUrl ? "is-ready" : ""}`;
+  const statusDot = document.createElement("i");
+  const statusText = document.createElement("span");
+  statusText.textContent = app.downloadUrl ? "Descarga disponible" : app.status;
+  status.append(statusDot, statusText);
+  const detailTitle = document.createElement("h3");
+  detailTitle.className = "detail-section-title";
+  detailTitle.textContent = "Información de la app";
+  const detailCopy = document.createElement("p");
+  detailCopy.className = "detail-copy";
+  detailCopy.textContent = "Aquí encontrarás una descripción completa, sus funciones principales y el enlace de descarga cuando esté disponible.";
+  detail.append(status, category, platforms, detailTitle, detailCopy);
   if (app.downloadUrl) {
     const link = document.createElement("a");
     link.className = "button button-primary";
@@ -86,11 +102,18 @@ grid.addEventListener("click", (event) => {
   } else {
     const note = document.createElement("span");
     note.className = "dialog-ready";
-    note.textContent = "Enlace de descarga pendiente";
+    note.textContent = "La descarga se habilitará aquí cuando la aplicación esté lista.";
     detail.append(note);
   }
   dialogContent.replaceChildren(icon, title, description, detail);
   dialog.showModal();
+});
+
+grid.addEventListener("keydown", (event) => {
+  const card = event.target.closest(".app-card[data-app-id]");
+  if (!card || (event.key !== "Enter" && event.key !== " ")) return;
+  event.preventDefault();
+  card.click();
 });
 
 document.querySelector(".dialog-close").addEventListener("click", () => dialog.close());

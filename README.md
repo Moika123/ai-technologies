@@ -1,12 +1,13 @@
 # AI technologies — Soluciones a todo
 
-Base de una tienda virtual estática para presentar aplicaciones y soluciones digitales. La portada da la bienvenida y su botón lleva directamente al catálogo principal. La interfaz es adaptable a teléfonos, tabletas y computadoras, y no necesita un servidor propio ni una base de datos para funcionar.
+Sitio estático de AI technologies dividido en dos páginas: `index.html` presenta la marca y enlaza al catálogo de `apps.html`. La tienda es adaptable a teléfonos, tabletas y computadoras, y no necesita un servidor propio ni una base de datos para funcionar.
 
 ## Archivos
 
-- `index.html`: estructura y contenido de la página.
-- `styles.css`: diseño adaptable, animaciones y estilos accesibles.
-- `app.js`: catálogo, búsqueda, filtros y detalles de cada app.
+- `index.html`: portada de bienvenida, animaciones y botón hacia la tienda.
+- `apps.html`: catálogo de aplicaciones, categorías, búsqueda y fichas con información.
+- `styles.css`: diseño adaptable, animaciones y estilos accesibles para ambas páginas.
+- `app.js`: catálogo, búsqueda, filtros y ventanas de detalles interactivas.
 
 ## Preparar el catálogo
 
@@ -16,4 +17,4 @@ La tienda solo enlaza a los archivos. Para publicar la web se puede usar alojami
 
 ## Vista previa
 
-Abre `index.html` directamente en un navegador. Si más adelante quieres publicarla, sube el contenido de esta carpeta a un servicio de alojamiento estático.
+Abre `index.html` para ver la bienvenida y usa «Entrar al sitio principal» para abrir `apps.html`. También puedes abrir `apps.html` directamente para ir al catálogo. Si más adelante quieres publicarlo, sube el contenido de esta carpeta a un servicio de alojamiento estático.
