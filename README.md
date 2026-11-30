@@ -19,4 +19,5 @@ La tienda solo enlaza a los archivos. Para publicar la web se puede usar alojami
 
 Abre `index.html` para ver la bienvenida y usa «Entrar al sitio principal» para abrir `apps.html`. También puedes abrir `apps.html` directamente para ir al catálogo. Si más adelante quieres publicarlo, sube el contenido de esta carpeta a un servicio de alojamiento estático.
 
-Creado por Moises
+Creado por Moises este repositorio y la página web
+(algunas partes estan hechas gracias a la ia Chatgpt Luna en codex)
