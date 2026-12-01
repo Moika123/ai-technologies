@@ -70,11 +70,12 @@ export async function onRequest({ request, env }) {
   }
 
   const incoming = Array.isArray(input?.messages) ? input.messages.slice(-10) : [];
+  // Ignore client-supplied system instructions; the trusted system prompt is added below.
   const messages = incoming
     .filter((message) => ["user", "assistant"].includes(message?.role) && typeof message.content === "string")
     .map((message) => ({ role: message.role, content: message.content.trim().slice(0, 2_000) }))
     .filter((message) => message.content);
-  if (!messages.length || messages.length !== incoming.length || messages.at(-1).role !== "user") {
+  if (!messages.length || incoming.some((message) => !message || typeof message !== "object" || typeof message.content !== "string" || !["user", "assistant", "system"].includes(message.role)) || messages.at(-1).role !== "user") {
     return json({ error: { message: "La conversación enviada no tiene un formato válido." } }, 400, responseOrigin);
   }
 
