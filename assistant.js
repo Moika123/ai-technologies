@@ -59,6 +59,8 @@ function persistConversation() {
   const messages = [...messageList.querySelectorAll(".message")].map((item) => ({ role: item.classList.contains("user") ? "user" : "assistant", text: item.querySelector(".message-content")?.textContent || "" })).filter((item) => item.text);
   if (!messages.length || !currentConversationId) return;
   const entry = { id: currentConversationId, title: messages.find((item) => item.role === "user")?.text.slice(0, 54) || "Conversación", updatedAt: Date.now(), messages };
+  const oldEntry = savedConversations.find((item) => item.id === entry.id);
+  if (oldEntry?.titleEdited) { entry.title = oldEntry.title; entry.titleEdited = true; }
   savedConversations = [entry, ...savedConversations.filter((item) => item.id !== entry.id)].slice(0, 20);
   try { localStorage.setItem(conversationStoreKey, JSON.stringify(savedConversations)); renderConversationHistory(); } catch { showToast("No hay espacio para guardar más conversaciones en este navegador."); }
 }
@@ -70,11 +72,20 @@ function renderConversationHistory() {
     const row = document.createElement("div"); row.className = "history-row";
     const button = document.createElement("button"); button.type = "button"; button.className = "history-item"; button.textContent = item.title; button.title = item.title;
     button.addEventListener("click", () => { currentConversationId = item.id; apiHistory = item.messages.filter((message) => ["user", "assistant"].includes(message.role)).map(({ role, text }) => ({ role, content: text })).slice(-10); messageList.replaceChildren(); item.messages.forEach((message) => addMessage(message.text, message.role)); welcome.hidden = true; conversation.hidden = false; closeSidebar(); });
+    const rename = document.createElement("button"); rename.type = "button"; rename.className = "history-action"; rename.textContent = "✎"; rename.title = `Cambiar nombre: ${item.title}`; rename.setAttribute("aria-label", rename.title);
+    rename.addEventListener("click", () => { const title = window.prompt("Escribe el nombre de esta conversación:", item.title); if (!title?.trim()) return; item.title = title.trim().slice(0, 54); item.titleEdited = true; try { localStorage.setItem(conversationStoreKey, JSON.stringify(savedConversations)); } catch {} renderConversationHistory(); updateCurrentChatTitle(); });
+    const configure = document.createElement("button"); configure.type = "button"; configure.className = "history-action"; configure.textContent = "⚙"; configure.title = "Configurar IA"; configure.setAttribute("aria-label", `Configurar IA para ${item.title}`); configure.addEventListener("click", openSettings);
     const remove = document.createElement("button"); remove.type = "button"; remove.className = "history-remove"; remove.textContent = "×"; remove.setAttribute("aria-label", `Borrar conversación: ${item.title}`);
     remove.addEventListener("click", () => { savedConversations = savedConversations.filter((entry) => entry.id !== item.id); try { localStorage.setItem(conversationStoreKey, JSON.stringify(savedConversations)); } catch {} if (currentConversationId === item.id) { currentConversationId = null; messageList.replaceChildren(); welcome.hidden = false; conversation.hidden = true; } renderConversationHistory(); });
-    row.append(button, remove); host.append(row);
+    row.append(button, rename, configure, remove); host.append(row);
   });
+  updateCurrentChatTitle();
 }
+function updateCurrentChatTitle() { const label = document.querySelector("#current-chat-title"); if (!label) return; label.textContent = savedConversations.find((item) => item.id === currentConversationId)?.title || "Nueva conversación"; }
+
+document.querySelector("#configure-current-chat").addEventListener("click", openSettings);
+document.querySelector("#rename-current-chat").addEventListener("click", () => { const item = savedConversations.find((entry) => entry.id === currentConversationId); if (!item) return; const title = window.prompt("Escribe el nombre de esta conversación:", item.title); if (!title?.trim()) return; item.title = title.trim().slice(0, 54); item.titleEdited = true; try { localStorage.setItem(conversationStoreKey, JSON.stringify(savedConversations)); } catch {} renderConversationHistory(); });
+document.querySelector("#delete-current-chat").addEventListener("click", () => { if (!currentConversationId) return; const id = currentConversationId; savedConversations = savedConversations.filter((item) => item.id !== id); try { localStorage.setItem(conversationStoreKey, JSON.stringify(savedConversations)); } catch {} currentConversationId = null; apiHistory = []; messageList.replaceChildren(); conversation.hidden = true; welcome.hidden = false; renderConversationHistory(); });
 
 function loadConfig() {
   try {
