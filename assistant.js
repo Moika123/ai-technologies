@@ -9,6 +9,9 @@ const messageList = document.querySelector("#message-list");
 const assistantContent = document.querySelector(".assistant-content");
 const composer = document.querySelector("#composer");
 const messageInput = document.querySelector("#message-input");
+const attachmentInput = document.querySelector("#attachment-input");
+const attachmentRow = document.querySelector("#attachment-row");
+const modelPicker = document.querySelector("#model-picker");
 const sendButton = document.querySelector("#send-button");
 const charCount = document.querySelector("#char-count");
 const composerState = document.querySelector("#composer-state");
@@ -38,6 +41,7 @@ const gemmaDbName = "aiTechnologiesLocalModels";
 let toastTimer;
 let apiKey = "";
 let apiHistory = [];
+let pendingAttachments = [];
 let busy = false;
 let config = loadConfig();
 let activeProvider = loadProvider();
@@ -262,6 +266,55 @@ function updateComposer() {
   messageInput.style.height = "auto";
   messageInput.style.height = `${Math.min(messageInput.scrollHeight, 150)}px`;
 }
+function renderAttachments() {
+  attachmentRow.replaceChildren();
+  pendingAttachments.forEach((file, index) => {
+    const chip = document.createElement("span"); chip.className = "attachment-chip"; chip.textContent = `${file.name} · ${formatSize(file.size)}`;
+    const remove = document.createElement("button"); remove.type = "button"; remove.textContent = "×"; remove.setAttribute("aria-label", `Quitar ${file.name}`); remove.addEventListener("click", () => { pendingAttachments.splice(index, 1); renderAttachments(); });
+    chip.append(remove); attachmentRow.append(chip);
+  });
+}
+document.querySelector("#attach-button").addEventListener("click", () => attachmentInput.click());
+attachmentInput.addEventListener("change", () => {
+  const chosen = [...(attachmentInput.files || [])];
+  const rejected = chosen.filter((file) => file.size > 5 * 1024 * 1024 || !(file.type.startsWith("image/") || file.type === "application/pdf" || file.type.startsWith("text/") || file.type === "application/json" || /\.(pdf|txt|md|csv|json|html|css|js)$/i.test(file.name)));
+  if (rejected.length) showToast("Adjunta imágenes, PDF o archivos de texto de hasta 5 MB.");
+  const accepted = chosen.filter((file) => !rejected.includes(file));
+  if ([...pendingAttachments, ...accepted].reduce((sum, file) => sum + file.size, 0) > 5 * 1024 * 1024) showToast("El tamaño total de los archivos no puede superar 5 MB.");
+  else pendingAttachments = [...pendingAttachments, ...accepted].slice(0, 4);
+  attachmentInput.value = ""; renderAttachments();
+});
+function readAttachment(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error(`No se pudo leer ${file.name}.`));
+    reader.onload = () => {
+      if (file.type.startsWith("text/") || file.type === "application/json" || file.type === "text/javascript") resolve({ text: `Archivo ${file.name}:\n${String(reader.result).slice(0, 20000)}` });
+      else resolve({ inlineData: { mimeType: file.type, data: String(reader.result).split(",")[1] } });
+    };
+    if (file.type.startsWith("text/") || file.type === "application/json" || file.type === "text/javascript") reader.readAsText(file); else reader.readAsDataURL(file);
+  });
+}
+async function loadSharedModels() {
+  try {
+    const serviceUrl = location.hostname.endsWith("pages.dev") ? `${sharedAiEndpoint}?models=1` : "https://ai-technologies.pages.dev/api/chat?models=1";
+    const response = await fetch(serviceUrl, { cache: "no-store" });
+    const data = await response.json();
+    if (!response.ok || !Array.isArray(data.models) || !data.models.length) return;
+    modelPicker.replaceChildren();
+    data.models.forEach((model) => { const option = document.createElement("option"); option.value = model.id; option.textContent = model.name; modelPicker.append(option); });
+    if ([...modelPicker.options].some((option) => option.value === config.model)) modelPicker.value = config.model;
+    else { config.model = modelPicker.value; persistConfig(); }
+  } catch { /* Leave the last known model available if the model list is offline. */ }
+}
+function persistConfig() { try { localStorage.setItem(configKey, JSON.stringify(config)); } catch { /* The active model remains selected for this tab. */ } }
+modelPicker.addEventListener("change", () => {
+  const nextModel = modelPicker.value;
+  if (!nextModel || nextModel === config.model) return;
+  config.model = nextModel; persistConfig();
+  showToast(`Modelo cambiado a ${modelPicker.selectedOptions[0]?.textContent}. El chat conserva su contexto.`);
+  updateConnectionState();
+});
 function showToast(text) {
   toast.textContent = text;
   toast.classList.add("visible");
@@ -512,7 +565,7 @@ async function askGemma(text) {
   }
 }
 
-async function askConfiguredAI(text) {
+async function askConfiguredAI(text, attachments = []) {
   const pending = addMessage("Preparando respuesta…", "assistant", { pending: true });
   busy = true;
   updateComposer();
@@ -521,13 +574,15 @@ async function askConfiguredAI(text) {
   try {
     const controller = new AbortController();
     timeout = window.setTimeout(() => controller.abort(), 60000);
+    const attachmentParts = await Promise.all(attachments.map(readAttachment));
+    const userMessage = { role: "user", parts: [{ text }, ...attachmentParts] };
     const requestEndpoint = activeProvider === "shared" && !location.hostname.endsWith("pages.dev") ? "https://ai-technologies.pages.dev/api/chat" : config.endpoint;
     const response = await fetch(requestEndpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json", ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}) },
       body: JSON.stringify({
         model: config.model,
-        messages: [{ role: "system", content: "Responde en español y de forma breve, clara y útil." }, ...apiHistory, { role: "user", content: text }],
+        messages: [{ role: "system", content: "Responde en español y de forma breve, clara y útil." }, ...apiHistory, userMessage],
         max_tokens: 512,
         ...(config.endpoint.includes("generativelanguage.googleapis.com") && config.model.startsWith("gemini-2.5") ? { reasoning_effort: "none" } : {})
       }),
@@ -539,7 +594,7 @@ async function askConfiguredAI(text) {
     if (typeof answer !== "string" || !answer.trim()) throw new Error("La respuesta no tiene el formato Chat Completions esperado.");
     pending.message.remove();
     addMessage(answer.trim(), "assistant");
-    apiHistory.push({ role: "user", content: text }, { role: "assistant", content: answer.trim() });
+    apiHistory.push(userMessage, { role: "assistant", content: answer.trim() });
     if (apiHistory.length > 10) apiHistory = apiHistory.slice(-10);
   } catch (error) {
     pending.message.remove();
@@ -562,21 +617,25 @@ async function askConfiguredAI(text) {
 composer.addEventListener("submit", async (event) => {
   event.preventDefault();
   const text = messageInput.value.trim();
-  if (!text || busy) return;
+  const attachments = pendingAttachments.slice();
+  if ((!text && !attachments.length) || busy) return;
+  const prompt = text || "Describe y analiza el archivo adjunto.";
   welcome.hidden = true;
   conversation.hidden = false;
   if (!currentConversationId) currentConversationId = `chat-${Date.now()}`;
-  addMessage(text, "user");
+  addMessage(`${prompt}${attachments.length ? `\n\n📎 ${attachments.map((file) => file.name).join(", ")}` : ""}`, "user");
   messageInput.value = "";
+  pendingAttachments = []; renderAttachments();
   updateComposer();
-  if (activeProvider === "gemma" && gemmaInstalled) await askGemma(text);
+  if (attachments.length && activeProvider !== "shared") addNotice("Los archivos requieren la IA compartida.", "Selecciona la IA compartida para enviar imágenes, PDF o texto.", true);
+  else if (activeProvider === "gemma" && gemmaInstalled) await askGemma(prompt);
   else if (activeProvider === "shared" && config.endpoint === sharedAiEndpoint) {
-    if (sharedApiAvailable) await askConfiguredAI(text);
+    if (sharedApiAvailable) await askConfiguredAI(prompt, attachments);
     else addNotice("La IA compartida no está disponible ahora.", "Comprueba tu conexión o abre Opciones de IA para reintentar, usar Gemma o conectar tu propia API.", true);
   }
   else if (activeProvider === "custom" && config.endpoint && config.model) {
     if (config.endpoint.includes("generativelanguage.googleapis.com") && !apiKey) addNotice("Clave de sesión requerida", "Abre Configurar API y vuelve a introducir tu clave de Gemini; la web no la guarda al cerrar la pestaña.");
-    else await askConfiguredAI(text);
+    else await askConfiguredAI(prompt);
   }
   else addNotice("Elige cómo conectar la IA.", "Instala Gemma para usarla en este dispositivo o abre “Configurar API” para conectar un proveedor propio.");
   persistConversation();
@@ -608,6 +667,7 @@ async function initializeAssistant() {
     try { localStorage.setItem(configKey, JSON.stringify(config)); } catch { /* Shared remains the default for this session. */ }
   }
   await refreshSharedStatus();
+  await loadSharedModels();
 }
 initializeAssistant();
 renderConversationHistory();

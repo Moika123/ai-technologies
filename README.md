@@ -17,9 +17,9 @@ AI technologies fue creado por Moisés con asistencia de ChatGPT en diseño y de
 - `profile.js`: pregunta el nombre al entrar por primera vez y lo guarda en localStorage y una cookie del navegador.
 - `herramientas.html`: Notas rápidas, temporizador y recordatorios que se guardan localmente.
 
-## Versión 1.1
+## Versión 1.2
 
-Se añadieron notas rápidas, temporizador, recordatorios locales, historial de conversaciones, entrada animada y mejoras de conexión. Se quitaron las fichas de proyectos de ejemplo del catálogo.
+Se añadieron notas rápidas, temporizador, recordatorios locales, historial de conversaciones, entrada animada y mejoras de conexión. El asistente permite elegir modelos disponibles y adjuntar imágenes, PDF y archivos de texto. Se quitaron las fichas de proyectos de ejemplo del catálogo.
 
 ## Preparar el catálogo
 

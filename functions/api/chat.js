@@ -1,4 +1,4 @@
-const model = "gemini-3.5-flash-lite";
+const defaultModel = "gemini-3.5-flash-lite";
 const maxRequestsPerMinute = 12;
 const requestWindowMs = 60_000;
 const recentRequests = new Map();
@@ -53,7 +53,19 @@ export async function onRequest({ request, env }) {
       "Vary": "Origin"
     }
   });
-  if (request.method === "GET") return json({ ready: Boolean(env.GEMINI_API_KEY) }, 200, responseOrigin);
+  if (request.method === "GET") {
+    if (!env.GEMINI_API_KEY) return json({ ready: false, models: [] }, 200, responseOrigin);
+    if (new URL(request.url).searchParams.has("models")) {
+      try {
+        const result = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=100", { headers: { "x-goog-api-key": env.GEMINI_API_KEY } });
+        const data = await result.json();
+        if (!result.ok) return json({ ready: true, error: { message: "No se pudo cargar la lista de modelos de Gemini." }, models: [] }, 502, responseOrigin);
+        const models = (data.models || []).filter((item) => item.supportedGenerationMethods?.includes("generateContent") && !/embedding|image|tts|audio|transcribe|live|robotics/i.test(item.name || "")).map((item) => ({ id: item.name.replace(/^models\//, ""), name: item.displayName || item.name.replace(/^models\//, "") }));
+        return json({ ready: true, models }, 200, responseOrigin);
+      } catch { return json({ ready: true, error: { message: "No se pudo cargar la lista de modelos." }, models: [] }, 502, responseOrigin); }
+    }
+    return json({ ready: true }, 200, responseOrigin);
+  }
   if (request.method !== "POST") return json({ error: { message: "Usa POST para enviar una pregunta." } }, 405, responseOrigin);
   if (!env.GEMINI_API_KEY) return json({ error: { message: "Falta configurar GEMINI_API_KEY en los secretos de Cloudflare Pages." } }, 503, responseOrigin);
 
@@ -63,19 +75,20 @@ export async function onRequest({ request, env }) {
   let input;
   try {
     const body = await request.text();
-    if (body.length > 16_000) return json({ error: { message: "La conversación es demasiado larga." } }, 413, responseOrigin);
+    if (body.length > 7_000_000) return json({ error: { message: "El archivo o la conversación es demasiado grande (máximo 5 MB por archivo)." } }, 413, responseOrigin);
     input = JSON.parse(body);
   } catch {
     return json({ error: { message: "El cuerpo de la solicitud no es JSON válido." } }, 400, responseOrigin);
   }
 
+  const model = typeof input?.model === "string" && /^[\w.-]{1,100}$/.test(input.model) ? input.model : defaultModel;
   const incoming = Array.isArray(input?.messages) ? input.messages.slice(-10) : [];
   // Ignore client-supplied system instructions; the trusted system prompt is added below.
   const messages = incoming
-    .filter((message) => ["user", "assistant"].includes(message?.role) && typeof message.content === "string")
-    .map((message) => ({ role: message.role, content: message.content.trim().slice(0, 2_000) }))
-    .filter((message) => message.content);
-  if (!messages.length || incoming.some((message) => !message || typeof message !== "object" || typeof message.content !== "string" || !["user", "assistant", "system"].includes(message.role)) || messages.at(-1).role !== "user") {
+    .filter((message) => ["user", "assistant"].includes(message?.role) && (typeof message.content === "string" || Array.isArray(message.parts)))
+    .map((message) => ({ role: message.role, parts: Array.isArray(message.parts) ? message.parts.slice(0, 6).map((part) => part?.inlineData && typeof part.inlineData.data === "string" ? { inline_data: { mime_type: String(part.inlineData.mimeType || "").slice(0, 100), data: part.inlineData.data } } : { text: String(part?.text || "").slice(0, 2_000) }) : [{ text: message.content.trim().slice(0, 2_000) }] }))
+    .filter((message) => message.parts.some((part) => part.text || part.inlineData));
+  if (!messages.length || incoming.some((message) => !message || typeof message !== "object" || !(typeof message.content === "string" || Array.isArray(message.parts)) || !["user", "assistant", "system"].includes(message.role)) || messages.at(-1).role !== "user") {
     return json({ error: { message: "La conversación enviada no tiene un formato válido." } }, 400, responseOrigin);
   }
 
@@ -88,7 +101,7 @@ export async function onRequest({ request, env }) {
       },
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: "Eres el asistente de AI technologies. Responde en español con claridad, amabilidad y brevedad. Nunca afirmes que eres una persona." }] },
-        contents: messages.map((message) => ({ role: message.role === "assistant" ? "model" : "user", parts: [{ text: message.content }] })),
+        contents: messages.map((message) => ({ role: message.role === "assistant" ? "model" : "user", parts: message.parts })),
         generationConfig: { maxOutputTokens: 384 }
       })
     });

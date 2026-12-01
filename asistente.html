@@ -49,7 +49,7 @@
         <header class="assistant-topbar">
           <button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-label="Abrir menú" aria-expanded="false"><span></span><span></span></button>
           <div class="topbar-app-title"><span class="title-spark-mini">✳</span><b>Asistente IA</b><span class="prototype-tag" id="assistant-mode-tag">IA COMPARTIDA</span></div>
-          <div class="topbar-right"><button class="assistant-gemma-button" id="open-gemma-settings" type="button">✳ <span id="gemma-button-label">Instalar Gemma</span></button><button class="assistant-config-button" id="open-settings" type="button">Configurar API</button><div class="model-state" id="model-state"><span class="model-indicator"></span><span id="model-state-label">IA por configurar</span></div><a class="topbar-brand-link" href="apps.html">Portal de apps</a></div>
+          <div class="topbar-right"><label class="model-picker-label" for="model-picker">Modelo</label><select class="model-picker" id="model-picker" aria-label="Elegir modelo de IA"><option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite</option></select><button class="assistant-gemma-button" id="open-gemma-settings" type="button">✳ <span id="gemma-button-label">Instalar Gemma</span></button><button class="assistant-config-button" id="open-settings" type="button">Configurar IA</button><div class="model-state" id="model-state"><span class="model-indicator"></span><span id="model-state-label">IA por configurar</span></div><a class="topbar-brand-link" href="apps.html">Portal de apps</a></div>
         </header>
 
         <div class="assistant-content">
@@ -98,7 +98,9 @@
           <form class="composer" id="composer">
             <label class="sr-only" for="message-input">Escribe tu mensaje</label>
             <textarea id="message-input" rows="1" placeholder="Escribe lo que tienes en mente…" maxlength="2000"></textarea>
-            <div class="composer-bottom"><span class="composer-note"><i>✳</i> <span id="composer-state">Configura una IA para empezar</span></span><span class="composer-tools"><small id="char-count">0 / 2000</small><button class="send-button" id="send-button" type="submit" aria-label="Enviar mensaje" disabled><span>↑</span></button></span></div>
+            <input class="sr-only" id="attachment-input" type="file" multiple accept="image/*,.pdf,.txt,.md,.csv,.json,.html,.css,.js" />
+            <div class="attachment-row" id="attachment-row" aria-live="polite"></div>
+            <div class="composer-bottom"><span class="composer-note"><i>✳</i> <span id="composer-state">Configura una IA para empezar</span></span><span class="composer-tools"><small id="char-count">0 / 2000</small><button class="attach-button" id="attach-button" type="button" aria-label="Adjuntar archivo" title="Adjuntar imagen, PDF o texto">＋</button><button class="send-button" id="send-button" type="submit" aria-label="Enviar mensaje" disabled><span>↑</span></button></span></div>
           </form>
           <p class="assistant-disclaimer" id="privacy-disclaimer">Gemma procesa los mensajes localmente; las APIs externas solo reciben preguntas cuando eliges esa conexión.</p>
           <p class="assistant-attribution">Creado por Moisés · Interfaz realizada con ayuda de ChatGPT</p>
