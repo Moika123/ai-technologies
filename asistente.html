@@ -16,6 +16,7 @@
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="assistant.css" />
+    <script src="profile.js" defer></script>
     <script src="assistant.js" defer></script>
   </head>
   <body class="assistant-body">
@@ -40,15 +41,15 @@
         <header class="assistant-topbar">
           <button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-label="Abrir menú" aria-expanded="false"><span></span><span></span></button>
           <div class="topbar-app-title"><span class="title-spark-mini">✳</span><b>Asistente IA</b><span class="prototype-tag">PROTOTIPO</span></div>
-          <div class="topbar-right"><div class="model-state"><span class="model-indicator"></span> IA por configurar <span aria-hidden="true">⌄</span></div><a class="topbar-brand-link" href="apps.html">Portal de apps ↗</a></div>
+          <div class="topbar-right"><button class="assistant-config-button" id="open-settings" type="button">Configurar IA</button><div class="model-state" id="model-state"><span class="model-indicator"></span><span id="model-state-label">IA por configurar</span></div><a class="topbar-brand-link" href="apps.html">Portal de apps</a></div>
         </header>
 
         <div class="assistant-content">
           <section class="assistant-welcome" id="assistant-welcome" aria-labelledby="assistant-heading">
             <div class="welcome-orb-wrap"><div class="welcome-orb-glow"></div><div class="welcome-orb-core">✳</div><span class="orb-ring ring-one"></span><span class="orb-ring ring-two"></span><span class="orb-particle particle-one"></span><span class="orb-particle particle-two"></span></div>
             <div class="assistant-eyebrow"><span></span> TU ESPACIO PARA PENSAR EN GRANDE</div>
-            <h1 id="assistant-heading">Hola, Moisés<span>.</span><br /><em>¿Qué hacemos hoy?</em></h1>
-            <p class="assistant-intro">Explora la interfaz de tu asistente. Escribe una idea, prepara una tarea o prueba una sugerencia.</p>
+            <h1 id="assistant-heading">Hola, <span data-profile-name>amigo</span><span>.</span><br /><em>¿Qué hacemos hoy?</em></h1>
+            <p class="assistant-intro">Un lugar para pensar con claridad, explorar posibilidades y avanzar paso a paso. Elige una idea para empezar o escribe tu pregunta.</p>
             <div class="suggestion-grid" aria-label="Ideas para empezar">
               <button class="suggestion-card" type="button" data-prompt="Ayúdame a organizar mis ideas para un proyecto"><span class="suggestion-icon suggestion-violet">✦</span><span><b>Ordenar mis ideas</b><small>Convierte una idea en un plan</small></span><i>↗</i></button>
               <button class="suggestion-card" type="button" data-prompt="Ayúdame a escribir un mensaje claro y amable"><span class="suggestion-icon suggestion-lime">✎</span><span><b>Escribir algo</b><small>Empieza con un borrador</small></span><i>↗</i></button>
@@ -67,13 +68,27 @@
           <form class="composer" id="composer">
             <label class="sr-only" for="message-input">Escribe tu mensaje</label>
             <textarea id="message-input" rows="1" placeholder="Escribe lo que tienes en mente…" maxlength="2000"></textarea>
-            <div class="composer-bottom"><span class="composer-note"><i>✳</i> Interfaz de demostración · IA aún no conectada</span><span class="composer-tools"><small id="char-count">0 / 2000</small><button class="send-button" id="send-button" type="submit" aria-label="Enviar mensaje" disabled><span>↑</span></button></span></div>
+            <div class="composer-bottom"><span class="composer-note"><i>✳</i> <span id="composer-state">Configura una IA para empezar</span></span><span class="composer-tools"><small id="char-count">0 / 2000</small><button class="send-button" id="send-button" type="submit" aria-label="Enviar mensaje" disabled><span>↑</span></button></span></div>
           </form>
-          <p class="assistant-disclaimer">Las respuestas reales se habilitarán cuando se elija y conecte un proveedor de IA.</p>
+          <p class="assistant-disclaimer">Tus mensajes solo se enviarán a la dirección de IA que configures aquí.</p>
           <p class="assistant-attribution">Creado por Moisés · Interfaz realizada con ayuda de ChatGPT</p>
         </div>
       </main>
     </div>
+    <dialog class="assistant-settings" id="assistant-settings" aria-labelledby="settings-title">
+      <form id="settings-form" class="settings-form">
+        <button class="settings-close" type="button" id="close-settings" aria-label="Cerrar">×</button>
+        <div class="settings-kicker">CONEXIÓN PERSONALIZADA</div>
+        <h2 id="settings-title">Configura tu IA<span>.</span></h2>
+        <p class="settings-intro">Usa una API compatible con el formato OpenAI Chat Completions. Puede estar en tu red local o en un proveedor externo.</p>
+        <label class="settings-field">Dirección del endpoint<input id="endpoint-input" type="url" placeholder="http://localhost:1234/v1/chat/completions" autocomplete="url" /></label>
+        <p class="settings-hint">Ejemplos: LM Studio <code>http://localhost:1234/v1/chat/completions</code> · Ollama <code>http://localhost:11434/v1/chat/completions</code></p>
+        <label class="settings-field">Nombre del modelo<input id="model-input" type="text" placeholder="p. ej. llama3.2" autocomplete="off" /></label>
+        <label class="settings-field">Clave API <span class="optional-tag">OPCIONAL</span><input id="api-key-input" type="password" placeholder="Se mantiene solo durante esta sesión" autocomplete="off" /></label>
+        <div class="settings-note"><span>ⓘ</span><p>La dirección y el modelo se guardan solo en este navegador. La clave no se guarda. El proveedor recibirá tus preguntas. Para servicios locales, habilita CORS en tu proveedor; desde GitHub Pages, HTTPS puede bloquear endpoints HTTP.</p></div>
+        <div class="settings-actions"><button type="button" class="settings-reset" id="reset-settings">Desconectar</button><button class="button button-primary" type="submit">Guardar conexión</button></div>
+      </form>
+    </dialog>
     <div class="demo-toast" id="demo-toast" role="status" aria-live="polite"></div>
   </body>
 </html>

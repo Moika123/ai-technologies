@@ -5,3 +5,69 @@
 @media(max-height:700px) and (min-width:761px){.assistant-welcome{padding-top:22px}.welcome-orb-wrap{width:76px;height:76px;margin-bottom:12px}.welcome-orb-core{width:44px;height:44px}.assistant-welcome h1{font-size:38px;margin:9px 0}.assistant-intro{font-size:9px}.suggestion-grid{margin-top:18px}.suggestion-card{min-height:54px}.assistant-content{overflow:auto}}
 @media(prefers-reduced-motion:reduce){.welcome-orb-glow,.welcome-orb-core,.orb-ring,.assistant-welcome,.suggestion-card,.message,.demo-response{animation:none!important;transition:none!important}.suggestion-card:hover{transform:none}}
 .assistant-attribution{margin:12px 0 0;text-align:center;color:#737987;font-size:7px;line-height:1.6}
+
+/* Configuración clara y lectura cómoda en la app */
+.assistant-body{font-size:16px}
+.assistant-topbar{height:72px;flex-basis:72px;padding:0 clamp(16px,3vw,34px)}
+.topbar-app-title{font-size:15px}
+.prototype-tag{font-size:10px;padding:5px 8px}
+.topbar-right{gap:12px}
+.assistant-config-button{padding:10px 14px;border:1px solid #c9f36a55;border-radius:10px;background:#c9f36a12;color:#e5f5cd;font:600 14px var(--font-body);cursor:pointer;transition:background .2s,border-color .2s,transform .2s}
+.assistant-config-button:hover{background:#c9f36a24;border-color:#c9f36a9c;transform:translateY(-1px)}
+.model-state{font-size:13px}
+.topbar-brand-link{font-size:13px}
+.assistant-welcome{width:min(850px,calc(100% - 48px));padding:clamp(30px,6vh,70px) 0 30px}
+.welcome-orb-wrap{width:112px;height:112px;margin-bottom:25px}
+.welcome-orb-core{width:64px;height:64px;font-size:28px}
+.assistant-eyebrow{font-size:11px;letter-spacing:2px}
+.assistant-welcome h1{font-size:clamp(42px,6vw,68px);letter-spacing:-2.8px;margin:18px 0 16px}
+.assistant-intro{max-width:620px;font-size:17px;line-height:1.75}
+.suggestion-grid{max-width:690px;gap:13px;margin-top:34px}
+.suggestion-card{min-height:78px;grid-template-columns:42px minmax(0,1fr) 18px;gap:13px;padding:13px;border-radius:13px}
+.suggestion-icon{width:40px;height:40px;font-size:17px}
+.suggestion-card b{font-size:15px}
+.suggestion-card small{font-size:13px}
+.composer-wrap{width:min(850px,calc(100% - 48px));padding-bottom:22px}
+.composer{padding:16px 17px 13px;border-radius:17px}
+.composer textarea{min-height:44px;font-size:16px}
+.composer-note,.assistant-disclaimer{font-size:12px}
+.composer-tools small{font-size:12px}
+.send-button{width:38px;height:38px;font-size:22px}
+.assistant-attribution{font-size:12px}
+.conversation{width:min(850px,calc(100% - 48px));padding:35px 0}
+.conversation-label{font-size:12px}
+.message-list{gap:20px}
+.message{gap:12px}
+.message-avatar{flex-basis:38px;width:38px;height:38px;border-radius:12px;font-size:15px}
+.message-content{max-width:min(84%,680px);padding:14px 17px;border-radius:7px 15px 15px 15px;font-size:16px;line-height:1.7}
+.demo-response{gap:12px;padding:14px 16px;border-radius:12px;font-size:14px;line-height:1.7}
+.demo-response-icon{flex-basis:30px;width:30px;height:30px;border-radius:9px;font-size:14px}
+.demo-response b{color:#f0d5bf}
+.demo-response.is-error{border-color:#ff89743b;background:#ff89740d}
+.demo-response.is-error .demo-response-icon{background:#ff89741c;color:#ff9e8b}
+.message.is-pending .message-content::after{content:"";display:inline-block;width:7px;height:7px;margin-left:8px;border-radius:50%;background:#c9f36a;animation:pending-pulse 1s infinite alternate}
+@keyframes pending-pulse{to{opacity:.25;transform:scale(.75)}}
+.model-indicator.is-online{background:#c9f36a;box-shadow:0 0 9px #c9f36a88}
+.model-state.is-configured{border-color:#c9f36a33}
+.assistant-settings{width:min(620px,calc(100% - 28px));border-radius:21px}
+.settings-form{position:relative;display:grid;gap:16px;padding:clamp(22px,5vw,38px)}
+.settings-close{position:absolute;right:17px;top:15px;width:36px;height:36px;border:1px solid #ffffff1a;border-radius:10px;background:#ffffff08;color:#c9cdd6;font-size:24px;cursor:pointer}
+.settings-kicker{margin:0;font-size:12px}
+.settings-form h2{font-size:clamp(31px,7vw,42px)}
+.settings-intro{padding-right:12px;font-size:15px}
+.settings-field{font-size:14px}
+.settings-field input{height:47px;font-size:15px}
+.optional-tag{margin-left:6px;color:#9c91d7;font-size:10px;letter-spacing:.8px}
+.settings-hint{margin:-7px 0 0;color:#9399a6;font-size:12px;line-height:1.75;overflow-wrap:anywhere}
+.settings-hint code{color:#cfccdf;font-size:11px}
+.settings-note{display:flex;align-items:flex-start;gap:11px;padding:12px;border:1px solid #a999ff20;border-radius:12px;background:#a999ff09;color:#c7c7d1}
+.settings-note>span{color:#c5b9ff;font-size:18px}
+.settings-note p{margin:0;font-size:12px;line-height:1.7}
+.settings-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:2px}
+.settings-actions .button{justify-content:center;min-height:43px;padding:11px 16px;font-size:14px;cursor:pointer}
+.settings-reset{padding:9px 12px;border:1px solid #ffffff20;border-radius:9px;background:transparent;color:#d4d7df;font:500 14px var(--font-body);cursor:pointer}
+.settings-reset:hover{border-color:#ffad7966;color:#ffd0b4}
+@media(max-width:760px){.assistant-topbar{height:64px;flex-basis:64px;padding:0 14px}.topbar-right{gap:8px}.assistant-config-button{font-size:12px;padding:9px 10px}.model-state{font-size:11px}.assistant-welcome{padding-top:35px}.assistant-intro{font-size:16px}.suggestion-card{min-height:69px}.suggestion-card b{font-size:14px}.suggestion-card small{font-size:12px}.composer-wrap{padding-bottom:16px}}
+@media(max-width:520px){.assistant-topbar{gap:8px;padding:0 10px}.topbar-app-title{gap:5px;font-size:12px}.prototype-tag{font-size:8px;padding:4px 5px}.topbar-right{gap:6px}.assistant-config-button{font-size:11px;padding:8px}.model-state{display:none}.assistant-welcome,.composer-wrap,.conversation{width:calc(100% - 28px)}.assistant-welcome h1{font-size:39px;letter-spacing:-2px}.assistant-intro{font-size:15px}.suggestion-card{grid-template-columns:34px minmax(0,1fr) 14px;gap:9px;padding:9px}.suggestion-icon{width:33px;height:33px}.suggestion-card b{font-size:13px}.suggestion-card small{font-size:11px}.composer-note{font-size:10px}.assistant-disclaimer{font-size:10px}.message-content{font-size:15px}.demo-response{font-size:13px}.settings-actions{align-items:stretch}.settings-actions .button{padding:10px 12px;font-size:13px}.profile-card{padding:25px}.profile-card p{font-size:15px}}
+@media(max-height:700px) and (min-width:761px){.assistant-welcome{padding-top:20px}.welcome-orb-wrap{width:78px;height:78px}.welcome-orb-core{width:46px;height:46px}}
+@media(prefers-reduced-motion:reduce){.message.is-pending .message-content::after{animation:none}.assistant-config-button,.settings-close,.settings-reset{transition:none}}
