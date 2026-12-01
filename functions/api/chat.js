@@ -80,31 +80,30 @@ export async function onRequest({ request, env }) {
   }
 
   try {
-    const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", {
+    const upstream = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${env.GEMINI_API_KEY}`
+        "x-goog-api-key": env.GEMINI_API_KEY
       },
       body: JSON.stringify({
-        model,
-        messages: [
-          { role: "system", content: "Eres el asistente de AI technologies. Responde en español con claridad, amabilidad y brevedad. Nunca afirmes que eres una persona." },
-          ...messages
-        ],
-        max_tokens: 384,
-        reasoning_effort: "none"
+        systemInstruction: { parts: [{ text: "Eres el asistente de AI technologies. Responde en español con claridad, amabilidad y brevedad. Nunca afirmes que eres una persona." }] },
+        contents: messages.map((message) => ({ role: message.role === "assistant" ? "model" : "user", parts: [{ text: message.content }] })),
+        generationConfig: { maxOutputTokens: 384 }
       })
     });
 
     const responseBody = await upstream.text();
     if (!upstream.ok) {
       let providerMessage = "";
-      try { providerMessage = JSON.parse(responseBody)?.error?.message || ""; } catch { /* Keep the provider response private unless it is valid JSON. */ }
+      try { providerMessage = JSON.parse(responseBody)?.error?.message || ""; } catch { providerMessage = responseBody; }
       const detail = providerMessage.replace(/[\r\n\t]+/g, " ").slice(0, 240);
       return json({ error: { message: detail ? `Gemini (${upstream.status}): ${detail}` : `Gemini no pudo responder (estado ${upstream.status}). Revisa el modelo, la clave y la cuota.` } }, 502, responseOrigin);
     }
-    return new Response(responseBody, {
+    const generated = JSON.parse(responseBody);
+    const answer = (generated.candidates?.[0]?.content?.parts || []).map((part) => part.text || "").join("").trim();
+    if (!answer) return json({ error: { message: "Gemini respondió sin texto. Prueba con otra pregunta." } }, 502, responseOrigin);
+    return new Response(JSON.stringify({ choices: [{ message: { role: "assistant", content: answer } }] }), {
       status: upstream.status,
       headers: {
         "Content-Type": "application/json; charset=utf-8",
