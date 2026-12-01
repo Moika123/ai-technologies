@@ -71,8 +71,9 @@ function updateConnectionState() {
     document.querySelector(".provider-card small").textContent = "Gemma local instalada";
     gemmaButtonLabel.textContent = "Gemma instalada";
   } else if (activeProvider === "custom" && customReady) {
-    stateLabel.textContent = `API propia · ${config.model}`;
-    composerState.textContent = "Conexión API propia activa";
+    const geminiSelected = config.endpoint.includes("generativelanguage.googleapis.com");
+    stateLabel.textContent = geminiSelected ? `Gemini · ${config.model}` : `API propia · ${config.model}`;
+    composerState.textContent = geminiSelected && !apiKey ? "Vuelve a introducir tu clave de Gemini" : "Conexión API propia activa";
     document.querySelector(".provider-card small").textContent = config.model;
     gemmaButtonLabel.textContent = localReady ? "Cambiar a Gemma" : "Instalar Gemma";
   } else {
@@ -235,6 +236,13 @@ document.querySelector("#open-settings").addEventListener("click", () => {
   settings.showModal();
   endpointInput.focus();
 });
+document.querySelector("#gemini-preset").addEventListener("click", () => {
+  endpointInput.value = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
+  modelInput.value = "gemini-2.5-flash-lite";
+  keyInput.value = "";
+  keyInput.focus();
+  showToast("Gemini está preparado. Añade tu clave personal para conectar.");
+});
 document.querySelector("#close-settings").addEventListener("click", () => settings.close());
 settings.addEventListener("click", (event) => { if (event.target === settings) settings.close(); });
 settingsForm.addEventListener("submit", (event) => {
@@ -246,6 +254,12 @@ settingsForm.addEventListener("submit", (event) => {
   if (!["http:", "https:"].includes(parsed.protocol) || parsed.username || parsed.password || parsed.hash) {
     showToast("El endpoint debe usar HTTP o HTTPS y no incluir credenciales en la dirección");
     endpointInput.focus();
+    return;
+  }
+  const isGemini = parsed.hostname === "generativelanguage.googleapis.com";
+  if (isGemini && !keyInput.value.trim()) {
+    showToast("Añade tu clave de Gemini para activar la conexión");
+    keyInput.focus();
     return;
   }
   config = { endpoint: parsed.href, model: modelInput.value.trim() };
@@ -408,7 +422,12 @@ async function askConfiguredAI(text) {
     const response = await fetch(config.endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json", ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}) },
-      body: JSON.stringify({ model: config.model, messages: [...apiHistory, { role: "user", content: text }] }),
+      body: JSON.stringify({
+        model: config.model,
+        messages: [{ role: "system", content: "Responde en español y de forma breve, clara y útil." }, ...apiHistory, { role: "user", content: text }],
+        max_tokens: 512,
+        ...(config.endpoint.includes("generativelanguage.googleapis.com") && config.model.startsWith("gemini-2.5") ? { reasoning_effort: "none" } : {})
+      }),
       signal: controller.signal
     });
     const data = await response.json().catch(() => ({}));
@@ -418,7 +437,7 @@ async function askConfiguredAI(text) {
     pending.message.remove();
     addMessage(answer.trim(), "assistant");
     apiHistory.push({ role: "user", content: text }, { role: "assistant", content: answer.trim() });
-    if (apiHistory.length > 20) apiHistory = apiHistory.slice(-20);
+    if (apiHistory.length > 10) apiHistory = apiHistory.slice(-10);
   } catch (error) {
     pending.message.remove();
     const detail = error.name === "AbortError"
@@ -447,7 +466,10 @@ composer.addEventListener("submit", async (event) => {
   messageInput.value = "";
   updateComposer();
   if (activeProvider === "gemma" && gemmaInstalled) await askGemma(text);
-  else if (activeProvider === "custom" && config.endpoint && config.model) await askConfiguredAI(text);
+  else if (activeProvider === "custom" && config.endpoint && config.model) {
+    if (config.endpoint.includes("generativelanguage.googleapis.com") && !apiKey) addNotice("Clave de sesión requerida", "Abre Configurar API y vuelve a introducir tu clave de Gemini; la web no la guarda al cerrar la pestaña.");
+    else await askConfiguredAI(text);
+  }
   else addNotice("Elige cómo conectar la IA.", "Instala Gemma para usarla en este dispositivo o abre “Configurar API” para conectar un proveedor propio.");
   scrollToLatest();
 });

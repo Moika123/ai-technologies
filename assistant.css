@@ -63,6 +63,14 @@
 .settings-note{display:flex;align-items:flex-start;gap:11px;padding:12px;border:1px solid #a999ff20;border-radius:12px;background:#a999ff09;color:#c7c7d1}
 .settings-note>span{color:#c5b9ff;font-size:18px}
 .settings-note p{margin:0;font-size:12px;line-height:1.7}
+.provider-preset{display:grid;grid-template-columns:40px minmax(0,1fr) 18px;align-items:center;gap:12px;width:100%;padding:13px;border:1px solid #c9f36a32;border-radius:14px;background:linear-gradient(110deg,#c9f36a10,#a999ff0c);color:#eef2e7;text-align:left;cursor:pointer;transition:transform .2s,border-color .2s,background .2s}
+.provider-preset:hover{transform:translateY(-2px);border-color:#c9f36a70;background:linear-gradient(110deg,#c9f36a18,#a999ff12)}
+.provider-preset-icon{display:grid;place-items:center;width:38px;height:38px;border:1px solid #c9f36a36;border-radius:12px;background:#c9f36a12;color:#d9f39c;font-size:19px}
+.provider-preset b,.provider-preset small{display:block}
+.provider-preset b{font-size:13px}
+.provider-preset small{margin-top:4px;color:#a2a7b2;font-size:11px;line-height:1.45}
+.provider-preset-arrow{color:#d8f19e;font-size:17px;transition:transform .2s}
+.provider-preset:hover .provider-preset-arrow{transform:translate(2px,-2px)}
 .settings-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:2px}
 .settings-actions .button{justify-content:center;min-height:43px;padding:11px 16px;font-size:14px;cursor:pointer}
 .settings-reset{padding:9px 12px;border:1px solid #ffffff20;border-radius:9px;background:transparent;color:#d4d7df;font:500 14px var(--font-body);cursor:pointer}
@@ -70,7 +78,7 @@
 @media(max-width:760px){.assistant-topbar{height:64px;flex-basis:64px;padding:0 14px}.topbar-right{gap:8px}.assistant-config-button{font-size:12px;padding:9px 10px}.model-state{font-size:11px}.assistant-welcome{padding-top:35px}.assistant-intro{font-size:16px}.suggestion-card{min-height:69px}.suggestion-card b{font-size:14px}.suggestion-card small{font-size:12px}.composer-wrap{padding-bottom:16px}}
 @media(max-width:520px){.assistant-topbar{gap:8px;padding:0 10px}.topbar-app-title{gap:5px;font-size:12px}.prototype-tag{font-size:8px;padding:4px 5px}.topbar-right{gap:6px}.assistant-config-button{font-size:11px;padding:8px}.model-state{display:none}.assistant-welcome,.composer-wrap,.conversation{width:calc(100% - 28px)}.assistant-welcome h1{font-size:39px;letter-spacing:-2px}.assistant-intro{font-size:15px}.suggestion-card{grid-template-columns:34px minmax(0,1fr) 14px;gap:9px;padding:9px}.suggestion-icon{width:33px;height:33px}.suggestion-card b{font-size:13px}.suggestion-card small{font-size:11px}.composer-note{font-size:10px}.assistant-disclaimer{font-size:10px}.message-content{font-size:15px}.demo-response{font-size:13px}.settings-actions{align-items:stretch}.settings-actions .button{padding:10px 12px;font-size:13px}.profile-card{padding:25px}.profile-card p{font-size:15px}}
 @media(max-height:700px) and (min-width:761px){.assistant-welcome{padding-top:20px}.welcome-orb-wrap{width:78px;height:78px}.welcome-orb-core{width:46px;height:46px}}
-@media(prefers-reduced-motion:reduce){.message.is-pending .message-content::after{animation:none}.assistant-config-button,.settings-close,.settings-reset{transition:none}}
+@media(prefers-reduced-motion:reduce){.message.is-pending .message-content::after{animation:none}.assistant-config-button,.settings-close,.settings-reset,.provider-preset,.provider-preset-arrow{transition:none}}
 
 /* Instalación y selección de Gemma local */
 .assistant-gemma-button{display:inline-flex;align-items:center;gap:7px;padding:10px 13px;border:1px solid #c9f36a50;border-radius:10px;background:#c9f36a12;color:#e6f5cf;font:600 13px var(--font-body);cursor:pointer;white-space:nowrap;transition:background .2s,border-color .2s,transform .2s}

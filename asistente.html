@@ -78,14 +78,15 @@
     <dialog class="assistant-settings" id="assistant-settings" aria-labelledby="settings-title">
       <form id="settings-form" class="settings-form">
         <button class="settings-close" type="button" id="close-settings" aria-label="Cerrar">×</button>
-        <div class="settings-kicker">CONEXIÓN PERSONALIZADA</div>
-        <h2 id="settings-title">Configura tu IA<span>.</span></h2>
-        <p class="settings-intro">Usa una API compatible con el formato OpenAI Chat Completions. Puede estar en tu red local o en un proveedor externo.</p>
+        <div class="settings-kicker">TU CONEXIÓN · TUS REGLAS</div>
+        <h2 id="settings-title">Conecta tu IA<span>.</span></h2>
+        <p class="settings-intro">Usa Gemini Flash-Lite con tu propia clave o conecta una API compatible, incluso una IA local.</p>
+        <button class="provider-preset" id="gemini-preset" type="button"><span class="provider-preset-icon">✦</span><span><b>Preparar Gemini 2.5 Flash-Lite</b><small>Modelo ligero para preguntas rápidas y respuestas breves</small></span><span class="provider-preset-arrow">↗</span></button>
         <label class="settings-field">Dirección del endpoint<input id="endpoint-input" type="url" placeholder="http://localhost:1234/v1/chat/completions" autocomplete="url" /></label>
         <p class="settings-hint">Ejemplos: LM Studio <code>http://localhost:1234/v1/chat/completions</code> · Ollama <code>http://localhost:11434/v1/chat/completions</code></p>
         <label class="settings-field">Nombre del modelo<input id="model-input" type="text" placeholder="p. ej. llama3.2" autocomplete="off" /></label>
         <label class="settings-field">Clave API <span class="optional-tag">OPCIONAL</span><input id="api-key-input" type="password" placeholder="Se mantiene solo durante esta sesión" autocomplete="off" /></label>
-        <div class="settings-note"><span>ⓘ</span><p>La dirección y el modelo se guardan solo en este navegador. La clave no se guarda. El proveedor recibirá tus preguntas. Para servicios locales, habilita CORS en tu proveedor; desde GitHub Pages, HTTPS puede bloquear endpoints HTTP.</p></div>
+        <div class="settings-note"><span>ⓘ</span><p>La clave queda solo en memoria mientras esta pestaña está abierta; no se guarda ni se sube a GitHub. El proveedor recibirá tus preguntas. Para proteger una clave compartida por todos, haría falta un servicio del lado servidor.</p></div>
         <div class="settings-actions"><button type="button" class="settings-reset" id="reset-settings">Desconectar</button><button class="button button-primary" type="submit">Guardar conexión</button></div>
       </form>
     </dialog>
