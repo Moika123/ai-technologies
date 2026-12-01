@@ -15,7 +15,11 @@ AI technologies fue creado por Moisés con asistencia de ChatGPT en diseño y de
 - `assistant.css` y `assistant.js`: estilos, conexión de API propia e instalación/uso local de Gemma en el navegador.
 - `functions/api/chat.js`: función de Cloudflare Pages para la IA compartida; la clave de Gemini se lee como secreto del entorno y no se envía al navegador.
 - `profile.js`: pregunta el nombre al entrar por primera vez y lo guarda en localStorage y una cookie del navegador.
-- `herramientas.html`: Notas rápidas y temporizador de enfoque, con datos guardados localmente.\n\n## Versión 1.1\n\nSe añadieron las herramientas locales, el historial de conversaciones del asistente y una entrada animada. Se quitaron las fichas de proyectos de ejemplo del catálogo.
+- `herramientas.html`: Notas rápidas, temporizador y recordatorios que se guardan localmente.
+
+## Versión 1.1
+
+Se añadieron notas rápidas, temporizador, recordatorios locales, historial de conversaciones, entrada animada y mejoras de conexión. Se quitaron las fichas de proyectos de ejemplo del catálogo.
 
 ## Preparar el catálogo
 

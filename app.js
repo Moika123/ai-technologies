@@ -3,7 +3,8 @@
 const apps = [
   { id: "assistant", name: "Asistente IA", category: "Utilidades", description: "Pide ayuda, ordena ideas y vuelve a tus conversaciones guardadas en este dispositivo.", symbol: "✳", theme: "purple", platforms: "Web · Cloudflare", status: "Disponible", appUrl: "asistente.html", downloadUrl: "" },
   { id: "notes", name: "Notas rápidas", category: "Productividad", description: "Escribe notas y listas. Se guardan automáticamente en este dispositivo, sin crear una cuenta.", symbol: "▤", theme: "green", platforms: "Web · Local", status: "Disponible", appUrl: "herramientas.html#notas", downloadUrl: "" },
-  { id: "focus", name: "Enfoque", category: "Productividad", description: "Un temporizador sencillo para trabajar por intervalos y tomar descansos a tu ritmo.", symbol: "◷", theme: "orange", platforms: "Web · Local", status: "Disponible", appUrl: "herramientas.html#enfoque", downloadUrl: "" }
+  { id: "focus", name: "Enfoque", category: "Productividad", description: "Un temporizador sencillo para trabajar por intervalos y tomar descansos a tu ritmo.", symbol: "◷", theme: "orange", platforms: "Web · Local", status: "Disponible", appUrl: "herramientas.html#enfoque", downloadUrl: "" },
+  { id: "reminders", name: "Recordatorios", category: "Productividad", description: "Anota lo que necesitas recordar y elige la hora. El aviso aparece mientras la página está abierta.", symbol: "◉", theme: "blue", platforms: "Web · Local", status: "Disponible", appUrl: "herramientas.html#recordatorios", downloadUrl: "" }
 ];
 
 const grid = document.querySelector("#app-grid");
@@ -76,7 +77,7 @@ grid.addEventListener("click", (event) => {
   status.className = `detail-status ${app.appUrl ? "is-prototype" : app.downloadUrl ? "is-ready" : ""}`;
   const statusDot = document.createElement("i");
   const statusText = document.createElement("span");
-  statusText.textContent = app.appUrl ? "Interfaz de prueba disponible" : app.downloadUrl ? "Descarga disponible" : app.status;
+  statusText.textContent = app.appUrl ? "Aplicación disponible para abrir" : app.downloadUrl ? "Descarga disponible" : app.status;
   status.append(statusDot, statusText);
   const metaGrid = document.createElement("div");
   metaGrid.className = "detail-meta-grid";

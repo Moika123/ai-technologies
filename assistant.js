@@ -67,9 +67,12 @@ function renderConversationHistory() {
   if (!host) return;
   host.replaceChildren();
   savedConversations.forEach((item) => {
+    const row = document.createElement("div"); row.className = "history-row";
     const button = document.createElement("button"); button.type = "button"; button.className = "history-item"; button.textContent = item.title; button.title = item.title;
-    button.addEventListener("click", () => { currentConversationId = item.id; messageList.replaceChildren(); item.messages.forEach((message) => addMessage(message.text, message.role)); welcome.hidden = true; conversation.hidden = false; closeSidebar(); });
-    host.append(button);
+    button.addEventListener("click", () => { currentConversationId = item.id; apiHistory = item.messages.filter((message) => ["user", "assistant"].includes(message.role)).map(({ role, text }) => ({ role, content: text })).slice(-10); messageList.replaceChildren(); item.messages.forEach((message) => addMessage(message.text, message.role)); welcome.hidden = true; conversation.hidden = false; closeSidebar(); });
+    const remove = document.createElement("button"); remove.type = "button"; remove.className = "history-remove"; remove.textContent = "×"; remove.setAttribute("aria-label", `Borrar conversación: ${item.title}`);
+    remove.addEventListener("click", () => { savedConversations = savedConversations.filter((entry) => entry.id !== item.id); try { localStorage.setItem(conversationStoreKey, JSON.stringify(savedConversations)); } catch {} if (currentConversationId === item.id) { currentConversationId = null; messageList.replaceChildren(); welcome.hidden = false; conversation.hidden = true; } renderConversationHistory(); });
+    row.append(button, remove); host.append(row);
   });
 }
 
