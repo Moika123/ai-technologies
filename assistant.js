@@ -33,6 +33,7 @@ const configKey = "aiTechnologies.assistantConfig";
 const providerKey = "aiTechnologies.assistantProvider";
 const gemmaModelId = "gemma3-1b-int4-web";
 const sharedAiEndpoint = "/api/chat";
+const conversationStoreKey = "aiTechnologies.conversations.v1";
 const gemmaDbName = "aiTechnologiesLocalModels";
 let toastTimer;
 let apiKey = "";
@@ -47,6 +48,30 @@ let selectedGemmaFile = null;
 let gemmaEngine = null;
 let gemmaConversation = null;
 let gemmaRuntimePromise = null;
+let currentConversationId = null;
+let savedConversations = loadConversations();
+
+function loadConversations() {
+  try { const value = JSON.parse(localStorage.getItem(conversationStoreKey) || "[]"); return Array.isArray(value) ? value : []; }
+  catch { return []; }
+}
+function persistConversation() {
+  const messages = [...messageList.querySelectorAll(".message")].map((item) => ({ role: item.classList.contains("user") ? "user" : "assistant", text: item.querySelector(".message-content")?.textContent || "" })).filter((item) => item.text);
+  if (!messages.length || !currentConversationId) return;
+  const entry = { id: currentConversationId, title: messages.find((item) => item.role === "user")?.text.slice(0, 54) || "Conversación", updatedAt: Date.now(), messages };
+  savedConversations = [entry, ...savedConversations.filter((item) => item.id !== entry.id)].slice(0, 20);
+  try { localStorage.setItem(conversationStoreKey, JSON.stringify(savedConversations)); renderConversationHistory(); } catch { showToast("No hay espacio para guardar más conversaciones en este navegador."); }
+}
+function renderConversationHistory() {
+  const host = document.querySelector("#conversation-history");
+  if (!host) return;
+  host.replaceChildren();
+  savedConversations.forEach((item) => {
+    const button = document.createElement("button"); button.type = "button"; button.className = "history-item"; button.textContent = item.title; button.title = item.title;
+    button.addEventListener("click", () => { currentConversationId = item.id; messageList.replaceChildren(); item.messages.forEach((message) => addMessage(message.text, message.role)); welcome.hidden = true; conversation.hidden = false; closeSidebar(); });
+    host.append(button);
+  });
+}
 
 function loadConfig() {
   try {
@@ -302,7 +327,7 @@ document.querySelector("#shared-ai-preset").addEventListener("click", async (eve
     saveProvider("shared");
     showToast("IA compartida lista para usar");
   } catch {
-    showToast("Aún falta publicar el sitio en Cloudflare Pages y configurar GEMINI_API_KEY");
+    showToast("La IA compartida no respondió. Comprueba internet y vuelve a intentarlo.");
   } finally { button.disabled = false; }
 });
 document.querySelector("#close-settings").addEventListener("click", () => settings.close());
@@ -524,6 +549,7 @@ composer.addEventListener("submit", async (event) => {
   if (!text || busy) return;
   welcome.hidden = true;
   conversation.hidden = false;
+  if (!currentConversationId) currentConversationId = `chat-${Date.now()}`;
   addMessage(text, "user");
   messageInput.value = "";
   updateComposer();
@@ -537,10 +563,13 @@ composer.addEventListener("submit", async (event) => {
     else await askConfiguredAI(text);
   }
   else addNotice("Elige cómo conectar la IA.", "Instala Gemma para usarla en este dispositivo o abre “Configurar API” para conectar un proveedor propio.");
+  persistConversation();
   scrollToLatest();
 });
 
 newChatButton.addEventListener("click", () => {
+  persistConversation();
+  currentConversationId = null;
   apiHistory = [];
   gemmaConversation = null;
   messageList.replaceChildren();
@@ -565,3 +594,4 @@ async function initializeAssistant() {
   await refreshSharedStatus();
 }
 initializeAssistant();
+renderConversationHistory();
