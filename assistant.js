@@ -32,7 +32,7 @@ const toast = document.querySelector("#demo-toast");
 const configKey = "aiTechnologies.assistantConfig";
 const providerKey = "aiTechnologies.assistantProvider";
 const gemmaModelId = "gemma3-1b-int4-web";
-const sharedAiEndpoint = "/api/chat";
+const sharedAiEndpoint = `${location.protocol}//${location.host}/api/chat`;
 const conversationStoreKey = "aiTechnologies.conversations.v1";
 const gemmaDbName = "aiTechnologiesLocalModels";
 let toastTimer;
@@ -214,7 +214,8 @@ async function refreshGemmaStatus() {
 }
 async function refreshSharedStatus() {
   try {
-    const response = await fetch(sharedAiEndpoint, { cache: "no-store" });
+    const serviceUrl = location.hostname.endsWith("pages.dev") ? sharedAiEndpoint : "https://ai-technologies.pages.dev/api/chat";
+    const response = await fetch(serviceUrl, { cache: "no-store" });
     const status = await response.json().catch(() => ({}));
     sharedApiAvailable = Boolean(response.ok && status.ready);
   } catch { sharedApiAvailable = false; }
@@ -506,7 +507,8 @@ async function askConfiguredAI(text) {
   try {
     const controller = new AbortController();
     timeout = window.setTimeout(() => controller.abort(), 60000);
-    const response = await fetch(config.endpoint, {
+    const requestEndpoint = activeProvider === "shared" && !location.hostname.endsWith("pages.dev") ? "https://ai-technologies.pages.dev/api/chat" : config.endpoint;
+    const response = await fetch(requestEndpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json", ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}) },
       body: JSON.stringify({
