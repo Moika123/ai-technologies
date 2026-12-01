@@ -72,25 +72,37 @@ grid.addEventListener("click", (event) => {
   description.textContent = app.description;
   const detail = document.createElement("div");
   detail.className = "dialog-detail";
-  const category = document.createElement("p");
-  category.className = "detail-category";
-  category.textContent = `Categoría · ${app.category}`;
-  const platforms = document.createElement("p");
-  platforms.className = "detail-platforms";
-  platforms.textContent = `Disponible para · ${app.platforms}`;
   const status = document.createElement("div");
   status.className = `detail-status ${app.downloadUrl ? "is-ready" : ""}`;
   const statusDot = document.createElement("i");
   const statusText = document.createElement("span");
   statusText.textContent = app.downloadUrl ? "Descarga disponible" : app.status;
   status.append(statusDot, statusText);
+  const metaGrid = document.createElement("div");
+  metaGrid.className = "detail-meta-grid";
+  [
+    ["Categoría", app.category],
+    ["Plataformas", app.platforms],
+    ["Disponibilidad", app.downloadUrl ? "Lista para descargar" : "En preparación"]
+  ].forEach(([label, value]) => {
+    const item = document.createElement("div");
+    item.className = "detail-meta-item";
+    const itemLabel = document.createElement("span");
+    itemLabel.textContent = label;
+    const itemValue = document.createElement("b");
+    itemValue.textContent = value;
+    item.append(itemLabel, itemValue);
+    metaGrid.append(item);
+  });
   const detailTitle = document.createElement("h3");
   detailTitle.className = "detail-section-title";
-  detailTitle.textContent = "Información de la app";
+  detailTitle.textContent = "Detalles de la aplicación";
   const detailCopy = document.createElement("p");
   detailCopy.className = "detail-copy";
-  detailCopy.textContent = "Aquí encontrarás una descripción completa, sus funciones principales y el enlace de descarga cuando esté disponible.";
-  detail.append(status, category, platforms, detailTitle, detailCopy);
+  detailCopy.textContent = app.downloadUrl
+    ? "Consulta la información de esta app y accede a su descarga."
+    : "La ficha está en preparación. Aquí añadiremos sus funciones, requisitos y enlace de descarga cuando esté lista.";
+  detail.append(status, metaGrid, detailTitle, detailCopy);
   if (app.downloadUrl) {
     const link = document.createElement("a");
     link.className = "button button-primary";
