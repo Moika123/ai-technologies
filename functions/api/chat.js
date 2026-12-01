@@ -99,7 +99,10 @@ export async function onRequest({ request, env }) {
 
     const responseBody = await upstream.text();
     if (!upstream.ok) {
-      return json({ error: { message: `Gemini no pudo responder (estado ${upstream.status}). Revisa la clave y la cuota del proyecto.` } }, 502, responseOrigin);
+      let providerMessage = "";
+      try { providerMessage = JSON.parse(responseBody)?.error?.message || ""; } catch { /* Keep the provider response private unless it is valid JSON. */ }
+      const detail = providerMessage.replace(/[\r\n\t]+/g, " ").slice(0, 240);
+      return json({ error: { message: detail ? `Gemini (${upstream.status}): ${detail}` : `Gemini no pudo responder (estado ${upstream.status}). Revisa el modelo, la clave y la cuota.` } }, 502, responseOrigin);
     }
     return new Response(responseBody, {
       status: upstream.status,
