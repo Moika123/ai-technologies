@@ -267,12 +267,12 @@ document.querySelector("#reset-settings").addEventListener("click", () => {
 });
 
 document.querySelector("#open-gemma-settings").addEventListener("click", async () => {
-  await refreshGemmaStatus();
   gemmaFileInput.value = "";
   selectedGemmaFile = null;
   gemmaInstallButton.disabled = true;
   gemmaFileName.textContent = "Aún no has seleccionado el modelo.";
   gemmaSettings.showModal();
+  await refreshGemmaStatus();
 });
 document.querySelector("#close-gemma-settings").addEventListener("click", () => gemmaSettings.close());
 gemmaSettings.addEventListener("click", (event) => { if (event.target === gemmaSettings) gemmaSettings.close(); });
