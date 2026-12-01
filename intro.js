@@ -1,7 +1,7 @@
 (() => {
   const screen = document.querySelector("#intro-screen");
   if (!screen) return;
-  const duration = screen.dataset.intro === "assistant" ? 5500 : 10000;
+  const duration = 5000;
   const status = screen.querySelector(".intro-status");
   const homeSteps = ["Preparando un espacio para tus ideas…", "Reuniendo soluciones útiles…", "Todo listo para descubrir."];
   const assistantSteps = ["Preparando tu espacio de ideas…", "Conectando las herramientas…", "Tu asistente está listo."];
