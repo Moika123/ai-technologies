@@ -20,7 +20,7 @@ AI technologies fue creado por Moisés con asistencia de ChatGPT en diseño y de
 
 Edita el arreglo `apps` al inicio de `app.js`. Cada app tiene `name`, `category`, `description`, `symbol`, `theme`, `platforms`, `status` y `downloadUrl`. Cuando tengas el enlace de descarga, colócalo en `downloadUrl`; el botón de descarga aparecerá automáticamente.
 
-En Asistente IA puedes conectar una API propia desde **Configurar API** o instalar **Gemma 3 1B int4** para ejecutarla en el dispositivo. El modelo local no consume una cuota compartida ni envía las preguntas a un servicio de IA. Para instalarlo, descarga el archivo oficial `gemma3-1b-it-int4.litertlm` (aprox. 584 MB) desde Hugging Face, acepta allí las condiciones de Gemma y selecciona el archivo en la página. La web lo conserva en IndexedDB; **Desinstalar y borrar** elimina esa copia. Se requiere un navegador con WebGPU y espacio de almacenamiento suficiente. No se incluye ningún token de Hugging Face en el repositorio.
+En Asistente IA, la IA compartida del sitio queda seleccionada por defecto y usa Cloudflare Pages. También puedes conectar una API propia desde **Configurar API** o instalar **Gemma 3 1B int4** para ejecutarla en el dispositivo. El modelo local no consume una cuota compartida ni envía las preguntas a un servicio de IA. Para instalarlo, descarga el archivo oficial `gemma3-1b-it-int4.litertlm` (aprox. 584 MB) desde Hugging Face, acepta allí las condiciones de Gemma y selecciona el archivo en la página. La web lo conserva en IndexedDB; **Desinstalar y borrar** elimina esa copia. Se requiere un navegador con WebGPU y espacio de almacenamiento suficiente. No se incluye ningún token de Hugging Face en el repositorio.
 
 ### Publicar la IA compartida (Cloudflare Pages)
 

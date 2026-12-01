@@ -40,21 +40,43 @@
       <main class="assistant-main" id="chat-main">
         <header class="assistant-topbar">
           <button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-label="Abrir menú" aria-expanded="false"><span></span><span></span></button>
-          <div class="topbar-app-title"><span class="title-spark-mini">✳</span><b>Asistente IA</b><span class="prototype-tag">GEMINI FLASH-LITE</span></div>
+          <div class="topbar-app-title"><span class="title-spark-mini">✳</span><b>Asistente IA</b><span class="prototype-tag" id="assistant-mode-tag">IA COMPARTIDA</span></div>
           <div class="topbar-right"><button class="assistant-gemma-button" id="open-gemma-settings" type="button">✳ <span id="gemma-button-label">Instalar Gemma</span></button><button class="assistant-config-button" id="open-settings" type="button">Configurar API</button><div class="model-state" id="model-state"><span class="model-indicator"></span><span id="model-state-label">IA por configurar</span></div><a class="topbar-brand-link" href="apps.html">Portal de apps</a></div>
         </header>
 
         <div class="assistant-content">
           <section class="assistant-welcome" id="assistant-welcome" aria-labelledby="assistant-heading">
-            <div class="welcome-orb-wrap"><div class="welcome-orb-glow"></div><div class="welcome-orb-core">✳</div><span class="orb-ring ring-one"></span><span class="orb-ring ring-two"></span><span class="orb-particle particle-one"></span><span class="orb-particle particle-two"></span></div>
-            <div class="assistant-eyebrow"><span></span> TU ESPACIO PARA PENSAR EN GRANDE</div>
-            <h1 id="assistant-heading">Hola, <span data-profile-name>amigo</span><span>.</span><br /><em>¿Qué hacemos hoy?</em></h1>
-          <p class="assistant-intro">Conversa con la IA compartida del sitio, conecta tu propio proveedor o ejecuta Gemma directamente en este dispositivo.</p>
-            <div class="suggestion-grid" aria-label="Ideas para empezar">
-              <button class="suggestion-card" type="button" data-prompt="Ayúdame a organizar mis ideas para un proyecto"><span class="suggestion-icon suggestion-violet">✦</span><span><b>Ordenar mis ideas</b><small>Convierte una idea en un plan</small></span><i>↗</i></button>
-              <button class="suggestion-card" type="button" data-prompt="Ayúdame a escribir un mensaje claro y amable"><span class="suggestion-icon suggestion-lime">✎</span><span><b>Escribir algo</b><small>Empieza con un borrador</small></span><i>↗</i></button>
-              <button class="suggestion-card" type="button" data-prompt="Explícame un tema paso a paso"><span class="suggestion-icon suggestion-blue">⌘</span><span><b>Aprender algo nuevo</b><small>Explora un tema paso a paso</small></span><i>↗</i></button>
-              <button class="suggestion-card" type="button" data-prompt="Dame ideas para hacer más sencillo mi día"><span class="suggestion-icon suggestion-orange">☼</span><span><b>Buscar inspiración</b><small>Descubre nuevas posibilidades</small></span><i>↗</i></button>
+            <div class="welcome-shell">
+              <div class="welcome-copy">
+                <div class="assistant-eyebrow"><span></span> TU ESPACIO PARA PENSAR EN GRANDE</div>
+                <h1 id="assistant-heading">Hola, <span data-profile-name>amigo</span><span>.</span><br /><em>Ideas grandes.<br class="desktop-break" /> Respuestas claras.</em></h1>
+                <p class="assistant-intro">Un asistente listo para ayudarte a crear, aprender y resolver. La IA compartida está activada por defecto; también puedes usar Gemma local o tu propia API.</p>
+                <div class="welcome-benefits" aria-label="Opciones del asistente">
+                  <span><i class="benefit-check">✓</i> IA compartida incluida</span>
+                  <span><i>✦</i> Gemini Flash-Lite</span>
+                  <span><i>◇</i> Gemma disponible en tu dispositivo</span>
+                </div>
+              </div>
+              <div class="welcome-visual" aria-hidden="true">
+                <div class="welcome-orb-wrap"><div class="welcome-orb-glow"></div><div class="welcome-orb-core">✳</div><span class="orb-ring ring-one"></span><span class="orb-ring ring-two"></span><span class="orb-particle particle-one"></span><span class="orb-particle particle-two"></span></div>
+                <div class="welcome-orb-caption"><span>AI TECHNOLOGIES</span><b>Un impulso para tus ideas</b></div>
+                <span class="visual-orbit orbit-a"></span><span class="visual-orbit orbit-b"></span>
+              </div>
+            </div>
+            <div class="welcome-status-card" id="welcome-status-card" aria-live="polite">
+              <span class="welcome-status-icon" id="welcome-status-icon">✳</span>
+              <span class="welcome-status-copy"><b id="welcome-shared-status">Comprobando la IA compartida…</b><small id="welcome-shared-detail">La conexión se verifica automáticamente.</small></span>
+              <span class="welcome-status-pill" id="welcome-status-pill">INICIANDO</span>
+              <button class="welcome-manage-button" id="open-settings-from-hero" type="button">Opciones de IA</button>
+            </div>
+            <div class="welcome-lower">
+              <div class="welcome-section-heading"><span>EMPIEZA POR AQUÍ</span><h2>¿Qué te gustaría hacer?</h2><p>Elige una sugerencia o escribe lo que necesites.</p></div>
+              <div class="suggestion-grid" aria-label="Ideas para empezar">
+                <button class="suggestion-card" type="button" data-prompt="Ayúdame a organizar mis ideas para un proyecto"><span class="suggestion-icon suggestion-violet">✦</span><span><b>Ordenar mis ideas</b><small>Convierte una idea en un plan</small></span><i>↗</i></button>
+                <button class="suggestion-card" type="button" data-prompt="Ayúdame a escribir un mensaje claro y amable"><span class="suggestion-icon suggestion-lime">✎</span><span><b>Escribir algo</b><small>Empieza con un borrador</small></span><i>↗</i></button>
+                <button class="suggestion-card" type="button" data-prompt="Explícame un tema paso a paso"><span class="suggestion-icon suggestion-blue">⌘</span><span><b>Aprender algo nuevo</b><small>Explora un tema paso a paso</small></span><i>↗</i></button>
+                <button class="suggestion-card" type="button" data-prompt="Dame ideas para hacer más sencillo mi día"><span class="suggestion-icon suggestion-orange">☼</span><span><b>Buscar inspiración</b><small>Descubre nuevas posibilidades</small></span><i>↗</i></button>
+              </div>
             </div>
           </section>
 
