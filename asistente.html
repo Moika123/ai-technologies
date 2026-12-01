@@ -16,10 +16,16 @@
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="assistant.css" />
+    <link rel="stylesheet" href="intro.css" />
+    <script src="intro.js" defer></script>
     <script src="profile.js" defer></script>
     <script src="assistant.js" defer></script>
   </head>
   <body class="assistant-body">
+    <section class="intro-screen" id="intro-screen" data-intro="assistant" aria-label="Preparando el asistente de inteligencia artificial">
+      <span class="intro-particle" aria-hidden="true"></span><span class="intro-particle" aria-hidden="true"></span><span class="intro-particle" aria-hidden="true"></span><span class="intro-particle" aria-hidden="true"></span>
+      <div class="intro-content"><div class="intro-mark" aria-hidden="true"><span class="intro-ring"></span>✳</div><p class="intro-kicker">ASISTENTE IA · AI TECHNOLOGIES</p><h1 class="intro-heading">Conectando tus ideas.</h1><p class="intro-status" role="status" aria-live="polite">Preparando tu espacio de ideas…</p><div class="intro-progress" aria-hidden="true"><span></span></div><button class="intro-skip" type="button">Saltar introducción</button></div>
+    </section>
     <a class="skip-link" href="#chat-main">Saltar al asistente</a>
     <div class="assistant-layout">
       <div class="sidebar-scrim" id="sidebar-scrim" hidden></div>
