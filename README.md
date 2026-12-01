@@ -13,6 +13,7 @@ AI technologies fue creado por Moisés con asistencia de ChatGPT en diseño y de
 - `styles.css`: diseño adaptable, animaciones y estilos accesibles para ambas páginas.
 - `app.js`: catálogo, búsqueda, filtros y ventanas de detalles interactivas.
 - `assistant.css` y `assistant.js`: estilos, conexión de API propia e instalación/uso local de Gemma en el navegador.
+- `functions/api/chat.js`: función de Cloudflare Pages para la IA compartida; la clave de Gemini se lee como secreto del entorno y no se envía al navegador.
 - `profile.js`: pregunta el nombre al entrar por primera vez y lo guarda en localStorage y una cookie del navegador.
 
 ## Preparar el catálogo
@@ -21,11 +22,23 @@ Edita el arreglo `apps` al inicio de `app.js`. Cada app tiene `name`, `category`
 
 En Asistente IA puedes conectar una API propia desde **Configurar API** o instalar **Gemma 3 1B int4** para ejecutarla en el dispositivo. El modelo local no consume una cuota compartida ni envía las preguntas a un servicio de IA. Para instalarlo, descarga el archivo oficial `gemma3-1b-it-int4.litertlm` (aprox. 584 MB) desde Hugging Face, acepta allí las condiciones de Gemma y selecciona el archivo en la página. La web lo conserva en IndexedDB; **Desinstalar y borrar** elimina esa copia. Se requiere un navegador con WebGPU y espacio de almacenamiento suficiente. No se incluye ningún token de Hugging Face en el repositorio.
 
-Para usar Gemini, abre **Configurar API**, pulsa **Preparar Gemini 2.5 Flash-Lite** y añade tu propia clave de Google AI Studio. La web usa el endpoint compatible con OpenAI de Gemini, limita la respuesta a 512 tokens y desactiva el razonamiento adicional en el modelo 2.5 para contener el consumo. El precio y los límites vigentes dependen del modelo y del proyecto de Google; la clave del visitante solo permanece en memoria mientras la pestaña está abierta.
+### Publicar la IA compartida (Cloudflare Pages)
+
+El sitio estático actual se publica en GitHub Pages. GitHub Pages no ejecuta funciones de servidor, así que la IA compartida funciona al publicar el mismo repositorio en Cloudflare Pages. GitHub seguirá siendo el repositorio y Cloudflare Pages ejecutará `functions/api/chat.js` en cada solicitud.
+
+1. En Cloudflare, crea un proyecto de **Workers & Pages** e importa `Moika123/ai-technologies` desde GitHub. Usa la rama `main`, deja vacío el comando de compilación (o escribe `exit 0`) y selecciona `.` como directorio de salida.
+2. En el proyecto de Pages ve a **Settings → Variables and Secrets → Add**. Crea el secreto `GEMINI_API_KEY`, pega la clave de Google AI Studio y selecciona **Encrypt**. No la pongas en GitHub, en variables de texto ni en el código.
+3. Despliega el proyecto. Cloudflare te dará una URL `*.pages.dev`; desde esa versión abre **Configurar API → Usar la IA compartida del sitio**. La ruta `/api/chat` se sirve en el mismo dominio.
+
+La función fija el modelo `gemini-2.5-flash-lite`, limita la salida a 384 tokens, conserva como máximo 10 mensajes y aplica una limitación básica de 12 solicitudes por minuto y dirección IP en memoria. Ese límite en memoria es una barrera ligera, no un control fuerte contra abuso; configura y vigila los límites de cuota de Google AI Studio. La cuota y posibles cargos de Gemini son independientes del nivel gratuito de Cloudflare. Workers Free documenta hasta 100.000 solicitudes por día, sujeto a los límites del plan.
+
+La dirección de Cloudflare Pages del propio proyecto se permite automáticamente. Si alojas el frontend en otro dominio y quieres llamarlo desde allí, configura `ALLOWED_ORIGINS` en Pages con esa dirección exacta, por ejemplo `https://moika123.github.io`.
+
+Para usar Gemini solo en tu navegador, abre **Configurar API**, pulsa **Preparar Gemini 2.5 Flash-Lite** y añade tu propia clave. La web usa el endpoint compatible con OpenAI de Gemini y limita la respuesta a 512 tokens. La clave personal solo permanece en memoria mientras la pestaña está abierta.
 
 También puedes pegar la URL de cualquier endpoint compatible con OpenAI Chat Completions, incluidos servicios locales como LM Studio u Ollama. La URL y el modelo se guardan en el navegador; la clave API solo permanece en memoria durante la sesión. Los servicios locales pueden requerir CORS y el navegador puede bloquear HTTP desde la web HTTPS. Nunca publiques una clave compartida en los archivos del sitio: cualquier persona podría copiarla y usar la cuota del proyecto.
 
-La tienda solo enlaza a los archivos. Para publicar la web se puede usar alojamiento estático, por ejemplo GitHub Pages, Cloudflare Pages o Netlify. Eso no requiere administrar un servidor propio.
+La tienda solo enlaza a los archivos. El sitio puede publicarse en GitHub Pages; para habilitar las funciones serverless del asistente, publícalo en Cloudflare Pages. Ninguna opción requiere administrar un servidor propio.
 
 ## Vista previa
 

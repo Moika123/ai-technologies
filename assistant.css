@@ -71,6 +71,10 @@
 .provider-preset small{margin-top:4px;color:#a2a7b2;font-size:11px;line-height:1.45}
 .provider-preset-arrow{color:#d8f19e;font-size:17px;transition:transform .2s}
 .provider-preset:hover .provider-preset-arrow{transform:translate(2px,-2px)}
+.shared-provider-preset{border-color:#65d9ff35;background:linear-gradient(110deg,#65d9ff12,#a999ff0c)}
+.shared-provider-preset:hover{border-color:#65d9ff75;background:linear-gradient(110deg,#65d9ff1d,#a999ff12)}
+.shared-provider-preset .provider-preset-icon{border-color:#65d9ff44;background:#65d9ff13;color:#9be8ff}
+.shared-provider-preset .provider-preset-arrow{color:#9be8ff}
 .settings-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:2px}
 .settings-actions .button{justify-content:center;min-height:43px;padding:11px 16px;font-size:14px;cursor:pointer}
 .settings-reset{padding:9px 12px;border:1px solid #ffffff20;border-radius:9px;background:transparent;color:#d4d7df;font:500 14px var(--font-body);cursor:pointer}

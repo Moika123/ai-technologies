@@ -32,6 +32,7 @@ const toast = document.querySelector("#demo-toast");
 const configKey = "aiTechnologies.assistantConfig";
 const providerKey = "aiTechnologies.assistantProvider";
 const gemmaModelId = "gemma3-1b-int4-web";
+const sharedAiEndpoint = "/api/chat";
 const gemmaDbName = "aiTechnologiesLocalModels";
 let toastTimer;
 let apiKey = "";
@@ -70,6 +71,11 @@ function updateConnectionState() {
     composerState.textContent = "Gemma corre en este dispositivo";
     document.querySelector(".provider-card small").textContent = "Gemma local instalada";
     gemmaButtonLabel.textContent = "Gemma instalada";
+  } else if (activeProvider === "shared" && config.endpoint === sharedAiEndpoint) {
+    stateLabel.textContent = "IA compartida · Gemini Flash-Lite";
+    composerState.textContent = "IA compartida del sitio activa";
+    document.querySelector(".provider-card small").textContent = "Serverless · Gemini";
+    gemmaButtonLabel.textContent = localReady ? "Cambiar a Gemma" : "Instalar Gemma";
   } else if (activeProvider === "custom" && customReady) {
     const geminiSelected = config.endpoint.includes("generativelanguage.googleapis.com");
     stateLabel.textContent = geminiSelected ? `Gemini · ${config.model}` : `API propia · ${config.model}`;
@@ -82,12 +88,14 @@ function updateConnectionState() {
     document.querySelector(".provider-card small").textContent = localReady ? "Gemma lista para activar" : "Añade Gemma o tu endpoint";
     gemmaButtonLabel.textContent = localReady ? "Usar Gemma" : "Instalar Gemma";
   }
-  modelState.classList.toggle("is-configured", (activeProvider === "gemma" && localReady) || (activeProvider === "custom" && customReady));
+  modelState.classList.toggle("is-configured", (activeProvider === "gemma" && localReady) || (activeProvider === "custom" && customReady) || (activeProvider === "shared" && config.endpoint === sharedAiEndpoint));
   const dot = document.querySelector(".model-indicator");
-  dot.classList.toggle("is-online", activeProvider === "gemma" && localReady);
+  dot.classList.toggle("is-online", (activeProvider === "gemma" && localReady) || (activeProvider === "shared" && config.endpoint === sharedAiEndpoint));
   const disclaimer = document.querySelector("#privacy-disclaimer");
   disclaimer.textContent = activeProvider === "gemma"
     ? "Gemma procesa tus preguntas en este dispositivo; no salen del navegador."
+    : activeProvider === "shared"
+      ? "Tus preguntas viajan por la función serverless del sitio a Gemini para generar respuestas."
     : activeProvider === "custom"
       ? "Las preguntas se envían a la dirección de API propia que configuraste."
       : "Instala Gemma local o configura una API para empezar a conversar.";
@@ -243,6 +251,24 @@ document.querySelector("#gemini-preset").addEventListener("click", () => {
   keyInput.focus();
   showToast("Gemini está preparado. Añade tu clave personal para conectar.");
 });
+document.querySelector("#shared-ai-preset").addEventListener("click", async (event) => {
+  const button = event.currentTarget;
+  button.disabled = true;
+  try {
+    const health = await fetch(sharedAiEndpoint, { cache: "no-store" });
+    const status = await health.json().catch(() => ({}));
+    if (!health.ok || !status.ready) throw new Error("todavía no está disponible");
+    config = { endpoint: sharedAiEndpoint, model: "gemini-2.5-flash-lite" };
+    apiKey = "";
+    apiHistory = [];
+    try { localStorage.setItem(configKey, JSON.stringify(config)); } catch { /* Connection remains active for this page session. */ }
+    settings.close();
+    saveProvider("shared");
+    showToast("IA compartida lista para usar");
+  } catch {
+    showToast("Aún falta publicar el sitio en Cloudflare Pages y configurar GEMINI_API_KEY");
+  } finally { button.disabled = false; }
+});
 document.querySelector("#close-settings").addEventListener("click", () => settings.close());
 settings.addEventListener("click", (event) => { if (event.target === settings) settings.close(); });
 settingsForm.addEventListener("submit", (event) => {
@@ -274,7 +300,7 @@ document.querySelector("#reset-settings").addEventListener("click", () => {
   apiKey = "";
   apiHistory = [];
   try { localStorage.removeItem(configKey); } catch { /* No persistent value to remove. */ }
-  if (activeProvider === "custom") saveProvider(gemmaInstalled ? "gemma" : "");
+  if (activeProvider === "custom" || activeProvider === "shared") saveProvider(gemmaInstalled ? "gemma" : "");
   settings.close();
   updateConnectionState();
   showToast("API propia desconectada");
@@ -466,6 +492,7 @@ composer.addEventListener("submit", async (event) => {
   messageInput.value = "";
   updateComposer();
   if (activeProvider === "gemma" && gemmaInstalled) await askGemma(text);
+  else if (activeProvider === "shared" && config.endpoint === sharedAiEndpoint) await askConfiguredAI(text);
   else if (activeProvider === "custom" && config.endpoint && config.model) {
     if (config.endpoint.includes("generativelanguage.googleapis.com") && !apiKey) addNotice("Clave de sesión requerida", "Abre Configurar API y vuelve a introducir tu clave de Gemini; la web no la guarda al cerrar la pestaña.");
     else await askConfiguredAI(text);

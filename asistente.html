@@ -4,11 +4,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#090b12" />
-    <meta name="description" content="Prototipo visual del Asistente IA de AI technologies. La conexión a un proveedor de inteligencia artificial se añadirá más adelante." />
+    <meta name="description" content="Conversa con la IA compartida, conecta tu propio proveedor o ejecuta Gemma en tu dispositivo desde AI technologies." />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="AI technologies" />
     <meta property="og:title" content="Asistente IA — AI technologies" />
-    <meta property="og:description" content="Explora la interfaz del prototipo Asistente IA." />
+    <meta property="og:description" content="Usa la IA compartida de AI technologies, tu propia API o Gemma local." />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <title>Asistente IA — AI technologies</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -40,7 +40,7 @@
       <main class="assistant-main" id="chat-main">
         <header class="assistant-topbar">
           <button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-label="Abrir menú" aria-expanded="false"><span></span><span></span></button>
-          <div class="topbar-app-title"><span class="title-spark-mini">✳</span><b>Asistente IA</b><span class="prototype-tag">PROTOTIPO</span></div>
+          <div class="topbar-app-title"><span class="title-spark-mini">✳</span><b>Asistente IA</b><span class="prototype-tag">GEMINI FLASH-LITE</span></div>
           <div class="topbar-right"><button class="assistant-gemma-button" id="open-gemma-settings" type="button">✳ <span id="gemma-button-label">Instalar Gemma</span></button><button class="assistant-config-button" id="open-settings" type="button">Configurar API</button><div class="model-state" id="model-state"><span class="model-indicator"></span><span id="model-state-label">IA por configurar</span></div><a class="topbar-brand-link" href="apps.html">Portal de apps</a></div>
         </header>
 
@@ -49,7 +49,7 @@
             <div class="welcome-orb-wrap"><div class="welcome-orb-glow"></div><div class="welcome-orb-core">✳</div><span class="orb-ring ring-one"></span><span class="orb-ring ring-two"></span><span class="orb-particle particle-one"></span><span class="orb-particle particle-two"></span></div>
             <div class="assistant-eyebrow"><span></span> TU ESPACIO PARA PENSAR EN GRANDE</div>
             <h1 id="assistant-heading">Hola, <span data-profile-name>amigo</span><span>.</span><br /><em>¿Qué hacemos hoy?</em></h1>
-          <p class="assistant-intro">Elige cómo quieres conversar: usa Gemma directamente en este dispositivo o conecta tu propia API. Tus mensajes de Gemma se procesan en el navegador.</p>
+          <p class="assistant-intro">Conversa con la IA compartida del sitio, conecta tu propio proveedor o ejecuta Gemma directamente en este dispositivo.</p>
             <div class="suggestion-grid" aria-label="Ideas para empezar">
               <button class="suggestion-card" type="button" data-prompt="Ayúdame a organizar mis ideas para un proyecto"><span class="suggestion-icon suggestion-violet">✦</span><span><b>Ordenar mis ideas</b><small>Convierte una idea en un plan</small></span><i>↗</i></button>
               <button class="suggestion-card" type="button" data-prompt="Ayúdame a escribir un mensaje claro y amable"><span class="suggestion-icon suggestion-lime">✎</span><span><b>Escribir algo</b><small>Empieza con un borrador</small></span><i>↗</i></button>
@@ -82,11 +82,12 @@
         <h2 id="settings-title">Conecta tu IA<span>.</span></h2>
         <p class="settings-intro">Usa Gemini Flash-Lite con tu propia clave o conecta una API compatible, incluso una IA local.</p>
         <button class="provider-preset" id="gemini-preset" type="button"><span class="provider-preset-icon">✦</span><span><b>Preparar Gemini 2.5 Flash-Lite</b><small>Modelo ligero para preguntas rápidas y respuestas breves</small></span><span class="provider-preset-arrow">↗</span></button>
+        <button class="provider-preset shared-provider-preset" id="shared-ai-preset" type="button"><span class="provider-preset-icon">✳</span><span><b>Usar la IA compartida del sitio</b><small>Conexión serverless · no necesitas pegar una clave aquí</small></span><span class="provider-preset-arrow">↗</span></button>
         <label class="settings-field">Dirección del endpoint<input id="endpoint-input" type="url" placeholder="http://localhost:1234/v1/chat/completions" autocomplete="url" /></label>
         <p class="settings-hint">Ejemplos: LM Studio <code>http://localhost:1234/v1/chat/completions</code> · Ollama <code>http://localhost:11434/v1/chat/completions</code></p>
         <label class="settings-field">Nombre del modelo<input id="model-input" type="text" placeholder="p. ej. llama3.2" autocomplete="off" /></label>
         <label class="settings-field">Clave API <span class="optional-tag">OPCIONAL</span><input id="api-key-input" type="password" placeholder="Se mantiene solo durante esta sesión" autocomplete="off" /></label>
-        <div class="settings-note"><span>ⓘ</span><p>La clave queda solo en memoria mientras esta pestaña está abierta; no se guarda ni se sube a GitHub. El proveedor recibirá tus preguntas. Para proteger una clave compartida por todos, haría falta un servicio del lado servidor.</p></div>
+        <div class="settings-note"><span>ⓘ</span><p>La clave personal queda solo en memoria mientras esta pestaña está abierta. La IA compartida envía tus preguntas por una función serverless; el proveedor de IA las procesa para generar la respuesta.</p></div>
         <div class="settings-actions"><button type="button" class="settings-reset" id="reset-settings">Desconectar</button><button class="button button-primary" type="submit">Guardar conexión</button></div>
       </form>
     </dialog>
