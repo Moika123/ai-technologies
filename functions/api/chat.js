@@ -2,6 +2,7 @@ const model = "gemini-2.5-flash-lite";
 const maxRequestsPerMinute = 12;
 const requestWindowMs = 60_000;
 const recentRequests = new Map();
+const trustedSiteOrigins = ["https://moika123.github.io"];
 
 function json(data, status, origin) {
   return new Response(JSON.stringify(data), {
@@ -38,7 +39,7 @@ export async function onRequest({ request, env }) {
   const pageOrigin = new URL(request.url).origin;
   const requestedOrigin = request.headers.get("Origin");
   const extraOrigins = (env.ALLOWED_ORIGINS || "").split(",").map((value) => value.trim()).filter(Boolean);
-  const allowed = !requestedOrigin || requestedOrigin === pageOrigin || extraOrigins.includes(requestedOrigin);
+  const allowed = !requestedOrigin || requestedOrigin === pageOrigin || trustedSiteOrigins.includes(requestedOrigin) || extraOrigins.includes(requestedOrigin);
   if (!allowed) return new Response("Origen no permitido", { status: 403 });
   const responseOrigin = requestedOrigin || pageOrigin;
 
