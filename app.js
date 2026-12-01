@@ -1,6 +1,7 @@
 // Edit this list when the app names, descriptions, platforms, or download links are ready.
 // Keep downloadUrl empty until a real, trusted download destination is available.
 const apps = [
+  { id: "assistant", name: "Asistente IA", category: "Utilidades", description: "Un espacio para pedir ayuda, explorar ideas y preparar tareas con una experiencia conversacional.", symbol: "✳", theme: "purple", platforms: "Web", status: "Prototipo visual", appUrl: "asistente.html", downloadUrl: "" },
   { id: "app-01", name: "Proyecto Uno", category: "Productividad", description: "Una herramienta sencilla para organizar tus tareas y mantener el día en marcha.", symbol: "✓", theme: "green", platforms: "Android · Windows", status: "En preparación", downloadUrl: "" },
   { id: "app-02", name: "Proyecto Dos", category: "Utilidades", description: "Funciones prácticas para resolver pequeñas necesidades desde un solo lugar.", symbol: "◈", theme: "purple", platforms: "Android · Web", status: "En preparación", downloadUrl: "" },
   { id: "app-03", name: "Proyecto Tres", category: "Entretenimiento", description: "Una propuesta para disfrutar tus ratos libres con una experiencia diferente.", symbol: "✦", theme: "orange", platforms: "Android · iOS", status: "Próximamente", downloadUrl: "" }
@@ -31,7 +32,7 @@ function renderApps() {
         <span class="visual-orbit" aria-hidden="true"></span>${iconFor(app)}
       </div>
       <div class="card-body">
-        <div class="card-meta"><span class="category-label">${app.category}</span><span class="status-pill ${app.downloadUrl ? "" : "soon"}">${app.status}</span></div>
+        <div class="card-meta"><span class="category-label">${app.category}</span><span class="status-pill ${app.appUrl ? "prototype" : app.downloadUrl ? "" : "soon"}">${app.status}</span></div>
         <h3 class="card-title">${app.name}</h3>
         <p class="card-description">${app.description}</p>
         <div class="card-actions"><span class="platforms">${app.platforms}</span><span class="card-link">Ver detalles <span aria-hidden="true">↗</span></span></div>
@@ -73,17 +74,17 @@ grid.addEventListener("click", (event) => {
   const detail = document.createElement("div");
   detail.className = "dialog-detail";
   const status = document.createElement("div");
-  status.className = `detail-status ${app.downloadUrl ? "is-ready" : ""}`;
+  status.className = `detail-status ${app.appUrl ? "is-prototype" : app.downloadUrl ? "is-ready" : ""}`;
   const statusDot = document.createElement("i");
   const statusText = document.createElement("span");
-  statusText.textContent = app.downloadUrl ? "Descarga disponible" : app.status;
+  statusText.textContent = app.appUrl ? "Interfaz de prueba disponible" : app.downloadUrl ? "Descarga disponible" : app.status;
   status.append(statusDot, statusText);
   const metaGrid = document.createElement("div");
   metaGrid.className = "detail-meta-grid";
   [
     ["Categoría", app.category],
     ["Plataformas", app.platforms],
-    ["Disponibilidad", app.downloadUrl ? "Lista para descargar" : "En preparación"]
+    ["Disponibilidad", app.appUrl ? "Prototipo visual" : app.downloadUrl ? "Lista para descargar" : "En preparación"]
   ].forEach(([label, value]) => {
     const item = document.createElement("div");
     item.className = "detail-meta-item";
@@ -99,11 +100,19 @@ grid.addEventListener("click", (event) => {
   detailTitle.textContent = "Detalles de la aplicación";
   const detailCopy = document.createElement("p");
   detailCopy.className = "detail-copy";
-  detailCopy.textContent = app.downloadUrl
+  detailCopy.textContent = app.appUrl
+    ? "La interfaz ya se puede explorar. La conexión y las respuestas de IA se añadirán cuando elijamos el proveedor."
+    : app.downloadUrl
     ? "Consulta la información de esta app y accede a su descarga."
     : "La ficha está en preparación. Aquí añadiremos sus funciones, requisitos y enlace de descarga cuando esté lista.";
   detail.append(status, metaGrid, detailTitle, detailCopy);
-  if (app.downloadUrl) {
+  if (app.appUrl) {
+    const link = document.createElement("a");
+    link.className = "button button-primary";
+    link.href = app.appUrl;
+    link.textContent = "Abrir interfaz de prueba ↗";
+    detail.append(link);
+  } else if (app.downloadUrl) {
     const link = document.createElement("a");
     link.className = "button button-primary";
     link.href = app.downloadUrl;

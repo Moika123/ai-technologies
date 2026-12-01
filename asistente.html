@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#090b12" />
+    <meta name="description" content="Prototipo visual del Asistente IA de AI technologies. La conexión a un proveedor de inteligencia artificial se añadirá más adelante." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="AI technologies" />
+    <meta property="og:title" content="Asistente IA — AI technologies" />
+    <meta property="og:description" content="Explora la interfaz del prototipo Asistente IA." />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <title>Asistente IA — AI technologies</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="assistant.css" />
+    <script src="assistant.js" defer></script>
+  </head>
+  <body class="assistant-body">
+    <a class="skip-link" href="#chat-main">Saltar al asistente</a>
+    <div class="assistant-layout">
+      <div class="sidebar-scrim" id="sidebar-scrim" hidden></div>
+      <aside class="assistant-sidebar" id="assistant-sidebar" aria-label="Navegación del asistente">
+        <a class="assistant-brand" href="index.html"><span class="brand-mark"><span></span><span></span><span></span></span><span>AI <i>technologies</i></span></a>
+        <button class="new-chat-button" id="new-chat" type="button"><span>＋</span> Nueva conversación</button>
+        <div class="sidebar-section-label">ESPACIO DE TRABAJO</div>
+        <a class="sidebar-link active" href="asistente.html"><span class="sidebar-link-icon">✳</span> Asistente IA <span class="sidebar-active-dot"></span></a>
+        <div class="sidebar-divider"></div>
+        <div class="sidebar-section-label history-label">RECIENTES</div>
+        <div class="history-empty"><span>◷</span><p>Tus conversaciones<br />aparecerán aquí.</p></div>
+        <div class="sidebar-bottom">
+          <div class="provider-card"><span class="provider-card-icon">◇</span><div><b>Proveedor IA</b><small>Por elegir más adelante</small></div><span class="provider-pending"></span></div>
+          <a class="sidebar-home" href="index.html">← Volver a AI technologies</a>
+        </div>
+      </aside>
+
+      <main class="assistant-main" id="chat-main">
+        <header class="assistant-topbar">
+          <button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-label="Abrir menú" aria-expanded="false"><span></span><span></span></button>
+          <div class="topbar-app-title"><span class="title-spark-mini">✳</span><b>Asistente IA</b><span class="prototype-tag">PROTOTIPO</span></div>
+          <div class="topbar-right"><div class="model-state"><span class="model-indicator"></span> IA por configurar <span aria-hidden="true">⌄</span></div><a class="topbar-brand-link" href="apps.html">Portal de apps ↗</a></div>
+        </header>
+
+        <div class="assistant-content">
+          <section class="assistant-welcome" id="assistant-welcome" aria-labelledby="assistant-heading">
+            <div class="welcome-orb-wrap"><div class="welcome-orb-glow"></div><div class="welcome-orb-core">✳</div><span class="orb-ring ring-one"></span><span class="orb-ring ring-two"></span><span class="orb-particle particle-one"></span><span class="orb-particle particle-two"></span></div>
+            <div class="assistant-eyebrow"><span></span> TU ESPACIO PARA PENSAR EN GRANDE</div>
+            <h1 id="assistant-heading">Hola, Moisés<span>.</span><br /><em>¿Qué hacemos hoy?</em></h1>
+            <p class="assistant-intro">Explora la interfaz de tu asistente. Escribe una idea, prepara una tarea o prueba una sugerencia.</p>
+            <div class="suggestion-grid" aria-label="Ideas para empezar">
+              <button class="suggestion-card" type="button" data-prompt="Ayúdame a organizar mis ideas para un proyecto"><span class="suggestion-icon suggestion-violet">✦</span><span><b>Ordenar mis ideas</b><small>Convierte una idea en un plan</small></span><i>↗</i></button>
+              <button class="suggestion-card" type="button" data-prompt="Ayúdame a escribir un mensaje claro y amable"><span class="suggestion-icon suggestion-lime">✎</span><span><b>Escribir algo</b><small>Empieza con un borrador</small></span><i>↗</i></button>
+              <button class="suggestion-card" type="button" data-prompt="Explícame un tema paso a paso"><span class="suggestion-icon suggestion-blue">⌘</span><span><b>Aprender algo nuevo</b><small>Explora un tema paso a paso</small></span><i>↗</i></button>
+              <button class="suggestion-card" type="button" data-prompt="Dame ideas para hacer más sencillo mi día"><span class="suggestion-icon suggestion-orange">☼</span><span><b>Buscar inspiración</b><small>Descubre nuevas posibilidades</small></span><i>↗</i></button>
+            </div>
+          </section>
+
+          <section class="conversation" id="conversation" aria-live="polite" aria-label="Conversación" hidden>
+            <div class="conversation-label"><span>✳</span> NUEVA CONVERSACIÓN</div>
+            <div class="message-list" id="message-list"></div>
+          </section>
+        </div>
+
+        <div class="composer-wrap">
+          <form class="composer" id="composer">
+            <label class="sr-only" for="message-input">Escribe tu mensaje</label>
+            <textarea id="message-input" rows="1" placeholder="Escribe lo que tienes en mente…" maxlength="2000"></textarea>
+            <div class="composer-bottom"><span class="composer-note"><i>✳</i> Interfaz de demostración · IA aún no conectada</span><span class="composer-tools"><small id="char-count">0 / 2000</small><button class="send-button" id="send-button" type="submit" aria-label="Enviar mensaje" disabled><span>↑</span></button></span></div>
+          </form>
+          <p class="assistant-disclaimer">Las respuestas reales se habilitarán cuando se elija y conecte un proveedor de IA.</p>
+          <p class="assistant-attribution">Creado por Moisés · Interfaz realizada con ayuda de ChatGPT</p>
+        </div>
+      </main>
+    </div>
+    <div class="demo-toast" id="demo-toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
