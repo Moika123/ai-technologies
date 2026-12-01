@@ -90,10 +90,10 @@ document.querySelector("#delete-current-chat").addEventListener("click", () => {
 function loadConfig() {
   try {
     const raw = localStorage.getItem(configKey);
-    if (!raw) return { endpoint: sharedAiEndpoint, model: "gemini-2.5-flash-lite" };
+    if (!raw) return { endpoint: sharedAiEndpoint, model: "gemini-3.5-flash-lite" };
     const saved = JSON.parse(raw);
     return { endpoint: typeof saved.endpoint === "string" ? saved.endpoint : "", model: typeof saved.model === "string" ? saved.model : "" };
-  } catch { return { endpoint: sharedAiEndpoint, model: "gemini-2.5-flash-lite" }; }
+  } catch { return { endpoint: sharedAiEndpoint, model: "gemini-3.5-flash-lite" }; }
 }
 function loadProvider() {
   try {
@@ -324,7 +324,7 @@ document.querySelector("#open-settings").addEventListener("click", openSettings)
 document.querySelector("#open-settings-from-hero")?.addEventListener("click", openSettings);
 document.querySelector("#gemini-preset").addEventListener("click", () => {
   endpointInput.value = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
-  modelInput.value = "gemini-2.5-flash-lite";
+  modelInput.value = "gemini-3.5-flash-lite";
   keyInput.value = "";
   keyInput.focus();
   showToast("Gemini está preparado. Añade tu clave personal para conectar.");
@@ -334,7 +334,7 @@ document.querySelector("#shared-ai-preset").addEventListener("click", async (eve
   button.disabled = true;
   try {
     if (!await refreshSharedStatus()) throw new Error("todavía no está disponible");
-    config = { endpoint: sharedAiEndpoint, model: "gemini-2.5-flash-lite" };
+    config = { endpoint: sharedAiEndpoint, model: "gemini-3.5-flash-lite" };
     apiKey = "";
     apiHistory = [];
     try { localStorage.setItem(configKey, JSON.stringify(config)); } catch { /* Connection remains active for this page session. */ }
@@ -372,7 +372,7 @@ settingsForm.addEventListener("submit", (event) => {
   showToast("API propia activada en esta sesión");
 });
 document.querySelector("#reset-settings").addEventListener("click", () => {
-  config = { endpoint: sharedAiEndpoint, model: "gemini-2.5-flash-lite" };
+  config = { endpoint: sharedAiEndpoint, model: "gemini-3.5-flash-lite" };
   apiKey = "";
   apiHistory = [];
   try { localStorage.setItem(configKey, JSON.stringify(config)); } catch { /* Default remains active for this session. */ }
@@ -604,7 +604,7 @@ async function initializeAssistant() {
   await refreshGemmaStatus();
   if (activeProvider === "gemma" && !gemmaInstalled) saveProvider("shared");
   if (activeProvider === "shared" && config.endpoint !== sharedAiEndpoint) {
-    config = { endpoint: sharedAiEndpoint, model: "gemini-2.5-flash-lite" };
+    config = { endpoint: sharedAiEndpoint, model: "gemini-3.5-flash-lite" };
     try { localStorage.setItem(configKey, JSON.stringify(config)); } catch { /* Shared remains the default for this session. */ }
   }
   await refreshSharedStatus();
