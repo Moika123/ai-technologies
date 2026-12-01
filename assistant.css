@@ -71,3 +71,32 @@
 @media(max-width:520px){.assistant-topbar{gap:8px;padding:0 10px}.topbar-app-title{gap:5px;font-size:12px}.prototype-tag{font-size:8px;padding:4px 5px}.topbar-right{gap:6px}.assistant-config-button{font-size:11px;padding:8px}.model-state{display:none}.assistant-welcome,.composer-wrap,.conversation{width:calc(100% - 28px)}.assistant-welcome h1{font-size:39px;letter-spacing:-2px}.assistant-intro{font-size:15px}.suggestion-card{grid-template-columns:34px minmax(0,1fr) 14px;gap:9px;padding:9px}.suggestion-icon{width:33px;height:33px}.suggestion-card b{font-size:13px}.suggestion-card small{font-size:11px}.composer-note{font-size:10px}.assistant-disclaimer{font-size:10px}.message-content{font-size:15px}.demo-response{font-size:13px}.settings-actions{align-items:stretch}.settings-actions .button{padding:10px 12px;font-size:13px}.profile-card{padding:25px}.profile-card p{font-size:15px}}
 @media(max-height:700px) and (min-width:761px){.assistant-welcome{padding-top:20px}.welcome-orb-wrap{width:78px;height:78px}.welcome-orb-core{width:46px;height:46px}}
 @media(prefers-reduced-motion:reduce){.message.is-pending .message-content::after{animation:none}.assistant-config-button,.settings-close,.settings-reset{transition:none}}
+
+/* Instalación y selección de Gemma local */
+.assistant-gemma-button{display:inline-flex;align-items:center;gap:7px;padding:10px 13px;border:1px solid #c9f36a50;border-radius:10px;background:#c9f36a12;color:#e6f5cf;font:600 13px var(--font-body);cursor:pointer;white-space:nowrap;transition:background .2s,border-color .2s,transform .2s}
+.assistant-gemma-button:hover{background:#c9f36a20;border-color:#c9f36a8a;transform:translateY(-1px)}
+.gemma-dialog{max-height:calc(100dvh - 32px);overflow:auto}
+.gemma-dialog .settings-form{gap:14px}
+.gemma-specs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.gemma-specs>span{display:flex;flex-direction:column;gap:5px;min-width:0;padding:12px;border:1px solid #ffffff13;border-radius:11px;background:#ffffff05;color:#9198a5;font-size:10px;letter-spacing:.8px}
+.gemma-specs b{color:#e2e5ea;font-size:13px;font-weight:600;letter-spacing:0}
+.gemma-license-note{display:grid;gap:6px;padding:14px;border:1px solid #a999ff24;border-radius:13px;background:linear-gradient(130deg,#a999ff0c,#ffffff03)}
+.gemma-license-note>b{font-size:14px;color:#e5e2f5}
+.gemma-license-note>p{margin:0;color:#b4b8c3;font-size:13px;line-height:1.7}
+.gemma-license-note>a{width:max-content;max-width:100%;margin-top:2px;color:#d2c8ff;font-size:14px;font-weight:600;text-underline-offset:3px;overflow-wrap:anywhere}
+.gemma-license-note>a:hover{color:#eeeaff}
+.gemma-file-label{display:flex;flex-direction:column;gap:10px;color:#e5e7ec;font-size:14px;font-weight:600}
+.gemma-file-label input{width:100%;min-height:47px;padding:7px;border:1px dashed #ffffff2c;border-radius:11px;background:#090c12;color:#aeb3bf;font:13px var(--font-body)}
+.gemma-file-label input::file-selector-button{margin-right:10px;padding:8px 11px;border:1px solid #c9f36a36;border-radius:8px;background:#c9f36a12;color:#e8f4d4;font:600 12px var(--font-body);cursor:pointer}
+.gemma-file-name,.gemma-install-status{margin:0;color:#9097a4;font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+.gemma-install-status{min-height:20px;color:#b4bac5;font-size:13px}
+.gemma-install-progress{height:5px;overflow:hidden;border-radius:99px;background:#ffffff12}
+.gemma-install-progress span{display:block;width:35%;height:100%;border-radius:inherit;background:linear-gradient(90deg,#c9f36a,#a999ff);animation:gemma-progress 1.2s ease-in-out infinite alternate}
+@keyframes gemma-progress{to{transform:translateX(185%)}}
+.gemma-actions{flex-wrap:wrap}
+.gemma-actions [hidden]{display:none!important}
+.gemma-use-button{border-color:#c9f36a42;color:#dff4c0}
+.gemma-install-button:disabled,.gemma-actions .button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+@media(max-width:760px){.topbar-right .assistant-gemma-button{font-size:11px;padding:8px 9px}.topbar-right .assistant-config-button{font-size:11px;padding:8px 9px}.topbar-right{gap:6px}}
+@media(max-width:520px){.assistant-gemma-button{font-size:10px!important;padding:8px 7px!important}.assistant-config-button{font-size:10px!important;padding:8px 7px!important}.topbar-right{gap:5px}.gemma-specs{grid-template-columns:1fr}.gemma-specs>span{flex-direction:row;justify-content:space-between;align-items:center}.gemma-specs b{text-align:right}}
+@media(prefers-reduced-motion:reduce){.gemma-install-progress span{animation:none;width:100%}.assistant-gemma-button{transition:none}}

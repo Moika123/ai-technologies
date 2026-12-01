@@ -17,15 +17,33 @@ const settingsForm = document.querySelector("#settings-form");
 const endpointInput = document.querySelector("#endpoint-input");
 const modelInput = document.querySelector("#model-input");
 const keyInput = document.querySelector("#api-key-input");
+const gemmaSettings = document.querySelector("#gemma-settings");
+const gemmaFileInput = document.querySelector("#gemma-file");
+const gemmaFileName = document.querySelector("#gemma-file-name");
+const gemmaInstallButton = document.querySelector("#gemma-install");
+const gemmaUseButton = document.querySelector("#gemma-use");
+const gemmaUninstallButton = document.querySelector("#gemma-uninstall");
+const gemmaStatus = document.querySelector("#gemma-status");
+const gemmaProgress = document.querySelector("#gemma-progress");
+const gemmaButtonLabel = document.querySelector("#gemma-button-label");
 const stateLabel = document.querySelector("#model-state-label");
 const modelState = document.querySelector("#model-state");
 const toast = document.querySelector("#demo-toast");
 const configKey = "aiTechnologies.assistantConfig";
+const providerKey = "aiTechnologies.assistantProvider";
+const gemmaModelId = "gemma3-1b-int4-web";
+const gemmaDbName = "aiTechnologiesLocalModels";
 let toastTimer;
 let apiKey = "";
-let history = [];
+let apiHistory = [];
 let busy = false;
 let config = loadConfig();
+let activeProvider = loadProvider();
+let gemmaInstalled = false;
+let selectedGemmaFile = null;
+let gemmaEngine = null;
+let gemmaConversation = null;
+let gemmaRuntimePromise = null;
 
 function loadConfig() {
   try {
@@ -33,14 +51,108 @@ function loadConfig() {
     return { endpoint: typeof saved.endpoint === "string" ? saved.endpoint : "", model: typeof saved.model === "string" ? saved.model : "" };
   } catch { return { endpoint: "", model: "" }; }
 }
-
-function updateConnectionState() {
-  const configured = Boolean(config.endpoint && config.model);
-  stateLabel.textContent = configured ? `Lista · ${config.model}` : "IA por configurar";
-  composerState.textContent = configured ? "Conexión configurada en este navegador" : "Configura una IA para empezar";
-  modelState.classList.toggle("is-configured", configured);
-  document.querySelector(".provider-card small").textContent = configured ? config.model : "Añade tu endpoint";
+function loadProvider() {
+  try { return localStorage.getItem(providerKey) || (loadConfig().endpoint ? "custom" : ""); } catch { return ""; }
 }
+function saveProvider(provider) {
+  activeProvider = provider;
+  try {
+    if (provider) localStorage.setItem(providerKey, provider);
+    else localStorage.removeItem(providerKey);
+  } catch { /* Provider selection remains active for this page session. */ }
+  updateConnectionState();
+}
+function updateConnectionState() {
+  const customReady = Boolean(config.endpoint && config.model);
+  const localReady = gemmaInstalled;
+  if (activeProvider === "gemma" && localReady) {
+    stateLabel.textContent = "Gemma local · este dispositivo";
+    composerState.textContent = "Gemma corre en este dispositivo";
+    document.querySelector(".provider-card small").textContent = "Gemma local instalada";
+    gemmaButtonLabel.textContent = "Gemma instalada";
+  } else if (activeProvider === "custom" && customReady) {
+    stateLabel.textContent = `API propia · ${config.model}`;
+    composerState.textContent = "Conexión API propia activa";
+    document.querySelector(".provider-card small").textContent = config.model;
+    gemmaButtonLabel.textContent = localReady ? "Cambiar a Gemma" : "Instalar Gemma";
+  } else {
+    stateLabel.textContent = localReady ? "Gemma instalada · lista para usar" : "Elige cómo conectar la IA";
+    composerState.textContent = localReady ? "Pulsa “Usar Gemma local” para empezar" : "Instala Gemma local o configura tu propia API";
+    document.querySelector(".provider-card small").textContent = localReady ? "Gemma lista para activar" : "Añade Gemma o tu endpoint";
+    gemmaButtonLabel.textContent = localReady ? "Usar Gemma" : "Instalar Gemma";
+  }
+  modelState.classList.toggle("is-configured", (activeProvider === "gemma" && localReady) || (activeProvider === "custom" && customReady));
+  const dot = document.querySelector(".model-indicator");
+  dot.classList.toggle("is-online", activeProvider === "gemma" && localReady);
+  const disclaimer = document.querySelector("#privacy-disclaimer");
+  disclaimer.textContent = activeProvider === "gemma"
+    ? "Gemma procesa tus preguntas en este dispositivo; no salen del navegador."
+    : activeProvider === "custom"
+      ? "Las preguntas se envían a la dirección de API propia que configuraste."
+      : "Instala Gemma local o configura una API para empezar a conversar.";
+}
+
+function openDatabase() {
+  return new Promise((resolve, reject) => {
+    if (!("indexedDB" in window)) { reject(new Error("Este navegador no permite guardar el modelo localmente.")); return; }
+    const request = indexedDB.open(gemmaDbName, 1);
+    request.onupgradeneeded = () => {
+      if (!request.result.objectStoreNames.contains("models")) request.result.createObjectStore("models", { keyPath: "id" });
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error || new Error("No se pudo abrir el almacenamiento local."));
+  });
+}
+async function storeGemmaFile(file) {
+  const db = await openDatabase();
+  try {
+    await new Promise((resolve, reject) => {
+      const transaction = db.transaction("models", "readwrite");
+      transaction.objectStore("models").put({ id: gemmaModelId, file, fileName: file.name, size: file.size, savedAt: Date.now() });
+      transaction.oncomplete = resolve;
+      transaction.onerror = () => reject(transaction.error || new Error("El navegador no pudo guardar el modelo."));
+      transaction.onabort = () => reject(transaction.error || new Error("Se canceló el guardado del modelo."));
+    });
+  } finally { db.close(); }
+}
+async function readGemmaFile() {
+  const db = await openDatabase();
+  try {
+    return await new Promise((resolve, reject) => {
+      const request = db.transaction("models", "readonly").objectStore("models").get(gemmaModelId);
+      request.onsuccess = () => resolve(request.result || null);
+      request.onerror = () => reject(request.error || new Error("No se pudo leer el modelo guardado."));
+    });
+  } finally { db.close(); }
+}
+async function removeGemmaFile() {
+  const db = await openDatabase();
+  try {
+    await new Promise((resolve, reject) => {
+      const transaction = db.transaction("models", "readwrite");
+      transaction.objectStore("models").delete(gemmaModelId);
+      transaction.oncomplete = resolve;
+      transaction.onerror = () => reject(transaction.error || new Error("No se pudo borrar el modelo local."));
+    });
+  } finally { db.close(); }
+}
+async function refreshGemmaStatus() {
+  try {
+    const saved = await readGemmaFile();
+    gemmaInstalled = Boolean(saved?.file && saved.file.size > 0);
+    gemmaUninstallButton.hidden = !gemmaInstalled;
+    gemmaUseButton.hidden = !gemmaInstalled || activeProvider === "gemma";
+    gemmaInstallButton.textContent = gemmaInstalled ? "Reinstalar y activar Gemma" : "Instalar y usar Gemma";
+    gemmaStatus.textContent = gemmaInstalled
+      ? `Gemma está guardada en este navegador (${formatSize(saved.size)}). Puedes activarla o desinstalarla.`
+      : "El archivo se guardará en el almacenamiento local de este navegador.";
+  } catch (error) {
+    gemmaInstalled = false;
+    gemmaStatus.textContent = error.message;
+  }
+  updateConnectionState();
+}
+function formatSize(bytes) { return `${(bytes / (1024 * 1024)).toFixed(0)} MB`; }
 
 function closeSidebar() {
   layout.classList.remove("sidebar-open");
@@ -69,7 +181,7 @@ function showToast(text) {
   toast.textContent = text;
   toast.classList.add("visible");
   window.clearTimeout(toastTimer);
-  toastTimer = window.setTimeout(() => toast.classList.remove("visible"), 3000);
+  toastTimer = window.setTimeout(() => toast.classList.remove("visible"), 3200);
 }
 function addMessage(text, role = "user", options = {}) {
   const message = document.createElement("div");
@@ -139,19 +251,150 @@ settingsForm.addEventListener("submit", (event) => {
   config = { endpoint: parsed.href, model: modelInput.value.trim() };
   apiKey = keyInput.value.trim();
   try { localStorage.setItem(configKey, JSON.stringify(config)); } catch { /* The connection remains active for this page session. */ }
-  updateConnectionState();
+  saveProvider("custom");
   settings.close();
-  showToast("Configuración guardada en este navegador");
+  showToast("API propia activada en esta sesión");
 });
 document.querySelector("#reset-settings").addEventListener("click", () => {
   config = { endpoint: "", model: "" };
   apiKey = "";
-  history = [];
+  apiHistory = [];
   try { localStorage.removeItem(configKey); } catch { /* No persistent value to remove. */ }
+  if (activeProvider === "custom") saveProvider(gemmaInstalled ? "gemma" : "");
   settings.close();
   updateConnectionState();
-  showToast("Conexión desconectada");
+  showToast("API propia desconectada");
 });
+
+document.querySelector("#open-gemma-settings").addEventListener("click", async () => {
+  await refreshGemmaStatus();
+  gemmaFileInput.value = "";
+  selectedGemmaFile = null;
+  gemmaInstallButton.disabled = true;
+  gemmaFileName.textContent = "Aún no has seleccionado el modelo.";
+  gemmaSettings.showModal();
+});
+document.querySelector("#close-gemma-settings").addEventListener("click", () => gemmaSettings.close());
+gemmaSettings.addEventListener("click", (event) => { if (event.target === gemmaSettings) gemmaSettings.close(); });
+gemmaFileInput.addEventListener("change", () => {
+  selectedGemmaFile = gemmaFileInput.files?.[0] || null;
+  const valid = Boolean(selectedGemmaFile && selectedGemmaFile.name === "gemma3-1b-it-int4.litertlm" && selectedGemmaFile.size >= 400_000_000 && selectedGemmaFile.size <= 800_000_000);
+  gemmaInstallButton.disabled = !valid;
+  gemmaFileName.textContent = selectedGemmaFile
+    ? `${selectedGemmaFile.name} · ${formatSize(selectedGemmaFile.size)}${valid ? " · listo para instalar" : " · selecciona el archivo oficial int4 correcto"}`
+    : "Aún no has seleccionado el modelo.";
+});
+gemmaInstallButton.addEventListener("click", async () => {
+  if (!selectedGemmaFile || gemmaInstallButton.disabled) return;
+  if (!navigator.gpu) {
+    gemmaStatus.textContent = "Este navegador no ofrece WebGPU. Prueba con una versión reciente de Chrome o Edge y vuelve a intentarlo.";
+    return;
+  }
+  gemmaInstallButton.disabled = true;
+  gemmaProgress.hidden = false;
+  gemmaStatus.textContent = "Guardando Gemma en este navegador… No cierres esta ventana.";
+  try {
+    await storeGemmaFile(selectedGemmaFile);
+    gemmaInstalled = true;
+    gemmaStatus.textContent = "Archivo guardado. Preparando Gemma para ejecutarse en tu dispositivo…";
+    await activateGemma();
+    gemmaProgress.hidden = true;
+    gemmaSettings.close();
+    showToast("Gemma quedó instalada y activada en este navegador");
+  } catch (error) {
+    gemmaProgress.hidden = true;
+    gemmaStatus.textContent = error.name === "QuotaExceededError"
+      ? "No hay suficiente almacenamiento disponible. Libera espacio del navegador e inténtalo otra vez."
+      : `No se pudo iniciar Gemma: ${error.message}`;
+    gemmaInstallButton.disabled = false;
+    await refreshGemmaStatus();
+  }
+});
+gemmaUseButton.addEventListener("click", async () => {
+  gemmaStatus.textContent = "Preparando Gemma local…";
+  gemmaProgress.hidden = false;
+  gemmaUseButton.disabled = true;
+  try {
+    await activateGemma();
+    gemmaProgress.hidden = true;
+    gemmaSettings.close();
+    showToast("Gemma local está activa");
+  } catch (error) {
+    gemmaProgress.hidden = true;
+    gemmaStatus.textContent = `No se pudo iniciar Gemma: ${error.message}`;
+  } finally { gemmaUseButton.disabled = false; }
+});
+gemmaUninstallButton.addEventListener("click", async () => {
+  gemmaUninstallButton.disabled = true;
+  gemmaStatus.textContent = "Cerrando el modelo y borrando el archivo guardado…";
+  try {
+    if (gemmaEngine) await gemmaEngine.delete();
+    gemmaEngine = null;
+    gemmaConversation = null;
+    gemmaRuntimePromise = null;
+    await removeGemmaFile();
+    gemmaInstalled = false;
+    if (activeProvider === "gemma") saveProvider(config.endpoint && config.model ? "custom" : "");
+    await refreshGemmaStatus();
+    showToast("Gemma se desinstaló y su archivo local se borró");
+  } catch (error) {
+    gemmaStatus.textContent = `No se pudo completar la desinstalación: ${error.message}`;
+  } finally { gemmaUninstallButton.disabled = false; }
+});
+
+async function activateGemma() {
+  if (!navigator.gpu) throw new Error("WebGPU no está disponible en este navegador.");
+  if (!gemmaEngine && !gemmaRuntimePromise) {
+    gemmaRuntimePromise = (async () => {
+      const saved = await readGemmaFile();
+      if (!saved?.file) throw new Error("No hay un modelo instalado. Descárgalo y selecciona el archivo primero.");
+      const { Engine } = await import("https://cdn.jsdelivr.net/npm/@litert-lm/core/+esm");
+      gemmaEngine = await Engine.create({ model: saved.file, mainExecutorSettings: { maxNumTokens: 2048 } });
+      return gemmaEngine;
+    })().catch((error) => { gemmaRuntimePromise = null; throw error; });
+  }
+  await gemmaRuntimePromise;
+  if (!gemmaConversation) {
+    gemmaConversation = await gemmaEngine.createConversation({
+      preface: { messages: [{ role: "system", content: "Eres el Asistente IA de AI technologies. Responde en español, con claridad, amabilidad y concisión. Si no sabes algo, dilo con honestidad." }] },
+      sessionConfig: { maxOutputTokens: 512 }
+    });
+  }
+  saveProvider("gemma");
+  await refreshGemmaStatus();
+}
+
+async function askGemma(text) {
+  const pending = addMessage("Gemma está preparando el dispositivo…", "assistant", { pending: true });
+  busy = true;
+  updateComposer();
+  sendButton.setAttribute("aria-busy", "true");
+  try {
+    await activateGemma();
+    pending.content.textContent = "";
+    pending.message.classList.remove("is-pending");
+    let receivedText = "";
+    for await (const chunk of gemmaConversation.sendMessageStreaming(text)) {
+      for (const item of chunk.content || []) {
+        if (item.type === "text" && item.text) {
+          receivedText += item.text;
+          pending.content.textContent = receivedText;
+          scrollToLatest();
+        }
+      }
+    }
+    if (!receivedText.trim()) pending.content.textContent = "No llegó texto de respuesta. Intenta con otra pregunta.";
+  } catch (error) {
+    pending.message.remove();
+    addNotice("Gemma no pudo responder.", error.message || "Revisa el modelo instalado y el soporte WebGPU del navegador.", true);
+  } finally {
+    busy = false;
+    sendButton.removeAttribute("aria-busy");
+    updateComposer();
+    messageInput.focus();
+    scrollToLatest();
+  }
+}
 
 async function askConfiguredAI(text) {
   const pending = addMessage("Preparando respuesta…", "assistant", { pending: true });
@@ -165,7 +408,7 @@ async function askConfiguredAI(text) {
     const response = await fetch(config.endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json", ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}) },
-      body: JSON.stringify({ model: config.model, messages: [...history, { role: "user", content: text }] }),
+      body: JSON.stringify({ model: config.model, messages: [...apiHistory, { role: "user", content: text }] }),
       signal: controller.signal
     });
     const data = await response.json().catch(() => ({}));
@@ -174,9 +417,8 @@ async function askConfiguredAI(text) {
     if (typeof answer !== "string" || !answer.trim()) throw new Error("La respuesta no tiene el formato Chat Completions esperado.");
     pending.message.remove();
     addMessage(answer.trim(), "assistant");
-    history.push({ role: "user", content: text }, { role: "assistant", content: answer.trim() });
-    if (history.length > 20) history = history.slice(-20);
-    document.querySelector(".model-indicator").classList.add("is-online");
+    apiHistory.push({ role: "user", content: text }, { role: "assistant", content: answer.trim() });
+    if (apiHistory.length > 20) apiHistory = apiHistory.slice(-20);
   } catch (error) {
     pending.message.remove();
     const detail = error.name === "AbortError"
@@ -204,16 +446,15 @@ composer.addEventListener("submit", async (event) => {
   addMessage(text, "user");
   messageInput.value = "";
   updateComposer();
-  if (!config.endpoint || !config.model) {
-    addNotice("Conecta tu proveedor para recibir respuestas.", "Abre “Configurar IA” y pega la dirección completa de un endpoint compatible con Chat Completions. Esta pregunta no se ha enviado.");
-    scrollToLatest();
-    return;
-  }
-  await askConfiguredAI(text);
+  if (activeProvider === "gemma" && gemmaInstalled) await askGemma(text);
+  else if (activeProvider === "custom" && config.endpoint && config.model) await askConfiguredAI(text);
+  else addNotice("Elige cómo conectar la IA.", "Instala Gemma para usarla en este dispositivo o abre “Configurar API” para conectar un proveedor propio.");
+  scrollToLatest();
 });
 
 newChatButton.addEventListener("click", () => {
-  history = [];
+  apiHistory = [];
+  gemmaConversation = null;
   messageList.replaceChildren();
   conversation.hidden = true;
   welcome.hidden = false;
@@ -223,8 +464,11 @@ newChatButton.addEventListener("click", () => {
   welcome.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
   showToast("Nueva conversación lista");
 });
-document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") closeSidebar();
-});
-updateConnectionState();
-updateComposer();
+document.addEventListener("keydown", (event) => { if (event.key === "Escape") closeSidebar(); });
+
+async function initializeAssistant() {
+  updateComposer();
+  await refreshGemmaStatus();
+  if (activeProvider === "gemma" && !gemmaInstalled) saveProvider(config.endpoint && config.model ? "custom" : "");
+}
+initializeAssistant();

@@ -41,7 +41,7 @@
         <header class="assistant-topbar">
           <button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-label="Abrir menú" aria-expanded="false"><span></span><span></span></button>
           <div class="topbar-app-title"><span class="title-spark-mini">✳</span><b>Asistente IA</b><span class="prototype-tag">PROTOTIPO</span></div>
-          <div class="topbar-right"><button class="assistant-config-button" id="open-settings" type="button">Configurar IA</button><div class="model-state" id="model-state"><span class="model-indicator"></span><span id="model-state-label">IA por configurar</span></div><a class="topbar-brand-link" href="apps.html">Portal de apps</a></div>
+          <div class="topbar-right"><button class="assistant-gemma-button" id="open-gemma-settings" type="button">✳ <span id="gemma-button-label">Instalar Gemma</span></button><button class="assistant-config-button" id="open-settings" type="button">Configurar API</button><div class="model-state" id="model-state"><span class="model-indicator"></span><span id="model-state-label">IA por configurar</span></div><a class="topbar-brand-link" href="apps.html">Portal de apps</a></div>
         </header>
 
         <div class="assistant-content">
@@ -49,7 +49,7 @@
             <div class="welcome-orb-wrap"><div class="welcome-orb-glow"></div><div class="welcome-orb-core">✳</div><span class="orb-ring ring-one"></span><span class="orb-ring ring-two"></span><span class="orb-particle particle-one"></span><span class="orb-particle particle-two"></span></div>
             <div class="assistant-eyebrow"><span></span> TU ESPACIO PARA PENSAR EN GRANDE</div>
             <h1 id="assistant-heading">Hola, <span data-profile-name>amigo</span><span>.</span><br /><em>¿Qué hacemos hoy?</em></h1>
-            <p class="assistant-intro">Un lugar para pensar con claridad, explorar posibilidades y avanzar paso a paso. Elige una idea para empezar o escribe tu pregunta.</p>
+          <p class="assistant-intro">Elige cómo quieres conversar: usa Gemma directamente en este dispositivo o conecta tu propia API. Tus mensajes de Gemma se procesan en el navegador.</p>
             <div class="suggestion-grid" aria-label="Ideas para empezar">
               <button class="suggestion-card" type="button" data-prompt="Ayúdame a organizar mis ideas para un proyecto"><span class="suggestion-icon suggestion-violet">✦</span><span><b>Ordenar mis ideas</b><small>Convierte una idea en un plan</small></span><i>↗</i></button>
               <button class="suggestion-card" type="button" data-prompt="Ayúdame a escribir un mensaje claro y amable"><span class="suggestion-icon suggestion-lime">✎</span><span><b>Escribir algo</b><small>Empieza con un borrador</small></span><i>↗</i></button>
@@ -70,7 +70,7 @@
             <textarea id="message-input" rows="1" placeholder="Escribe lo que tienes en mente…" maxlength="2000"></textarea>
             <div class="composer-bottom"><span class="composer-note"><i>✳</i> <span id="composer-state">Configura una IA para empezar</span></span><span class="composer-tools"><small id="char-count">0 / 2000</small><button class="send-button" id="send-button" type="submit" aria-label="Enviar mensaje" disabled><span>↑</span></button></span></div>
           </form>
-          <p class="assistant-disclaimer">Tus mensajes solo se enviarán a la dirección de IA que configures aquí.</p>
+          <p class="assistant-disclaimer" id="privacy-disclaimer">Gemma procesa los mensajes localmente; las APIs externas solo reciben preguntas cuando eliges esa conexión.</p>
           <p class="assistant-attribution">Creado por Moisés · Interfaz realizada con ayuda de ChatGPT</p>
         </div>
       </main>
@@ -88,6 +88,21 @@
         <div class="settings-note"><span>ⓘ</span><p>La dirección y el modelo se guardan solo en este navegador. La clave no se guarda. El proveedor recibirá tus preguntas. Para servicios locales, habilita CORS en tu proveedor; desde GitHub Pages, HTTPS puede bloquear endpoints HTTP.</p></div>
         <div class="settings-actions"><button type="button" class="settings-reset" id="reset-settings">Desconectar</button><button class="button button-primary" type="submit">Guardar conexión</button></div>
       </form>
+    </dialog>
+    <dialog class="assistant-settings gemma-dialog" id="gemma-settings" aria-labelledby="gemma-title">
+      <div class="settings-form">
+        <button class="settings-close" type="button" id="close-gemma-settings" aria-label="Cerrar">×</button>
+        <div class="settings-kicker">IA LOCAL · SIN CUOTA COMPARTIDA</div>
+        <h2 id="gemma-title">Instala <span>Gemma.</span></h2>
+        <p class="settings-intro">Gemma 3 1B se ejecuta en este dispositivo. Después de instalarla, tus preguntas no salen del navegador y no usan nuestra API compartida.</p>
+        <div class="gemma-specs"><span>MODELO <b>Gemma 3 1B · int4</b></span><span>DESCARGA <b>aprox. 584 MB</b></span><span>REQUISITO <b>Navegador con WebGPU</b></span></div>
+        <div class="gemma-license-note"><b>Descarga oficial requerida</b><p>Hugging Face pide iniciar sesión y aceptar las condiciones de Gemma para descargar el archivo. No insertamos un token privado en el sitio. Descarga el archivo indicado y selecciónalo aquí.</p><a href="https://huggingface.co/litert-community/Gemma3-1B-IT/resolve/main/gemma3-1b-it-int4.litertlm" target="_blank" rel="noopener noreferrer">Descargar Gemma oficial (.litertlm)</a></div>
+        <label class="gemma-file-label" for="gemma-file">Selecciona el archivo descargado<input id="gemma-file" type="file" accept=".litertlm,application/octet-stream" /></label>
+        <p class="gemma-file-name" id="gemma-file-name">Aún no has seleccionado el modelo.</p>
+        <div class="gemma-install-progress" id="gemma-progress" hidden><span></span></div>
+        <p class="gemma-install-status" id="gemma-status" role="status" aria-live="polite">El archivo se guardará en el almacenamiento local de este navegador.</p>
+        <div class="settings-actions gemma-actions"><button class="settings-reset" id="gemma-uninstall" type="button" hidden>Desinstalar y borrar</button><button class="settings-reset gemma-use-button" id="gemma-use" type="button" hidden>Usar Gemma local</button><button class="button button-primary" id="gemma-install" type="button" disabled>Instalar y usar Gemma</button></div>
+      </div>
     </dialog>
     <div class="demo-toast" id="demo-toast" role="status" aria-live="polite"></div>
   </body>
