@@ -5,6 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#090b12" />
     <meta name="description" content="AI technologies — Soluciones a todo. Descubre ideas y aplicaciones creadas para ayudarte a avanzar." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="AI technologies" />
+    <meta property="og:title" content="AI technologies — Soluciones a todo" />
+    <meta property="og:description" content="Ideas digitales con propósito. Aplicaciones pensadas para ayudarte a avanzar." />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <title>AI technologies — Soluciones a todo</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -12,6 +17,7 @@
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body class="welcome-body">
+    <a class="skip-link" href="#caracteristicas">Saltar al contenido</a>
     <div class="welcome-progress" aria-hidden="true"><span></span></div>
     <div class="site-shell welcome-shell">
       <header class="topbar welcome-topbar">
@@ -77,9 +83,15 @@
           </div>
           <a class="button button-primary feature-cta" href="apps.html">Ir al catálogo de apps <span aria-hidden="true">↗</span></a>
         </section>
+
+        <section class="creator-section reveal" aria-labelledby="creator-title">
+          <div class="creator-monogram" aria-hidden="true">M<span>.</span></div>
+          <div class="creator-copy"><div class="eyebrow muted-eyebrow">IDEA ORIGINAL · AI TECHNOLOGIES</div><h2 id="creator-title">Creado por Moisés<span>.</span></h2><p>AI technologies es un proyecto independiente, creado por Moisés con asistencia de ChatGPT en el diseño y desarrollo del sitio.</p></div>
+          <div class="creator-credit"><span class="creator-credit-label">ASISTENCIA EN EL PROYECTO</span><b class="chatgpt-wordmark"><span aria-hidden="true">✳</span> ChatGPT</b><small>Diseño · contenido · desarrollo</small></div>
+        </section>
       </main>
 
-      <footer class="welcome-footer"><a class="brand footer-brand" href="index.html"><span class="brand-mark"><span></span><span></span><span></span></span><span>AI <span class="brand-light">technologies</span></span></a><span>Soluciones a todo <b class="footer-heart">♥</b></span><span>© <span class="current-year"></span> AI technologies</span></footer>
+      <footer class="welcome-footer"><a class="brand footer-brand" href="index.html"><span class="brand-mark"><span></span><span></span><span></span></span><span>AI <span class="brand-light">technologies</span></span></a><span>Creado por Moisés · con ayuda de ChatGPT</span><span>© <span class="current-year"></span> AI technologies</span></footer>
     </div>
     <script>
       document.querySelectorAll('.current-year').forEach((item) => item.textContent = new Date().getFullYear());

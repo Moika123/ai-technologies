@@ -2,10 +2,13 @@
 
 Sitio estático de AI technologies dividido en dos páginas. `index.html` presenta la marca, sus características y el recorrido de uso; `apps.html` es un portal dedicado al catálogo y a las fichas interactivas de cada app. Ambas páginas se adaptan a teléfonos, tabletas y computadoras. El sitio no necesita un servidor propio ni una base de datos para funcionar.
 
+AI technologies fue creado por Moisés con asistencia de ChatGPT en diseño y desarrollo.
+
 ## Archivos
 
 - `index.html`: portada con presentación, características, beneficios, pasos de uso y botón hacia las apps.
 - `apps.html`: portal enfocado en el catálogo de aplicaciones, categorías, búsqueda y fichas con información.
+- `favicon.svg`: icono vectorial de la marca para la pestaña del navegador.
 - `styles.css`: diseño adaptable, animaciones y estilos accesibles para ambas páginas.
 - `app.js`: catálogo, búsqueda, filtros y ventanas de detalles interactivas.
 
