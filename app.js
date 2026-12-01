@@ -1,10 +1,9 @@
 // Edit this list when the app names, descriptions, platforms, or download links are ready.
 // Keep downloadUrl empty until a real, trusted download destination is available.
 const apps = [
-  { id: "assistant", name: "Asistente IA", category: "Utilidades", description: "Un espacio para pedir ayuda, explorar ideas y preparar tareas con una experiencia conversacional.", symbol: "✳", theme: "purple", platforms: "Web", status: "Prototipo visual", appUrl: "asistente.html", downloadUrl: "" },
-  { id: "app-01", name: "Proyecto Uno", category: "Productividad", description: "Una herramienta sencilla para organizar tus tareas y mantener el día en marcha.", symbol: "✓", theme: "green", platforms: "Android · Windows", status: "En preparación", downloadUrl: "" },
-  { id: "app-02", name: "Proyecto Dos", category: "Utilidades", description: "Funciones prácticas para resolver pequeñas necesidades desde un solo lugar.", symbol: "◈", theme: "purple", platforms: "Android · Web", status: "En preparación", downloadUrl: "" },
-  { id: "app-03", name: "Proyecto Tres", category: "Entretenimiento", description: "Una propuesta para disfrutar tus ratos libres con una experiencia diferente.", symbol: "✦", theme: "orange", platforms: "Android · iOS", status: "Próximamente", downloadUrl: "" }
+  { id: "assistant", name: "Asistente IA", category: "Utilidades", description: "Pide ayuda, ordena ideas y vuelve a tus conversaciones guardadas en este dispositivo.", symbol: "✳", theme: "purple", platforms: "Web · Cloudflare", status: "Disponible", appUrl: "asistente.html", downloadUrl: "" },
+  { id: "notes", name: "Notas rápidas", category: "Productividad", description: "Escribe notas y listas. Se guardan automáticamente en este dispositivo, sin crear una cuenta.", symbol: "▤", theme: "green", platforms: "Web · Local", status: "Disponible", appUrl: "herramientas.html#notas", downloadUrl: "" },
+  { id: "focus", name: "Enfoque", category: "Productividad", description: "Un temporizador sencillo para trabajar por intervalos y tomar descansos a tu ritmo.", symbol: "◷", theme: "orange", platforms: "Web · Local", status: "Disponible", appUrl: "herramientas.html#enfoque", downloadUrl: "" }
 ];
 
 const grid = document.querySelector("#app-grid");
@@ -110,7 +109,7 @@ grid.addEventListener("click", (event) => {
     const link = document.createElement("a");
     link.className = "button button-primary";
     link.href = app.appUrl;
-    link.textContent = "Abrir interfaz de prueba ↗";
+    link.textContent = "Abrir aplicación";
     detail.append(link);
   } else if (app.downloadUrl) {
     const link = document.createElement("a");

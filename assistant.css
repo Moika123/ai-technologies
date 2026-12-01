@@ -114,6 +114,15 @@
 @media(prefers-reduced-motion:reduce){.gemma-install-progress span{animation:none;width:100%}.assistant-gemma-button{transition:none}}
 
 /* Bienvenida renovada del asistente */
+.assistant-body::after{position:fixed;z-index:50;inset:0;pointer-events:none;background:#090b12;content:"";animation:site-entry .8s cubic-bezier(.7,0,.2,1) forwards}
+.welcome-progress{z-index:51}
+.conversation-history{display:grid;gap:5px;max-height:35vh;overflow:auto}
+.history-item{overflow:hidden;padding:9px 10px;border:1px solid transparent;border-radius:9px;background:#ffffff05;color:#b8bdc8;text-align:left;text-overflow:ellipsis;white-space:nowrap;font:500 12px var(--font-body);cursor:pointer}
+.history-item:hover{border-color:#a999ff33;background:#a999ff0c;color:#f0edff}
+.history-empty:has(+ .conversation-history:not(:empty)){display:none}
+.release-notes{display:grid;gap:12px;margin:0 0 76px;padding:30px;border:1px solid #ffffff16;border-radius:20px;background:linear-gradient(120deg,#c9f36a0b,#a999ff0c,#121720)}
+.release-notes h2{margin:0;font:600 clamp(26px,4vw,38px) var(--font-display)}.release-notes h2 span{color:#c9f36a}.release-notes p,.release-notes li{color:#b7bdca;font-size:16px;line-height:1.7}.release-notes ul{display:grid;gap:4px;margin:0;padding-left:22px}.release-notes li::marker{color:#c9f36a}.release-notes .button{width:max-content}
+@keyframes site-entry{0%{opacity:1}72%{opacity:1}100%{opacity:0;visibility:hidden}}
 .assistant-welcome{width:min(1100px,calc(100% - 64px));padding:clamp(34px,6vw,76px) 0 42px;overflow:visible}
 .welcome-shell{position:relative;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(260px,.9fr);align-items:center;gap:30px;min-height:310px;padding:clamp(26px,5vw,54px);overflow:hidden;border:1px solid #ffffff14;border-radius:28px;background:radial-gradient(ellipse at 82% 54%,#a999ff18,transparent 38%),radial-gradient(ellipse at 12% 0%,#c9f36a0c,transparent 47%),linear-gradient(130deg,#141923f2,#0d111af2);box-shadow:0 28px 80px #0004,inset 0 1px #ffffff08;isolation:isolate}
 .welcome-shell::before{position:absolute;z-index:-1;inset:0;background:linear-gradient(110deg,transparent 30%,#ffffff03 52%,transparent 70%);content:"";pointer-events:none}
