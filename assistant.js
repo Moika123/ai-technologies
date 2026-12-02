@@ -299,7 +299,7 @@ function renderAttachments() {
     const remove = document.createElement("button"); remove.type = "button"; remove.textContent = "×"; remove.setAttribute("aria-label", `Quitar ${file.name}`); remove.addEventListener("click", () => { pendingAttachments.splice(index, 1); renderAttachments(); updateComposer(); });
     chip.append(remove); attachmentRow.append(chip);
   });
-  const hasChatExport = pendingAttachments.some((file) => /\.txt$/i.test(file.name) && /whatsapp|chat/i.test(file.name));
+  const hasChatExport = pendingAttachments.some((file) => /\.txt$/i.test(file.name));
   chatUploadConsent.hidden = !hasChatExport;
   if (!hasChatExport) chatFullConsent.checked = false;
 }
@@ -318,10 +318,10 @@ function readAttachment(file) {
     const reader = new FileReader();
     reader.onerror = () => reject(new Error(`No se pudo leer ${file.name}.`));
     reader.onload = () => {
-      if (file.type.startsWith("text/") || file.type === "application/json" || file.type === "text/javascript" || /\.txt$/i.test(file.name)) resolve({ text: `Archivo ${file.name}:\n${String(reader.result).slice(0, /whatsapp|chat/i.test(file.name) ? 25 * 1024 * 1024 : 20000)}` });
+      if (file.type.startsWith("text/") || file.type === "application/json" || file.type === "text/javascript" || /\.txt$/i.test(file.name)) resolve({ text: `Archivo ${file.name}:\n${String(reader.result).slice(0, /\.txt$/i.test(file.name) ? 25 * 1024 * 1024 : 20000)}` });
       else resolve({ inlineData: { mimeType: file.type, data: String(reader.result).split(",")[1] } });
     };
-    if (file.type.startsWith("text/") || file.type === "application/json" || file.type === "text/javascript") reader.readAsText(file); else reader.readAsDataURL(file);
+    if (file.type.startsWith("text/") || file.type === "application/json" || file.type === "text/javascript" || /\.txt$/i.test(file.name)) reader.readAsText(file); else reader.readAsDataURL(file);
   });
 }
 async function loadSharedModels() {
