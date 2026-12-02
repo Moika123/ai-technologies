@@ -64,7 +64,7 @@ export async function onRequest({ request, env }) {
           const id = item.name.replace(/^models\//, "");
           const methods = Array.isArray(item.supportedGenerationMethods) ? item.supportedGenerationMethods : [];
           const audioSpecialist = /tts|transcri|translate|audio|lyria/i.test(id);
-          const live = !/transcri|translate|tts|lyria/i.test(id) && (/live/i.test(id) || methods.some((method) => /bidiGenerateContent/i.test(method)));
+          const live = !/transcri|translate|tts|lyria/i.test(id) && /^gemini-.*(?:live|native-audio)/i.test(id);
           const category = /deep.?research/i.test(id) ? "Investigación profunda" : live ? "Live" : audioSpecialist ? "Audio y música" : /image|nano.?banana/i.test(id) ? "Imágenes" : /agent|computer.?use|robot|antigravity/i.test(id) ? "Agentes" : /veo|video|omni/i.test(id) ? "Video" : "General";
           return { id, name: item.displayName || id, category, methods };
         }).filter((model) => model.methods.includes("generateContent") || model.category === "Live")

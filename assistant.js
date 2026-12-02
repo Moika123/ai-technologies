@@ -538,6 +538,7 @@ async function startLiveSession() {
     liveSocket = socket;
     await new Promise((resolve, reject) => {
       const connectTimer = window.setTimeout(() => reject(new Error("Gemini Live tardó demasiado en conectar.")), 20_000);
+      let socketErrorTimer;
       let setupStarted = false;
       socket.onopen = () => socket.send(JSON.stringify({ setup: {
         model: `models/${selectedLiveModel.id}`,
@@ -552,9 +553,10 @@ async function startLiveSession() {
         if (response.setupComplete && !setupStarted) {
           setupStarted = true;
           window.clearTimeout(connectTimer);
+          window.clearTimeout(socketErrorTimer);
           beginLiveMicrophone(socket).then(resolve).catch(reject);
         }
-        if (response.error) { window.clearTimeout(connectTimer); reject(new Error(response.error.message || "Gemini Live rechazó la conexión.")); }
+        if (response.error) { window.clearTimeout(connectTimer); window.clearTimeout(socketErrorTimer); reject(new Error(response.error.message || "Gemini Live rechazó la conexión.")); }
         const serverContent = response.serverContent;
         if (serverContent?.inputTranscription?.text) liveUserCaption.textContent = `${liveUserCaption.textContent === "Te escucho cuando conectemos." ? "" : liveUserCaption.textContent}${serverContent.inputTranscription.text}`;
         if (serverContent?.outputTranscription?.text) liveAiCaption.textContent = `${liveAiCaption.textContent === "La respuesta aparecerá aquí." ? "" : liveAiCaption.textContent}${serverContent.outputTranscription.text}`;
@@ -570,10 +572,14 @@ async function startLiveSession() {
         });
         if (serverContent?.turnComplete) setLiveStatus("Conectado · puedes seguir hablando");
       };
-      socket.onerror = () => { window.clearTimeout(connectTimer); reject(new Error("No se pudo abrir la conexión de voz Live.")); };
+      socket.onerror = () => {
+        setLiveStatus("La conexión tuvo un problema; buscando el motivo…");
+        socketErrorTimer = window.setTimeout(() => reject(new Error("No se pudo abrir la conexión Live. Revisa que el proyecto permita el modelo y vuelve a intentar.")), 3_000);
+      };
       socket.onclose = (event) => {
         window.clearTimeout(connectTimer);
-        if (!liveReady && liveSocket === socket) reject(new Error(event.reason || "Gemini cerró la conexión Live."));
+        window.clearTimeout(socketErrorTimer);
+        if (!liveReady && liveSocket === socket) reject(new Error(event.reason || `Gemini cerró la conexión Live (código ${event.code}). Revisa el acceso al modelo seleccionado.`));
         else if (liveSocket === socket) {
           stopLiveSession(false);
           setLiveStatus("La conexión Live terminó.");

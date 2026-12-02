@@ -18,6 +18,10 @@ AI technologies fue creado por Moisés con asistencia de ChatGPT en diseño y de
 - `profile.js`: pregunta el nombre al entrar por primera vez y lo guarda en localStorage y una cookie del navegador.
 - `herramientas.html`: Notas rápidas, temporizador y recordatorios que se guardan localmente.
 
+## Versión 1.3.1
+
+Se afinó la lista de modelos Live para dejar fuera modelos bidireccionales de robótica que no son asistentes de voz. La ruta de token valida tanto Gemini Live como los modelos Gemini Native Audio y ya no sustituye silenciosamente modelos incompatibles. La interfaz conserva el código de cierre WebSocket para facilitar el diagnóstico.
+
 ## Versión 1.3
 
 Se añadió Gemini Live por voz en tiempo real desde el botón del compositor cuando el campo está vacío. El navegador solicita permiso de micrófono y conecta directamente por WebSocket con un token temporal creado en Cloudflare Pages. Los modelos de chat, imagen, audio, video, investigación y agentes usan interfaces y protocolos distintos; por ahora el selector normal muestra chat e imágenes, y Live se inicia desde su botón.

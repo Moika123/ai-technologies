@@ -50,7 +50,9 @@ export async function onRequest({ request, env }) {
     input = JSON.parse(body);
   } catch { return json({ error: { message: "La solicitud no tiene un formato válido." } }, 400, responseOrigin); }
 
-  const model = typeof input?.model === "string" && /^gemini-[\w.-]*live[\w.-]*$/i.test(input.model) ? input.model : "gemini-3.8-live";
+  const model = typeof input?.model === "string" ? input.model : "";
+  const supportedLiveModel = /^gemini-[\w.-]*(?:live|native-audio)[\w.-]*$/i.test(model) && !/translate|transcribe|tts/i.test(model);
+  if (!supportedLiveModel) return json({ error: { message: "El modelo seleccionado no es compatible con conversaciones Live." } }, 400, responseOrigin);
   try {
     const expiresAt = new Date(Date.now() + 30 * 60_000).toISOString();
     const startExpiresAt = new Date(Date.now() + 60_000).toISOString();
