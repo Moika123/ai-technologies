@@ -21,3 +21,11 @@
 @keyframes chat-lens-scan{50%{transform:rotate(4deg) scale(1.13);box-shadow:0 0 0 14px #8dd6ff10,0 0 55px #8dd6ff75}}
 @keyframes chat-scan-colors{to{background-position:200% 0}}
 @media(prefers-reduced-motion:reduce){.chat-intro-grid,.chat-intro-orbit,.chat-intro-icon,.chat-intro-content{animation:none!important}}
+.chat-intro-screen{background:#080d14;isolation:isolate}.chat-intro-screen:before{position:absolute;inset:0;background:linear-gradient(transparent 49.7%,#65cfff22 50%,transparent 50.3%);content:"";transform:translateY(-100%);animation:chat-scanner-sweep 1.5s cubic-bezier(.4,0,.2,1) both}.chat-intro-grid{animation:chat-grid-lock 1.5s ease-out both}.chat-intro-orbit-a{animation:chat-scan-wide 1.5s cubic-bezier(.2,.7,.2,1) both}.chat-intro-orbit-b{animation:chat-scan-narrow 1.5s cubic-bezier(.2,.7,.2,1) both}.chat-intro-icon{animation:chat-lens-lock 1.5s cubic-bezier(.2,.8,.2,1) both}.chat-intro-content{animation:chat-intro-scan-in .55s .08s cubic-bezier(.2,.8,.2,1) both}.chat-intro-bottom span:first-child{animation:chat-label-in .55s .3s both}.chat-intro-bottom span:last-child{animation:chat-label-in .55s .45s both}
+@keyframes chat-scanner-sweep{0%{transform:translateY(-100%);opacity:0}20%{opacity:1}85%{opacity:.8}100%{transform:translateY(100%);opacity:0}}
+@keyframes chat-grid-lock{from{opacity:0;background-position:0 0}to{opacity:.2;background-position:38px 38px}}
+@keyframes chat-scan-wide{0%{opacity:0;transform:translate(-50%,-50%) scaleX(.2) rotate(-22deg)}35%{opacity:1}100%{opacity:.8;transform:translate(-50%,-50%) scaleX(1) rotate(-22deg)}}
+@keyframes chat-scan-narrow{0%{opacity:0;transform:translate(-50%,-50%) scaleY(.1) rotate(37deg)}50%{opacity:.7}100%{opacity:.8;transform:translate(-50%,-50%) scaleY(1) rotate(37deg)}}
+@keyframes chat-lens-lock{0%{opacity:0;transform:rotate(-28deg) scale(.55);filter:brightness(1.8)}60%{opacity:1;transform:rotate(5deg) scale(1.12);filter:brightness(1.2)}100%{transform:rotate(-10deg) scale(1);filter:brightness(1)}}
+@keyframes chat-label-in{from{opacity:0;letter-spacing:4px}to{opacity:1;letter-spacing:1.5px}}
+@media(prefers-reduced-motion:reduce){.chat-intro-screen:before,.chat-intro-grid,.chat-intro-orbit,.chat-intro-icon,.chat-intro-content,.chat-intro-bottom span{animation:none!important;opacity:1!important;transform:none!important}}

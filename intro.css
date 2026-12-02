@@ -18,3 +18,29 @@
 @keyframes intro-ai-arrive{from{opacity:0;transform:scale(.82);filter:blur(8px)}to{opacity:1;transform:scale(1);filter:blur(0)}}
 @keyframes intro-ai-pulse{to{transform:scale(1.09);box-shadow:0 0 95px #a999ff77,inset 0 1px #ffffffa6}}
 @media(prefers-reduced-motion:reduce){.intro-screen[data-intro] .intro-content{animation:none!important}.intro-screen[data-intro="assistant"] .intro-mark{animation:none!important}}
+/* Refined intro choreography: three distinct motion languages, each completes within 1.5s. */
+.intro-screen[data-intro="home"]{background:radial-gradient(ellipse at 50% 48%,#34432a 0%,#151c16 36%,#080b0a 78%)}
+.intro-screen[data-intro="home"]:before{position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,#dfff9c10 48%,transparent 66%);content:"";transform:translateX(-100%);animation:brand-light-sweep 1.5s ease-out both}
+.intro-screen[data-intro="home"] .intro-mark{animation:brand-mark-arrive .72s cubic-bezier(.16,1,.3,1) both;box-shadow:0 0 0 0 #c9f36a22,0 0 80px #c9f36a3d,inset 0 1px #ffffffa6}
+.intro-screen[data-intro="home"] .intro-ring{animation:intro-spin 1.5s cubic-bezier(.2,.7,.2,1) both}
+.intro-screen[data-intro="home"] .intro-kicker,.intro-screen[data-intro="home"] .intro-heading,.intro-screen[data-intro="home"] .intro-status,.intro-screen[data-intro="home"] .intro-progress,.intro-screen[data-intro="home"] .intro-skip{animation:brand-copy-in .42s cubic-bezier(.2,.8,.2,1) both}
+.intro-screen[data-intro="home"] .intro-heading{animation-delay:.08s}.intro-screen[data-intro="home"] .intro-status{animation-delay:.14s}.intro-screen[data-intro="home"] .intro-progress{animation-delay:.18s}
+.intro-screen[data-intro="assistant"]{background:radial-gradient(circle at 50% 45%,#36265c 0%,#171326 30%,#080911 72%)}
+.intro-screen[data-intro="assistant"]:before{position:absolute;width:260px;height:260px;border:1px solid #a999ff20;border-radius:50%;content:"";box-shadow:0 0 0 28px #a999ff08,0 0 0 60px #a999ff05;animation:ai-field-expand 1.5s ease-out both}
+.intro-screen[data-intro="assistant"] .intro-mark{animation:ai-core-activate .9s cubic-bezier(.2,.8,.2,1) both}
+.intro-screen[data-intro="assistant"] .intro-ring{animation:intro-spin 1.5s linear both}
+.intro-screen[data-intro="assistant"] .intro-ring:after{animation:ai-satellite 1.5s ease-in-out both}
+.intro-screen[data-intro="assistant"] .intro-progress span{background:linear-gradient(90deg,#a999ff,#70e7ff,#c9f36a)}
+.intro-screen[data-intro="assistant"] .intro-kicker{letter-spacing:3px;animation:ai-label 1s ease-out both}
+.intro-screen[data-intro="assistant"] .intro-heading{animation:ai-text-focus .7s .12s ease-out both}
+.intro-screen[data-intro="assistant"] .intro-status{animation:ai-text-focus .55s .22s ease-out both}
+.intro-screen[data-intro="assistant"] .intro-skip{border-color:#a999ff40;background:#a999ff0b}
+@keyframes brand-light-sweep{to{transform:translateX(100%)}}
+@keyframes brand-mark-arrive{0%{opacity:0;transform:translateY(28px) rotate(-18deg) scale(.65)}65%{opacity:1;transform:translateY(-4px) rotate(3deg) scale(1.08)}100%{transform:translateY(0) rotate(-8deg) scale(1)}}
+@keyframes brand-copy-in{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@keyframes ai-field-expand{from{opacity:0;transform:scale(.3)}45%{opacity:.8}to{opacity:0;transform:scale(1.7)}}
+@keyframes ai-core-activate{0%{opacity:0;transform:scale(.35) rotate(-30deg);filter:brightness(2)}55%{opacity:1;transform:scale(1.17) rotate(8deg);filter:brightness(1.3)}100%{transform:scale(1) rotate(0);filter:brightness(1)}}
+@keyframes ai-satellite{0%{opacity:0;transform:scale(0)}60%{opacity:1}100%{opacity:1;transform:scale(1)}}
+@keyframes ai-label{from{opacity:0;letter-spacing:8px;filter:blur(4px)}to{opacity:1;letter-spacing:3px;filter:blur(0)}}
+@keyframes ai-text-focus{from{opacity:0;filter:blur(7px);transform:translateY(5px)}to{opacity:1;filter:blur(0);transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.intro-screen[data-intro] .intro-screen:before,.intro-screen[data-intro] .intro-mark,.intro-screen[data-intro] .intro-ring,.intro-screen[data-intro] .intro-ring:after,.intro-screen[data-intro] .intro-kicker,.intro-screen[data-intro] .intro-heading,.intro-screen[data-intro] .intro-status,.intro-screen[data-intro] .intro-progress,.intro-screen[data-intro] .intro-skip{animation:none!important;filter:none!important;opacity:1!important}}
