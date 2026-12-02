@@ -50,7 +50,7 @@
         <header class="assistant-topbar">
           <button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-label="Abrir menú" aria-expanded="false"><span></span><span></span></button>
           <div class="topbar-app-title"><span class="title-spark-mini">✳</span><b>Asistente IA</b><span class="prototype-tag" id="assistant-mode-tag">IA COMPARTIDA</span></div>
-          <div class="topbar-right"><button class="model-launcher" id="open-models" type="button">✦ <span id="active-model-label">Elegir modo</span></button><button class="assistant-gemma-button" id="open-gemma-settings" type="button">✳ <span id="gemma-button-label">Instalar Gemma</span></button><button class="assistant-config-button" id="open-settings" type="button">Configurar IA</button><div class="model-state" id="model-state"><span class="model-indicator"></span><span id="model-state-label">IA por configurar</span></div><a class="topbar-brand-link" href="apps.html">Portal de apps</a></div>
+          <div class="topbar-right"><button class="model-launcher" id="open-models" type="button">✦ <span id="active-model-label">Elegir modo</span></button><button class="assistant-config-button" id="open-settings" type="button">Elegir IA</button><a class="topbar-brand-link" href="apps.html">Apps</a></div>
         </header>
 
         <div class="assistant-content">
@@ -129,9 +129,13 @@
     <dialog class="assistant-settings gemma-dialog" id="gemma-settings" aria-labelledby="gemma-title">
       <div class="settings-form">
         <button class="settings-close" type="button" id="close-gemma-settings" aria-label="Cerrar">×</button>
-        <div class="settings-kicker">IA LOCAL · SIN CUOTA COMPARTIDA</div>
-        <h2 id="gemma-title">Instala <span>Gemma.</span></h2>
-        <p class="settings-intro">Gemma 3 1B se ejecuta en este dispositivo. Después de instalarla, tus preguntas no salen del navegador y no usan nuestra API compartida.</p>
+        <div class="settings-kicker">ELIGE CÓMO CONECTAR TU IA</div>
+        <h2 id="gemma-title">Tu IA, a tu manera<span>.</span></h2>
+        <p class="settings-intro">Usa la IA compartida, conecta un servicio propio o carga Gemma local desde este mismo panel.</p>
+        <button class="provider-preset shared-provider-preset" id="shared-ai-preset-local" type="button"><span class="provider-preset-icon">✳</span><span><b>Usar IA compartida</b><small>Lista para usar desde el sitio</small></span><span class="provider-preset-arrow">↗</span></button>
+        <button class="provider-preset" id="custom-ai-preset-local" type="button"><span class="provider-preset-icon">◇</span><span><b>Configurar mi propia IA</b><small>Usa la dirección y clave que tú elijas</small></span><span class="provider-preset-arrow">↗</span></button>
+        <div class="gemma-local-divider"><span>O CARGA UN MODELO LOCAL</span></div>
+        <p class="settings-intro">Gemma 3 1B se ejecuta en este dispositivo y no usa la cuota compartida.</p>
         <div class="gemma-specs"><span>MODELO <b>Gemma 3 1B · int4</b></span><span>DESCARGA <b>aprox. 584 MB</b></span><span>REQUISITO <b>Navegador con WebGPU</b></span></div>
         <div class="gemma-license-note"><b>Descarga oficial requerida</b><p>Hugging Face pide iniciar sesión y aceptar las condiciones de Gemma para descargar el archivo. No insertamos un token privado en el sitio. Descarga el archivo indicado y selecciónalo aquí.</p><a href="https://huggingface.co/litert-community/Gemma3-1B-IT/resolve/main/gemma3-1b-it-int4.litertlm" target="_blank" rel="noopener noreferrer">Descargar Gemma oficial (.litertlm)</a></div>
         <label class="gemma-file-label" for="gemma-file">Selecciona el archivo descargado<input id="gemma-file" type="file" accept=".litertlm,application/octet-stream" /></label>

@@ -627,7 +627,9 @@ function openSettings() {
   settings.showModal();
   endpointInput.focus();
 }
-document.querySelector("#open-settings").addEventListener("click", openSettings);
+document.querySelector("#open-settings").addEventListener("click", () => gemmaSettings.showModal());
+document.querySelector("#shared-ai-preset-local").addEventListener("click", () => { gemmaSettings.close(); document.querySelector("#shared-ai-preset").click(); });
+document.querySelector("#custom-ai-preset-local").addEventListener("click", () => { gemmaSettings.close(); openSettings(); });
 document.querySelector("#open-settings-from-hero")?.addEventListener("click", openSettings);
 document.querySelector("#gemini-preset").addEventListener("click", () => {
   endpointInput.value = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
@@ -689,7 +691,8 @@ document.querySelector("#reset-settings").addEventListener("click", () => {
   showToast("API propia desconectada");
 });
 
-document.querySelector("#open-gemma-settings").addEventListener("click", async () => {
+document.querySelector("#open-settings-from-hero").addEventListener("click", () => gemmaSettings.showModal());
+document.querySelector("#open-gemma-settings")?.addEventListener("click", async () => {
   gemmaFileInput.value = "";
   selectedGemmaFile = null;
   gemmaInstallButton.disabled = true;
