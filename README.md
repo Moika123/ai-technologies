@@ -18,9 +18,9 @@ AI technologies fue creado por Moisés con asistencia de ChatGPT en diseño y de
 - `profile.js`: pregunta el nombre al entrar por primera vez y lo guarda en localStorage y una cookie del navegador.
 - `herramientas.html`: Notas rápidas, temporizador y recordatorios que se guardan localmente.
 
-## Versión 1.3.2
+## Versión 1.3.3
 
-La creación de tokens efímeros Live y su WebSocket ahora usan `v1alpha`, que es la versión que usa el SDK oficial de Gemini para este flujo. El token limita la sesión al modelo elegido y a salida de audio.
+Se corrigió la creación del token efímero de Gemini Live: la ruta REST usa `v1beta`, que es la versión documentada para este endpoint. El WebSocket mantiene el método restringido y el token limita la sesión al modelo elegido y a salida de audio.
 
 ## Versión 1.3.1
 

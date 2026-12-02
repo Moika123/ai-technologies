@@ -531,7 +531,7 @@ async function startLiveSession() {
     if (!tokenResponse?.ok || typeof tokenData?.token !== "string") throw new Error(tokenData?.error?.message || "No se pudo obtener un permiso temporal para Gemini Live.");
     if (generation !== liveGeneration) return;
     selectedLiveModel = liveModels.find((model) => model.id === tokenData.model) || selectedLiveModel;
-    const url = new URL("wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained");
+    const url = new URL("wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained");
     url.searchParams.set("access_token", tokenData.token);
     setLiveStatus(`Conectando con ${selectedLiveModel.name}…`);
     const socket = new WebSocket(url);
