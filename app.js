@@ -15,7 +15,6 @@ const emptyTitle = document.querySelector("#empty-title");
 const emptyCopy = document.querySelector("#empty-copy");
 const resultLabel = document.querySelector("#result-label");
 const favoriteCount = document.querySelector("#favorites-count");
-const productivityCount = document.querySelector("#productivity-count");
 const utilitiesCount = document.querySelector("#utilities-count");
 let activeFilter = "Todas";
 const favoriteKey = "aiTechnologies.favoriteApps";
@@ -24,14 +23,17 @@ try { favorites = new Set(JSON.parse(localStorage.getItem(favoriteKey) || "[]"))
 favorites = new Set([...favorites].filter((id) => apps.some((app) => app.id === id)));
 
 const iconFor = (app) => `<span class="visual-icon" aria-hidden="true">${app.symbol}</span>`;
+const normalizeSearch = (value) => value.toLocaleLowerCase("es").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 const initialQuery = new URLSearchParams(window.location.search).get("q");
 if (initialQuery) searchInput.value = initialQuery.slice(0, 100);
 
 function renderApps() {
-  const query = searchInput.value.trim().toLocaleLowerCase("es");
+  const query = normalizeSearch(searchInput.value);
   const visibleApps = apps.filter((app) => {
-    const matchesFilter = activeFilter === "Todas" || (activeFilter === "Favoritas" ? favorites.has(app.id) : app.category === activeFilter);
-    const matchesSearch = `${app.name} ${app.category} ${app.description}`.toLocaleLowerCase("es").includes(query);
+    const matchesFilter = activeFilter === "Todas" || activeFilter === "Aplicaciones" || (activeFilter === "Favoritas" && favorites.has(app.id));
+    const searchable = normalizeSearch(`${app.name} ${app.category} ${app.description}`);
+    const queryWords = query.split(/\s+/).filter(Boolean);
+    const matchesSearch = !query || queryWords.every((word) => searchable.split(/\s+/).some((part) => part === word || part.startsWith(word) || word.startsWith(part)));
     return matchesFilter && matchesSearch;
   });
 
@@ -52,8 +54,7 @@ function renderApps() {
 
   resultCount.textContent = String(visibleApps.length).padStart(2, "0");
   favoriteCount.textContent = String(favorites.size).padStart(2, "0");
-  productivityCount.textContent = String(apps.filter((app) => app.category === "Productividad").length).padStart(2, "0");
-  utilitiesCount.textContent = String(apps.filter((app) => app.category === "Utilidades").length).padStart(2, "0");
+  utilitiesCount.textContent = String(apps.length).padStart(2, "0");
   resultLabel.textContent = visibleApps.length === 1 ? "aplicación en el portal" : "aplicaciones en el portal";
   emptyState.hidden = visibleApps.length !== 0;
   grid.hidden = visibleApps.length === 0;
@@ -64,8 +65,8 @@ function renderApps() {
     emptyTitle.textContent = "No hay favoritas con esta búsqueda";
     emptyCopy.textContent = "Prueba con otra palabra o guarda más apps.";
   } else {
-    emptyTitle.textContent = "No encontramos esa app";
-    emptyCopy.textContent = "Prueba otra búsqueda o categoría.";
+    emptyTitle.textContent = query ? "No encontramos esa app" : "No hay aplicaciones en esta categoría";
+    emptyCopy.textContent = query ? "Prueba otra palabra o una búsqueda más corta." : "Elige otra categoría para explorar las apps.";
   }
 }
 
@@ -139,7 +140,7 @@ grid.addEventListener("click", (event) => {
     : app.id === "chat-search"
     ? "Carga un chat exportado como archivo TXT o ZIP. La búsqueda se realiza en tu navegador; si activas la IA, solo se envían algunos mensajes candidatos para analizarlos."
     : app.appUrl
-    ? "Abre esta herramienta para usarla directamente desde el navegador. Tus datos se guardan en este dispositivo."
+    ? "Abre esta aplicación desde el sitio para conocer sus funciones y empezar a usarla."
     : app.downloadUrl
     ? "Consulta la información de esta app y accede a su descarga."
     : "La ficha está en preparación. Aquí añadiremos sus funciones, requisitos y enlace de descarga cuando esté lista.";
