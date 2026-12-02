@@ -1,6 +1,7 @@
 (() => {
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   document.body.classList.add("page-ready");
+  document.querySelectorAll("[data-current-year]").forEach((item) => { item.textContent = new Date().getFullYear(); });
 
   if (!reduced && "IntersectionObserver" in window) {
     const revealObserver = new IntersectionObserver((entries, observer) => {

@@ -18,6 +18,7 @@ AI technologies fue creado por Moisés con asistencia de ChatGPT en diseño y de
 - `functions/api/live-token.js`: crea un token efímero y de un solo uso para iniciar Gemini Live sin exponer la clave compartida.
 - `profile.js`: pregunta el nombre al entrar por primera vez y lo guarda en localStorage y una cookie del navegador.
 - `herramientas.html`: Notas rápidas, temporizador, recordatorios y lista de tareas guardadas localmente.
+- `tools.js`: guardado y funcionamiento de notas, temporizador, recordatorios y tareas locales.
 
 ## Versión 1.4
 
@@ -26,6 +27,10 @@ La experiencia incluye accesos rápidos desde la portada, favoritos de apps guar
 ## Versión 1.4.1
 
 Se restauró la apertura de las fichas al tocar cualquier parte de una tarjeta del catálogo. Las introducciones de la portada y del asistente se redujeron a 3 segundos, con una salida más rápida y nuevos efectos sutiles en las tarjetas, navegación, botones y herramientas.
+
+## Versión 1.4.2
+
+Se corrigió la validación de fecha de los recordatorios, se permite reiniciar el temporizador después de terminar, se indica el preset activo y se añadió la opción de limpiar tareas completadas. El código de las herramientas ahora se mantiene en `tools.js`.
 
 ## Versión 1.3.3
 

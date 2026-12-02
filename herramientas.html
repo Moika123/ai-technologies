@@ -1,87 +1,20 @@
 <!doctype html>
 <html lang="es">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090b12">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090b12"><meta name="description" content="Notas, temporizador, recordatorios y tareas gratuitas que se guardan en este navegador.">
   <title>Herramientas — AI technologies</title><link rel="icon" href="favicon.svg"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="assistant.css"><link rel="stylesheet" href="enhancements.css">
   <style>
     .tools-topbar{width:min(980px,calc(100% - 36px));margin:0 auto;padding:0 6px}.tools-page{width:min(980px,calc(100% - 36px));margin:0 auto;padding:42px 0 80px}.tools-hero{padding:38px;border:1px solid #ffffff18;border-radius:24px;background:radial-gradient(ellipse at 90% 0,#a999ff20,transparent 42%),linear-gradient(140deg,#171c27,#0c1017)}.tools-hero h1{margin:12px 0;font:600 clamp(36px,7vw,58px)/1.08 var(--font-display);letter-spacing:-2px}.tools-hero p,.tool-card p{color:#b7bdca;font-size:16px;line-height:1.7}.tools-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:24px}.tool-card{min-width:0;padding:24px;border:1px solid #ffffff16;border-radius:18px;background:#121720;transition:transform .25s,border-color .25s,box-shadow .25s}.tool-card:hover{transform:translateY(-3px);border-color:#a999ff35;box-shadow:0 18px 45px #0003}.tool-card:last-child{grid-column:1/-1}.tool-card h2{margin:10px 0;font:600 24px var(--font-display)}.tool-card textarea{display:block;width:100%;min-height:190px;padding:14px;border:1px solid #ffffff22;border-radius:12px;background:#090c12;color:#eef0f5;font:16px/1.6 var(--font-body);resize:vertical}.tool-controls{display:flex;align-items:center;gap:10px;margin-top:15px}.timer-display{margin:25px 0;text-align:center;color:#d8f29e;font:600 clamp(48px,10vw,76px) var(--font-display);font-variant-numeric:tabular-nums}.timer-presets{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}.timer-presets button,.tool-controls button,.reminder-form button{min-height:42px;padding:10px 14px;border:1px solid #c9f36a45;border-radius:10px;background:#c9f36a12;color:#e4f2cf;font:600 14px var(--font-body);cursor:pointer;transition:transform .2s,background .2s}.timer-presets button:hover,.tool-controls button:hover,.reminder-form button:hover{transform:translateY(-2px);background:#c9f36a25}.tool-controls button.secondary{border-color:#ffffff24;background:#ffffff08;color:#d9dce4}.tools-hint{color:#9299a8;font-size:14px!important;line-height:1.5}.tool-icon{display:grid;width:44px;height:44px;place-items:center;border-radius:13px;background:#a999ff17;color:#d4caff;font-size:22px}.notes-actions{flex-wrap:wrap}.notes-actions .tools-hint{flex:1 1 100%}.reminder-alert{margin:10px 0;padding:10px;border-radius:9px;background:#c9f36a13;color:#e0f6b5;font-weight:600}.reminder-alert:empty{display:none}.reminder-form{display:grid;gap:9px}.reminder-form label{color:#cbd0da;font-size:14px;font-weight:600}.reminder-form input{width:100%;min-width:0;min-height:44px;padding:10px 12px;border:1px solid #ffffff22;border-radius:10px;background:#090c12;color:#eef0f5;font:15px var(--font-body)}.reminder-form button{margin-top:7px}.reminder-list{display:grid;gap:8px;margin:14px 0}.reminder-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border:1px solid #ffffff14;border-radius:10px;background:#ffffff05;color:#e0e3eb;font-size:14px}.reminder-item span{min-width:0;overflow-wrap:anywhere}.reminder-item button{flex:none;padding:7px 10px;border:1px solid #c9f36a3d;border-radius:8px;background:#c9f36a10;color:#dff3ba;font:600 13px var(--font-body);cursor:pointer}@media(max-width:700px){.tools-topbar{height:auto;min-height:68px;gap:10px}.tools-topbar .brand{font-size:16px}.tools-topbar .welcome-nav{gap:12px}.tools-topbar .welcome-nav a{font-size:13px}.tools-page{padding-top:24px}.tools-grid{grid-template-columns:1fr}.tool-card:last-child{grid-column:auto}.tools-hero{padding:26px 21px}.tool-card{padding:20px}}
   </style>
 </head>
-<body><header class="topbar tools-topbar"><a class="brand" href="index.html"><span class="brand-mark"><span></span><span></span><span></span></span><span>AI <span class="brand-light">technologies</span></span></a><nav class="welcome-nav"><a href="apps.html">Aplicaciones</a><a href="asistente.html">Asistente IA</a></nav></header>
-<main class="tools-page"><section class="tools-hero"><div class="eyebrow"><span class="live-dot"></span> HERRAMIENTAS GRATIS · GUARDADAS EN TU EQUIPO</div><h1>Pequeñas herramientas.<br><span style="color:#c9f36a">Más espacio para ti.</span></h1><p>Tareas, notas, temporizador y recordatorios: sencillos, privados y listos para usar. Tus datos se quedan en este navegador.</p><a class="button button-primary tools-hero-link" href="#tareas">Organizar mi día <span aria-hidden="true">↓</span></a></section>
+<body><a class="skip-link" href="#tools-main">Saltar a las herramientas</a><header class="topbar tools-topbar"><a class="brand" href="index.html"><span class="brand-mark"><span></span><span></span><span></span></span><span>AI <span class="brand-light">technologies</span></span></a><nav class="welcome-nav" aria-label="Navegación principal"><a href="apps.html">Apps</a><a href="asistente.html">Asistente IA</a></nav></header>
+<main class="tools-page" id="tools-main"><section class="tools-hero"><div class="eyebrow"><span class="live-dot"></span> HERRAMIENTAS GRATIS · GUARDADAS EN TU EQUIPO</div><h1>Pequeñas herramientas.<br><span style="color:#c9f36a">Más espacio para ti.</span></h1><p>Tareas, notas, temporizador y recordatorios: sencillos, privados y listos para usar. Tus datos se quedan en este navegador.</p><a class="button button-primary tools-hero-link" href="#tareas">Organizar mi día <span aria-hidden="true">↓</span></a></section>
 <div class="tools-grid"><section class="tool-card" id="notas"><div class="tool-icon">▤</div><h2>Notas rápidas</h2><p>Escribe una idea, una lista o algo que quieras recordar. Se guarda automáticamente en este navegador.</p><label class="sr-only" for="notes-area">Tus notas</label><textarea id="notes-area" placeholder="Empieza a escribir…"></textarea><div class="notes-meta"><span>Tu espacio privado</span><span id="notes-count">0 caracteres</span></div><div class="tool-controls notes-actions"><span class="tools-hint" id="notes-status" aria-live="polite">Solo se guarda en este dispositivo.</span><button class="secondary" id="notes-download" type="button">Descargar</button><button class="secondary" id="notes-clear" type="button">Vaciar</button></div></section>
-<section class="tool-card" id="enfoque"><div class="tool-icon">◷</div><h2>Temporizador de enfoque</h2><p>Elige cuánto tiempo quieres dedicarle y comienza. Puedes pausar o reiniciar cuando quieras.</p><div class="timer-display" id="timer-display" aria-live="polite">25:00</div><div class="timer-presets"><button data-minutes="15">15 min</button><button data-minutes="25">25 min</button><button data-minutes="45">45 min</button></div><div class="tool-controls"><button id="timer-start">Comenzar</button><button class="secondary" id="timer-reset">Reiniciar</button></div><p class="tools-hint" id="timer-status" aria-live="polite">Listo cuando tú lo estés.</p></section>
+<section class="tool-card" id="enfoque"><div class="tool-icon">◷</div><h2>Temporizador de enfoque</h2><p>Elige cuánto tiempo quieres dedicarle y comienza. Puedes pausar o reiniciar cuando quieras.</p><div class="timer-display" id="timer-display" role="timer" aria-live="off">25:00</div><div class="timer-presets" role="group" aria-label="Duración del temporizador"><button data-minutes="15" aria-pressed="false">15 min</button><button data-minutes="25" aria-pressed="true">25 min</button><button data-minutes="45" aria-pressed="false">45 min</button></div><div class="tool-controls"><button id="timer-start">Comenzar</button><button class="secondary" id="timer-reset">Reiniciar</button></div><p class="tools-hint" id="timer-status" aria-live="polite">Listo cuando tú lo estés.</p></section>
 <section class="tool-card" id="recordatorios"><div class="tool-icon">◉</div><h2>Recordatorios</h2><p>Escribe qué quieres recordar y a qué hora. Te avisaremos mientras esta página esté abierta.</p><form id="reminder-form" class="reminder-form"><label for="reminder-text">¿Qué necesitas recordar?</label><input id="reminder-text" maxlength="100" placeholder="Por ejemplo: tomar un descanso" required><label for="reminder-time">Fecha y hora</label><input id="reminder-time" type="datetime-local" required><button type="submit">Crear recordatorio</button></form><p class="reminder-alert" id="reminder-alert" role="status" aria-live="assertive"></p><div class="reminder-list" id="reminder-list"></div><p class="tools-hint">Se guarda en este navegador. Si cierras la página, los avisos no se ejecutan.</p></section>
-<section class="tool-card task-card" id="tareas"><div class="tool-icon task-icon">✓</div><div class="task-heading"><div><h2>Lista de tareas</h2><p>Agrega pendientes y ve marcándolos al terminar. La lista se guarda en este navegador.</p></div><span class="task-count" id="task-count">0 pendientes</span></div><form class="task-form" id="task-form"><label class="sr-only" for="task-input">Nueva tarea</label><input id="task-input" maxlength="120" autocomplete="off" placeholder="¿Qué quieres hacer?" required><button type="submit">Añadir <span aria-hidden="true">＋</span></button></form><p class="task-empty" id="task-empty">Tu lista está libre. Agrega tu primer pendiente.</p><ul class="task-list" id="task-list" aria-label="Tus tareas"></ul></section></div></main>
-<script>
-const area=document.querySelector('#notes-area'), status=document.querySelector('#notes-status'), noteKey='aiTechnologies.quickNotes', notesCount=document.querySelector('#notes-count');try{area.value=localStorage.getItem(noteKey)||'';notesCount.textContent=area.value.length+' caracteres'}catch{status.textContent='El navegador no permite guardar esta nota.'}let saveTimer;function saveNotes(){try{localStorage.setItem(noteKey,area.value);status.textContent='Guardado en este dispositivo.'}catch{status.textContent='No se pudo guardar. Revisa el espacio disponible.'}}area.addEventListener('input',()=>{notesCount.textContent=area.value.length+' caracteres';status.textContent='Guardando…';clearTimeout(saveTimer);saveTimer=setTimeout(saveNotes,250)});document.querySelector('#notes-download').addEventListener('click',()=>{const file=new Blob([area.value],{type:'text/plain;charset=utf-8'}), url=URL.createObjectURL(file), link=document.createElement('a');link.href=url;link.download='mis-notas.txt';link.click();URL.revokeObjectURL(url);status.textContent='Descarga preparada.'});document.querySelector('#notes-clear').addEventListener('click',()=>{if(!area.value)return;area.value='';saveNotes();area.focus()});
-let seconds=1500, remaining=1500, interval=null, deadline=0;const display=document.querySelector('#timer-display'), start=document.querySelector('#timer-start'), timerStatus=document.querySelector('#timer-status');function paint(){display.textContent=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');display.style.setProperty('--timer-progress',(seconds?Math.max(0,remaining/seconds*100):100)+'%')}document.querySelectorAll('[data-minutes]').forEach(button=>button.addEventListener('click',()=>{stopTimer();seconds=Number(button.dataset.minutes)*60;remaining=seconds;paint();timerStatus.textContent='Duración lista.'}));start.addEventListener('click',()=>{if(interval){clearInterval(interval);interval=null;remaining=Math.max(0,Math.ceil((deadline-Date.now())/1000));paint();start.textContent='Continuar';timerStatus.textContent='Pausado.';return}deadline=Date.now()+remaining*1000;start.textContent='Pausar';timerStatus.textContent='Tiempo de enfoque en marcha.';interval=setInterval(()=>{remaining=Math.max(0,Math.ceil((deadline-Date.now())/1000));paint();if(!remaining)stopTimer(true)},250)});document.querySelector('#timer-reset').addEventListener('click',()=>{stopTimer();remaining=seconds;paint()});document.addEventListener('visibilitychange',()=>{if(interval){remaining=Math.max(0,Math.ceil((deadline-Date.now())/1000));paint();if(!remaining)stopTimer(true)}});
-const reminderKey='aiTechnologies.reminders';let reminders=[];try{reminders=JSON.parse(localStorage.getItem(reminderKey)||'[]')}catch{}const reminderList=document.querySelector('#reminder-list'),reminderAlert=document.querySelector('#reminder-alert');function drawReminders(){reminderList.replaceChildren();reminders.filter(item=>!item.done).sort((a,b)=>a.at-b.at).forEach(item=>{const row=document.createElement('div');row.className='reminder-item';const text=document.createElement('span');text.textContent=`${item.text} · ${new Date(item.at).toLocaleString()}`;const done=document.createElement('button');done.type='button';done.textContent='Listo';done.addEventListener('click',()=>{reminders=reminders.filter(entry=>entry.id!==item.id);saveReminders()});row.append(text,done);reminderList.append(row)})}function saveReminders(){try{localStorage.setItem(reminderKey,JSON.stringify(reminders));drawReminders()}catch{reminderAlert.textContent='No se pudo guardar el recordatorio. Revisa el espacio del navegador.'}}document.querySelector('#reminder-form').addEventListener('submit',event=>{event.preventDefault();const text=document.querySelector('#reminder-text'),time=document.querySelector('#reminder-time'),at=new Date(time.value).getTime();if(!Number.isFinite(at)||at<=Date.now()){time.setCustomValidity('Elige una hora futura.');time.reportValidity();return}time.setCustomValidity('');reminders.push({id:`r-${Date.now()}`,text:text.value.trim(),at});saveReminders();text.value='';time.value=''});setInterval(()=>{const now=Date.now(),due=reminders.filter(item=>item.at<=now);if(due.length){reminderAlert.textContent=due.map(item=>`Recordatorio: ${item.text}`).join(' · ');reminders=reminders.filter(item=>item.at>now);saveReminders();document.title='Recordatorio · AI technologies';setTimeout(()=>{document.title='Herramientas — AI technologies'},8000)}},15000);drawReminders();
-</script>
-<footer class="welcome-footer tools-footer"><a class="brand footer-brand" href="index.html"><span class="brand-mark"><span></span><span></span><span></span></span><span>AI <span class="brand-light">technologies</span></span></a><a href="apps.html">Ver aplicaciones ↗</a><span>Creado por Moisés · con ayuda de ChatGPT</span></footer>
-<script src="site-effects.js" defer></script>
-<script>
-(() => {
-  const form = document.querySelector("#task-form");
-  const input = document.querySelector("#task-input");
-  const list = document.querySelector("#task-list");
-  const count = document.querySelector("#task-count");
-  const empty = document.querySelector("#task-empty");
-  const key = "aiTechnologies.tasks";
-  let tasks = [];
-  try { tasks = JSON.parse(localStorage.getItem(key) || "[]"); if (!Array.isArray(tasks)) tasks = []; } catch {}
-  const save = () => { try { localStorage.setItem(key, JSON.stringify(tasks)); } catch {} render(); };
-  function render() {
-    list.replaceChildren();
-    tasks.forEach((task) => {
-      const row = document.createElement("li");
-      row.className = "task-item" + (task.done ? " is-done" : "");
-      const label = document.createElement("label");
-      label.className = "task-label";
-      const checkbox = document.createElement("input");
-      checkbox.type = "checkbox";
-      checkbox.checked = Boolean(task.done);
-      checkbox.dataset.taskToggle = task.id;
-      checkbox.setAttribute("aria-label", "Marcar como " + (task.done ? "pendiente" : "completada") + ": " + task.text);
-      const text = document.createElement("span");
-      text.textContent = task.text;
-      label.append(checkbox, text);
-      const remove = document.createElement("button");
-      remove.type = "button";
-      remove.className = "task-delete";
-      remove.dataset.taskDelete = task.id;
-      remove.setAttribute("aria-label", "Eliminar tarea: " + task.text);
-      remove.textContent = "×";
-      row.append(label, remove);
-      list.append(row);
-    });
-    const pending = tasks.filter((task) => !task.done).length;
-    count.textContent = pending + " " + (pending === 1 ? "pendiente" : "pendientes");
-    empty.hidden = tasks.length > 0;
-  }
-  form.addEventListener("submit", (event) => {
-    event.preventDefault();
-    const text = input.value.trim();
-    if (!text) return;
-    tasks.unshift({ id: "t-" + Date.now() + "-" + Math.random().toString(16).slice(2, 7), text, done: false });
-    input.value = "";
-    save();
-    input.focus();
-  });
-  list.addEventListener("change", (event) => {
-    const id = event.target.dataset.taskToggle;
-    if (!id) return;
-    const task = tasks.find((item) => item.id === id);
-    if (task) { task.done = event.target.checked; save(); }
-  });
-  list.addEventListener("click", (event) => {
-    const button = event.target.closest("[data-task-delete]");
-    const id = button && button.dataset.taskDelete;
-    if (!id) return;
-    tasks = tasks.filter((task) => task.id !== id);
-    save();
-  });
-  render();
-})();
-</script>
+<section class="tool-card task-card" id="tareas"><div class="tool-icon task-icon">✓</div><div class="task-heading"><div><h2>Lista de tareas</h2><p>Agrega pendientes y ve marcándolos al terminar. La lista se guarda en este navegador.</p></div><div class="task-heading-actions"><span class="task-count" id="task-count">0 pendientes</span><button class="clear-completed" id="clear-completed" type="button" hidden>Limpiar completadas</button></div></div><form class="task-form" id="task-form"><label class="sr-only" for="task-input">Nueva tarea</label><input id="task-input" maxlength="120" autocomplete="off" placeholder="¿Qué quieres hacer?" required><button type="submit">Añadir <span aria-hidden="true">＋</span></button></form><p class="task-storage-status" id="task-storage-status" role="status" aria-live="polite">Tus tareas se guardan en este navegador.</p><p class="task-empty" id="task-empty">Tu lista está libre. Agrega tu primer pendiente.</p><ul class="task-list" id="task-list" aria-label="Tus tareas"></ul></section></div></main>
+
+<footer class="welcome-footer tools-footer"><a class="brand footer-brand" href="index.html"><span class="brand-mark"><span></span><span></span><span></span></span><span>AI <span class="brand-light">technologies</span></span></a><a href="apps.html">Ver aplicaciones ↗</a><span>Creado por Moisés · con ayuda de ChatGPT</span><span>© <span data-current-year></span> AI technologies</span></footer>
+<script src="site-effects.js" defer></script><script src="tools.js" defer></script>
+
 </body></html>
