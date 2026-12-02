@@ -16,6 +16,11 @@ const modelChoiceGrid = document.querySelector("#model-choice-grid");
 const activeModelLabel = document.querySelector("#active-model-label");
 const modelCategoryTabs = document.querySelector("#model-category-tabs");
 const sendButton = document.querySelector("#send-button");
+const liveDialog = document.querySelector("#live-dialog");
+const liveStatus = document.querySelector("#live-status");
+const liveUserCaption = document.querySelector("#live-user-caption");
+const liveAiCaption = document.querySelector("#live-ai-caption");
+const liveEndButton = document.querySelector("#live-end");
 const charCount = document.querySelector("#char-count");
 const composerState = document.querySelector("#composer-state");
 const settings = document.querySelector("#assistant-settings");
@@ -56,6 +61,14 @@ let gemmaInstalled = false;
 let selectedGemmaFile = null;
 let gemmaEngine = null;
 let gemmaConversation = null;
+let liveSocket = null;
+let liveStream = null;
+let liveAudioContext = null;
+let liveAudioSource = null;
+let liveAudioProcessor = null;
+let livePlaybackTime = 0;
+let liveReady = false;
+let liveGeneration = 0;
 let gemmaRuntimePromise = null;
 let currentConversationId = null;
 let savedConversations = loadConversations();
@@ -266,8 +279,14 @@ sidebar.addEventListener("click", (event) => { if (event.target.closest("a")) cl
 
 function updateComposer() {
   const length = messageInput.value.length;
+  const hasContent = Boolean(messageInput.value.trim() || pendingAttachments.length);
   charCount.textContent = `${length} / 2000`;
-  sendButton.disabled = !messageInput.value.trim() || busy;
+  sendButton.classList.toggle("is-live", !hasContent);
+  sendButton.setAttribute("aria-label", hasContent ? "Enviar mensaje" : "Iniciar conversación Live");
+  sendButton.title = hasContent ? "Enviar mensaje" : "Iniciar conversación de voz en tiempo real";
+  sendButton.querySelector(".send-button-icon").textContent = hasContent ? "↑" : "◉";
+  sendButton.querySelector(".send-button-label").textContent = hasContent ? "Enviar" : "Live";
+  sendButton.disabled = busy;
   messageInput.style.height = "auto";
   messageInput.style.height = `${Math.min(messageInput.scrollHeight, 150)}px`;
 }
@@ -275,7 +294,7 @@ function renderAttachments() {
   attachmentRow.replaceChildren();
   pendingAttachments.forEach((file, index) => {
     const chip = document.createElement("span"); chip.className = "attachment-chip"; chip.textContent = `${file.name} · ${formatSize(file.size)}`;
-    const remove = document.createElement("button"); remove.type = "button"; remove.textContent = "×"; remove.setAttribute("aria-label", `Quitar ${file.name}`); remove.addEventListener("click", () => { pendingAttachments.splice(index, 1); renderAttachments(); });
+    const remove = document.createElement("button"); remove.type = "button"; remove.textContent = "×"; remove.setAttribute("aria-label", `Quitar ${file.name}`); remove.addEventListener("click", () => { pendingAttachments.splice(index, 1); renderAttachments(); updateComposer(); });
     chip.append(remove); attachmentRow.append(chip);
   });
 }
@@ -287,7 +306,7 @@ attachmentInput.addEventListener("change", () => {
   const accepted = chosen.filter((file) => !rejected.includes(file));
   if ([...pendingAttachments, ...accepted].reduce((sum, file) => sum + file.size, 0) > 5 * 1024 * 1024) showToast("El tamaño total de los archivos no puede superar 5 MB.");
   else pendingAttachments = [...pendingAttachments, ...accepted].slice(0, 4);
-  attachmentInput.value = ""; renderAttachments();
+  attachmentInput.value = ""; renderAttachments(); updateComposer();
 });
 function readAttachment(file) {
   return new Promise((resolve, reject) => {
@@ -307,8 +326,14 @@ async function loadSharedModels() {
     const data = await response.json();
     if (!response.ok || !Array.isArray(data.models) || !data.models.length) return;
     sharedModels = data.models;
-    const categories = [...new Set(sharedModels.map((model) => model.category))];
-    if (sharedModels.some((model) => model.id === config.model)) activeModelCategory = sharedModels.find((model) => model.id === config.model).category;
+    sharedModels = sharedModels.filter((model) => ["General", "Imágenes", "Live"].includes(model.category));
+    const categories = [...new Set(sharedModels.map((model) => model.category).filter((category) => category !== "Live"))];
+    const configuredModel = sharedModels.find((model) => model.id === config.model);
+    if (configuredModel?.category === "Live") {
+      const defaultChatModel = [...sharedModels.filter((model) => model.category === "General")].sort((a, b) => modelQuality(b) - modelQuality(a))[0];
+      if (defaultChatModel) { config.model = defaultChatModel.id; persistConfig(); }
+    }
+    if (sharedModels.some((model) => model.id === config.model && model.category !== "Live")) activeModelCategory = sharedModels.find((model) => model.id === config.model).category;
     else if (!categories.includes(activeModelCategory)) activeModelCategory = categories[0];
     modelCategoryTabs.replaceChildren();
     categories.forEach((category) => {
@@ -329,7 +354,8 @@ function modelQuality(model) {
   const versionScore = version ? Number(version[1]) * 100 + Number(version[2]) * 10 : 0;
   const tierScore = /\bpro\b/i.test(id) ? 30 : /\bflash\b/i.test(id) ? 20 : /\blite\b/i.test(id) ? 5 : 10;
   const specialization = model?.category === "Imágenes" && /image|banana/i.test(id) ? 50 : 0;
-  return versionScore + tierScore + specialization;
+  const livePreference = model?.category === "Live" ? (/extended.?thinking/i.test(id) ? 15 : /translate/i.test(id) ? 5 : 25) : 0;
+  return versionScore + tierScore + specialization + livePreference;
 }
 function renderModelPicker() {
   const models = sharedModels.filter((model) => model.category === activeModelCategory);
@@ -384,6 +410,200 @@ function scrollToLatest() {
   window.requestAnimationFrame(() => { assistantContent.scrollTop = assistantContent.scrollHeight; });
 }
 
+function setLiveStatus(text) { liveStatus.textContent = text; }
+function pcmToBase64(samples) {
+  const bytes = new Uint8Array(samples.length * 2);
+  const view = new DataView(bytes.buffer);
+  for (let index = 0; index < samples.length; index += 1) {
+    const value = Math.max(-1, Math.min(1, samples[index]));
+    view.setInt16(index * 2, value < 0 ? value * 0x8000 : value * 0x7fff, true);
+  }
+  let binary = "";
+  for (let offset = 0; offset < bytes.length; offset += 0x8000) binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
+  return btoa(binary);
+}
+function resampleAudio(input, inputRate, outputRate) {
+  if (inputRate === outputRate) return input;
+  const ratio = inputRate / outputRate;
+  const output = new Float32Array(Math.floor(input.length / ratio));
+  for (let index = 0; index < output.length; index += 1) output[index] = input[Math.floor(index * ratio)];
+  return output;
+}
+function playLiveAudio(base64) {
+  if (!liveAudioContext) return;
+  const binary = atob(base64);
+  const samples = new Int16Array(Math.floor(binary.length / 2));
+  for (let index = 0; index < samples.length; index += 1) samples[index] = (binary.charCodeAt(index * 2) & 255) | (binary.charCodeAt(index * 2 + 1) << 8);
+  const buffer = liveAudioContext.createBuffer(1, samples.length, 24_000);
+  const channel = buffer.getChannelData(0);
+  for (let index = 0; index < samples.length; index += 1) channel[index] = samples[index] / 32768;
+  const player = liveAudioContext.createBufferSource();
+  player.buffer = buffer;
+  player.connect(liveAudioContext.destination);
+  const startAt = Math.max(liveAudioContext.currentTime + 0.02, livePlaybackTime);
+  player.start(startAt);
+  livePlaybackTime = startAt + buffer.duration;
+  player.onended = () => liveAudioPlayers.delete(player);
+  liveAudioPlayers.add(player);
+}
+async function beginLiveMicrophone(socket) {
+  if (!liveAudioContext) throw new Error("No se pudo preparar el audio de esta sesión.");
+  await liveAudioContext.resume();
+  livePlaybackTime = liveAudioContext.currentTime;
+  liveAudioSource = liveAudioContext.createMediaStreamSource(liveStream);
+  liveAudioProcessor = liveAudioContext.createScriptProcessor(4096, 1, 1);
+  const silentOutput = liveAudioContext.createGain();
+  silentOutput.gain.value = 0;
+  liveAudioProcessor.onaudioprocess = (event) => {
+    if (!liveReady || socket.readyState !== WebSocket.OPEN) return;
+    const pcm = resampleAudio(event.inputBuffer.getChannelData(0), liveAudioContext.sampleRate, 16_000);
+    socket.send(JSON.stringify({ realtimeInput: { audio: { mimeType: "audio/pcm;rate=16000", data: pcmToBase64(pcm) } } }));
+  };
+  liveAudioSource.connect(liveAudioProcessor);
+  liveAudioProcessor.connect(silentOutput);
+  silentOutput.connect(liveAudioContext.destination);
+  liveReady = true;
+  liveEndButton.disabled = false;
+  liveEndButton.innerHTML = "<span>■</span> Terminar conversación";
+  setLiveStatus("Conectado · te escucho");
+}
+function stopLiveSession(closeDialog = false) {
+  liveGeneration += 1;
+  liveReady = false;
+  const socket = liveSocket;
+  liveSocket = null;
+  if (socket && socket.readyState < WebSocket.CLOSING) socket.close(1000, "Sesión terminada por el usuario");
+  liveAudioProcessor?.disconnect();
+  liveAudioSource?.disconnect();
+  liveAudioProcessor = null;
+  liveAudioSource = null;
+  liveStream?.getTracks().forEach((track) => track.stop());
+  liveStream = null;
+  liveAudioPlayers.forEach((player) => { try { player.stop(); } catch {} });
+  liveAudioPlayers.clear();
+  if (liveAudioContext && liveAudioContext.state !== "closed") liveAudioContext.close().catch(() => {});
+  liveAudioContext = null;
+  liveEndButton.disabled = true;
+  liveEndButton.innerHTML = "<span>■</span> Terminar conversación";
+  if (closeDialog && liveDialog.open) liveDialog.close();
+}
+async function startLiveSession() {
+  if (busy || liveSocket) return;
+  const generation = ++liveGeneration;
+  if (activeProvider !== "shared" || !sharedApiAvailable) {
+    showToast("Para Live, activa primero la IA compartida del sitio.");
+    return;
+  }
+  if (!navigator.mediaDevices?.getUserMedia || !window.isSecureContext) {
+    showToast("Live necesita un navegador compatible y una conexión segura (HTTPS).");
+    return;
+  }
+  const liveModels = sharedModels.filter((model) => model.category === "Live").sort((a, b) => modelQuality(b) - modelQuality(a));
+  if (!liveModels.length) {
+    showToast("Tu clave no muestra un modelo Live disponible en Gemini API.");
+    return;
+  }
+  liveUserCaption.textContent = "Te escucho cuando conectemos.";
+  liveAiCaption.textContent = "La respuesta aparecerá aquí.";
+  setLiveStatus("Solicitando permiso para el micrófono…");
+  liveEndButton.disabled = true;
+  liveDialog.showModal();
+  try {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) throw new Error("Este navegador no admite audio en tiempo real.");
+    liveAudioContext = new AudioContextClass();
+    await liveAudioContext.resume();
+    const microphone = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    if (generation !== liveGeneration) { microphone.getTracks().forEach((track) => track.stop()); return; }
+    liveStream = microphone;
+    setLiveStatus("Preparando una conexión segura…");
+    const endpoint = location.hostname.endsWith("pages.dev") ? `${location.protocol}//${location.host}/api/live-token` : "https://ai-technologies.pages.dev/api/live-token";
+    let tokenResponse;
+    let tokenData;
+    let selectedLiveModel = liveModels[0];
+    for (const model of liveModels.slice(0, 3)) {
+      selectedLiveModel = model;
+      tokenResponse = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ model: model.id }) });
+      tokenData = await tokenResponse.json().catch(() => ({}));
+      if (generation !== liveGeneration) return;
+      if (tokenResponse.ok) break;
+    }
+    if (!tokenResponse?.ok || typeof tokenData?.token !== "string") throw new Error(tokenData?.error?.message || "No se pudo obtener un permiso temporal para Gemini Live.");
+    if (generation !== liveGeneration) return;
+    selectedLiveModel = liveModels.find((model) => model.id === tokenData.model) || selectedLiveModel;
+    const url = new URL("wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained");
+    url.searchParams.set("access_token", tokenData.token);
+    setLiveStatus(`Conectando con ${selectedLiveModel.name}…`);
+    const socket = new WebSocket(url);
+    liveSocket = socket;
+    await new Promise((resolve, reject) => {
+      const connectTimer = window.setTimeout(() => reject(new Error("Gemini Live tardó demasiado en conectar.")), 20_000);
+      let setupStarted = false;
+      socket.onopen = () => socket.send(JSON.stringify({ setup: {
+        model: `models/${selectedLiveModel.id}`,
+        responseModalities: ["AUDIO"],
+        inputAudioTranscription: {},
+        outputAudioTranscription: {},
+        systemInstruction: { parts: [{ text: "Habla en español de forma clara, amable y natural. Eres el asistente de AI technologies y conversas en tiempo real." }] }
+      } }));
+      socket.onmessage = (event) => {
+        let response;
+        try { response = JSON.parse(event.data); } catch { return; }
+        if (response.setupComplete && !setupStarted) {
+          setupStarted = true;
+          window.clearTimeout(connectTimer);
+          beginLiveMicrophone(socket).then(resolve).catch(reject);
+        }
+        if (response.error) { window.clearTimeout(connectTimer); reject(new Error(response.error.message || "Gemini Live rechazó la conexión.")); }
+        const serverContent = response.serverContent;
+        if (serverContent?.inputTranscription?.text) liveUserCaption.textContent = `${liveUserCaption.textContent === "Te escucho cuando conectemos." ? "" : liveUserCaption.textContent}${serverContent.inputTranscription.text}`;
+        if (serverContent?.outputTranscription?.text) liveAiCaption.textContent = `${liveAiCaption.textContent === "La respuesta aparecerá aquí." ? "" : liveAiCaption.textContent}${serverContent.outputTranscription.text}`;
+        if (serverContent?.interrupted) {
+          liveAudioPlayers.forEach((player) => { try { player.stop(); } catch {} });
+          liveAudioPlayers.clear();
+          livePlaybackTime = liveAudioContext?.currentTime || 0;
+          setLiveStatus("Te escucho…");
+        }
+        (serverContent?.modelTurn?.parts || []).forEach((part) => {
+          const audio = part.inlineData || part.inline_data;
+          if (audio?.data && String(audio.mimeType || audio.mime_type || "").startsWith("audio/pcm")) playLiveAudio(audio.data);
+        });
+        if (serverContent?.turnComplete) setLiveStatus("Conectado · puedes seguir hablando");
+      };
+      socket.onerror = () => { window.clearTimeout(connectTimer); reject(new Error("No se pudo abrir la conexión de voz Live.")); };
+      socket.onclose = (event) => {
+        window.clearTimeout(connectTimer);
+        if (!liveReady && liveSocket === socket) reject(new Error(event.reason || "Gemini cerró la conexión Live."));
+        else if (liveSocket === socket) {
+          stopLiveSession(false);
+          setLiveStatus("La conexión Live terminó.");
+          liveEndButton.disabled = false;
+          liveEndButton.innerHTML = "<span>✓</span> Cerrar";
+        }
+      };
+    });
+  } catch (error) {
+    if (generation !== liveGeneration) return;
+    stopLiveSession(false);
+    const detail = error.name === "NotAllowedError"
+      ? "Permite el micrófono en el navegador y vuelve a intentar."
+      : error.name === "NotFoundError"
+        ? "No encontramos un micrófono disponible en este dispositivo."
+        : error.message || "No se pudo iniciar Live.";
+    setLiveStatus(detail);
+    liveEndButton.disabled = false;
+    liveEndButton.innerHTML = "<span>×</span> Cerrar";
+  }
+}
+const liveAudioPlayers = new Set();
+liveEndButton.addEventListener("click", () => {
+  if (liveReady || liveSocket) { stopLiveSession(false); setLiveStatus("Conversación terminada."); liveEndButton.disabled = false; liveEndButton.innerHTML = "<span>✓</span> Cerrar"; }
+  else liveDialog.close();
+});
+document.querySelector("#live-close").addEventListener("click", () => stopLiveSession(true));
+liveDialog.addEventListener("cancel", () => stopLiveSession(false));
+liveDialog.addEventListener("close", () => stopLiveSession(false));
+
 document.querySelectorAll("[data-prompt]").forEach((button) => button.addEventListener("click", () => {
   messageInput.value = button.dataset.prompt;
   updateComposer();
@@ -391,7 +611,7 @@ document.querySelectorAll("[data-prompt]").forEach((button) => button.addEventLi
 }));
 messageInput.addEventListener("input", updateComposer);
 messageInput.addEventListener("keydown", (event) => {
-  if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); composer.requestSubmit(); }
+  if (event.key === "Enter" && !event.shiftKey && messageInput.value.trim()) { event.preventDefault(); composer.requestSubmit(); }
 });
 
 function openSettings() {
@@ -683,7 +903,8 @@ composer.addEventListener("submit", async (event) => {
   event.preventDefault();
   const text = messageInput.value.trim();
   const attachments = pendingAttachments.slice();
-  if ((!text && !attachments.length) || busy) return;
+  if (busy) return;
+  if (!text && !attachments.length) { await startLiveSession(); return; }
   const prompt = text || "Describe y analiza el archivo adjunto.";
   welcome.hidden = true;
   conversation.hidden = false;

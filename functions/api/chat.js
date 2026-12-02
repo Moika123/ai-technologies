@@ -60,11 +60,15 @@ export async function onRequest({ request, env }) {
         const result = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=100", { headers: { "x-goog-api-key": env.GEMINI_API_KEY } });
         const data = await result.json();
         if (!result.ok) return json({ ready: true, error: { message: "No se pudo cargar la lista de modelos de Gemini." }, models: [] }, 502, responseOrigin);
-        const models = (data.models || []).filter((item) => item.supportedGenerationMethods?.includes("generateContent")).map((item) => {
+        const models = (data.models || []).map((item) => {
           const id = item.name.replace(/^models\//, "");
-          const category = /deep.?research/i.test(id) ? "Investigación profunda" : /live|omni/i.test(id) ? "Live" : /image|nano.?banana/i.test(id) ? "Imágenes" : /tts|transcri|audio|lyria/i.test(id) ? "Audio y música" : /agent|computer.?use|robot/i.test(id) ? "Agentes" : "General";
-          return { id, name: item.displayName || id, category };
-        }).sort((a, b) => a.id === "gemini-flash-lite-latest" ? -1 : b.id === "gemini-flash-lite-latest" ? 1 : a.name.localeCompare(b.name));
+          const methods = Array.isArray(item.supportedGenerationMethods) ? item.supportedGenerationMethods : [];
+          const audioSpecialist = /tts|transcri|translate|audio|lyria/i.test(id);
+          const live = !/transcri|translate|tts|lyria/i.test(id) && (/live/i.test(id) || methods.some((method) => /bidiGenerateContent/i.test(method)));
+          const category = /deep.?research/i.test(id) ? "Investigación profunda" : live ? "Live" : audioSpecialist ? "Audio y música" : /image|nano.?banana/i.test(id) ? "Imágenes" : /agent|computer.?use|robot|antigravity/i.test(id) ? "Agentes" : /veo|video|omni/i.test(id) ? "Video" : "General";
+          return { id, name: item.displayName || id, category, methods };
+        }).filter((model) => model.methods.includes("generateContent") || model.category === "Live")
+          .sort((a, b) => a.id === "gemini-flash-lite-latest" ? -1 : b.id === "gemini-flash-lite-latest" ? 1 : a.name.localeCompare(b.name));
         return json({ ready: true, models }, 200, responseOrigin);
       } catch { return json({ ready: true, error: { message: "No se pudo cargar la lista de modelos." }, models: [] }, 502, responseOrigin); }
     }
