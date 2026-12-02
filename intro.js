@@ -1,5 +1,5 @@
 (() => {
-  const screen = document.querySelector("#intro-screen");
+  const screen = document.querySelector("#intro-screen, #chat-intro");
   if (!screen) return;
   const duration = 1500;
   if (screen.id === "chat-intro") {
