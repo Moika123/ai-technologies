@@ -54,15 +54,15 @@
           <div class="catalog-controls">
             <div class="filter-list" role="group" aria-label="Filtrar aplicaciones por categoría">
               <button class="filter-chip selected" type="button" data-filter="Todas" aria-pressed="true">Todas <span class="filter-count" id="all-count">05</span></button>
-              <button class="filter-chip" type="button" data-filter="Favoritas" aria-pressed="false">☆ Favoritas</button>
-              <button class="filter-chip" type="button" data-filter="Productividad">Productividad</button>
-              <button class="filter-chip" type="button" data-filter="Utilidades">Utilidades</button>
+              <button class="filter-chip" type="button" data-filter="Favoritas" aria-pressed="false">☆ Favoritas <span class="filter-count" id="favorites-count">00</span></button>
+              <button class="filter-chip" type="button" data-filter="Productividad">Productividad <span class="filter-count" id="productivity-count">04</span></button>
+              <button class="filter-chip" type="button" data-filter="Utilidades">Utilidades <span class="filter-count" id="utilities-count">01</span></button>
             </div>
             <label class="search-box"><span class="search-icon" aria-hidden="true">⌕</span><span class="sr-only">Buscar aplicaciones</span><input id="app-search" type="search" placeholder="Buscar una app..." autocomplete="off" /><kbd>Ctrl K</kbd></label>
           </div>
 
           <div class="app-grid" id="app-grid" aria-live="polite"></div>
-          <div class="empty-state" id="empty-state" hidden><span>◌</span><h3 id="empty-title">No encontramos esa app</h3><p id="empty-copy">Prueba otra búsqueda o categoría.</p></div>
+          <div class="empty-state" id="empty-state" hidden><span aria-hidden="true">◌</span><h3 id="empty-title">No encontramos esa app</h3><p id="empty-copy">Prueba otra búsqueda o categoría.</p></div>
           <div class="catalog-footer"><span><i></i> <b id="result-count">05</b> <span id="result-label">aplicaciones en el portal</span></span><span>Guarda tus favoritas para tenerlas a mano <b class="footer-star">✳</b></span></div>
         </section>
       </main>

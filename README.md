@@ -40,6 +40,10 @@ La portada ahora busca apps directamente en el catálogo. Se añadió el avance 
 
 Se aseguró que los elementos decorativos de la tarjeta de búsqueda no bloqueen los clics o toques en el campo de búsqueda.
 
+## Versión 1.5.2
+
+Se añadieron conteos dinámicos a los filtros del catálogo, se corrigieron dos enlaces y textos incoherentes de la portada, y se mejoraron las animaciones escalonadas de las secciones y herramientas.
+
 ## Versión 1.3.3
 
 Se actualizó la solicitud de tokens efímeros de Gemini Live y el WebSocket para usar `v1beta`, la versión indicada en la guía de Gemini.

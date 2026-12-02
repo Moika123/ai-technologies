@@ -17,10 +17,14 @@ const dialogContent = document.querySelector("#dialog-content");
 const emptyTitle = document.querySelector("#empty-title");
 const emptyCopy = document.querySelector("#empty-copy");
 const resultLabel = document.querySelector("#result-label");
+const favoriteCount = document.querySelector("#favorites-count");
+const productivityCount = document.querySelector("#productivity-count");
+const utilitiesCount = document.querySelector("#utilities-count");
 let activeFilter = "Todas";
 const favoriteKey = "aiTechnologies.favoriteApps";
 let favorites = new Set();
 try { favorites = new Set(JSON.parse(localStorage.getItem(favoriteKey) || "[]")); } catch { favorites = new Set(); }
+favorites = new Set([...favorites].filter((id) => apps.some((app) => app.id === id)));
 
 const iconFor = (app) => `<span class="visual-icon" aria-hidden="true">${app.symbol}</span>`;
 const initialQuery = new URLSearchParams(window.location.search).get("q");
@@ -50,6 +54,9 @@ function renderApps() {
     </article>`).join("");
 
   resultCount.textContent = String(visibleApps.length).padStart(2, "0");
+  favoriteCount.textContent = String(favorites.size).padStart(2, "0");
+  productivityCount.textContent = String(apps.filter((app) => app.category === "Productividad").length).padStart(2, "0");
+  utilitiesCount.textContent = String(apps.filter((app) => app.category === "Utilidades").length).padStart(2, "0");
   resultLabel.textContent = visibleApps.length === 1 ? "aplicación en el portal" : "aplicaciones en el portal";
   emptyState.hidden = visibleApps.length !== 0;
   grid.hidden = visibleApps.length === 0;
