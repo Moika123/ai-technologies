@@ -56,7 +56,7 @@ export async function onRequest({ request, env }) {
   try {
     const expiresAt = new Date(Date.now() + 30 * 60_000).toISOString();
     const startExpiresAt = new Date(Date.now() + 60_000).toISOString();
-    const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/auth_tokens", {
+    const upstream = await fetch("https://generativelanguage.googleapis.com/v1alpha/auth_tokens", {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
       body: JSON.stringify({
@@ -66,10 +66,7 @@ export async function onRequest({ request, env }) {
         liveConnectConstraints: {
           model: `models/${model}`,
           config: {
-            responseModalities: ["AUDIO"],
-            inputAudioTranscription: {},
-            outputAudioTranscription: {},
-            systemInstruction: { parts: [{ text: "Eres el asistente de AI technologies. Habla en español de forma clara, amable y natural. Responde de manera breve y conversacional." }] }
+            responseModalities: ["AUDIO"]
           }
         }
       })
