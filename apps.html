@@ -15,6 +15,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="enhancements.css" />
     <script src="app.js" defer></script>
     <script src="profile.js" defer></script>
   </head>
@@ -52,7 +53,8 @@
 
           <div class="catalog-controls">
             <div class="filter-list" role="group" aria-label="Filtrar aplicaciones por categoría">
-              <button class="filter-chip selected" type="button" data-filter="Todas">Todas <span class="filter-count" id="all-count">03</span></button>
+              <button class="filter-chip selected" type="button" data-filter="Todas" aria-pressed="true">Todas <span class="filter-count" id="all-count">05</span></button>
+              <button class="filter-chip" type="button" data-filter="Favoritas" aria-pressed="false">☆ Favoritas</button>
               <button class="filter-chip" type="button" data-filter="Productividad">Productividad</button>
               <button class="filter-chip" type="button" data-filter="Utilidades">Utilidades</button>
             </div>
@@ -61,7 +63,7 @@
 
           <div class="app-grid" id="app-grid" aria-live="polite"></div>
           <div class="empty-state" id="empty-state" hidden><span>◌</span><h3>No encontramos esa app</h3><p>Prueba otra búsqueda o categoría.</p></div>
-          <div class="catalog-footer"><span><i></i> <b id="result-count">03</b> aplicaciones en el portal</span><span>Más soluciones vienen en camino <b class="footer-star">✳</b></span></div>
+          <div class="catalog-footer"><span><i></i> <b id="result-count">05</b> aplicaciones en el portal</span><span>Guarda tus favoritas para tenerlas a mano <b class="footer-star">✳</b></span></div>
         </section>
       </main>
 
@@ -73,5 +75,6 @@
       <button class="dialog-close" type="button" aria-label="Cerrar">×</button>
       <div class="dialog-content" id="dialog-content"></div>
     </dialog>
+    <script src="site-effects.js" defer></script>
   </body>
 </html>

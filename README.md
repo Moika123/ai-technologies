@@ -11,16 +11,21 @@ AI technologies fue creado por Moisés con asistencia de ChatGPT en diseño y de
 - `asistente.html`: primera app, interfaz conversacional con API propia y Gemma local opcional.
 - `favicon.svg`: icono vectorial de la marca para la pestaña del navegador.
 - `styles.css`: diseño adaptable, animaciones y estilos accesibles para ambas páginas.
+- `enhancements.css` y `site-effects.js`: detalles visuales compartidos, movimiento adaptable y efectos interactivos ligeros.
 - `app.js`: catálogo, búsqueda, filtros y ventanas de detalles interactivas.
 - `assistant.css` y `assistant.js`: estilos, conexión de API propia e instalación/uso local de Gemma en el navegador.
 - `functions/api/chat.js`: función de Cloudflare Pages para la IA compartida; la clave de Gemini se lee como secreto del entorno y no se envía al navegador.
 - `functions/api/live-token.js`: crea un token efímero y de un solo uso para iniciar Gemini Live sin exponer la clave compartida.
 - `profile.js`: pregunta el nombre al entrar por primera vez y lo guarda en localStorage y una cookie del navegador.
-- `herramientas.html`: Notas rápidas, temporizador y recordatorios que se guardan localmente.
+- `herramientas.html`: Notas rápidas, temporizador, recordatorios y lista de tareas guardadas localmente.
+
+## Versión 1.4
+
+La experiencia incluye accesos rápidos desde la portada, favoritos de apps guardados en el navegador, una lista de tareas local y detalles visuales y animaciones refinados en todas las páginas.
 
 ## Versión 1.3.3
 
-Se corrigió la creación del token efímero de Gemini Live: la ruta REST usa `v1beta`, que es la versión documentada para este endpoint. El WebSocket mantiene el método restringido y el token limita la sesión al modelo elegido y a salida de audio.
+Se actualizó la solicitud de tokens efímeros de Gemini Live y el WebSocket para usar `v1beta`, la versión indicada en la guía de Gemini.
 
 ## Versión 1.3.1
 

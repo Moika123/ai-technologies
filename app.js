@@ -4,7 +4,8 @@ const apps = [
   { id: "assistant", name: "Asistente IA", category: "Utilidades", description: "Pide ayuda, ordena ideas y vuelve a tus conversaciones guardadas en este dispositivo.", symbol: "✳", theme: "purple", platforms: "Web · Cloudflare", status: "Disponible", appUrl: "asistente.html", downloadUrl: "" },
   { id: "notes", name: "Notas rápidas", category: "Productividad", description: "Escribe notas y listas. Se guardan automáticamente en este dispositivo, sin crear una cuenta.", symbol: "▤", theme: "green", platforms: "Web · Local", status: "Disponible", appUrl: "herramientas.html#notas", downloadUrl: "" },
   { id: "focus", name: "Enfoque", category: "Productividad", description: "Un temporizador sencillo para trabajar por intervalos y tomar descansos a tu ritmo.", symbol: "◷", theme: "orange", platforms: "Web · Local", status: "Disponible", appUrl: "herramientas.html#enfoque", downloadUrl: "" },
-  { id: "reminders", name: "Recordatorios", category: "Productividad", description: "Anota lo que necesitas recordar y elige la hora. El aviso aparece mientras la página está abierta.", symbol: "◉", theme: "blue", platforms: "Web · Local", status: "Disponible", appUrl: "herramientas.html#recordatorios", downloadUrl: "" }
+  { id: "reminders", name: "Recordatorios", category: "Productividad", description: "Anota lo que necesitas recordar y elige la hora. El aviso aparece mientras la página está abierta.", symbol: "◉", theme: "blue", platforms: "Web · Local", status: "Disponible", appUrl: "herramientas.html#recordatorios", downloadUrl: "" },
+  { id: "tasks", name: "Lista de tareas", category: "Productividad", description: "Organiza pendientes en una lista sencilla que se guarda en este navegador.", symbol: "✓", theme: "green", platforms: "Web · Local", status: "Disponible", appUrl: "herramientas.html#tareas", downloadUrl: "" }
 ];
 
 const grid = document.querySelector("#app-grid");
@@ -14,28 +15,32 @@ const resultCount = document.querySelector("#result-count");
 const dialog = document.querySelector("#app-dialog");
 const dialogContent = document.querySelector("#dialog-content");
 let activeFilter = "Todas";
+const favoriteKey = "aiTechnologies.favoriteApps";
+let favorites = new Set();
+try { favorites = new Set(JSON.parse(localStorage.getItem(favoriteKey) || "[]")); } catch { favorites = new Set(); }
 
 const iconFor = (app) => `<span class="visual-icon" aria-hidden="true">${app.symbol}</span>`;
 
 function renderApps() {
   const query = searchInput.value.trim().toLocaleLowerCase("es");
   const visibleApps = apps.filter((app) => {
-    const matchesFilter = activeFilter === "Todas" || app.category === activeFilter;
+    const matchesFilter = activeFilter === "Todas" || (activeFilter === "Favoritas" ? favorites.has(app.id) : app.category === activeFilter);
     const matchesSearch = `${app.name} ${app.category} ${app.description}`.toLocaleLowerCase("es").includes(query);
     return matchesFilter && matchesSearch;
   });
 
   grid.innerHTML = visibleApps.map((app, index) => `
-    <article class="app-card" style="animation-delay:${index * 70}ms" data-app-id="${app.id}" role="button" tabindex="0" aria-label="Ver detalles de ${app.name}">
+    <article class="app-card" style="animation-delay:${index * 70}ms" data-app-id="${app.id}">
       <div class="card-visual visual-${app.theme}">
         <span class="visual-label">AI TECHNOLOGIES / ${String(index + 1).padStart(2, "0")}</span>
+        <button class="favorite-toggle${favorites.has(app.id) ? " is-favorite" : ""}" type="button" data-favorite="${app.id}" aria-label="${favorites.has(app.id) ? "Quitar de" : "Añadir a"} favoritas: ${app.name}" aria-pressed="${favorites.has(app.id)}">${favorites.has(app.id) ? "★" : "☆"}</button>
         <span class="visual-orbit" aria-hidden="true"></span>${iconFor(app)}
       </div>
       <div class="card-body">
         <div class="card-meta"><span class="category-label">${app.category}</span><span class="status-pill ${app.appUrl ? "prototype" : app.downloadUrl ? "" : "soon"}">${app.status}</span></div>
         <h3 class="card-title">${app.name}</h3>
         <p class="card-description">${app.description}</p>
-        <div class="card-actions"><span class="platforms">${app.platforms}</span><span class="card-link">Ver detalles <span aria-hidden="true">↗</span></span></div>
+        <div class="card-actions"><span class="platforms">${app.platforms}</span><button class="card-link" type="button" data-app-open="${app.id}">Ver detalles <span aria-hidden="true">↗</span></button></div>
       </div>
     </article>`).join("");
 
@@ -56,12 +61,21 @@ document.querySelectorAll(".filter-chip").forEach((button) => {
   });
   button.setAttribute("aria-pressed", String(button.classList.contains("selected")));
 });
+grid.addEventListener("click", (event) => {
+  const toggle = event.target.closest("[data-favorite]");
+  if (!toggle) return;
+  const { favorite } = toggle.dataset;
+  if (favorites.has(favorite)) favorites.delete(favorite);
+  else favorites.add(favorite);
+  try { localStorage.setItem(favoriteKey, JSON.stringify([...favorites])); } catch { /* Favorites remain available for this visit. */ }
+  renderApps();
+});
 
 searchInput.addEventListener("input", renderApps);
 grid.addEventListener("click", (event) => {
-  const button = event.target.closest("[data-app-id]");
+  const button = event.target.closest("[data-app-open]");
   if (!button) return;
-  const app = apps.find((item) => item.id === button.dataset.appId);
+  const app = apps.find((item) => item.id === button.dataset.appOpen);
   if (!app) return;
   const icon = document.createElement("div");
   icon.className = `dialog-icon visual-${app.theme}`;
@@ -74,17 +88,17 @@ grid.addEventListener("click", (event) => {
   const detail = document.createElement("div");
   detail.className = "dialog-detail";
   const status = document.createElement("div");
-  status.className = `detail-status ${app.appUrl ? "is-prototype" : app.downloadUrl ? "is-ready" : ""}`;
+  status.className = `detail-status ${app.appUrl || app.downloadUrl ? "is-ready" : ""}`;
   const statusDot = document.createElement("i");
   const statusText = document.createElement("span");
-  statusText.textContent = app.appUrl ? "Aplicación disponible para abrir" : app.downloadUrl ? "Descarga disponible" : app.status;
+  statusText.textContent = app.appUrl ? "Lista para abrir en el sitio" : app.downloadUrl ? "Descarga disponible" : app.status;
   status.append(statusDot, statusText);
   const metaGrid = document.createElement("div");
   metaGrid.className = "detail-meta-grid";
   [
     ["Categoría", app.category],
     ["Plataformas", app.platforms],
-    ["Disponibilidad", app.appUrl ? "Prototipo visual" : app.downloadUrl ? "Lista para descargar" : "En preparación"]
+    ["Disponibilidad", app.appUrl ? "Disponible en el sitio" : app.downloadUrl ? "Lista para descargar" : "En preparación"]
   ].forEach(([label, value]) => {
     const item = document.createElement("div");
     item.className = "detail-meta-item";
@@ -100,8 +114,10 @@ grid.addEventListener("click", (event) => {
   detailTitle.textContent = "Detalles de la aplicación";
   const detailCopy = document.createElement("p");
   detailCopy.className = "detail-copy";
-  detailCopy.textContent = app.appUrl
-    ? "La interfaz ya se puede explorar. La conexión y las respuestas de IA se añadirán cuando elijamos el proveedor."
+  detailCopy.textContent = app.id === "assistant"
+    ? "Abre el asistente y elige el modo disponible: IA compartida del sitio, proveedor propio o Gemma local si tu dispositivo es compatible."
+    : app.appUrl
+    ? "Abre esta herramienta para usarla directamente desde el navegador. Tus datos se guardan en este dispositivo."
     : app.downloadUrl
     ? "Consulta la información de esta app y accede a su descarga."
     : "La ficha está en preparación. Aquí añadiremos sus funciones, requisitos y enlace de descarga cuando esté lista.";
@@ -128,13 +144,6 @@ grid.addEventListener("click", (event) => {
   }
   dialogContent.replaceChildren(icon, title, description, detail);
   dialog.showModal();
-});
-
-grid.addEventListener("keydown", (event) => {
-  const card = event.target.closest(".app-card[data-app-id]");
-  if (!card || (event.key !== "Enter" && event.key !== " ")) return;
-  event.preventDefault();
-  card.click();
 });
 
 document.querySelector(".dialog-close").addEventListener("click", () => dialog.close());
