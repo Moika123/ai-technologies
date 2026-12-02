@@ -11,6 +11,8 @@ const composer = document.querySelector("#composer");
 const messageInput = document.querySelector("#message-input");
 const attachmentInput = document.querySelector("#attachment-input");
 const attachmentRow = document.querySelector("#attachment-row");
+const chatUploadConsent = document.querySelector("#chat-upload-consent");
+const chatFullConsent = document.querySelector("#chat-full-consent");
 const modelDialog = document.querySelector("#model-dialog");
 const modelChoiceGrid = document.querySelector("#model-choice-grid");
 const activeModelLabel = document.querySelector("#active-model-label");
@@ -297,11 +299,14 @@ function renderAttachments() {
     const remove = document.createElement("button"); remove.type = "button"; remove.textContent = "×"; remove.setAttribute("aria-label", `Quitar ${file.name}`); remove.addEventListener("click", () => { pendingAttachments.splice(index, 1); renderAttachments(); updateComposer(); });
     chip.append(remove); attachmentRow.append(chip);
   });
+  const hasChatExport = pendingAttachments.some((file) => /\.txt$/i.test(file.name) && /whatsapp|chat/i.test(file.name));
+  chatUploadConsent.hidden = !hasChatExport;
+  if (!hasChatExport) chatFullConsent.checked = false;
 }
 document.querySelector("#attach-button").addEventListener("click", () => attachmentInput.click());
 attachmentInput.addEventListener("change", () => {
   const chosen = [...(attachmentInput.files || [])];
-  const rejected = chosen.filter((file) => file.size > 5 * 1024 * 1024 || !(file.type.startsWith("image/") || file.type === "application/pdf" || file.type.startsWith("text/") || file.type === "application/json" || /\.(pdf|txt|md|csv|json|html|css|js)$/i.test(file.name)));
+  const rejected = chosen.filter((file) => file.size > 5 * 1024 * 1024 || !(file.type.startsWith("image/") || file.type === "application/pdf" || file.type.startsWith("text/") || file.type === "application/json" || /\.(pdf|txt|md|csv|json|html|css|js|zip)$/i.test(file.name)));
   if (rejected.length) showToast("Adjunta imágenes, PDF o archivos de texto de hasta 5 MB.");
   const accepted = chosen.filter((file) => !rejected.includes(file));
   if ([...pendingAttachments, ...accepted].reduce((sum, file) => sum + file.size, 0) > 5 * 1024 * 1024) showToast("El tamaño total de los archivos no puede superar 5 MB.");
@@ -313,7 +318,7 @@ function readAttachment(file) {
     const reader = new FileReader();
     reader.onerror = () => reject(new Error(`No se pudo leer ${file.name}.`));
     reader.onload = () => {
-      if (file.type.startsWith("text/") || file.type === "application/json" || file.type === "text/javascript") resolve({ text: `Archivo ${file.name}:\n${String(reader.result).slice(0, 20000)}` });
+      if (file.type.startsWith("text/") || file.type === "application/json" || file.type === "text/javascript" || /\.txt$/i.test(file.name)) resolve({ text: `Archivo ${file.name}:\n${String(reader.result).slice(0, /whatsapp|chat/i.test(file.name) ? 1_000_000 : 20000)}` });
       else resolve({ inlineData: { mimeType: file.type, data: String(reader.result).split(",")[1] } });
     };
     if (file.type.startsWith("text/") || file.type === "application/json" || file.type === "text/javascript") reader.readAsText(file); else reader.readAsDataURL(file);
@@ -914,7 +919,9 @@ composer.addEventListener("submit", async (event) => {
   const attachments = pendingAttachments.slice();
   if (busy) return;
   if (!text && !attachments.length) { await startLiveSession(); return; }
-  const prompt = text || "Describe y analiza el archivo adjunto.";
+  const chatFile = attachments.find((file) => /\.txt$/i.test(file.name) && /whatsapp|chat/i.test(file.name));
+  if (chatFile && !chatFullConsent.checked) { showToast("Autoriza el envío del chat completo para continuar."); return; }
+  const prompt = text || "Analiza la conversación adjunta y responde la pregunta del usuario.";
   welcome.hidden = true;
   conversation.hidden = false;
   if (!currentConversationId) currentConversationId = `chat-${Date.now()}`;

@@ -95,7 +95,7 @@ export async function onRequest({ request, env }) {
   // Ignore client-supplied system instructions; the trusted system prompt is added below.
   const messages = incoming
     .filter((message) => ["user", "assistant"].includes(message?.role) && (typeof message.content === "string" || Array.isArray(message.parts)))
-    .map((message) => ({ role: message.role, parts: Array.isArray(message.parts) ? message.parts.slice(0, 6).map((part) => part?.inlineData && typeof part.inlineData.data === "string" ? { inline_data: { mime_type: String(part.inlineData.mimeType || "").slice(0, 100), data: part.inlineData.data } } : { text: String(part?.text || "").slice(0, 2_000) }) : [{ text: message.content.trim().slice(0, 2_000) }] }))
+    .map((message) => ({ role: message.role, parts: Array.isArray(message.parts) ? message.parts.slice(0, 6).map((part) => part?.inlineData && typeof part.inlineData.data === "string" ? { inline_data: { mime_type: String(part.inlineData.mimeType || "").slice(0, 100), data: part.inlineData.data } } : { text: String(part?.text || "").slice(0, /Archivo .*\.(?:txt|zip):/i.test(String(part?.text || "")) ? 1_000_000 : 2_000) }) : [{ text: message.content.trim().slice(0, 2_000) }] }))
     .filter((message) => message.parts.some((part) => part.text || part.inlineData));
   if (!messages.length || incoming.some((message) => !message || typeof message !== "object" || !(typeof message.content === "string" || Array.isArray(message.parts)) || !["user", "assistant", "system"].includes(message.role)) || messages.at(-1).role !== "user") {
     return json({ error: { message: "La conversación enviada no tiene un formato válido." } }, 400, responseOrigin);

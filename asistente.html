@@ -99,8 +99,9 @@
           <form class="composer" id="composer">
             <label class="sr-only" for="message-input">Escribe tu mensaje</label>
             <textarea id="message-input" rows="1" placeholder="Escribe lo que tienes en mente…" maxlength="2000"></textarea>
-            <input class="sr-only" id="attachment-input" type="file" multiple accept="image/*,.pdf,.txt,.md,.csv,.json,.html,.css,.js" />
+            <input class="sr-only" id="attachment-input" type="file" multiple accept="image/*,.pdf,.txt,.md,.csv,.json,.html,.css,.js,.zip" />
             <div class="attachment-row" id="attachment-row" aria-live="polite"></div>
+            <label class="chat-upload-consent" id="chat-upload-consent" hidden><input id="chat-full-consent" type="checkbox" /><span>Autorizo enviar el chat exportado completo a la IA compartida para responder sobre la conversación.</span></label>
             <div class="composer-bottom"><span class="composer-note"><i>✳</i> <span id="composer-state">Configura una IA para empezar</span></span><span class="composer-tools"><small id="char-count">0 / 2000</small><button class="attach-button" id="attach-button" type="button" aria-label="Adjuntar archivo" title="Adjuntar imagen, PDF o texto">＋</button><button class="send-button is-live" id="send-button" type="submit" aria-label="Iniciar conversación Live"><span class="send-button-icon">◉</span><span class="send-button-label">Live</span></button></span></div>
           </form>
           <p class="assistant-disclaimer" id="privacy-disclaimer">Gemma procesa los mensajes localmente; las APIs externas solo reciben preguntas cuando eliges esa conexión.</p>
