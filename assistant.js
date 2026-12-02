@@ -12,6 +12,7 @@ const messageInput = document.querySelector("#message-input");
 const attachmentInput = document.querySelector("#attachment-input");
 const attachmentRow = document.querySelector("#attachment-row");
 const modelPicker = document.querySelector("#model-picker");
+const modelCategoryTabs = document.querySelector("#model-category-tabs");
 const sendButton = document.querySelector("#send-button");
 const charCount = document.querySelector("#char-count");
 const composerState = document.querySelector("#composer-state");
@@ -42,6 +43,8 @@ let toastTimer;
 let apiKey = "";
 let apiHistory = [];
 let pendingAttachments = [];
+let sharedModels = [];
+let activeModelCategory = "General";
 let busy = false;
 let config = loadConfig();
 let activeProvider = loadProvider();
@@ -301,11 +304,25 @@ async function loadSharedModels() {
     const response = await fetch(serviceUrl, { cache: "no-store" });
     const data = await response.json();
     if (!response.ok || !Array.isArray(data.models) || !data.models.length) return;
-    modelPicker.replaceChildren();
-    data.models.forEach((model) => { const option = document.createElement("option"); option.value = model.id; option.textContent = model.name; modelPicker.append(option); });
-    if ([...modelPicker.options].some((option) => option.value === config.model)) modelPicker.value = config.model;
-    else { config.model = modelPicker.value; persistConfig(); }
+    sharedModels = data.models;
+    const categories = [...new Set(sharedModels.map((model) => model.category))];
+    if (sharedModels.some((model) => model.id === config.model)) activeModelCategory = sharedModels.find((model) => model.id === config.model).category;
+    else if (!categories.includes(activeModelCategory)) activeModelCategory = categories[0];
+    modelCategoryTabs.replaceChildren();
+    categories.forEach((category) => {
+      const tab = document.createElement("button"); tab.type = "button"; tab.className = "model-category-tab"; tab.textContent = category; tab.setAttribute("aria-pressed", String(category === activeModelCategory));
+      tab.addEventListener("click", () => { activeModelCategory = category; renderModelPicker(); }); modelCategoryTabs.append(tab);
+    });
+    renderModelPicker();
   } catch { /* Leave the last known model available if the model list is offline. */ }
+}
+function renderModelPicker() {
+  const models = sharedModels.filter((model) => model.category === activeModelCategory);
+  modelCategoryTabs.querySelectorAll("button").forEach((button) => button.setAttribute("aria-pressed", String(button.textContent === activeModelCategory)));
+  modelPicker.replaceChildren();
+  models.forEach((model) => { const option = document.createElement("option"); option.value = model.id; option.textContent = model.name; modelPicker.append(option); });
+  if (models.some((model) => model.id === config.model)) modelPicker.value = config.model;
+  else if (models.length) { modelPicker.value = models[0].id; config.model = models[0].id; persistConfig(); }
 }
 function persistConfig() { try { localStorage.setItem(configKey, JSON.stringify(config)); } catch { /* The active model remains selected for this tab. */ } }
 modelPicker.addEventListener("change", () => {
