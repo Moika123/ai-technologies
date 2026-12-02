@@ -306,10 +306,10 @@ function renderAttachments() {
 document.querySelector("#attach-button").addEventListener("click", () => attachmentInput.click());
 attachmentInput.addEventListener("change", () => {
   const chosen = [...(attachmentInput.files || [])];
-  const rejected = chosen.filter((file) => file.size > 5 * 1024 * 1024 || !(file.type.startsWith("image/") || file.type === "application/pdf" || file.type.startsWith("text/") || file.type === "application/json" || /\.(pdf|txt|md|csv|json|html|css|js|zip)$/i.test(file.name)));
-  if (rejected.length) showToast("Adjunta imágenes, PDF o archivos de texto de hasta 5 MB.");
+  const rejected = chosen.filter((file) => file.size > 25 * 1024 * 1024 || !(file.type.startsWith("image/") || file.type === "application/pdf" || file.type.startsWith("text/") || file.type === "application/json" || /\.(pdf|txt|md|csv|json|html|css|js|zip)$/i.test(file.name)));
+  if (rejected.length) showToast("Adjunta archivos compatibles de hasta 25 MB cada uno.");
   const accepted = chosen.filter((file) => !rejected.includes(file));
-  if ([...pendingAttachments, ...accepted].reduce((sum, file) => sum + file.size, 0) > 5 * 1024 * 1024) showToast("El tamaño total de los archivos no puede superar 5 MB.");
+  if ([...pendingAttachments, ...accepted].reduce((sum, file) => sum + file.size, 0) > 25 * 1024 * 1024) showToast("El tamaño total de los archivos no puede superar 25 MB.");
   else pendingAttachments = [...pendingAttachments, ...accepted].slice(0, 4);
   attachmentInput.value = ""; renderAttachments(); updateComposer();
 });
@@ -318,7 +318,7 @@ function readAttachment(file) {
     const reader = new FileReader();
     reader.onerror = () => reject(new Error(`No se pudo leer ${file.name}.`));
     reader.onload = () => {
-      if (file.type.startsWith("text/") || file.type === "application/json" || file.type === "text/javascript" || /\.txt$/i.test(file.name)) resolve({ text: `Archivo ${file.name}:\n${String(reader.result).slice(0, /whatsapp|chat/i.test(file.name) ? 1_000_000 : 20000)}` });
+      if (file.type.startsWith("text/") || file.type === "application/json" || file.type === "text/javascript" || /\.txt$/i.test(file.name)) resolve({ text: `Archivo ${file.name}:\n${String(reader.result).slice(0, /whatsapp|chat/i.test(file.name) ? 25 * 1024 * 1024 : 20000)}` });
       else resolve({ inlineData: { mimeType: file.type, data: String(reader.result).split(",")[1] } });
     };
     if (file.type.startsWith("text/") || file.type === "application/json" || file.type === "text/javascript") reader.readAsText(file); else reader.readAsDataURL(file);
