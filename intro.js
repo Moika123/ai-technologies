@@ -1,9 +1,15 @@
 (() => {
   const screen = document.querySelector("#intro-screen, #chat-intro");
   if (!screen) return;
-  const duration = 1500;
+  const duration = 3000;
   if (screen.id === "chat-intro") {
-    const finishChatIntro = () => { screen.classList.add("is-finished"); window.setTimeout(() => screen.remove(), 400); };
+    let chatIntroFinished = false;
+    const finishChatIntro = () => {
+      if (chatIntroFinished) return;
+      chatIntroFinished = true;
+      screen.classList.add("is-finished");
+      window.setTimeout(() => screen.remove(), 400);
+    };
     screen.querySelector(".intro-skip").addEventListener("click", finishChatIntro);
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) finishChatIntro();
     else window.setTimeout(finishChatIntro, duration);
