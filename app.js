@@ -5,7 +5,8 @@ const apps = [
   { id: "notes", name: "Notas rápidas", category: "Productividad", description: "Escribe notas y listas. Se guardan automáticamente en este dispositivo, sin crear una cuenta.", symbol: "▤", theme: "green", platforms: "Web · Local", status: "Disponible", appUrl: "herramientas.html#notas", downloadUrl: "" },
   { id: "focus", name: "Enfoque", category: "Productividad", description: "Un temporizador sencillo para trabajar por intervalos y tomar descansos a tu ritmo.", symbol: "◷", theme: "orange", platforms: "Web · Local", status: "Disponible", appUrl: "herramientas.html#enfoque", downloadUrl: "" },
   { id: "reminders", name: "Recordatorios", category: "Productividad", description: "Anota lo que necesitas recordar y elige la hora. El aviso aparece mientras la página está abierta.", symbol: "◉", theme: "blue", platforms: "Web · Local", status: "Disponible", appUrl: "herramientas.html#recordatorios", downloadUrl: "" },
-  { id: "tasks", name: "Lista de tareas", category: "Productividad", description: "Organiza pendientes en una lista sencilla que se guarda en este navegador.", symbol: "✓", theme: "green", platforms: "Web · Local", status: "Disponible", appUrl: "herramientas.html#tareas", downloadUrl: "" }
+  { id: "tasks", name: "Lista de tareas", category: "Productividad", description: "Organiza pendientes en una lista sencilla que se guarda en este navegador.", symbol: "✓", theme: "green", platforms: "Web · Local", status: "Disponible", appUrl: "herramientas.html#tareas", downloadUrl: "" },
+  { id: "chat-search", name: "Buscador de chats", category: "Utilidades", description: "Encuentra mensajes dentro de un chat exportado. La búsqueda normal es local y la IA puede ayudarte a revisar coincidencias.", symbol: "⌕", theme: "blue", platforms: "Web · Local + IA", status: "Disponible", appUrl: "buscar-chat.html", downloadUrl: "" }
 ];
 
 const grid = document.querySelector("#app-grid");
@@ -139,6 +140,8 @@ grid.addEventListener("click", (event) => {
   detailCopy.className = "detail-copy";
   detailCopy.textContent = app.id === "assistant"
     ? "Abre el asistente y elige el modo disponible: IA compartida del sitio, proveedor propio o Gemma local si tu dispositivo es compatible."
+    : app.id === "chat-search"
+    ? "Carga un chat exportado como archivo TXT o ZIP. La búsqueda se realiza en tu navegador; si activas la IA, solo se envían algunos mensajes candidatos para analizarlos."
     : app.appUrl
     ? "Abre esta herramienta para usarla directamente desde el navegador. Tus datos se guardan en este dispositivo."
     : app.downloadUrl

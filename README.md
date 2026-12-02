@@ -8,6 +8,8 @@ AI technologies fue creado por Moisés con asistencia de ChatGPT en diseño y de
 
 - `index.html`: portada con presentación, características, beneficios, pasos de uso y botón hacia las apps.
 - `apps.html`: portal enfocado en el catálogo de aplicaciones, categorías, búsqueda y fichas con información.
+- `buscar-chat.html`: app independiente para buscar mensajes en un chat exportado, con una opción de análisis de IA.
+- `chat-search.js` y `chat-search.css`: lectura local de exportaciones TXT/ZIP, búsqueda, resultados y estilos adaptables del buscador de chats.
 - `asistente.html`: primera app, interfaz conversacional con API propia y Gemma local opcional.
 - `favicon.svg`: icono vectorial de la marca para la pestaña del navegador.
 - `styles.css`: diseño adaptable, animaciones y estilos accesibles para ambas páginas.
@@ -43,6 +45,10 @@ Se aseguró que los elementos decorativos de la tarjeta de búsqueda no bloqueen
 ## Versión 1.5.2
 
 Se añadieron conteos dinámicos a los filtros del catálogo, se corrigieron dos enlaces y textos incoherentes de la portada, y se mejoraron las animaciones escalonadas de las secciones y herramientas.
+
+## Versión 1.6
+
+Se añadió Buscador de chats como app independiente del catálogo. Lee exportaciones TXT o ZIP de WhatsApp en el dispositivo, permite buscar términos y revisar mensajes cercanos, y ofrece un análisis opcional con IA compartida. Solo se envían hasta cinco fragmentos breves si la persona lo autoriza. Se amplió la portada con una entrada a la nueva app.
 
 ## Versión 1.3.3
 
@@ -86,4 +92,4 @@ La tienda solo enlaza a los archivos. El sitio puede publicarse en GitHub Pages;
 
 ## Vista previa
 
-Abre `index.html` para ver la presentación de AI technologies, entra a `apps.html` para explorar el catálogo y abre `asistente.html` para probar la interfaz visual de la primera app. Si más adelante quieres publicarlo, sube el contenido de esta carpeta a un servicio de alojamiento estático.
+Abre `index.html` para ver la presentación de AI technologies, entra a `apps.html` para explorar el catálogo, abre `asistente.html` para el asistente y `buscar-chat.html` para buscar mensajes en una exportación de chat. Si más adelante quieres publicarlo, sube el contenido de esta carpeta a un servicio de alojamiento estático.

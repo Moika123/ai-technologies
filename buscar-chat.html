@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#090b12" />
+    <meta name="description" content="Busca recuerdos y mensajes en un chat exportado de WhatsApp. El archivo se procesa en tu dispositivo." />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <title>Buscador de chats — AI technologies</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="enhancements.css" />
+    <link rel="stylesheet" href="chat-search.css" />
+    <script src="chat-search.js" defer></script>
+    <script src="profile.js" defer></script>
+  </head>
+  <body class="chat-search-body">
+    <a class="skip-link" href="#buscador">Saltar al buscador</a>
+    <div class="site-shell chat-search-shell">
+      <header class="topbar chat-topbar">
+        <a class="brand" href="index.html" aria-label="AI technologies, volver al inicio"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span>AI <span class="brand-light">technologies</span></span></a>
+        <nav class="apps-nav" aria-label="Navegación principal"><a href="index.html">← Inicio</a><a href="apps.html">Aplicaciones</a><span class="apps-nav-current"><i></i> Buscador de chats</span></nav>
+        <a class="top-cta" href="apps.html">Otras apps <span aria-hidden="true">↗</span></a>
+      </header>
+
+      <main id="buscador" class="chat-search-main">
+        <section class="chat-hero">
+          <div class="chat-hero-copy">
+            <div class="eyebrow"><span class="live-dot"></span> TU CHAT, MÁS FÁCIL DE RECORRER</div>
+            <h1>¿Qué era eso que<br /><span>me habían dicho?</span></h1>
+            <p>Busca una película, un lugar o cualquier recuerdo en una conversación exportada. Tu archivo se lee aquí mismo, en tu dispositivo.</p>
+            <div class="chat-hero-tags"><span>⌕ Búsqueda local</span><span>◈ Tú decides si usar IA</span><span>▤ TXT o ZIP</span></div>
+          </div>
+          <div class="chat-hero-art" aria-hidden="true"><div class="chat-art-orbit"></div><div class="chat-art-card"><small>UN RECUERDO</small><b>“¿Cuál era esa película?”</b><span>Encontrado en la conversación <i>✳</i></span></div><div class="chat-art-spark">⌕</div></div>
+        </section>
+
+        <section class="chat-workspace" aria-label="Buscar en un chat exportado">
+          <div class="chat-panel-head"><div><div class="eyebrow muted-eyebrow">BUSCADOR PERSONAL</div><h2>Encuentra ese mensaje<span>.</span></h2></div><span class="local-badge"><i></i> El archivo se queda en este dispositivo</span></div>
+          <div class="chat-steps"><span class="step-active"><b>1</b> Carga el chat</span><i></i><span><b>2</b> Busca un recuerdo</span><i></i><span><b>3</b> Revisa los mensajes</span></div>
+
+          <label class="chat-drop" id="chat-drop" for="chat-file">
+            <input id="chat-file" type="file" accept=".txt,.zip,text/plain,application/zip,application/x-zip-compressed" />
+            <span class="drop-icon" aria-hidden="true">↑</span>
+            <span class="drop-title" id="drop-title">Suelta aquí tu chat exportado</span>
+            <span class="drop-hint" id="drop-hint">o toca para elegir un archivo TXT o ZIP · máximo 25 MB</span>
+            <span class="drop-select">Elegir archivo</span>
+          </label>
+          <div class="chat-file-row" id="chat-file-row" hidden><span class="file-type">TXT</span><span class="file-info"><b id="file-name"></b><small id="file-summary"></small></span><button type="button" class="subtle-button" id="clear-file">Quitar archivo</button></div>
+
+          <form class="chat-query-form" id="chat-query-form">
+            <label for="chat-query">¿Qué quieres encontrar?</label>
+            <div class="chat-query-box"><span aria-hidden="true">⌕</span><input id="chat-query" type="search" maxlength="180" placeholder="Ej. las películas que me recomendó" autocomplete="off" disabled /><button class="button button-primary" id="search-button" type="submit" disabled>Buscar <span aria-hidden="true">↗</span></button></div>
+            <div class="query-examples"><span>Prueba:</span><button type="button" data-query="películas que me gustan" disabled>películas que me gustan</button><button type="button" data-query="dirección" disabled>una dirección</button><button type="button" data-query="restaurante" disabled>un restaurante</button></div>
+          </form>
+
+          <div class="chat-status" id="chat-status" role="status" aria-live="polite"><span class="status-glyph">✳</span><span>Carga tu exportación para empezar. En WhatsApp, elige “Exportar chat” y luego “Sin archivos”.</span></div>
+
+          <section class="chat-results" id="chat-results" aria-live="polite" aria-labelledby="results-title" hidden>
+            <div class="results-heading"><div><div class="eyebrow muted-eyebrow">RESULTADOS EN TU DISPOSITIVO</div><h3 id="results-title">Mensajes que podrían ser</h3></div><span id="results-count" class="results-count"></span></div>
+            <div class="result-list" id="result-list"></div>
+            <div class="chat-ai-box">
+              <div class="ai-box-mark" aria-hidden="true">✳</div><div class="ai-box-copy"><b>¿Quieres que la IA te ayude a elegir?</b><p>Opcional. Se enviarán solo hasta 5 fragmentos encontrados, de forma anónima. Tu archivo completo no se envía.</p></div>
+              <label class="ai-consent"><input id="ai-consent" type="checkbox" /><span>Entiendo y autorizo el envío de esos fragmentos a la IA compartida del sitio.</span></label>
+              <button class="button ai-analyze-button" id="ai-analyze" type="button" disabled>Ayúdame a encontrarlo <span aria-hidden="true">↗</span></button>
+              <div class="ai-status" id="ai-status" role="status" aria-live="polite" hidden></div>
+            </div>
+          </section>
+          <p class="chat-disclaimer">Compatible con exportaciones de WhatsApp en español y varios formatos de fecha. No guardamos el chat en el navegador.</p>
+        </section>
+
+        <section class="chat-privacy"><span class="privacy-icon" aria-hidden="true">⌑</span><div><b>Tu conversación está bajo tu control.</b><p>La búsqueda normal ocurre íntegramente en esta página. Solo si marcas la casilla y pulsas el botón de IA, se comparten unos pocos fragmentos candidatos para ayudar a elegir. Puedes cerrar la página para borrar el chat de la memoria temporal.</p></div><a href="apps.html">Ver más aplicaciones ↗</a></section>
+      </main>
+      <footer class="footer apps-footer"><a class="brand footer-brand" href="index.html"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span>AI <span class="brand-light">technologies</span></span></a><span class="apps-footer-credit">Creado por Moisés · con ayuda de ChatGPT</span><a class="apps-footer-home" href="apps.html">Volver a las aplicaciones ↗</a><span>© <span id="year"></span> AI technologies</span></footer>
+    </div>
+    <script src="site-effects.js" defer></script>
+  </body>
+</html>
