@@ -86,6 +86,7 @@ export async function onRequest({ request, env }) {
   }
 
   const model = typeof input?.model === "string" && /^[\w.-]{1,100}$/.test(input.model) ? input.model : defaultModel;
+  const imageMode = input?.task === "image";
   const incoming = Array.isArray(input?.messages) ? input.messages.slice(-10) : [];
   // Ignore client-supplied system instructions; the trusted system prompt is added below.
   const messages = incoming
@@ -106,7 +107,9 @@ export async function onRequest({ request, env }) {
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: "Eres el asistente de AI technologies. Responde en español con claridad, amabilidad y brevedad. Nunca afirmes que eres una persona." }] },
         contents: messages.map((message) => ({ role: message.role === "assistant" ? "model" : "user", parts: message.parts })),
-        generationConfig: { maxOutputTokens: 384 }
+        generationConfig: imageMode
+          ? { maxOutputTokens: 384, responseModalities: ["TEXT", "IMAGE"] }
+          : { maxOutputTokens: 384 }
       })
     });
 
@@ -118,9 +121,15 @@ export async function onRequest({ request, env }) {
       return json({ error: { message: detail ? `Gemini (${upstream.status}): ${detail}` : `Gemini no pudo responder (estado ${upstream.status}). Revisa el modelo, la clave y la cuota.` } }, 502, responseOrigin);
     }
     const generated = JSON.parse(responseBody);
-    const answer = (generated.candidates?.[0]?.content?.parts || []).map((part) => part.text || "").join("").trim();
-    if (!answer) return json({ error: { message: "Gemini respondió sin texto. Prueba con otra pregunta." } }, 502, responseOrigin);
-    return new Response(JSON.stringify({ choices: [{ message: { role: "assistant", content: answer } }] }), {
+    const parts = generated.candidates?.[0]?.content?.parts || [];
+    const answer = parts.map((part) => part.text || "").join("").trim();
+    const images = parts.flatMap((part) => {
+      const image = part.inlineData || part.inline_data;
+      if (!image || typeof image.data !== "string" || !/^image\/[\w.+-]+$/i.test(image.mimeType || image.mime_type || "")) return [];
+      return [{ mimeType: image.mimeType || image.mime_type, data: image.data }];
+    });
+    if (!answer && !images.length) return json({ error: { message: "Gemini respondió sin texto ni imagen. Prueba con otro modelo." } }, 502, responseOrigin);
+    return new Response(JSON.stringify({ choices: [{ message: { role: "assistant", content: answer || "Aquí tienes la imagen generada." } }], images }), {
       status: upstream.status,
       headers: {
         "Content-Type": "application/json; charset=utf-8",

@@ -313,10 +313,23 @@ async function loadSharedModels() {
     modelCategoryTabs.replaceChildren();
     categories.forEach((category) => {
       const tab = document.createElement("button"); tab.type = "button"; tab.className = "model-category-tab"; tab.textContent = category; tab.setAttribute("aria-pressed", String(category === activeModelCategory));
-      tab.addEventListener("click", () => { activeModelCategory = category; renderModelPicker(); }); modelCategoryTabs.append(tab);
+      tab.addEventListener("click", () => {
+        activeModelCategory = category;
+        const best = [...sharedModels.filter((model) => model.category === category)].sort((a, b) => modelQuality(b) - modelQuality(a))[0];
+        if (best) { config.model = best.id; persistConfig(); activeModelLabel.textContent = best.name; }
+        renderModelPicker();
+      }); modelCategoryTabs.append(tab);
     });
     renderModelPicker();
   } catch { /* Leave the last known model available if the model list is offline. */ }
+}
+function modelQuality(model) {
+  const id = model?.id || "";
+  const version = id.match(/(?:gemini-)?(\d+)\.(\d+)/i);
+  const versionScore = version ? Number(version[1]) * 100 + Number(version[2]) * 10 : 0;
+  const tierScore = /\bpro\b/i.test(id) ? 30 : /\bflash\b/i.test(id) ? 20 : /\blite\b/i.test(id) ? 5 : 10;
+  const specialization = model?.category === "Imágenes" && /image|banana/i.test(id) ? 50 : 0;
+  return versionScore + tierScore + specialization;
 }
 function renderModelPicker() {
   const models = sharedModels.filter((model) => model.category === activeModelCategory);
@@ -592,24 +605,61 @@ async function askConfiguredAI(text, attachments = []) {
     const attachmentParts = await Promise.all(attachments.map(readAttachment));
     const userMessage = { role: "user", parts: [{ text }, ...attachmentParts] };
     const requestEndpoint = activeProvider === "shared" && !location.hostname.endsWith("pages.dev") ? "https://ai-technologies.pages.dev/api/chat" : config.endpoint;
-    const response = await fetch(requestEndpoint, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}) },
-      body: JSON.stringify({
-        model: config.model,
-        messages: [{ role: "system", content: "Responde en español y de forma breve, clara y útil." }, ...apiHistory, userMessage],
-        max_tokens: 512,
-        ...(config.endpoint.includes("generativelanguage.googleapis.com") && config.model.startsWith("gemini-2.5") ? { reasoning_effort: "none" } : {})
-      }),
-      signal: controller.signal
-    });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data?.error?.message || data?.message || `El endpoint respondió con estado ${response.status}.`);
+    const selectedModel = config.model;
+    const selectedInfo = sharedModels.find((model) => model.id === selectedModel);
+    const task = selectedInfo?.category === "Imágenes" ? "image" : "chat";
+    const compatibleModels = sharedModels.filter((model) => model.category === selectedInfo?.category && model.id !== selectedModel).sort((a, b) => modelQuality(b) - modelQuality(a));
+    const lowerTierModels = compatibleModels.filter((model) => modelQuality(model) < modelQuality(selectedInfo));
+    const fallbackModels = activeProvider === "shared" ? (lowerTierModels.length ? lowerTierModels : compatibleModels).slice(0, 4) : [];
+    const attempts = [selectedModel, ...fallbackModels.map((model) => model.id)];
+    let data;
+    let usedModel = selectedModel;
+    let lastError;
+    for (let index = 0; index < attempts.length; index += 1) {
+      const candidate = attempts[index];
+      const response = await fetch(requestEndpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}) },
+        body: JSON.stringify({
+          model: candidate,
+          task,
+          messages: [{ role: "system", content: "Responde en español y de forma breve, clara y útil." }, ...apiHistory, userMessage],
+          max_tokens: 512,
+          ...(config.endpoint.includes("generativelanguage.googleapis.com") && candidate.startsWith("gemini-2.5") ? { reasoning_effort: "none" } : {})
+        }),
+        signal: controller.signal
+      });
+      data = await response.json().catch(() => ({}));
+      if (response.ok) { usedModel = candidate; break; }
+      const message = data?.error?.message || data?.message || `El endpoint respondió con estado ${response.status}.`;
+      lastError = new Error(message);
+      const upstreamStatus = Number(message.match(/Gemini\s*\((\d{3})\)/i)?.[1]);
+      const retryable = [400, 404, 429, 502, 503].includes(response.status) || [400, 404, 429, 500, 502, 503].includes(upstreamStatus);
+      if (!retryable || index === attempts.length - 1) throw lastError;
+    }
+    if (usedModel !== selectedModel) {
+      config.model = usedModel;
+      persistConfig();
+      activeModelLabel.textContent = sharedModels.find((model) => model.id === usedModel)?.name || usedModel;
+      showToast(`Usando respaldo: ${activeModelLabel.textContent}`);
+    }
     const answer = data?.choices?.[0]?.message?.content;
-    if (typeof answer !== "string" || !answer.trim()) throw new Error("La respuesta no tiene el formato Chat Completions esperado.");
+    const images = Array.isArray(data?.images) ? data.images : [];
+    if ((typeof answer !== "string" || !answer.trim()) && !images.length) throw lastError || new Error("La respuesta no tiene texto ni imagen.");
     pending.message.remove();
-    addMessage(answer.trim(), "assistant");
-    apiHistory.push(userMessage, { role: "assistant", content: answer.trim() });
+    if (answer?.trim()) addMessage(answer.trim(), "assistant");
+    images.forEach((imageData) => {
+      if (typeof imageData?.data !== "string" || !/^image\/[\w.+-]+$/i.test(imageData.mimeType || "")) return;
+      const generatedImage = document.createElement("img");
+      generatedImage.className = "assistant-generated-image";
+      generatedImage.alt = "Imagen generada por el asistente";
+      generatedImage.loading = "lazy";
+      generatedImage.src = `data:${imageData.mimeType};base64,${imageData.data}`;
+      const imageMessage = addMessage("", "assistant");
+      imageMessage.content.textContent = "Imagen generada (no se conserva al reabrir el chat).";
+      imageMessage.content.append(generatedImage);
+    });
+    apiHistory.push(userMessage, { role: "assistant", content: answer?.trim() || "Imagen generada." });
     if (apiHistory.length > 10) apiHistory = apiHistory.slice(-10);
   } catch (error) {
     pending.message.remove();
