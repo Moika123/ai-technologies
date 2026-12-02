@@ -2,10 +2,6 @@
 // Keep downloadUrl empty until a real, trusted download destination is available.
 const apps = [
   { id: "assistant", name: "Asistente IA", category: "Utilidades", description: "Pide ayuda, ordena ideas y vuelve a tus conversaciones guardadas en este dispositivo.", symbol: "✳", theme: "purple", platforms: "Web · Cloudflare", status: "Disponible", appUrl: "asistente.html", downloadUrl: "" },
-  { id: "notes", name: "Notas rápidas", category: "Productividad", description: "Escribe notas y listas. Se guardan automáticamente en este dispositivo, sin crear una cuenta.", symbol: "▤", theme: "green", platforms: "Web · Local", status: "Disponible", appUrl: "herramientas.html#notas", downloadUrl: "" },
-  { id: "focus", name: "Enfoque", category: "Productividad", description: "Un temporizador sencillo para trabajar por intervalos y tomar descansos a tu ritmo.", symbol: "◷", theme: "orange", platforms: "Web · Local", status: "Disponible", appUrl: "herramientas.html#enfoque", downloadUrl: "" },
-  { id: "reminders", name: "Recordatorios", category: "Productividad", description: "Anota lo que necesitas recordar y elige la hora. El aviso aparece mientras la página está abierta.", symbol: "◉", theme: "blue", platforms: "Web · Local", status: "Disponible", appUrl: "herramientas.html#recordatorios", downloadUrl: "" },
-  { id: "tasks", name: "Lista de tareas", category: "Productividad", description: "Organiza pendientes en una lista sencilla que se guarda en este navegador.", symbol: "✓", theme: "green", platforms: "Web · Local", status: "Disponible", appUrl: "herramientas.html#tareas", downloadUrl: "" },
   { id: "chat-search", name: "Buscador de chats", category: "Utilidades", description: "Encuentra mensajes dentro de un chat exportado. La búsqueda normal es local y la IA puede ayudarte a revisar coincidencias.", symbol: "⌕", theme: "blue", platforms: "Web · Local + IA", status: "Disponible", appUrl: "buscar-chat.html", downloadUrl: "" }
 ];
 

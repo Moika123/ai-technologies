@@ -19,8 +19,6 @@ AI technologies fue creado por Moisés con asistencia de ChatGPT en diseño y de
 - `functions/api/chat.js`: función de Cloudflare Pages para la IA compartida; la clave de Gemini se lee como secreto del entorno y no se envía al navegador.
 - `functions/api/live-token.js`: crea un token efímero y de un solo uso para iniciar Gemini Live sin exponer la clave compartida.
 - `profile.js`: pregunta el nombre al entrar por primera vez y lo guarda en localStorage y una cookie del navegador.
-- `herramientas.html`: Notas rápidas, temporizador, recordatorios y lista de tareas guardadas localmente.
-- `tools.js`: guardado y funcionamiento de notas, temporizador, recordatorios y tareas locales.
 
 ## Versión 1.4
 
@@ -32,7 +30,7 @@ Se restauró la apertura de las fichas al tocar cualquier parte de una tarjeta d
 
 ## Versión 1.4.2
 
-Se corrigió la validación de fecha de los recordatorios, se permite reiniciar el temporizador después de terminar, se indica el preset activo y se añadió la opción de limpiar tareas completadas. El código de las herramientas ahora se mantiene en `tools.js`.
+Se corrigieron mejoras de la antigua página de utilidades: fechas de recordatorios, reinicio del temporizador y limpieza de tareas completadas.
 
 ## Versión 1.5
 
@@ -52,7 +50,7 @@ Se añadió Buscador de chats como app independiente del catálogo. Lee exportac
 
 ## Trabajo de mejora del sitio
 
-Se afinó el diseño adaptable en pantallas pequeñas, se ordenó la cuadrícula de accesos rápidos, se reforzó la navegación con teclado y el enfoque visible, y se respetan mejor las preferencias de movimiento reducido. La versión pública continúa siendo 1.6 mientras se prepara esta revisión.
+Se retiró la sección de utilidades cotidianas (notas, temporizador, recordatorios y tareas) del menú y del catálogo para centrar la tienda en aplicaciones propias. La versión pública continúa siendo 1.6.
 
 ## Versión 1.3.3
 
@@ -96,4 +94,4 @@ La tienda solo enlaza a los archivos. El sitio puede publicarse en GitHub Pages;
 
 ## Vista previa
 
-Abre `index.html` para ver la presentación de AI technologies, entra a `apps.html` para explorar el catálogo, abre `asistente.html` para el asistente y `buscar-chat.html` para buscar mensajes en una exportación de chat. Si más adelante quieres publicarlo, sube el contenido de esta carpeta a un servicio de alojamiento estático.
+Abre `index.html` para ver la presentación de AI technologies, entra a `apps.html` para explorar el catálogo, abre `asistente.html` para el asistente y `buscar-chat.html` para buscar mensajes en una exportación de chat. La antigua página de herramientas queda fuera de la navegación y del catálogo.
