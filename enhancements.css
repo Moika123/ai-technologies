@@ -81,6 +81,8 @@ body::after {
 .welcome-progress { position: fixed; z-index: 60; top: 0; right: 0; left: 0; height: 3px; overflow: hidden; background: #ffffff0b; pointer-events: none; }
 .welcome-progress span { display: block; width: 0; height: 100%; background: linear-gradient(90deg, #c9f36a, #a999ff 70%, #ffad79); box-shadow: 0 0 13px #c9f36a88; }
 .feature-demo-search input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: 0; background: transparent; color: #e4e7ed; font: 500 12px var(--font-body); }
+.feature-demo-search { z-index: 2; }
+.feature-orbit { pointer-events: none; }
 .feature-demo-search input::placeholder { color: #858b99; opacity: 1; }
 .feature-demo-search:focus-within { border-color: #c9f36a69; box-shadow: 0 0 0 3px #c9f36a0c; }
 .feature-demo-search button { width: 28px; height: 25px; flex: none; border: 1px solid #ffffff1a; border-radius: 6px; background: #ffffff08; color: #d8dce4; font: 600 12px var(--font-body); cursor: pointer; transition: transform .2s, color .2s, background .2s; }
