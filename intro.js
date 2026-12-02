@@ -1,7 +1,7 @@
 (() => {
   const screen = document.querySelector("#intro-screen");
   if (!screen) return;
-  const duration = 3000;
+  const duration = 1500;
   if (screen.id === "chat-intro") {
     const finishChatIntro = () => { screen.classList.add("is-finished"); window.setTimeout(() => screen.remove(), 400); };
     screen.querySelector(".intro-skip").addEventListener("click", finishChatIntro);
