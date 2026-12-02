@@ -73,9 +73,9 @@ grid.addEventListener("click", (event) => {
 
 searchInput.addEventListener("input", renderApps);
 grid.addEventListener("click", (event) => {
-  const button = event.target.closest("[data-app-open]");
-  if (!button) return;
-  const app = apps.find((item) => item.id === button.dataset.appOpen);
+  const card = event.target.closest(".app-card[data-app-id]");
+  if (!card || event.target.closest("[data-favorite]")) return;
+  const app = apps.find((item) => item.id === card.dataset.appId);
   if (!app) return;
   const icon = document.createElement("div");
   icon.className = `dialog-icon visual-${app.theme}`;

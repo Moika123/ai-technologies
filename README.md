@@ -23,6 +23,10 @@ AI technologies fue creado por Moisés con asistencia de ChatGPT en diseño y de
 
 La experiencia incluye accesos rápidos desde la portada, favoritos de apps guardados en el navegador, una lista de tareas local y detalles visuales y animaciones refinados en todas las páginas.
 
+## Versión 1.4.1
+
+Se restauró la apertura de las fichas al tocar cualquier parte de una tarjeta del catálogo. Las introducciones de la portada y del asistente se redujeron a 3 segundos, con una salida más rápida y nuevos efectos sutiles en las tarjetas, navegación, botones y herramientas.
+
 ## Versión 1.3.3
 
 Se actualizó la solicitud de tokens efímeros de Gemini Live y el WebSocket para usar `v1beta`, la versión indicada en la guía de Gemini.
