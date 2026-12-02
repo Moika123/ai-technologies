@@ -16,6 +16,8 @@ const emptyCopy = document.querySelector("#empty-copy");
 const resultLabel = document.querySelector("#result-label");
 const favoriteCount = document.querySelector("#favorites-count");
 const utilitiesCount = document.querySelector("#utilities-count");
+const clearSearchButton = document.querySelector("#clear-search");
+const clearFavoritesButton = document.querySelector("#clear-favorites");
 let activeFilter = "Todas";
 const favoriteKey = "aiTechnologies.favoriteApps";
 let favorites = new Set();
@@ -30,10 +32,10 @@ if (initialQuery) searchInput.value = initialQuery.slice(0, 100);
 function renderApps() {
   const query = normalizeSearch(searchInput.value);
   const visibleApps = apps.filter((app) => {
-    const matchesFilter = activeFilter === "Todas" || activeFilter === "Aplicaciones" || (activeFilter === "Favoritas" && favorites.has(app.id));
+    const matchesFilter = activeFilter === "Todas" || (activeFilter === "Favoritas" && favorites.has(app.id));
     const searchable = normalizeSearch(`${app.name} ${app.category} ${app.description}`);
     const queryWords = query.split(/\s+/).filter(Boolean);
-    const matchesSearch = !query || queryWords.every((word) => searchable.split(/\s+/).some((part) => part === word || part.startsWith(word) || word.startsWith(part)));
+    const matchesSearch = !query || queryWords.every((word) => searchable.split(/\s+/).some((part) => part === word || part.startsWith(word) || word.startsWith(part) || (word.length >= 4 && part.length >= 4 && editDistanceAtMostOne(word, part))));
     return matchesFilter && matchesSearch;
   });
 
@@ -55,6 +57,8 @@ function renderApps() {
   resultCount.textContent = String(visibleApps.length).padStart(2, "0");
   favoriteCount.textContent = String(favorites.size).padStart(2, "0");
   utilitiesCount.textContent = String(apps.length).padStart(2, "0");
+  clearSearchButton.hidden = !searchInput.value;
+  clearFavoritesButton.hidden = favorites.size === 0;
   resultLabel.textContent = visibleApps.length === 1 ? "aplicación en el portal" : "aplicaciones en el portal";
   emptyState.hidden = visibleApps.length !== 0;
   grid.hidden = visibleApps.length === 0;
@@ -68,6 +72,19 @@ function renderApps() {
     emptyTitle.textContent = query ? "No encontramos esa app" : "No hay aplicaciones en esta categoría";
     emptyCopy.textContent = query ? "Prueba otra palabra o una búsqueda más corta." : "Elige otra categoría para explorar las apps.";
   }
+}
+
+function editDistanceAtMostOne(a, b) {
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0, j = 0, edits = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) { i++; j++; continue; }
+    if (++edits > 1) return false;
+    if (a.length > b.length) i++;
+    else if (b.length > a.length) j++;
+    else { i++; j++; }
+  }
+  return edits + (i < a.length || j < b.length ? 1 : 0) <= 1;
 }
 
 document.querySelectorAll(".filter-chip").forEach((button) => {
@@ -93,6 +110,20 @@ grid.addEventListener("click", (event) => {
 });
 
 searchInput.addEventListener("input", renderApps);
+clearSearchButton.addEventListener("click", () => { searchInput.value = ""; renderApps(); searchInput.focus(); });
+clearFavoritesButton.addEventListener("click", () => {
+  favorites.clear();
+  try { localStorage.removeItem(favoriteKey); } catch { /* The list is cleared for this visit. */ }
+  if (activeFilter === "Favoritas") {
+    activeFilter = "Todas";
+    document.querySelectorAll(".filter-chip").forEach((chip) => {
+      const selected = chip.dataset.filter === "Todas";
+      chip.classList.toggle("selected", selected);
+      chip.setAttribute("aria-pressed", String(selected));
+    });
+  }
+  renderApps();
+});
 grid.addEventListener("click", (event) => {
   const card = event.target.closest(".app-card[data-app-id]");
   if (!card || event.target.closest("[data-favorite]")) return;

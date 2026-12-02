@@ -48,9 +48,11 @@ Se añadieron conteos dinámicos a los filtros del catálogo, se corrigieron dos
 
 Se añadió Buscador de chats como app independiente del catálogo. Lee exportaciones TXT o ZIP de WhatsApp en el dispositivo, permite buscar términos y revisar mensajes cercanos, y ofrece un análisis opcional con IA compartida. Solo se envían hasta cinco fragmentos breves si la persona lo autoriza. Se amplió la portada con una entrada a la nueva app.
 
-## Trabajo de mejora del sitio
+## Versión 1.7
 
-Se retiró la sección de utilidades cotidianas (notas, temporizador, recordatorios y tareas) del menú y del catálogo para centrar la tienda en aplicaciones propias. La versión pública continúa siendo 1.6.
+Se simplificó el catálogo para las apps disponibles, se añadió búsqueda tolerante a errores tipográficos simples y controles para limpiar búsqueda y favoritos. Se actualizaron las novedades de la portada y se reforzaron los accesos de navegación.
+
+La antigua sección de herramientas cotidianas se retiró del sitio para centrar el catálogo en las apps propias.
 
 ## Versión 1.3.3
 
