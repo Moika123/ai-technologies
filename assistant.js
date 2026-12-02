@@ -11,7 +11,9 @@ const composer = document.querySelector("#composer");
 const messageInput = document.querySelector("#message-input");
 const attachmentInput = document.querySelector("#attachment-input");
 const attachmentRow = document.querySelector("#attachment-row");
-const modelPicker = document.querySelector("#model-picker");
+const modelDialog = document.querySelector("#model-dialog");
+const modelChoiceGrid = document.querySelector("#model-choice-grid");
+const activeModelLabel = document.querySelector("#active-model-label");
 const modelCategoryTabs = document.querySelector("#model-category-tabs");
 const sendButton = document.querySelector("#send-button");
 const charCount = document.querySelector("#char-count");
@@ -319,19 +321,15 @@ async function loadSharedModels() {
 function renderModelPicker() {
   const models = sharedModels.filter((model) => model.category === activeModelCategory);
   modelCategoryTabs.querySelectorAll("button").forEach((button) => button.setAttribute("aria-pressed", String(button.textContent === activeModelCategory)));
-  modelPicker.replaceChildren();
-  models.forEach((model) => { const option = document.createElement("option"); option.value = model.id; option.textContent = model.name; modelPicker.append(option); });
-  if (models.some((model) => model.id === config.model)) modelPicker.value = config.model;
-  else if (models.length) { modelPicker.value = models[0].id; config.model = models[0].id; persistConfig(); }
+  modelChoiceGrid.replaceChildren();
+  models.forEach((model) => { const button = document.createElement("button"); button.type = "button"; button.className = "model-choice"; button.textContent = model.name; button.setAttribute("aria-pressed", String(model.id === config.model)); button.addEventListener("click", () => { config.model = model.id; persistConfig(); activeModelCategory = model.category; activeModelLabel.textContent = model.name; modelDialog.close(); showToast(`Modo ${model.category}: ${model.name}`); }); modelChoiceGrid.append(button); });
+  activeModelLabel.textContent = sharedModels.find((model) => model.id === config.model)?.name || "Elegir modo";
+  if (!models.length) { const note = document.createElement("p"); note.textContent = "No hay modelos de este tipo disponibles para esta clave."; modelChoiceGrid.append(note); }
 }
 function persistConfig() { try { localStorage.setItem(configKey, JSON.stringify(config)); } catch { /* The active model remains selected for this tab. */ } }
-modelPicker.addEventListener("change", () => {
-  const nextModel = modelPicker.value;
-  if (!nextModel || nextModel === config.model) return;
-  config.model = nextModel; persistConfig();
-  showToast(`Modelo cambiado a ${modelPicker.selectedOptions[0]?.textContent}. El chat conserva su contexto.`);
-  updateConnectionState();
-});
+document.querySelector("#open-models").addEventListener("click", () => modelDialog.showModal());
+document.querySelector("#close-model-dialog").addEventListener("click", () => modelDialog.close());
+modelDialog.addEventListener("click", (event) => { if (event.target === modelDialog) modelDialog.close(); });
 function showToast(text) {
   toast.textContent = text;
   toast.classList.add("visible");
