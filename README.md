@@ -32,6 +32,10 @@ Se restauró la apertura de las fichas al tocar cualquier parte de una tarjeta d
 
 Se corrigió la validación de fecha de los recordatorios, se permite reiniciar el temporizador después de terminar, se indica el preset activo y se añadió la opción de limpiar tareas completadas. El código de las herramientas ahora se mantiene en `tools.js`.
 
+## Versión 1.5
+
+La portada ahora busca apps directamente en el catálogo. Se añadió el avance de lectura de la portada y se mejoraron los mensajes de búsqueda sin resultados, favoritos vacíos y resultados individuales.
+
 ## Versión 1.3.3
 
 Se actualizó la solicitud de tokens efímeros de Gemini Live y el WebSocket para usar `v1beta`, la versión indicada en la guía de Gemini.

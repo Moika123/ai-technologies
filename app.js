@@ -14,12 +14,17 @@ const emptyState = document.querySelector("#empty-state");
 const resultCount = document.querySelector("#result-count");
 const dialog = document.querySelector("#app-dialog");
 const dialogContent = document.querySelector("#dialog-content");
+const emptyTitle = document.querySelector("#empty-title");
+const emptyCopy = document.querySelector("#empty-copy");
+const resultLabel = document.querySelector("#result-label");
 let activeFilter = "Todas";
 const favoriteKey = "aiTechnologies.favoriteApps";
 let favorites = new Set();
 try { favorites = new Set(JSON.parse(localStorage.getItem(favoriteKey) || "[]")); } catch { favorites = new Set(); }
 
 const iconFor = (app) => `<span class="visual-icon" aria-hidden="true">${app.symbol}</span>`;
+const initialQuery = new URLSearchParams(window.location.search).get("q");
+if (initialQuery) searchInput.value = initialQuery.slice(0, 100);
 
 function renderApps() {
   const query = searchInput.value.trim().toLocaleLowerCase("es");
@@ -45,8 +50,19 @@ function renderApps() {
     </article>`).join("");
 
   resultCount.textContent = String(visibleApps.length).padStart(2, "0");
+  resultLabel.textContent = visibleApps.length === 1 ? "aplicación en el portal" : "aplicaciones en el portal";
   emptyState.hidden = visibleApps.length !== 0;
   grid.hidden = visibleApps.length === 0;
+  if (activeFilter === "Favoritas" && favorites.size === 0) {
+    emptyTitle.textContent = "Todavía no tienes favoritas";
+    emptyCopy.textContent = "Toca la estrella de una app para guardarla aquí.";
+  } else if (activeFilter === "Favoritas" && visibleApps.length === 0) {
+    emptyTitle.textContent = "No hay favoritas con esta búsqueda";
+    emptyCopy.textContent = "Prueba con otra palabra o guarda más apps.";
+  } else {
+    emptyTitle.textContent = "No encontramos esa app";
+    emptyCopy.textContent = "Prueba otra búsqueda o categoría.";
+  }
 }
 
 document.querySelectorAll(".filter-chip").forEach((button) => {
@@ -149,6 +165,7 @@ grid.addEventListener("click", (event) => {
 document.querySelector(".dialog-close").addEventListener("click", () => dialog.close());
 dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
 document.addEventListener("keydown", (event) => {
+  if (dialog.open) return;
   if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
     event.preventDefault();
     searchInput.focus();

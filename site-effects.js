@@ -3,6 +3,24 @@
   document.body.classList.add("page-ready");
   document.querySelectorAll("[data-current-year]").forEach((item) => { item.textContent = new Date().getFullYear(); });
 
+  const readingProgress = document.querySelector(".welcome-progress span");
+  if (readingProgress) {
+    let progressFrame = 0;
+    const updateReadingProgress = () => {
+      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = scrollable > 0 ? Math.min(100, Math.max(0, (window.scrollY / scrollable) * 100)) : 0;
+      readingProgress.style.width = `${progress}%`;
+      progressFrame = 0;
+    };
+    const queueProgressUpdate = () => {
+      if (progressFrame) return;
+      progressFrame = window.requestAnimationFrame(updateReadingProgress);
+    };
+    window.addEventListener("scroll", queueProgressUpdate, { passive: true });
+    window.addEventListener("resize", queueProgressUpdate, { passive: true });
+    updateReadingProgress();
+  }
+
   if (!reduced && "IntersectionObserver" in window) {
     const revealObserver = new IntersectionObserver((entries, observer) => {
       entries.forEach((entry) => {

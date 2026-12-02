@@ -78,6 +78,36 @@ body::after {
 .send-button:not(:disabled) { animation: send-ready 2.8s ease-in-out infinite; }
 .task-form button:active, .favorite-toggle:active { transform: scale(.94); }
 .welcome-progress span { transition: width .12s linear; }
+.welcome-progress { position: fixed; z-index: 60; top: 0; right: 0; left: 0; height: 3px; overflow: hidden; background: #ffffff0b; pointer-events: none; }
+.welcome-progress span { display: block; width: 0; height: 100%; background: linear-gradient(90deg, #c9f36a, #a999ff 70%, #ffad79); box-shadow: 0 0 13px #c9f36a88; }
+.feature-demo-search input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: 0; background: transparent; color: #e4e7ed; font: 500 12px var(--font-body); }
+.feature-demo-search input::placeholder { color: #858b99; opacity: 1; }
+.feature-demo-search:focus-within { border-color: #c9f36a69; box-shadow: 0 0 0 3px #c9f36a0c; }
+.feature-demo-search button { width: 28px; height: 25px; flex: none; border: 1px solid #ffffff1a; border-radius: 6px; background: #ffffff08; color: #d8dce4; font: 600 12px var(--font-body); cursor: pointer; transition: transform .2s, color .2s, background .2s; }
+.feature-demo-search button:hover { transform: translateY(-1px); background: #c9f36a1b; color: var(--lime); }
+.empty-state:not([hidden]) { animation: copy-arrive .28s var(--ease-out) both; }
+.catalog-footer { align-items: center; gap: 15px; }
+.catalog-footer > span:first-child { font-variant-numeric: tabular-nums; }
+.catalog-footer #result-count { min-width: 2ch; }
+.apps-section-heading > p { max-width: 370px; font-size: 14px; }
+.card-description { font-size: 13px; line-height: 1.65; color: #a2a8b5; }
+.card-title { font-size: 18px; }
+.category-label, .status-pill { font-size: 10px; }
+.platforms { font-size: 10px; }
+.card-link { font-size: 12px; }
+.filter-chip { min-height: 38px; }
+.search-box input { font-size: 14px; }
+.history-item { transition: transform .22s var(--ease-out), background .22s, border-color .22s, color .22s; }
+.history-item:hover { transform: translateX(3px); }
+.sidebar-link { transition: transform .2s var(--ease-out), background .2s, color .2s; }
+.sidebar-link:hover { transform: translateX(2px); background: #ffffff08; }
+.model-state { transition: transform .2s, border-color .2s, background .2s; }
+.model-state:hover { transform: translateY(-1px); border-color: #a999ff45; background: #a999ff08; }
+.file-chip, .attachment-chip { transition: transform .2s var(--ease-out), border-color .2s, background .2s; }
+.file-chip:hover, .attachment-chip:hover { transform: translateY(-2px); border-color: #a999ff55; }
+.search-box input:focus { outline: none; }
+.catalog-controls { animation: copy-arrive .45s .06s var(--ease-out) both; }
+.catalog-footer { animation: copy-arrive .42s .16s var(--ease-out) both; }
 
 .feature-card, .app-card, .tool-card, .use-card {
   position: relative;
@@ -245,6 +275,11 @@ body::after {
   .use-card-icon { width: 39px; height: 39px; }
   .use-card-copy b { font-size: 14px; }
   .use-card-copy i { font-size: 10px; }
+  .feature-demo-search input { font-size: 10px; }
+  .apps-section-heading > p { font-size: 12px; }
+  .card-description { font-size: 12px; }
+  .card-title { font-size: 17px; }
+  .catalog-footer { align-items: flex-start; flex-direction: column; gap: 8px; }
   .tools-footer { justify-content: space-between; gap: 12px; flex-wrap: wrap; }
   .task-heading { display: block; }
   .task-heading-actions { justify-content: flex-start; }
