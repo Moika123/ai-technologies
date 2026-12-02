@@ -50,6 +50,10 @@ Se añadieron conteos dinámicos a los filtros del catálogo, se corrigieron dos
 
 Se añadió Buscador de chats como app independiente del catálogo. Lee exportaciones TXT o ZIP de WhatsApp en el dispositivo, permite buscar términos y revisar mensajes cercanos, y ofrece un análisis opcional con IA compartida. Solo se envían hasta cinco fragmentos breves si la persona lo autoriza. Se amplió la portada con una entrada a la nueva app.
 
+## Trabajo de mejora del sitio
+
+Se afinó el diseño adaptable en pantallas pequeñas, se ordenó la cuadrícula de accesos rápidos, se reforzó la navegación con teclado y el enfoque visible, y se respetan mejor las preferencias de movimiento reducido. La versión pública continúa siendo 1.6 mientras se prepara esta revisión.
+
 ## Versión 1.3.3
 
 Se actualizó la solicitud de tokens efímeros de Gemini Live y el WebSocket para usar `v1beta`, la versión indicada en la guía de Gemini.
