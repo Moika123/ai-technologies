@@ -13,10 +13,16 @@
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="enhancements.css" />
     <link rel="stylesheet" href="chat-search.css" />
+    <link rel="stylesheet" href="intro.css" />
     <script src="chat-search.js" defer></script>
     <script src="profile.js" defer></script>
   </head>
   <body class="chat-search-body">
+    <section class="intro-screen chat-intro-screen" id="chat-intro" aria-label="Preparando el buscador de mensajes">
+      <div class="chat-intro-grid" aria-hidden="true"></div><span class="chat-intro-orbit chat-intro-orbit-a" aria-hidden="true"></span><span class="chat-intro-orbit chat-intro-orbit-b" aria-hidden="true"></span>
+      <div class="chat-intro-content"><div class="chat-intro-icon" aria-hidden="true"><span>⌕</span><i></i></div><p class="intro-kicker">BUSCADOR PERSONAL · AI TECHNOLOGIES</p><h1 class="intro-heading">Un recuerdo<br /><em>está más cerca.</em></h1><p class="intro-status" role="status" aria-live="polite">Preparando la búsqueda local…</p><div class="chat-intro-progress" aria-hidden="true"><span></span></div><button class="intro-skip" type="button">Saltar introducción</button></div>
+      <div class="chat-intro-bottom" aria-hidden="true"><span>BUSCA EN TU EXPORTACIÓN</span><span>LOCAL · PRIVADO · SENCILLO</span></div>
+    </section>
     <a class="skip-link" href="#buscador">Saltar al buscador</a>
     <div class="site-shell chat-search-shell">
       <header class="topbar chat-topbar">
@@ -74,6 +80,7 @@
       </main>
       <footer class="footer apps-footer"><a class="brand footer-brand" href="index.html"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span>AI <span class="brand-light">technologies</span></span></a><span class="apps-footer-credit">Creado por Moisés · con ayuda de ChatGPT</span><a class="apps-footer-home" href="apps.html">Volver a las aplicaciones ↗</a><span>© <span id="year"></span> AI technologies</span></footer>
     </div>
+    <script src="intro.js" defer></script>
     <script src="site-effects.js" defer></script>
   </body>
 </html>

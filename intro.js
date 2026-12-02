@@ -2,6 +2,13 @@
   const screen = document.querySelector("#intro-screen");
   if (!screen) return;
   const duration = 3000;
+  if (screen.id === "chat-intro") {
+    const finishChatIntro = () => { screen.classList.add("is-finished"); window.setTimeout(() => screen.remove(), 400); };
+    screen.querySelector(".intro-skip").addEventListener("click", finishChatIntro);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) finishChatIntro();
+    else window.setTimeout(finishChatIntro, duration);
+    return;
+  }
   const status = screen.querySelector(".intro-status");
   const homeSteps = ["Preparando un espacio para tus ideas…", "Reuniendo soluciones útiles…", "Todo listo para descubrir."];
   const assistantSteps = ["Preparando tu espacio de ideas…", "Conectando las herramientas…", "Tu asistente está listo."];
