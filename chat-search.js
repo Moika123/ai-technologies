@@ -18,6 +18,7 @@
   const aiButton = el("ai-analyze");
   const aiStatus = el("ai-status");
   const stopWords = new Set("que cual cuales como donde cuando quien quienes para por con una uno unos unas los las del de la el en me te mi mis nos habia habian dijo dice gustan gusta gustaba eran era eso este esta es son fue mas sobre algo cual".split(" "));
+  const wordEnds = ["amientos", "imientos", "aciones", "uciones", "mente", "amientos", "imiento", "amiento", "adores", "adoras", "ancias", "encias", "aciones", "idades", "ismos", "istas", "osos", "osas", "ando", "iendo", "ados", "adas", "idos", "idas", "es", "os", "as", "s"];
   const synonyms = [
     ["pelicula", "peliculas", "cine", "film", "filme", "movie", "movies"],
     ["gustar", "gusta", "gustan", "gusto", "gustaba", "encantar", "encanta", "encantan", "favorita", "favoritas", "preferida", "preferidas", "recomendar", "recomendo", "recomendacion"],
@@ -30,13 +31,14 @@
   let requestNumber = 0;
 
   const normalize = (value) => value.toLocaleLowerCase("es").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
-  const tokensFor = (query) => {
-    const tokens = normalize(query).split(/\s+/).filter((word) => word.length > 1 && !stopWords.has(word));
-    const expanded = new Set(tokens);
-    for (const group of synonyms) if (tokens.some((word) => group.includes(word))) group.forEach((word) => expanded.add(word));
-    return [...expanded];
-  };
-  const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+  function stem(word) {
+    for (const ending of wordEnds) {
+      const remaining = word.length - ending.length;
+      if (remaining >= 4 && word.endsWith(ending)) return word.slice(0, ending.length === 1 && ending === "s" && /ces$/.test(word) ? -3 : -ending.length) + (ending === "s" && /ces$/.test(word) ? "z" : "");
+    }
+    return word;
+  }
+  const equivalent = (a, b) => a === b || stem(a) === stem(b);
   const setStatus = (message, kind = "") => { statusBox.dataset.kind = kind; statusBox.querySelector("span:last-child").textContent = message; };
 
   function decodeBytes(bytes) {
@@ -145,21 +147,33 @@
   }
 
   function rank(query) {
-    const tokens = tokensFor(query);
-    if (!tokens.length) return [];
+    const rawTerms = normalize(query).split(/\s+/).filter((word) => word.length > 1 && !stopWords.has(word));
+    const expansionGroups = rawTerms.map((raw) => {
+      const group = synonyms.find((set) => set.some((known) => equivalent(raw, known)));
+      return group ? [...new Set([raw, ...group].map(stem))] : [stem(raw)];
+    });
+    const terms = [...new Set(expansionGroups.flat())];
+    if (!terms.length) return [];
     return messages.map((message, index) => {
-      const own = normalize(message.text);
-      const prev = normalize(messages[index - 1]?.text || "");
-      const next = normalize(messages[index + 1]?.text || "");
-      let score = 0;
-      for (const token of tokens) {
-        if (own.includes(token)) score += token.length > 5 ? 4 : 2.6;
-        else if (prev.includes(token) || next.includes(token)) score += 0.65;
+      const words = normalize(message.text).split(/\s+/);
+      const wordStems = new Set(words.map(stem));
+      let exact = 0;
+      let similar = 0;
+      let context = 0;
+      const matchedTerms = new Set();
+      for (const term of terms) {
+        if (wordStems.has(term)) { exact++; matchedTerms.add(term); }
+        else if (words.some((word) => word.length >= 5 && (word.startsWith(term) || term.startsWith(stem(word))))) { similar++; matchedTerms.add(term); }
       }
-      const queryNorm = normalize(query);
-      if (queryNorm.length > 4 && own.includes(queryNorm)) score += 6;
-      return { ...message, index, score, previous: messages[index - 1] || null, next: messages[index + 1] || null };
-    }).filter((message) => message.score > 0).sort((a, b) => b.score - a.score || a.index - b.index).slice(0, 20);
+      for (const neighbor of [messages[index - 1], messages[index + 1]].filter(Boolean)) {
+        const neighborWords = new Set(normalize(neighbor.text).split(/\s+/).map(stem));
+        for (const term of terms) if (!matchedTerms.has(term) && neighborWords.has(term)) { context += 0.35; break; }
+      }
+      const coverage = expansionGroups.length ? expansionGroups.filter((group) => group.some((term) => matchedTerms.has(term))).length / expansionGroups.length : 0;
+      const phraseBonus = rawTerms.length > 1 && normalize(message.text).includes(normalize(query)) ? 2.2 : 0;
+      const score = exact * 3 + similar * 1.7 + coverage * 1.5 + phraseBonus + context;
+      return { ...message, index, score, exact, similar, coverage, previous: messages[index - 1] || null, next: messages[index + 1] || null };
+    }).filter((message) => message.score > 0).sort((a, b) => b.score - a.score || b.coverage - a.coverage || a.index - b.index).slice(0, 20);
   }
 
   function renderResults(list) {
@@ -180,7 +194,8 @@
       meta.className = "result-meta";
       const sender = document.createElement("b"); sender.textContent = message.sender;
       const date = document.createElement("span"); date.textContent = message.date;
-      const score = document.createElement("span"); score.className = "match-score"; score.textContent = `Coincidencia ${Math.min(99, Math.round(message.score * 11))}%`;
+      const score = document.createElement("span"); score.className = "match-score";
+      score.textContent = message.similar ? "Palabra parecida" : message.coverage >= 0.99 ? "Coincidencia alta" : message.coverage >= 0.5 ? "Coincidencia parcial" : "Coincidencia relacionada";
       meta.append(sender, date, score);
       const text = document.createElement("p"); text.className = "result-message"; text.textContent = message.text;
       article.append(meta, text);
