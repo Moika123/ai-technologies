@@ -94,10 +94,10 @@ document.querySelector("#delete-current-chat").addEventListener("click", () => {
 function loadConfig() {
   try {
     const raw = localStorage.getItem(configKey);
-    if (!raw) return { endpoint: sharedAiEndpoint, model: "gemini-3.5-flash-lite" };
+    if (!raw) return { endpoint: sharedAiEndpoint, model: "gemini-flash-lite-latest" };
     const saved = JSON.parse(raw);
     return { endpoint: typeof saved.endpoint === "string" ? saved.endpoint : "", model: typeof saved.model === "string" ? saved.model : "" };
-  } catch { return { endpoint: sharedAiEndpoint, model: "gemini-3.5-flash-lite" }; }
+  } catch { return { endpoint: sharedAiEndpoint, model: "gemini-flash-lite-latest" }; }
 }
 function loadProvider() {
   try {
