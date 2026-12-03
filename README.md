@@ -83,6 +83,10 @@ Se corrigió el inicio del asistente para que sus actualizaciones de estado no d
 
 El asistente ahora reduce su altura mínima en ventanas bajas y permite recorrer la barra lateral si el espacio vertical es limitado, evitando controles cortados al abrir el teclado móvil. Las intros suavizan el cambio de mensajes, añaden un brillo breve a la barra de avance y respetan la preferencia de reducir movimiento en los pseudo-elementos de fondo. En pantallas pequeñas y bajas, sus elementos se compactan para mantener visibles el título, el avance y el botón para saltar la intro.
 
+## Versión 2.2.0 — Pulido general
+
+La intro termina antes de mostrar el cuadro para guardar el nombre del visitante, que ahora puede desplazarse dentro de la pantalla en móviles y ventanas bajas. Se uniformaron los contornos de enfoque, estados de toque y lectura de texto en portada, catálogo y asistente. Se conservaron los efectos de movimiento respetando la preferencia de reducir animaciones.
+
 La antigua sección de herramientas cotidianas se retiró del sitio para centrar el catálogo en las apps propias.
 
 ## Versión 1.3.3

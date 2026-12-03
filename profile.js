@@ -46,7 +46,22 @@
     updateName(value);
     dialog.close();
   });
+  const showNameDialog = () => {
+    if (name || dialog.open) return;
+    dialog.showModal();
+    requestAnimationFrame(() => dialog.querySelector("#profile-name-input").focus());
+  };
   if (name) updateName(name);
-  else dialog.showModal();
-  if (!name) requestAnimationFrame(() => dialog.querySelector("#profile-name-input").focus());
+  else {
+    const intro = document.querySelector("#intro-screen, #chat-intro");
+    if (intro?.isConnected) {
+      let fallbackTimer;
+      const onIntroFinished = () => { window.clearTimeout(fallbackTimer); showNameDialog(); };
+      document.addEventListener("ai:intro-finished", onIntroFinished, { once: true });
+      fallbackTimer = window.setTimeout(() => {
+        document.removeEventListener("ai:intro-finished", onIntroFinished);
+        showNameDialog();
+      }, 3600);
+    } else showNameDialog();
+  }
 })();
