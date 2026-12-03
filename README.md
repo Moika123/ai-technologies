@@ -8,8 +8,6 @@ AI technologies fue creado por Moisés con asistencia de ChatGPT en diseño y de
 
 - `index.html`: portada con presentación, características, beneficios, pasos de uso y botón hacia las apps.
 - `apps.html`: portal enfocado en el catálogo de aplicaciones, categorías, búsqueda y fichas con información.
-- `buscar-chat.html`: app independiente para buscar mensajes en un chat exportado, con una opción de análisis de IA.
-- `chat-search.js` y `chat-search.css`: lectura local de exportaciones TXT/ZIP, búsqueda, resultados y estilos adaptables del buscador de chats.
 - `asistente.html`: primera app, interfaz conversacional con API propia y Gemma local opcional.
 - `favicon.svg`: icono vectorial de la marca para la pestaña del navegador.
 - `styles.css`: diseño adaptable, animaciones y estilos accesibles para ambas páginas.
@@ -46,7 +44,7 @@ Se añadieron conteos dinámicos a los filtros del catálogo, se corrigieron dos
 
 ## Versión 1.6
 
-Se añadió Buscador de chats como app independiente del catálogo. Lee exportaciones TXT o ZIP de WhatsApp en el dispositivo, permite buscar términos y revisar mensajes cercanos, y ofrece un análisis opcional con IA compartida. Solo se envían hasta cinco fragmentos breves si la persona lo autoriza. Se amplió la portada con una entrada a la nueva app.
+Se añadió inicialmente un buscador independiente de chats; después, la función se integró en Asistente IA para preguntar directamente sobre exportaciones TXT o ZIP de WhatsApp.
 
 ## Versión 1.7
 
@@ -100,4 +98,4 @@ La tienda solo enlaza a los archivos. El sitio puede publicarse en GitHub Pages;
 
 ## Vista previa
 
-Abre `index.html` para ver la presentación de AI technologies, entra a `apps.html` para explorar el catálogo, abre `asistente.html` para el asistente y `buscar-chat.html` para buscar mensajes en una exportación de chat. La antigua página de herramientas queda fuera de la navegación y del catálogo.
+Abre `index.html` para ver la presentación de AI technologies, entra a `apps.html` para explorar el catálogo y abre `asistente.html` para conversar con la IA o preguntar sobre un chat exportado de WhatsApp. La función de chats forma parte del asistente; ya no tiene página ni ficha separada.

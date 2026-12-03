@@ -1,8 +1,7 @@
 // Edit this list when the app names, descriptions, platforms, or download links are ready.
 // Keep downloadUrl empty until a real, trusted download destination is available.
 const apps = [
-  { id: "assistant", name: "Asistente IA", category: "Utilidades", description: "Pide ayuda, ordena ideas y vuelve a tus conversaciones guardadas en este dispositivo.", symbol: "✳", theme: "purple", platforms: "Web · Cloudflare", status: "Disponible", appUrl: "asistente.html", downloadUrl: "" },
-  { id: "chat-search", name: "Preguntas sobre WhatsApp", category: "Utilidades", description: "Carga una exportación de chat dentro del asistente y pregúntale por películas, lugares o recuerdos.", symbol: "⌕", theme: "blue", platforms: "Asistente IA", status: "Integrado", appUrl: "asistente.html#whatsapp", downloadUrl: "" }
+  { id: "assistant", name: "Asistente IA", category: "Utilidades", description: "Pide ayuda, ordena ideas, analiza exportaciones de WhatsApp y vuelve a tus conversaciones guardadas en este dispositivo.", symbol: "✳", theme: "purple", platforms: "Web · Cloudflare", status: "Disponible", appUrl: "asistente.html", downloadUrl: "" }
 ];
 
 const grid = document.querySelector("#app-grid");
@@ -56,7 +55,7 @@ function renderApps() {
 
   resultCount.textContent = String(visibleApps.length).padStart(2, "0");
   favoriteCount.textContent = String(favorites.size).padStart(2, "0");
-  utilitiesCount.textContent = String(apps.length).padStart(2, "0");
+  if (utilitiesCount) utilitiesCount.textContent = String(apps.length).padStart(2, "0");
   clearSearchButton.hidden = !searchInput.value;
   clearFavoritesButton.hidden = favorites.size === 0;
   resultLabel.textContent = visibleApps.length === 1 ? "aplicación en el portal" : "aplicaciones en el portal";
@@ -168,8 +167,6 @@ grid.addEventListener("click", (event) => {
   detailCopy.className = "detail-copy";
   detailCopy.textContent = app.id === "assistant"
     ? "Abre el asistente y elige el modo disponible: IA compartida del sitio, proveedor propio o Gemma local si tu dispositivo es compatible."
-    : app.id === "chat-search"
-    ? "Carga un chat exportado como archivo TXT o ZIP. La búsqueda se realiza en tu navegador; si activas la IA, solo se envían algunos mensajes candidatos para analizarlos."
     : app.appUrl
     ? "Abre esta aplicación desde el sitio para conocer sus funciones y empezar a usarla."
     : app.downloadUrl
