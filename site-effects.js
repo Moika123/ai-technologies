@@ -10,8 +10,9 @@
   const userAgent = navigator.userAgent || "";
   const isIOS = /iPhone|iPad|iPod/i.test(userAgent) || (/Mac/i.test(platformInfo) && navigator.maxTouchPoints > 1);
   const isAndroid = /Android/i.test(userAgent);
+  const isWindows = /Windows/i.test(platformInfo) || /Windows NT/i.test(userAgent);
   const updateDeviceProfile = () => {
-    document.documentElement.dataset.platform = isIOS ? "ios" : isAndroid ? "android" : "other";
+    document.documentElement.dataset.platform = isIOS ? "ios" : isAndroid ? "android" : isWindows ? "windows" : "other";
     document.documentElement.dataset.input = deviceQueries.touch.matches ? "touch" : "pointer";
     document.documentElement.dataset.layout = deviceQueries.compact.matches ? "compact" : deviceQueries.tablet.matches ? "tablet" : "wide";
     document.documentElement.dataset.motion = deviceQueries.reduced.matches ? "reduced" : "full";
