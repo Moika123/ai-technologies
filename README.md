@@ -52,6 +52,10 @@ Se añadió Buscador de chats como app independiente del catálogo. Lee exportac
 
 Se simplificó el catálogo para las apps disponibles, se añadió búsqueda tolerante a errores tipográficos simples y controles para limpiar búsqueda y favoritos. Se actualizaron las novedades de la portada y se reforzaron los accesos de navegación.
 
+## Versión 1.8
+
+Se añadieron perfiles de presentación basados en ancho de pantalla, tipo de puntero y preferencia de movimiento. Se reforzó el ajuste a áreas seguras, pantallas táctiles, orientación horizontal, formularios, catálogos y diálogos para reducir desbordamientos.
+
 La antigua sección de herramientas cotidianas se retiró del sitio para centrar el catálogo en las apps propias.
 
 ## Versión 1.3.3
