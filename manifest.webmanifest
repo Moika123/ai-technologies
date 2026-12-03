@@ -1,0 +1,15 @@
+{
+  "id": "./index.html",
+  "name": "AI technologies — Soluciones a todo",
+  "short_name": "AI technologies",
+  "description": "Aplicaciones e inteligencia artificial para ayudarte cada día.",
+  "lang": "es",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone", "minimal-ui"],
+  "orientation": "any",
+  "theme_color": "#090b12",
+  "background_color": "#090b12",
+  "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

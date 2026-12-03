@@ -54,6 +54,10 @@ Se simplificó el catálogo para las apps disponibles, se añadió búsqueda tol
 
 Se añadieron perfiles de presentación basados en ancho de pantalla, tipo de puntero y preferencia de movimiento. Se reforzó el ajuste a áreas seguras, pantallas táctiles, orientación horizontal, formularios, catálogos y diálogos para reducir desbordamientos.
 
+## Versión 1.9
+
+Se añadió un control de pantalla completa y una opción de instalación como app web en navegadores compatibles. En iPhone y iPad, la interfaz explica cómo añadir el sitio a la pantalla de inicio para abrirlo como app. Se sincronizó la barra de avance con las intros de tres segundos y se pulieron sus entradas y salidas, con una identidad visual distinta para la portada y el asistente.
+
 La antigua sección de herramientas cotidianas se retiró del sitio para centrar el catálogo en las apps propias.
 
 ## Versión 1.3.3

@@ -22,6 +22,91 @@
   document.body.classList.add("page-ready");
   document.querySelectorAll("[data-current-year]").forEach((item) => { item.textContent = new Date().getFullYear(); });
 
+  const topbar = document.querySelector(".topbar, .assistant-topbar");
+  if (topbar) {
+    const controls = document.createElement("div");
+    controls.className = "immersive-actions";
+    controls.setAttribute("aria-label", "Controles de pantalla");
+    controls.innerHTML = '<button class="immersive-button" type="button" data-fullscreen aria-label="Activar pantalla completa" title="Pantalla completa"><span aria-hidden="true">⛶</span><b>Pantalla completa</b></button><button class="immersive-button install-app-button" type="button" data-install aria-label="Instalar AI technologies" title="Instalar como app"><span aria-hidden="true">↓</span><b>Instalar app</b></button>';
+    const assistantActions = topbar.querySelector(".topbar-right");
+    const primaryAction = topbar.querySelector(":scope > .top-cta");
+    if (assistantActions) assistantActions.prepend(controls);
+    else if (primaryAction) topbar.insertBefore(controls, primaryAction);
+    else topbar.append(controls);
+
+    const fullscreenButton = controls.querySelector("[data-fullscreen]");
+    const installButton = controls.querySelector("[data-install]");
+    const help = document.createElement("dialog");
+    help.className = "immersive-dialog";
+    help.setAttribute("aria-labelledby", "immersive-help-title");
+    help.innerHTML = '<button class="immersive-dialog-close" type="button" aria-label="Cerrar">×</button><span class="immersive-dialog-icon" aria-hidden="true">⛶</span><h2 id="immersive-help-title">Disfruta la pantalla completa</h2><p class="immersive-help-copy"></p><button class="immersive-dialog-ok" type="button">Entendido</button>';
+    document.body.append(help);
+    const helpCopy = help.querySelector(".immersive-help-copy");
+    const closeHelp = () => help.close();
+    help.querySelectorAll(".immersive-dialog-close, .immersive-dialog-ok").forEach((button) => button.addEventListener("click", closeHelp));
+    help.addEventListener("click", (event) => { if (event.target === help) closeHelp(); });
+
+    const showHelp = (message) => {
+      helpCopy.textContent = message;
+      if (!help.open) help.showModal();
+    };
+    const isStandalone = () => window.matchMedia("(display-mode: standalone)").matches || window.matchMedia("(display-mode: fullscreen)").matches || navigator.standalone === true;
+    const syncFullscreen = () => {
+      const active = Boolean(document.fullscreenElement);
+      fullscreenButton.setAttribute("aria-label", active ? "Salir de pantalla completa" : "Activar pantalla completa");
+      fullscreenButton.title = active ? "Salir de pantalla completa" : "Pantalla completa";
+      fullscreenButton.querySelector("b").textContent = active ? "Salir de pantalla completa" : "Pantalla completa";
+    };
+    fullscreenButton.addEventListener("click", async () => {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen?.();
+        return;
+      }
+      if (document.documentElement.requestFullscreen) {
+        try {
+          await document.documentElement.requestFullscreen({ navigationUI: "hide" });
+        } catch {
+          showHelp("El navegador no permitió cambiar el modo de pantalla. Puedes usar el menú del navegador para ampliar la página o instalarla como app.");
+        }
+      } else if (isIOS() && !isStandalone()) {
+        showHelp("En iPhone y iPad, abre el botón Compartir de Safari y elige “Añadir a pantalla de inicio”. Al abrirla desde ese icono, la página se verá como una app y aprovechará mejor la pantalla.");
+      } else {
+        showHelp("Este navegador no ofrece el control de pantalla completa para páginas web. Prueba el modo de pantalla completa desde el menú del navegador o instala la página como app.");
+      }
+    });
+    document.addEventListener("fullscreenchange", syncFullscreen);
+
+    let installPrompt = null;
+    window.addEventListener("beforeinstallprompt", (event) => {
+      event.preventDefault();
+      installPrompt = event;
+      installButton.hidden = false;
+    });
+    window.addEventListener("appinstalled", () => {
+      installPrompt = null;
+      installButton.hidden = true;
+    });
+    installButton.addEventListener("click", async () => {
+      if (installPrompt) {
+        installPrompt.prompt();
+        await installPrompt.userChoice;
+        installPrompt = null;
+        installButton.hidden = true;
+        return;
+      }
+      if (isIOS() && !isStandalone()) {
+        showHelp("Para tener AI technologies como app y verla sin la barra del navegador: en Safari toca Compartir y después “Añadir a pantalla de inicio”.");
+      } else {
+        showHelp("Si tu navegador permite instalar páginas, abre su menú y elige “Instalar app” o “Añadir a pantalla de inicio”. La disponibilidad depende del navegador y de que el sitio esté publicado con HTTPS.");
+      }
+    });
+    installButton.hidden = true;
+  }
+
+  function isIOS() {
+    return /iPhone|iPad|iPod/i.test(navigator.userAgent || "") || (/Mac/i.test(platformInfo) && navigator.maxTouchPoints > 1);
+  }
+
   const readingProgress = document.querySelector(".welcome-progress span");
   if (readingProgress) {
     let progressFrame = 0;

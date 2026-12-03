@@ -1,4 +1,4 @@
-/* AI technologies 1.4 — shared motion, focus and finishing details. */
+/* AI technologies 1.9 — shared motion, focus and finishing details. */
 :root {
   --surface-glass: rgba(20, 24, 34, .78);
   --ease-out: cubic-bezier(.2, .75, .2, 1);
@@ -114,6 +114,21 @@ body::after {
 .motion-ready .feature-grid .feature-card:nth-child(3), .motion-ready .use-grid .use-card:nth-child(3), .motion-ready .tools-grid .tool-card:nth-child(3) { transition-delay: .14s; }
 .motion-ready .feature-grid .feature-card:nth-child(4), .motion-ready .tools-grid .tool-card:nth-child(4) { transition-delay: .21s; }
 .empty-state > span { display: inline-block; animation: empty-orbit 5s ease-in-out infinite; }
+
+.immersive-actions { display: inline-flex; flex: none; align-items: center; gap: 7px; }
+.immersive-button { min-height: 38px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 0 11px; border: 1px solid #ffffff20; border-radius: 11px; background: #ffffff08; color: #dce0e9; font: 600 12px var(--font-body); white-space: nowrap; cursor: pointer; transition: transform .22s var(--ease-out), border-color .22s, color .22s, background .22s, box-shadow .22s; }
+.immersive-button:hover { transform: translateY(-2px); border-color: #c9f36a65; background: #c9f36a10; color: #efffd6; box-shadow: 0 8px 24px #0003; }
+.immersive-button > span { color: var(--lime, #c9f36a); font-size: 17px; line-height: 1; }
+.immersive-button[hidden] { display: none; }
+.immersive-dialog { position: fixed; width: min(410px, calc(100vw - 32px)); max-width: none; padding: 30px; border: 1px solid #ffffff20; border-radius: 22px; background: radial-gradient(ellipse at 10% 0%, #c9f36a10, transparent 52%), #11151e; color: #f2f4f7; box-shadow: 0 30px 100px #000a; }
+.immersive-dialog::backdrop { background: #05070bd1; backdrop-filter: blur(9px); }
+.immersive-dialog[open] { animation: dialog-arrive .28s var(--ease-out) both; }
+.immersive-dialog-close { position: absolute; top: 12px; right: 12px; width: 38px; height: 38px; border: 1px solid #ffffff18; border-radius: 50%; background: #ffffff08; color: #dce0e9; font-size: 22px; cursor: pointer; }
+.immersive-dialog-icon { width: 48px; height: 48px; display: grid; place-items: center; margin-bottom: 18px; border: 1px solid #c9f36a35; border-radius: 15px; background: #c9f36a12; color: var(--lime, #c9f36a); font-size: 25px; }
+.immersive-dialog h2 { margin: 0 35px 10px 0; font: 600 22px/1.25 var(--font-display); letter-spacing: -.5px; }
+.immersive-dialog p { margin: 0; color: #a9afbc; font-size: 15px; line-height: 1.7; }
+.immersive-dialog-ok { min-height: 42px; margin-top: 23px; padding: 0 17px; border: 1px solid #c9f36a55; border-radius: 11px; background: #c9f36a16; color: #e8f7d1; font: 600 13px var(--font-body); cursor: pointer; }
+.immersive-dialog-ok:hover { background: #c9f36a25; }
 
 .feature-card, .app-card, .tool-card, .use-card {
   position: relative;
@@ -303,6 +318,8 @@ body::after {
 /* AI technologies 1.7: catalog interactions and responsive polish. */
 .search-box{position:relative}.search-box #clear-search{flex:none;width:27px;height:27px;border:0;border-radius:7px;background:#ffffff0a;color:#b8bdc8;font-size:18px;line-height:1;cursor:pointer}.search-box #clear-search:hover{background:#ffffff16;color:#fff}.search-box #clear-search[hidden],.clear-favorites[hidden]{display:none}.filter-list .filter-chip[data-filter="Aplicaciones"]{display:none}.catalog-footer{flex-wrap:wrap}.clear-favorites{border:1px solid #ffad7938;border-radius:8px;background:#ffad790b;color:#ffc29f;padding:7px 10px;font:500 11px var(--font-body);cursor:pointer;transition:background .2s,border-color .2s}.clear-favorites:hover{background:#ffad7918;border-color:#ffad7960}.app-card{height:100%;display:flex;flex-direction:column}.app-card .card-body{flex:1;display:flex;flex-direction:column}.app-card .card-description{flex:1}.app-dialog{max-height:min(85dvh,720px);overflow:auto;overscroll-behavior:contain}.app-dialog .button{margin-top:8px}.apps-nav-current{white-space:nowrap}.welcome-footer,.apps-footer{gap:16px;flex-wrap:wrap}.welcome-footer>span,.apps-footer>span{line-height:1.6}
 @media(max-width:760px){.catalog-footer{align-items:flex-start}.catalog-footer>span:last-child{margin-left:auto;text-align:right}.clear-favorites{order:3}.apps-section-heading>p{max-width:46vw}.apps-nav{min-width:0}.apps-nav a{white-space:nowrap}}
+@media(max-width:760px){.immersive-actions{gap:5px}.immersive-button{width:39px;min-width:39px;min-height:39px;padding:0;border-radius:12px}.immersive-button b{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}.immersive-button>span{font-size:19px}.assistant-topbar .immersive-actions{order:5}.assistant-topbar .topbar-right{flex-wrap:nowrap}.assistant-topbar .immersive-actions{margin-right:auto}}
+@media(max-width:520px){.immersive-dialog{padding:25px 21px}.assistant-topbar .topbar-right{flex:1 1 100%;justify-content:flex-start}.assistant-topbar .immersive-actions{margin-right:auto}.immersive-dialog p{font-size:14px}}
 @media(max-width:520px){.catalog-footer>span:last-child{margin-left:0;text-align:left}.apps-section-heading>p{max-width:none}.app-dialog{padding:24px 18px}.welcome-footer{justify-content:flex-start}.apps-footer{justify-content:space-between}}
 /* 1.8 responsive device-aware layout: use viewport capabilities, never a brand sniff. */
 :root{--safe-top:env(safe-area-inset-top,0px);--safe-right:env(safe-area-inset-right,0px);--safe-bottom:env(safe-area-inset-bottom,0px);--safe-left:env(safe-area-inset-left,0px);--page-gutter:clamp(16px,5vw,92px)}
