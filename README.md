@@ -63,6 +63,10 @@ Se añadió un control de pantalla completa y una opción de instalación como a
 
 Renovación completa de la experiencia: portada y catálogo con un diseño claro, nuevas tarjetas y jerarquía visual; catálogo adaptado para presentar la app disponible; asistente oscuro con tipografía legible, sugerencias más cómodas y controles reorganizados; navegación y diseño adaptable en todos los tamaños; animaciones de aparición gestionadas desde un único efecto compartido; y accesos directos al asistente y al catálogo desde la app instalada. Se mantienen las conexiones de IA, el historial local, los adjuntos y el análisis de exportaciones de WhatsApp TXT y ZIP.
 
+## Versión 2.0.1 — Correcciones
+
+Se unificó el fondo oscuro de las páginas públicas y el asistente, eliminando superficies claras que desentonaban con el sitio. Se ajustaron colores de texto, controles, tarjetas y ventanas; se mantuvo la ficha destacada del catálogo y se corrigieron detalles de adaptación móvil. La pantalla completa, la instalación y los accesos directos siguen disponibles.
+
 La antigua sección de herramientas cotidianas se retiró del sitio para centrar el catálogo en las apps propias.
 
 ## Versión 1.3.3
