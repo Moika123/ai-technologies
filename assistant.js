@@ -55,6 +55,9 @@ let apiHistory = [];
 let pendingAttachments = [];
 let sharedModels = [];
 let activeModelCategory = "General";
+let sharedModelsLoaded = false;
+let sharedModelsLoading = null;
+let sharedModelsError = "";
 let busy = false;
 let config = loadConfig();
 let activeProvider = loadProvider();
@@ -394,33 +397,52 @@ function readAttachment(file) {
   });
 }
 async function loadSharedModels() {
-  try {
-    const serviceUrl = location.hostname.endsWith("pages.dev") ? `${sharedAiEndpoint}?models=1` : "https://ai-technologies.pages.dev/api/chat?models=1";
-    const response = await fetch(serviceUrl, { cache: "no-store" });
-    const data = await response.json();
-    if (!response.ok || !Array.isArray(data.models) || !data.models.length) return;
-    sharedModels = data.models;
-    sharedModels = sharedModels.filter((model) => ["General", "Imágenes", "Live"].includes(model.category));
-    const categories = [...new Set(sharedModels.map((model) => model.category).filter((category) => category !== "Live"))];
-    const configuredModel = sharedModels.find((model) => model.id === config.model);
-    if (configuredModel?.category === "Live") {
-      const defaultChatModel = [...sharedModels.filter((model) => model.category === "General")].sort((a, b) => modelQuality(b) - modelQuality(a))[0];
-      if (defaultChatModel) { config.model = defaultChatModel.id; persistConfig(); }
+  if (sharedModelsLoaded) return sharedModels;
+  if (sharedModelsLoading) return sharedModelsLoading;
+  modelChoiceGrid.replaceChildren(Object.assign(document.createElement("p"), { textContent: "Cargando modelos disponibles…" }));
+  sharedModelsError = "";
+  sharedModelsLoading = (async () => {
+    try {
+      const serviceUrl = location.hostname.endsWith("pages.dev") ? `${sharedAiEndpoint}?models=1` : "https://ai-technologies.pages.dev/api/chat?models=1";
+      const controller = new AbortController();
+      const timeout = window.setTimeout(() => controller.abort(), 15_000);
+      let response;
+      try { response = await fetch(serviceUrl, { cache: "no-store", signal: controller.signal }); }
+      finally { window.clearTimeout(timeout); }
+      const data = await response.json();
+      if (!response.ok || !Array.isArray(data.models) || !data.models.length) throw new Error(data?.error?.message || "No se recibió una lista de modelos.");
+      sharedModels = data.models;
+      sharedModels = sharedModels.filter((model) => ["General", "Imágenes", "Live"].includes(model.category));
+      const categories = [...new Set(sharedModels.map((model) => model.category).filter((category) => category !== "Live"))];
+      const configuredModel = sharedModels.find((model) => model.id === config.model);
+      if (configuredModel?.category === "Live") {
+        const defaultChatModel = [...sharedModels.filter((model) => model.category === "General")].sort((a, b) => modelQuality(b) - modelQuality(a))[0];
+        if (defaultChatModel) { config.model = defaultChatModel.id; persistConfig(); }
+      }
+      if (sharedModels.some((model) => model.id === config.model && model.category !== "Live")) activeModelCategory = sharedModels.find((model) => model.id === config.model).category;
+      else if (!categories.includes(activeModelCategory)) activeModelCategory = categories[0] || "General";
+      modelCategoryTabs.replaceChildren();
+      categories.forEach((category) => {
+        const tab = document.createElement("button"); tab.type = "button"; tab.className = "model-category-tab"; tab.textContent = category; tab.setAttribute("aria-pressed", String(category === activeModelCategory));
+        tab.addEventListener("click", () => {
+          activeModelCategory = category;
+          const best = [...sharedModels.filter((model) => model.category === category)].sort((a, b) => modelQuality(b) - modelQuality(a))[0];
+          if (best) { config.model = best.id; persistConfig(); activeModelLabel.textContent = best.name; }
+          renderModelPicker();
+        }); modelCategoryTabs.append(tab);
+      });
+      renderModelPicker();
+      sharedModelsLoaded = true;
+      return sharedModels;
+    } catch (error) {
+      sharedModelsError = error.name === "AbortError" ? "La carga tardó demasiado." : error.message || "No se pudieron cargar los modelos.";
+      renderModelPicker();
+      return [];
+    } finally {
+      sharedModelsLoading = null;
     }
-    if (sharedModels.some((model) => model.id === config.model && model.category !== "Live")) activeModelCategory = sharedModels.find((model) => model.id === config.model).category;
-    else if (!categories.includes(activeModelCategory)) activeModelCategory = categories[0];
-    modelCategoryTabs.replaceChildren();
-    categories.forEach((category) => {
-      const tab = document.createElement("button"); tab.type = "button"; tab.className = "model-category-tab"; tab.textContent = category; tab.setAttribute("aria-pressed", String(category === activeModelCategory));
-      tab.addEventListener("click", () => {
-        activeModelCategory = category;
-        const best = [...sharedModels.filter((model) => model.category === category)].sort((a, b) => modelQuality(b) - modelQuality(a))[0];
-        if (best) { config.model = best.id; persistConfig(); activeModelLabel.textContent = best.name; }
-        renderModelPicker();
-      }); modelCategoryTabs.append(tab);
-    });
-    renderModelPicker();
-  } catch { /* Leave the last known model available if the model list is offline. */ }
+  })();
+  return sharedModelsLoading;
 }
 function modelQuality(model) {
   const id = model?.id || "";
@@ -437,10 +459,22 @@ function renderModelPicker() {
   modelChoiceGrid.replaceChildren();
   models.forEach((model) => { const button = document.createElement("button"); button.type = "button"; button.className = "model-choice"; button.textContent = model.name; button.setAttribute("aria-pressed", String(model.id === config.model)); button.addEventListener("click", () => { config.model = model.id; persistConfig(); activeModelCategory = model.category; activeModelLabel.textContent = model.name; modelDialog.close(); showToast(`Modo ${model.category}: ${model.name}`); }); modelChoiceGrid.append(button); });
   activeModelLabel.textContent = sharedModels.find((model) => model.id === config.model)?.name || "Elegir modo";
-  if (!models.length) { const note = document.createElement("p"); note.textContent = "No hay modelos de este tipo disponibles para esta clave."; modelChoiceGrid.append(note); }
+  if (!models.length) {
+    const note = document.createElement("p");
+    note.textContent = sharedModelsError ? `No pudimos cargar los modelos: ${sharedModelsError}` : sharedModelsLoaded ? "No hay modelos de este tipo disponibles para esta clave." : "Cargando modelos disponibles…";
+    modelChoiceGrid.append(note);
+    if (sharedModelsError) {
+      const retry = document.createElement("button"); retry.type = "button"; retry.className = "model-choice-retry"; retry.textContent = "Reintentar";
+      retry.addEventListener("click", async () => { sharedModelsLoaded = false; await loadSharedModels(); });
+      modelChoiceGrid.append(retry);
+    }
+  }
 }
 function persistConfig() { try { localStorage.setItem(configKey, JSON.stringify(config)); } catch { /* The active model remains selected for this tab. */ } }
-document.querySelector("#open-models").addEventListener("click", () => modelDialog.showModal());
+document.querySelector("#open-models").addEventListener("click", async () => {
+  modelDialog.showModal();
+  if (!sharedModelsLoaded) await loadSharedModels();
+});
 document.querySelector("#close-model-dialog").addEventListener("click", () => modelDialog.close());
 modelDialog.addEventListener("click", (event) => { if (event.target === modelDialog) modelDialog.close(); });
 function showToast(text) {
@@ -572,16 +606,25 @@ async function startLiveSession() {
     showToast("Live necesita un navegador compatible y una conexión segura (HTTPS).");
     return;
   }
+  if (!sharedModelsLoaded) {
+    setLiveStatus("Buscando modelos Live disponibles…");
+    liveEndButton.disabled = true;
+    liveDialog.showModal();
+    await loadSharedModels();
+    if (generation !== liveGeneration) return;
+    liveEndButton.disabled = false;
+  }
   const liveModels = sharedModels.filter((model) => model.category === "Live").sort((a, b) => modelQuality(b) - modelQuality(a));
   if (!liveModels.length) {
-    showToast("Tu clave no muestra un modelo Live disponible en Gemini API.");
+    if (liveDialog.open) liveDialog.close();
+    showToast(sharedModelsError ? `No se pudo cargar Live: ${sharedModelsError}` : "Tu clave no muestra un modelo Live disponible en Gemini API.");
     return;
   }
   liveUserCaption.textContent = "Te escucho cuando conectemos.";
   liveAiCaption.textContent = "La respuesta aparecerá aquí.";
   setLiveStatus("Solicitando permiso para el micrófono…");
   liveEndButton.disabled = true;
-  liveDialog.showModal();
+  if (!liveDialog.open) liveDialog.showModal();
   try {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     if (!AudioContextClass) throw new Error("Este navegador no admite audio en tiempo real.");
@@ -605,7 +648,7 @@ async function startLiveSession() {
     if (!tokenResponse?.ok || typeof tokenData?.token !== "string") throw new Error(tokenData?.error?.message || "No se pudo obtener un permiso temporal para Gemini Live.");
     if (generation !== liveGeneration) return;
     selectedLiveModel = liveModels.find((model) => model.id === tokenData.model) || selectedLiveModel;
-    const url = new URL("wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained");
+    const url = new URL("wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained");
     url.searchParams.set("access_token", tokenData.token);
     setLiveStatus(`Conectando con ${selectedLiveModel.name}…`);
     const socket = new WebSocket(url);
