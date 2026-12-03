@@ -43,4 +43,13 @@
 @keyframes ai-satellite{0%{opacity:0;transform:scale(0)}60%{opacity:1}100%{opacity:1;transform:scale(1)}}
 @keyframes ai-label{from{opacity:0;letter-spacing:8px;filter:blur(4px)}to{opacity:1;letter-spacing:3px;filter:blur(0)}}
 @keyframes ai-text-focus{from{opacity:0;filter:blur(7px);transform:translateY(5px)}to{opacity:1;filter:blur(0);transform:translateY(0)}}
-@media(prefers-reduced-motion:reduce){.intro-screen[data-intro] .intro-screen:before,.intro-screen[data-intro] .intro-mark,.intro-screen[data-intro] .intro-ring,.intro-screen[data-intro] .intro-ring:after,.intro-screen[data-intro] .intro-kicker,.intro-screen[data-intro] .intro-heading,.intro-screen[data-intro] .intro-status,.intro-screen[data-intro] .intro-progress,.intro-screen[data-intro] .intro-skip{animation:none!important;filter:none!important;opacity:1!important}}
+@media(prefers-reduced-motion:reduce){.intro-screen[data-intro]::before,.intro-screen[data-intro] .intro-mark,.intro-screen[data-intro] .intro-ring,.intro-screen[data-intro] .intro-ring::after,.intro-screen[data-intro] .intro-kicker,.intro-screen[data-intro] .intro-heading,.intro-screen[data-intro] .intro-status,.intro-screen[data-intro] .intro-progress,.intro-screen[data-intro] .intro-skip{animation:none!important;filter:none!important;opacity:1!important}.intro-screen[data-intro]::before{display:none}}
+
+.intro-status{transition:color .2s ease,text-shadow .2s ease}
+.intro-status.is-changing{animation:intro-status-refresh .28s cubic-bezier(.2,.75,.2,1) both!important}
+@keyframes intro-status-refresh{0%,100%{opacity:1;transform:translateY(0);filter:blur(0)}45%{opacity:.08;transform:translateY(-3px);filter:blur(2px)}}
+.intro-progress span{position:relative;overflow:hidden;box-shadow:0 0 12px #c9f36a38}
+.intro-progress span::after{position:absolute;inset:0 auto 0 -45%;width:40%;background:linear-gradient(90deg,transparent,#ffffffb8,transparent);content:"";animation:intro-progress-glint .85s ease-in-out infinite}
+@keyframes intro-progress-glint{to{left:110%}}
+@media(max-height:520px){.intro-screen{padding-block:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-bottom))}.intro-content{max-height:100%;overflow-y:auto;align-content:center;padding:8px 0}.intro-mark{width:62px;height:62px;border-radius:20px;font-size:29px}.intro-ring{width:100px;height:100px}.intro-kicker{margin:15px 0 6px}.intro-status{min-height:20px;margin:7px 0 12px}.intro-skip{margin-top:12px}}
+@media(prefers-reduced-motion:reduce){.intro-status{transition:none}.intro-status.is-changing{animation:none!important}.intro-progress span::after{display:none}}

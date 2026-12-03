@@ -22,7 +22,15 @@
   let step = 0;
   let finished = false;
   let finishTimer;
-  const stepTimer = window.setInterval(() => { step = Math.min(step + 1, steps.length - 1); status.textContent = steps[step]; }, duration / steps.length);
+  const stepTimer = window.setInterval(() => {
+    step = Math.min(step + 1, steps.length - 1);
+    if (!status || status.textContent === steps[step]) return;
+    status.classList.remove("is-changing");
+    void status.offsetWidth;
+    status.classList.add("is-changing");
+    status.textContent = steps[step];
+    window.setTimeout(() => status.classList.remove("is-changing"), 280);
+  }, duration / steps.length);
   const finish = () => {
     if (finished) return;
     finished = true;

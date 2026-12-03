@@ -79,6 +79,10 @@ Se limitó la descompresión de ZIP para evitar bloqueos por archivos demasiado 
 
 Se corrigió el inicio del asistente para que sus actualizaciones de estado no dependan de elementos visuales retirados. La conexión de API propia ahora recibe mensajes en formato compatible con OpenAI Chat Completions; el formato interno de Gemini se conserva solo para la IA compartida. Se quitaron parámetros exclusivos de la IA compartida al llamar proveedores propios y se normaliza el historial local para que un registro incompleto no bloquee el asistente. El formulario también rechaza direcciones que contienen nombres de parámetros típicos de claves o tokens, para evitar guardarlos en localStorage. El acceso a opciones de IA deja de abrir dos paneles a la vez. Esta versión solo incluye correcciones.
 
+## Versión 2.1.0 — Interfaz adaptable
+
+El asistente ahora reduce su altura mínima en ventanas bajas y permite recorrer la barra lateral si el espacio vertical es limitado, evitando controles cortados al abrir el teclado móvil. Las intros suavizan el cambio de mensajes, añaden un brillo breve a la barra de avance y respetan la preferencia de reducir movimiento en los pseudo-elementos de fondo. En pantallas pequeñas y bajas, sus elementos se compactan para mantener visibles el título, el avance y el botón para saltar la intro.
+
 La antigua sección de herramientas cotidianas se retiró del sitio para centrar el catálogo en las apps propias.
 
 ## Versión 1.3.3
