@@ -59,7 +59,8 @@
     };
     fullscreenButton.addEventListener("click", async () => {
       if (document.fullscreenElement) {
-        await document.exitFullscreen?.();
+        try { await document.exitFullscreen?.(); }
+        catch { showHelp("El navegador no pudo salir de pantalla completa. Prueba con la tecla Esc o desde el menú del navegador."); }
         return;
       }
       if (document.documentElement.requestFullscreen) {
@@ -88,10 +89,16 @@
     });
     installButton.addEventListener("click", async () => {
       if (installPrompt) {
-        installPrompt.prompt();
-        await installPrompt.userChoice;
-        installPrompt = null;
-        installButton.hidden = true;
+        try {
+          installPrompt.prompt();
+          await installPrompt.userChoice;
+          installPrompt = null;
+          installButton.hidden = true;
+        } catch {
+          installPrompt = null;
+          installButton.hidden = true;
+          showHelp("No se pudo abrir la instalación. Inténtalo desde el menú del navegador.");
+        }
         return;
       }
       if (isIOS() && !isStandalone()) {

@@ -661,7 +661,7 @@ async function startLiveSession() {
       let setupStarted = false;
       socket.onopen = () => socket.send(JSON.stringify({ setup: {
         model: `models/${selectedLiveModel.id}`,
-        responseModalities: ["AUDIO"],
+        generationConfig: { responseModalities: ["AUDIO"] },
         inputAudioTranscription: {},
         outputAudioTranscription: {},
         systemInstruction: { parts: [{ text: "Habla en español de forma clara, amable y natural. Eres el asistente de AI technologies y conversas en tiempo real." }] }

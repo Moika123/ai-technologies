@@ -67,6 +67,10 @@ Renovación completa de la experiencia: portada y catálogo con un diseño claro
 
 Se unificó el fondo oscuro de las páginas públicas y el asistente, eliminando superficies claras que desentonaban con el sitio. Se ajustaron colores de texto, controles, tarjetas y ventanas; se mantuvo la ficha destacada del catálogo y se corrigieron detalles de adaptación móvil. La pantalla completa, la instalación y los accesos directos siguen disponibles.
 
+## Versión 2.0.2 — Corrección de errores
+
+La IA compartida queda como opción inicial si no hay otra elección guardada y se recupera un modelo disponible cuando el anterior ya no aparece. El selector muestra el estado de carga y permite reintentar. Se corrigió el formato REST del token Live y el mensaje WebSocket para que Gemini reciba la configuración de audio en `generationConfig.responseModalities`. También se manejan los errores al salir de pantalla completa o abrir la instalación para mostrar una indicación en pantalla. Esta versión solo incluye correcciones.
+
 La antigua sección de herramientas cotidianas se retiró del sitio para centrar el catálogo en las apps propias.
 
 ## Versión 1.3.3
