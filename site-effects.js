@@ -6,7 +6,12 @@
     tablet: window.matchMedia("(min-width: 601px) and (max-width: 1024px)"),
     reduced: window.matchMedia("(prefers-reduced-motion: reduce)")
   };
+  const platformInfo = navigator.userAgentData?.platform || navigator.platform || "";
+  const userAgent = navigator.userAgent || "";
+  const isIOS = /iPhone|iPad|iPod/i.test(userAgent) || (/Mac/i.test(platformInfo) && navigator.maxTouchPoints > 1);
+  const isAndroid = /Android/i.test(userAgent);
   const updateDeviceProfile = () => {
+    document.documentElement.dataset.platform = isIOS ? "ios" : isAndroid ? "android" : "other";
     document.documentElement.dataset.input = deviceQueries.touch.matches ? "touch" : "pointer";
     document.documentElement.dataset.layout = deviceQueries.compact.matches ? "compact" : deviceQueries.tablet.matches ? "tablet" : "wide";
     document.documentElement.dataset.motion = deviceQueries.reduced.matches ? "reduced" : "full";

@@ -317,3 +317,20 @@ body{min-width:320px;max-width:100%;overflow-x:hidden;overflow-x:clip}.site-shel
 @media(any-hover:none){.button:hover,.top-cta:hover,.app-card:hover,.use-card:hover,.feature-card:hover,.chat-drop:hover{transform:none;box-shadow:none}.favorite-toggle{width:42px;height:42px}.chat-drop{touch-action:manipulation}}
 @media(any-pointer:coarse){:where(button,.button,a,.filter-chip,.favorite-toggle,.card-link,.settings-close){min-height:42px}.apps-nav a,.welcome-nav a{padding-block:8px}}
 @media(prefers-reduced-motion:reduce){[data-motion="reduced"] *{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+/* iOS presentation: native system type, calm glass surfaces and safe touch targets. */
+:root[data-platform="ios"]{--font-body:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif;--font-display:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",sans-serif;--ios-glass:rgba(24,27,37,.84);--ios-stroke:rgba(255,255,255,.12)}
+:root[data-platform="ios"] body{-webkit-tap-highlight-color:transparent;text-rendering:optimizeLegibility}
+:root[data-platform="ios"] .topbar,:root[data-platform="ios"] .assistant-topbar,:root[data-platform="ios"] .chat-topbar{background:var(--ios-glass);backdrop-filter:saturate(155%) blur(18px);-webkit-backdrop-filter:saturate(155%) blur(18px);border-color:var(--ios-stroke)}
+:root[data-platform="ios"] :where(.button,.top-cta,.filter-chip,.suggestion-card,.model-launcher,.assistant-config-button,.attach-button,.favorite-toggle,.chat-drop,.app-dialog,.assistant-settings){border-radius:14px}
+:root[data-platform="ios"] :where(input,textarea,select){font-size:16px!important;border-radius:12px;-webkit-appearance:none;appearance:none}
+:root[data-platform="ios"] :where(button,.button,.top-cta,.filter-chip,.favorite-toggle,.suggestion-card,.model-launcher,.assistant-config-button,.attach-button,.send-button){touch-action:manipulation;-webkit-user-select:none;user-select:none}
+:root[data-platform="ios"] .app-card,:root[data-platform="ios"] .use-card,:root[data-platform="ios"] .feature-card,:root[data-platform="ios"] .tool-card{box-shadow:0 8px 28px #0002;border-color:var(--ios-stroke)}
+:root[data-platform="ios"] .assistant-layout{height:100vh;height:100dvh;min-height:0}
+:root[data-platform="ios"] .assistant-content,:root[data-platform="ios"] .app-dialog,:root[data-platform="ios"] .assistant-settings{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+:root[data-platform="ios"] .composer-wrap{padding-bottom:max(12px,env(safe-area-inset-bottom))}
+:root[data-platform="ios"] .assistant-topbar{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+:root[data-platform="ios"] .intro-screen{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+:root[data-platform="ios"] .dialog-close,:root[data-platform="ios"] .settings-close{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:#ffffff0b}
+:root[data-platform="ios"] .app-card,:root[data-platform="ios"] .use-card,:root[data-platform="ios"] .suggestion-card,:root[data-platform="ios"] .chat-drop{transition-duration:.18s}
+@media(max-width:760px){:root[data-platform="ios"] .site-shell{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}:root[data-platform="ios"] .app-dialog,:root[data-platform="ios"] .assistant-settings{max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px)}}
+@media(prefers-reduced-motion:reduce){:root[data-platform="ios"] *{scroll-behavior:auto!important}}
