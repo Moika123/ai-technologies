@@ -370,11 +370,19 @@ attachmentInput.addEventListener("change", () => {
   const rejected = chosen.filter((file) => file.size > 25 * 1024 * 1024 || !(file.type.startsWith("image/") || file.type === "application/pdf" || file.type.startsWith("text/") || file.type === "application/json" || /\.(pdf|txt|md|csv|json|html|css|js|zip)$/i.test(file.name)));
   if (rejected.length) showToast("Adjunta archivos compatibles de hasta 25 MB cada uno.");
   const accepted = chosen.filter((file) => !rejected.includes(file));
-  if ([...pendingAttachments, ...accepted].reduce((sum, file) => sum + file.size, 0) > 25 * 1024 * 1024) showToast("El tamaño total de los archivos no puede superar 25 MB.");
-  else pendingAttachments = [...pendingAttachments, ...accepted].slice(0, 4);
-  attachmentInput.value = ""; renderAttachments(); updateComposer();
+  attachmentInput.value = "";
+  (async () => {
+    try {
+      const prepared = await Promise.all(accepted.map((file) => /\.zip$/i.test(file.name) ? extractWhatsAppTxt(file) : file));
+      if ([...pendingAttachments, ...prepared].reduce((sum, file) => sum + file.size, 0) > 25 * 1024 * 1024) throw new Error("El tamaño total de los archivos no puede superar 25 MB.");
+      pendingAttachments = [...pendingAttachments, ...prepared].slice(0, 4);
+      renderAttachments(); updateComposer();
+      if (prepared.some((file) => /\.txt$/i.test(file.name))) showToast("ZIP abierto: se adjuntó el TXT del chat. Autoriza el envío completo antes de preguntar.");
+    } catch (error) { showToast(error.message || "No pudimos extraer el chat del ZIP."); }
+  })();
 });
 function readAttachment(file) {
+  if (/\.zip$/i.test(file.name)) return Promise.reject(new Error("El ZIP debe abrirse primero para extraer el TXT del chat."));
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onerror = () => reject(new Error(`No se pudo leer ${file.name}.`));
@@ -980,7 +988,7 @@ composer.addEventListener("submit", async (event) => {
   const attachments = pendingAttachments.slice();
   if (busy) return;
   if (!text && !attachments.length) { await startLiveSession(); return; }
-  const chatFile = attachments.find((file) => /\.txt$/i.test(file.name) && /whatsapp|chat/i.test(file.name));
+  const chatFile = attachments.find((file) => /\.txt$/i.test(file.name));
   if (chatFile && !chatFullConsent.checked) { showToast("Autoriza el envío del chat completo para continuar."); return; }
   const prompt = text || "Analiza la conversación adjunta y responde la pregunta del usuario.";
   welcome.hidden = true;
