@@ -10,6 +10,7 @@ const assistantContent = document.querySelector(".assistant-content");
 const composer = document.querySelector("#composer");
 const messageInput = document.querySelector("#message-input");
 const attachmentInput = document.querySelector("#attachment-input");
+const whatsappInput = document.querySelector("#whatsapp-input");
 const attachmentRow = document.querySelector("#attachment-row");
 const chatUploadConsent = document.querySelector("#chat-upload-consent");
 const chatFullConsent = document.querySelector("#chat-full-consent");
@@ -304,6 +305,20 @@ function renderAttachments() {
   if (!hasChatExport) chatFullConsent.checked = false;
 }
 document.querySelector("#attach-button").addEventListener("click", () => attachmentInput.click());
+document.querySelector("#open-whatsapp-assistant").addEventListener("click", () => whatsappInput.click());
+whatsappInput.addEventListener("change", () => {
+  const file = whatsappInput.files?.[0];
+  if (!file) return;
+  if (file.size > 25 * 1024 * 1024) { showToast("El chat debe pesar menos de 25 MB."); whatsappInput.value = ""; return; }
+  if ([...pendingAttachments, file].reduce((sum, item) => sum + item.size, 0) > 25 * 1024 * 1024) { showToast("Los archivos adjuntos no pueden superar 25 MB en total."); whatsappInput.value = ""; return; }
+  pendingAttachments = [...pendingAttachments.filter((item) => !/\.txt$/i.test(item.name)), file];
+  renderAttachments(); updateComposer();
+  messageInput.value = "Según este chat, ¿qué le gusta a la otra persona?";
+  updateComposer();
+  messageInput.focus();
+  showToast("Chat listo. Escribe tu pregunta y autoriza el envío completo.");
+  whatsappInput.value = "";
+});
 attachmentInput.addEventListener("change", () => {
   const chosen = [...(attachmentInput.files || [])];
   const rejected = chosen.filter((file) => file.size > 25 * 1024 * 1024 || !(file.type.startsWith("image/") || file.type === "application/pdf" || file.type.startsWith("text/") || file.type === "application/json" || /\.(pdf|txt|md|csv|json|html|css|js|zip)$/i.test(file.name)));

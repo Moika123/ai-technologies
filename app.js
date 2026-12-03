@@ -2,7 +2,7 @@
 // Keep downloadUrl empty until a real, trusted download destination is available.
 const apps = [
   { id: "assistant", name: "Asistente IA", category: "Utilidades", description: "Pide ayuda, ordena ideas y vuelve a tus conversaciones guardadas en este dispositivo.", symbol: "✳", theme: "purple", platforms: "Web · Cloudflare", status: "Disponible", appUrl: "asistente.html", downloadUrl: "" },
-  { id: "chat-search", name: "Buscador de chats", category: "Utilidades", description: "Encuentra mensajes dentro de un chat exportado. La búsqueda normal es local y la IA puede ayudarte a revisar coincidencias.", symbol: "⌕", theme: "blue", platforms: "Web · Local + IA", status: "Disponible", appUrl: "buscar-chat.html", downloadUrl: "" }
+  { id: "chat-search", name: "Preguntas sobre WhatsApp", category: "Utilidades", description: "Carga una exportación de chat dentro del asistente y pregúntale por películas, lugares o recuerdos.", symbol: "⌕", theme: "blue", platforms: "Asistente IA", status: "Integrado", appUrl: "asistente.html#whatsapp", downloadUrl: "" }
 ];
 
 const grid = document.querySelector("#app-grid");

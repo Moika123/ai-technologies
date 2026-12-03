@@ -81,6 +81,7 @@
             <div class="welcome-lower">
               <div class="welcome-section-heading"><span>EMPIEZA POR AQUÍ</span><h2>¿Qué te gustaría hacer?</h2><p>Elige una sugerencia o escribe lo que necesites.</p></div>
               <div class="suggestion-grid" aria-label="Ideas para empezar">
+                <button class="suggestion-card whatsapp-assistant-entry" id="open-whatsapp-assistant" type="button"><span class="suggestion-icon suggestion-green">⌕</span><span><b>Preguntar sobre un chat</b><small>Carga WhatsApp y pregúntale a la IA</small></span><i>↗</i></button>
                 <button class="suggestion-card" type="button" data-prompt="Ayúdame a organizar mis ideas para un proyecto"><span class="suggestion-icon suggestion-violet">✦</span><span><b>Ordenar mis ideas</b><small>Convierte una idea en un plan</small></span><i>↗</i></button>
                 <button class="suggestion-card" type="button" data-prompt="Ayúdame a escribir un mensaje claro y amable"><span class="suggestion-icon suggestion-lime">✎</span><span><b>Escribir algo</b><small>Empieza con un borrador</small></span><i>↗</i></button>
                 <button class="suggestion-card" type="button" data-prompt="Explícame un tema paso a paso"><span class="suggestion-icon suggestion-blue">⌘</span><span><b>Aprender algo nuevo</b><small>Explora un tema paso a paso</small></span><i>↗</i></button>
@@ -100,6 +101,7 @@
             <label class="sr-only" for="message-input">Escribe tu mensaje</label>
             <textarea id="message-input" rows="1" placeholder="Pregunta sobre tu chat o escribe lo que tienes en mente…" maxlength="2000"></textarea>
             <input class="sr-only" id="attachment-input" type="file" multiple accept="image/*,.pdf,.txt,.md,.csv,.json,.html,.css,.js,.zip" />
+            <input class="sr-only" id="whatsapp-input" type="file" accept=".txt,text/plain" />
             <div class="attachment-row" id="attachment-row" aria-live="polite"></div>
             <label class="chat-upload-consent" id="chat-upload-consent" hidden><input id="chat-full-consent" type="checkbox" /><span>Autoriza enviar el archivo TXT completo (hasta 25 MB) a la IA compartida. Adjunta el chat exportado de WhatsApp y luego pregunta, por ejemplo: “¿Qué películas le gustan a Ana?”</span></label>
             <div class="composer-bottom"><span class="composer-note"><i>✳</i> <span id="composer-state">Configura una IA para empezar</span></span><span class="composer-tools"><small id="char-count">0 / 2000</small><button class="attach-button" id="attach-button" type="button" aria-label="Adjuntar archivo" title="Adjuntar imagen, PDF o texto">＋</button><button class="send-button is-live" id="send-button" type="submit" aria-label="Iniciar conversación Live"><span class="send-button-icon">◉</span><span class="send-button-label">Live</span></button></span></div>
