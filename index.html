@@ -3,12 +3,12 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#090b12" />
-    <meta name="description" content="AI technologies — Soluciones a todo. Descubre ideas y aplicaciones creadas para ayudarte a avanzar." />
+    <meta name="theme-color" content="#f3f6f3" />
+    <meta name="description" content="AI technologies 2.0: un espacio renovado para descubrir aplicaciones, conversar con una IA y encontrar soluciones útiles." />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="AI technologies" />
     <meta property="og:title" content="AI technologies — Soluciones a todo" />
-    <meta property="og:description" content="Ideas digitales con propósito. Aplicaciones pensadas para ayudarte a avanzar." />
+    <meta property="og:description" content="Descubre aplicaciones y conversa con una IA en una experiencia completamente renovada." />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <link rel="manifest" href="manifest.webmanifest" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -20,6 +20,7 @@
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="intro.css" />
     <link rel="stylesheet" href="enhancements.css" />
+    <link rel="stylesheet" href="v2.css" />
     <script src="intro.js" defer></script>
     <script src="profile.js" defer></script>
   </head>
@@ -33,7 +34,7 @@
     <div class="site-shell welcome-shell">
       <header class="topbar welcome-topbar">
         <a class="brand" href="index.html" aria-label="AI technologies, inicio"><span class="brand-mark"><span></span><span></span><span></span></span><span>AI <span class="brand-light">technologies</span></span></a>
-        <nav class="welcome-nav" aria-label="Navegación principal"><a href="#caracteristicas">Características</a><a href="apps.html">Aplicaciones</a></nav>
+        <nav class="welcome-nav" aria-label="Navegación principal"><a href="#caracteristicas">Características</a><a href="apps.html">Aplicaciones</a><a href="asistente.html">Asistente</a></nav>
         <div class="welcome-status"><span class="live-dot"></span> IDEAS EN MOVIMIENTO</div>
         <a class="top-cta" href="apps.html">Explorar la tienda <span aria-hidden="true">↗</span></a>
       </header>
@@ -41,11 +42,11 @@
       <main class="welcome-main">
         <section class="welcome-hero" aria-labelledby="welcome-title">
           <div class="welcome-copy">
-            <div class="eyebrow welcome-eyebrow"><span class="live-dot"></span> BIENVENIDO A AI TECHNOLOGIES</div>
+            <div class="eyebrow welcome-eyebrow"><span class="live-dot"></span> AI TECHNOLOGIES · VERSIÓN 2.0</div>
             <div class="welcome-title-wrap"><h1 id="welcome-title">La tecnología<br />puede hacer <span>más.</span></h1><span class="title-spark" aria-hidden="true">✳</span></div>
             <div class="welcome-tagline"><span></span> SOLUCIONES A TODO</div>
             <p>Ideas digitales con propósito. Aplicaciones pensadas para resolver, simplificar y acompañarte en lo que haces cada día.</p>
-            <a class="button button-primary welcome-button" href="apps.html">Explorar nuestras apps <span aria-hidden="true">↗</span></a>
+            <a class="button button-primary welcome-button" href="apps.html">Explorar aplicaciones <span aria-hidden="true">↗</span></a>
             <div class="welcome-trust"><span class="trust-stars">✳ ✳ ✳</span><span>Creatividad, tecnología y buenas ideas<br /><b>en un solo lugar.</b></span></div>
           </div>
 
@@ -74,10 +75,10 @@
 
         <section class="release-notes reveal" aria-labelledby="release-title">
           <div class="eyebrow muted-eyebrow"><span class="live-dot"></span> NOVEDADES DEL SITIO</div>
-          <h2 id="release-title">AI technologies <span>1.9</span></h2>
-          <p>Una experiencia más inmersiva, adaptable y lista para instalar en tus dispositivos.</p>
-          <ul><li>Puedes usar la página en pantalla completa desde el nuevo control.</li><li>En dispositivos compatibles, instala AI technologies como app web.</li><li>Intros y animaciones refinadas para una entrada más fluida.</li></ul>
-          <a class="button button-primary" href="apps.html">Explorar las aplicaciones</a>
+          <h2 id="release-title">AI technologies <span>2.0</span></h2>
+          <p>Una nueva etapa: más clara al explorar, más cómoda al conversar y diseñada para sentirse como un solo producto.</p>
+          <ul><li>Portada y catálogo rediseñados con navegación más clara.</li><li>Asistente renovado con lectura más cómoda y controles mejor organizados.</li><li>Pantalla completa, instalación y accesos rápidos desde la app instalada.</li><li>Secciones animadas unificadas y diseño reajustado para cada pantalla.</li></ul>
+          <a class="button button-primary" href="asistente.html">Probar la nueva experiencia</a>
         </section>
 
         <section class="featured-app reveal" aria-labelledby="featured-app-title">
@@ -141,13 +142,6 @@
     <script src="site-effects.js" defer></script>
     <script>
       document.querySelectorAll('.current-year').forEach((item) => item.textContent = new Date().getFullYear());
-      if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        document.body.classList.add('motion-ready');
-        const revealObserver = new IntersectionObserver((entries, observer) => entries.forEach((entry) => {
-          if (entry.isIntersecting) { entry.target.classList.add('is-visible'); observer.unobserve(entry.target); }
-        }), { threshold: 0.14 });
-        document.querySelectorAll('.reveal').forEach((item) => revealObserver.observe(item));
-      }
     </script>
   </body>
 </html>

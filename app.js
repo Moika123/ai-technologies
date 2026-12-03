@@ -209,19 +209,6 @@ document.addEventListener("keydown", (event) => {
 document.querySelector("#year").textContent = new Date().getFullYear();
 document.querySelector("#all-count").textContent = String(apps.length).padStart(2, "0");
 
-// Reveal sections as they enter the viewport, with a graceful no-JS fallback.
-if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-  document.body.classList.add("motion-ready");
-  const revealObserver = new IntersectionObserver((entries, observer) => {
-    entries.forEach((entry) => {
-      if (!entry.isIntersecting) return;
-      entry.target.classList.add("is-visible");
-      observer.unobserve(entry.target);
-    });
-  }, { threshold: 0.14 });
-  document.querySelectorAll(".reveal").forEach((item) => revealObserver.observe(item));
-}
-
 const progressFill = document.querySelector("#scroll-progress-fill");
 const backToTop = document.querySelector(".back-to-top");
 let scrollQueued = false;

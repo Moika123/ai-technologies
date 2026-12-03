@@ -126,6 +126,7 @@
   }
 
   if (!reduced && "IntersectionObserver" in window) {
+    document.body.classList.add("motion-ready");
     const revealObserver = new IntersectionObserver((entries, observer) => {
       entries.forEach((entry) => {
         if (!entry.isIntersecting) return;
@@ -133,7 +134,7 @@
         observer.unobserve(entry.target);
       });
     }, { threshold: 0.12 });
-    document.querySelectorAll(".use-card, .tool-card").forEach((item) => {
+    document.querySelectorAll(".reveal, .use-card, .tool-card").forEach((item) => {
       item.classList.add("reveal");
       revealObserver.observe(item);
     });

@@ -12,6 +12,7 @@ AI technologies fue creado por Moisés con asistencia de ChatGPT en diseño y de
 - `favicon.svg`: icono vectorial de la marca para la pestaña del navegador.
 - `styles.css`: diseño adaptable, animaciones y estilos accesibles para ambas páginas.
 - `enhancements.css` y `site-effects.js`: detalles visuales compartidos, movimiento adaptable y efectos interactivos ligeros.
+- `v2.css`: rediseño 2.0 adaptable para portada, catálogo y asistente.
 - `app.js`: catálogo, búsqueda, filtros y ventanas de detalles interactivas.
 - `assistant.css` y `assistant.js`: estilos, conexión de API propia e instalación/uso local de Gemma en el navegador.
 - `functions/api/chat.js`: función de Cloudflare Pages para la IA compartida; la clave de Gemini se lee como secreto del entorno y no se envía al navegador.
@@ -57,6 +58,10 @@ Se añadieron perfiles de presentación basados en ancho de pantalla, tipo de pu
 ## Versión 1.9
 
 Se añadió un control de pantalla completa y una opción de instalación como app web en navegadores compatibles. En iPhone y iPad, la interfaz explica cómo añadir el sitio a la pantalla de inicio para abrirlo como app. Se sincronizó la barra de avance con las intros de tres segundos y se pulieron sus entradas y salidas, con una identidad visual distinta para la portada y el asistente.
+
+## Versión 2.0
+
+Renovación completa de la experiencia: portada y catálogo con un diseño claro, nuevas tarjetas y jerarquía visual; catálogo adaptado para presentar la app disponible; asistente oscuro con tipografía legible, sugerencias más cómodas y controles reorganizados; navegación y diseño adaptable en todos los tamaños; animaciones de aparición gestionadas desde un único efecto compartido; y accesos directos al asistente y al catálogo desde la app instalada. Se mantienen las conexiones de IA, el historial local, los adjuntos y el análisis de exportaciones de WhatsApp TXT y ZIP.
 
 La antigua sección de herramientas cotidianas se retiró del sitio para centrar el catálogo en las apps propias.
 

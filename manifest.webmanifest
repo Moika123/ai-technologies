@@ -2,14 +2,18 @@
   "id": "./index.html",
   "name": "AI technologies — Soluciones a todo",
   "short_name": "AI technologies",
-  "description": "Aplicaciones e inteligencia artificial para ayudarte cada día.",
+  "description": "AI technologies 2.0: descubre aplicaciones y conversa con un asistente de inteligencia artificial.",
   "lang": "es",
   "start_url": "./index.html",
   "scope": "./",
   "display": "fullscreen",
   "display_override": ["fullscreen", "standalone", "minimal-ui"],
   "orientation": "any",
-  "theme_color": "#090b12",
-  "background_color": "#090b12",
-  "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+  "theme_color": "#f3f6f3",
+  "background_color": "#f3f6f3",
+  "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }],
+  "shortcuts": [
+    { "name": "Abrir Asistente IA", "short_name": "Asistente IA", "url": "./asistente.html", "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }] },
+    { "name": "Explorar aplicaciones", "short_name": "Aplicaciones", "url": "./apps.html", "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }] }
+  ]
 }
