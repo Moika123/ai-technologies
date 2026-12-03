@@ -101,7 +101,7 @@
             <label class="sr-only" for="message-input">Escribe tu mensaje</label>
             <textarea id="message-input" rows="1" placeholder="Pregunta sobre tu chat o escribe lo que tienes en mente…" maxlength="2000"></textarea>
             <input class="sr-only" id="attachment-input" type="file" multiple accept="image/*,.pdf,.txt,.md,.csv,.json,.html,.css,.js,.zip" />
-            <input class="sr-only" id="whatsapp-input" type="file" accept=".txt,text/plain" />
+            <input class="sr-only" id="whatsapp-input" type="file" accept=".txt,.zip,text/plain,application/zip,application/x-zip-compressed" />
             <div class="attachment-row" id="attachment-row" aria-live="polite"></div>
             <label class="chat-upload-consent" id="chat-upload-consent" hidden><input id="chat-full-consent" type="checkbox" /><span>Autoriza enviar el archivo TXT completo (hasta 25 MB) a la IA compartida. Adjunta el chat exportado de WhatsApp y luego pregunta, por ejemplo: “¿Qué películas le gustan a Ana?”</span></label>
             <div class="composer-bottom"><span class="composer-note"><i>✳</i> <span id="composer-state">Configura una IA para empezar</span></span><span class="composer-tools"><small id="char-count">0 / 2000</small><button class="attach-button" id="attach-button" type="button" aria-label="Adjuntar archivo" title="Adjuntar imagen, PDF o texto">＋</button><button class="send-button is-live" id="send-button" type="submit" aria-label="Iniciar conversación Live"><span class="send-button-icon">◉</span><span class="send-button-label">Live</span></button></span></div>

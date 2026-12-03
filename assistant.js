@@ -306,18 +306,64 @@ function renderAttachments() {
 }
 document.querySelector("#attach-button").addEventListener("click", () => attachmentInput.click());
 document.querySelector("#open-whatsapp-assistant").addEventListener("click", () => whatsappInput.click());
+async function extractWhatsAppTxt(zipFile) {
+  const bytes = new Uint8Array(await zipFile.arrayBuffer());
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  let eocd = -1;
+  for (let offset = bytes.length - 22, min = Math.max(0, bytes.length - 65557); offset >= min; offset--) {
+    if (view.getUint32(offset, true) === 0x06054b50) { eocd = offset; break; }
+  }
+  if (eocd < 0) throw new Error("No pudimos leer el ZIP. Vuelve a exportar el chat como archivo ZIP.");
+  let cursor = view.getUint32(eocd + 16, true);
+  const count = view.getUint16(eocd + 10, true);
+  const decoder = new TextDecoder();
+  const entries = [];
+  for (let i = 0; i < count && cursor + 46 <= bytes.length; i++) {
+    if (view.getUint32(cursor, true) !== 0x02014b50) break;
+    const flags = view.getUint16(cursor + 8, true);
+    const method = view.getUint16(cursor + 10, true);
+    const compressedSize = view.getUint32(cursor + 20, true);
+    const nameLength = view.getUint16(cursor + 28, true);
+    const extraLength = view.getUint16(cursor + 30, true);
+    const commentLength = view.getUint16(cursor + 32, true);
+    const localOffset = view.getUint32(cursor + 42, true);
+    const name = decoder.decode(bytes.subarray(cursor + 46, cursor + 46 + nameLength));
+    if (/\.txt$/i.test(name) && !name.includes("__MACOSX/")) entries.push({ name, flags, method, compressedSize, localOffset });
+    cursor += 46 + nameLength + extraLength + commentLength;
+  }
+  const entry = entries.sort((a, b) => Number(/chat\.txt$/i.test(b.name)) - Number(/chat\.txt$/i.test(a.name)))[0];
+  if (!entry) throw new Error("El ZIP no contiene un archivo TXT del chat. Exporta la conversación desde WhatsApp e inténtalo de nuevo.");
+  if (entry.flags & 1) throw new Error("El ZIP tiene contraseña. Quita la contraseña o exporta el chat sin archivos multimedia.");
+  if (view.getUint32(entry.localOffset, true) !== 0x04034b50) throw new Error("El archivo TXT dentro del ZIP está dañado.");
+  const nameLength = view.getUint16(entry.localOffset + 26, true);
+  const extraLength = view.getUint16(entry.localOffset + 28, true);
+  const start = entry.localOffset + 30 + nameLength + extraLength;
+  const compressed = bytes.slice(start, start + entry.compressedSize);
+  let output;
+  if (entry.method === 0) output = compressed;
+  else if (entry.method === 8 && "DecompressionStream" in window) {
+    const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+    output = new Uint8Array(await new Response(stream).arrayBuffer());
+  } else throw new Error("Este ZIP usa una compresión que el navegador no admite. Prueba exportar el chat sin archivos multimedia.");
+  if (output.byteLength > 25 * 1024 * 1024) throw new Error("El TXT descomprimido supera el límite de 25 MB.");
+  return new File([output], entry.name.split("/").pop() || "WhatsApp Chat.txt", { type: "text/plain" });
+}
 whatsappInput.addEventListener("change", () => {
-  const file = whatsappInput.files?.[0];
-  if (!file) return;
-  if (file.size > 25 * 1024 * 1024) { showToast("El chat debe pesar menos de 25 MB."); whatsappInput.value = ""; return; }
-  if ([...pendingAttachments, file].reduce((sum, item) => sum + item.size, 0) > 25 * 1024 * 1024) { showToast("Los archivos adjuntos no pueden superar 25 MB en total."); whatsappInput.value = ""; return; }
-  pendingAttachments = [...pendingAttachments.filter((item) => !/\.txt$/i.test(item.name)), file];
-  renderAttachments(); updateComposer();
-  messageInput.value = "Según este chat, ¿qué le gusta a la otra persona?";
-  updateComposer();
-  messageInput.focus();
-  showToast("Chat listo. Escribe tu pregunta y autoriza el envío completo.");
-  whatsappInput.value = "";
+  const selected = whatsappInput.files?.[0];
+  if (!selected) return;
+  (async () => {
+    try {
+      if (selected.size > 25 * 1024 * 1024) throw new Error("El archivo debe pesar menos de 25 MB.");
+      const file = /\.zip$/i.test(selected.name) ? await extractWhatsAppTxt(selected) : selected;
+      if ([...pendingAttachments, file].reduce((sum, item) => sum + item.size, 0) > 25 * 1024 * 1024) throw new Error("Los archivos adjuntos no pueden superar 25 MB en total.");
+      pendingAttachments = [...pendingAttachments.filter((item) => !/\.txt$/i.test(item.name)), file];
+      renderAttachments(); updateComposer();
+      messageInput.value = "Según este chat, ¿qué le gusta a la otra persona?";
+      updateComposer(); messageInput.focus();
+      showToast("Chat listo. Escribe tu pregunta y autoriza el envío completo.");
+    } catch (error) { showToast(error.message || "No pudimos abrir la exportación de WhatsApp."); }
+    finally { whatsappInput.value = ""; }
+  })();
 });
 attachmentInput.addEventListener("change", () => {
   const chosen = [...(attachmentInput.files || [])];
