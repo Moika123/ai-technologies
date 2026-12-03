@@ -75,6 +75,10 @@ La IA compartida queda como opción inicial si no hay otra elección guardada y 
 
 Se limitó la descompresión de ZIP para evitar bloqueos por archivos demasiado grandes, se valida el tamaño total de adjuntos antes de procesarlos y se aplica el mismo máximo de archivos desde ambas entradas. Los archivos permanecen adjuntos si la IA compartida no está lista o se eligió otra conexión. Al cambiar o borrar conversaciones, se cancela la respuesta anterior y se limpia el contexto local para que no se mezcle con otro chat. También se corrigieron el título al abrir conversaciones guardadas, el guardado de respuestas pendientes, el acceso a las instrucciones de instalación en navegadores sin prompt y el cierre repetido de las intros. Esta versión solo incluye correcciones.
 
+## Versión 2.0.4 — Correcciones
+
+Se corrigió el inicio del asistente para que sus actualizaciones de estado no dependan de elementos visuales retirados. La conexión de API propia ahora recibe mensajes en formato compatible con OpenAI Chat Completions; el formato interno de Gemini se conserva solo para la IA compartida. Se quitaron parámetros exclusivos de la IA compartida al llamar proveedores propios y se normaliza el historial local para que un registro incompleto no bloquee el asistente. El formulario también rechaza direcciones que contienen nombres de parámetros típicos de claves o tokens, para evitar guardarlos en localStorage. El acceso a opciones de IA deja de abrir dos paneles a la vez. Esta versión solo incluye correcciones.
+
 La antigua sección de herramientas cotidianas se retiró del sitio para centrar el catálogo en las apps propias.
 
 ## Versión 1.3.3
