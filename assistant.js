@@ -127,7 +127,9 @@ function loadProvider() {
   try {
     const saved = localStorage.getItem(providerKey);
     if (["shared", "custom", "gemma"].includes(saved)) return saved;
-    return loadConfig().endpoint && loadConfig().endpoint !== sharedAiEndpoint ? "custom" : "shared";
+    // Without an explicit provider choice, always start with the site's shared AI.
+    localStorage.setItem(providerKey, "shared");
+    return "shared";
   } catch { return "shared"; }
 }
 function saveProvider(provider) {
@@ -415,7 +417,7 @@ async function loadSharedModels() {
       sharedModels = sharedModels.filter((model) => ["General", "Imágenes", "Live"].includes(model.category));
       const categories = [...new Set(sharedModels.map((model) => model.category).filter((category) => category !== "Live"))];
       const configuredModel = sharedModels.find((model) => model.id === config.model);
-      if (configuredModel?.category === "Live") {
+      if (!configuredModel || configuredModel.category === "Live") {
         const defaultChatModel = [...sharedModels.filter((model) => model.category === "General")].sort((a, b) => modelQuality(b) - modelQuality(a))[0];
         if (defaultChatModel) { config.model = defaultChatModel.id; persistConfig(); }
       }
