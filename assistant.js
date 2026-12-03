@@ -49,6 +49,8 @@ const gemmaModelId = "gemma3-1b-int4-web";
 const sharedAiEndpoint = `${location.protocol}//${location.host}/api/chat`;
 const conversationStoreKey = "aiTechnologies.conversations.v1";
 const gemmaDbName = "aiTechnologiesLocalModels";
+const maxAttachmentBytes = 25 * 1024 * 1024;
+const maxAttachments = 4;
 let toastTimer;
 let apiKey = "";
 let apiHistory = [];
@@ -72,19 +74,33 @@ let liveStream = null;
 let liveAudioContext = null;
 let liveAudioSource = null;
 let liveAudioProcessor = null;
+let liveTokenController = null;
 let livePlaybackTime = 0;
 let liveReady = false;
 let liveGeneration = 0;
 let gemmaRuntimePromise = null;
 let currentConversationId = null;
 let savedConversations = loadConversations();
+let conversationEpoch = 0;
+let activeRequestController = null;
+
+function cancelConversationWork() {
+  conversationEpoch += 1;
+  activeRequestController?.abort();
+  activeRequestController = null;
+}
+function getDefaultSharedModel() {
+  return sharedModels.find((model) => model.category === "General" && model.id === "gemini-flash-lite-latest")?.id
+    || [...sharedModels.filter((model) => model.category === "General")].sort((a, b) => modelQuality(b) - modelQuality(a))[0]?.id
+    || "gemini-flash-lite-latest";
+}
 
 function loadConversations() {
   try { const value = JSON.parse(localStorage.getItem(conversationStoreKey) || "[]"); return Array.isArray(value) ? value : []; }
   catch { return []; }
 }
 function persistConversation() {
-  const messages = [...messageList.querySelectorAll(".message")].map((item) => ({ role: item.classList.contains("user") ? "user" : "assistant", text: item.querySelector(".message-content")?.textContent || "" })).filter((item) => item.text);
+  const messages = [...messageList.querySelectorAll(".message:not(.is-pending)")].map((item) => ({ role: item.classList.contains("user") ? "user" : "assistant", text: item.querySelector(".message-content")?.textContent || "" })).filter((item) => item.text);
   if (!messages.length || !currentConversationId) return;
   const entry = { id: currentConversationId, title: messages.find((item) => item.role === "user")?.text.slice(0, 54) || "Conversación", updatedAt: Date.now(), messages };
   const oldEntry = savedConversations.find((item) => item.id === entry.id);
@@ -99,12 +115,12 @@ function renderConversationHistory() {
   savedConversations.forEach((item) => {
     const row = document.createElement("div"); row.className = "history-row";
     const button = document.createElement("button"); button.type = "button"; button.className = "history-item"; button.textContent = item.title; button.title = item.title;
-    button.addEventListener("click", () => { currentConversationId = item.id; apiHistory = item.messages.filter((message) => ["user", "assistant"].includes(message.role)).map(({ role, text }) => ({ role, content: text })).slice(-10); messageList.replaceChildren(); item.messages.forEach((message) => addMessage(message.text, message.role)); welcome.hidden = true; conversation.hidden = false; closeSidebar(); });
+    button.addEventListener("click", () => { persistConversation(); cancelConversationWork(); const selected = savedConversations.find((entry) => entry.id === item.id) || item; currentConversationId = selected.id; apiHistory = selected.messages.filter((message) => ["user", "assistant"].includes(message.role)).map(({ role, text }) => ({ role, content: text })).slice(-10); gemmaConversation = null; messageList.replaceChildren(); selected.messages.forEach((message) => addMessage(message.text, message.role)); welcome.hidden = true; conversation.hidden = false; updateCurrentChatTitle(); closeSidebar(); });
     const rename = document.createElement("button"); rename.type = "button"; rename.className = "history-action"; rename.textContent = "✎"; rename.title = `Cambiar nombre: ${item.title}`; rename.setAttribute("aria-label", rename.title);
     rename.addEventListener("click", () => { const title = window.prompt("Escribe el nombre de esta conversación:", item.title); if (!title?.trim()) return; item.title = title.trim().slice(0, 54); item.titleEdited = true; try { localStorage.setItem(conversationStoreKey, JSON.stringify(savedConversations)); } catch {} renderConversationHistory(); updateCurrentChatTitle(); });
     const configure = document.createElement("button"); configure.type = "button"; configure.className = "history-action"; configure.textContent = "⚙"; configure.title = "Configurar IA"; configure.setAttribute("aria-label", `Configurar IA para ${item.title}`); configure.addEventListener("click", openSettings);
     const remove = document.createElement("button"); remove.type = "button"; remove.className = "history-remove"; remove.textContent = "×"; remove.setAttribute("aria-label", `Borrar conversación: ${item.title}`);
-    remove.addEventListener("click", () => { savedConversations = savedConversations.filter((entry) => entry.id !== item.id); try { localStorage.setItem(conversationStoreKey, JSON.stringify(savedConversations)); } catch {} if (currentConversationId === item.id) { currentConversationId = null; messageList.replaceChildren(); welcome.hidden = false; conversation.hidden = true; } renderConversationHistory(); });
+    remove.addEventListener("click", () => { savedConversations = savedConversations.filter((entry) => entry.id !== item.id); try { localStorage.setItem(conversationStoreKey, JSON.stringify(savedConversations)); } catch {} if (currentConversationId === item.id) { cancelConversationWork(); currentConversationId = null; apiHistory = []; gemmaConversation = null; messageList.replaceChildren(); welcome.hidden = false; conversation.hidden = true; } renderConversationHistory(); });
     row.append(button, rename, configure, remove); host.append(row);
   });
   updateCurrentChatTitle();
@@ -113,15 +129,15 @@ function updateCurrentChatTitle() { const label = document.querySelector("#curre
 
 document.querySelector("#configure-current-chat").addEventListener("click", openSettings);
 document.querySelector("#rename-current-chat").addEventListener("click", () => { const item = savedConversations.find((entry) => entry.id === currentConversationId); if (!item) return; const title = window.prompt("Escribe el nombre de esta conversación:", item.title); if (!title?.trim()) return; item.title = title.trim().slice(0, 54); item.titleEdited = true; try { localStorage.setItem(conversationStoreKey, JSON.stringify(savedConversations)); } catch {} renderConversationHistory(); });
-document.querySelector("#delete-current-chat").addEventListener("click", () => { if (!currentConversationId) return; const id = currentConversationId; savedConversations = savedConversations.filter((item) => item.id !== id); try { localStorage.setItem(conversationStoreKey, JSON.stringify(savedConversations)); } catch {} currentConversationId = null; apiHistory = []; messageList.replaceChildren(); conversation.hidden = true; welcome.hidden = false; renderConversationHistory(); });
+document.querySelector("#delete-current-chat").addEventListener("click", () => { if (!currentConversationId) return; const id = currentConversationId; cancelConversationWork(); savedConversations = savedConversations.filter((item) => item.id !== id); try { localStorage.setItem(conversationStoreKey, JSON.stringify(savedConversations)); } catch {} currentConversationId = null; apiHistory = []; gemmaConversation = null; messageList.replaceChildren(); conversation.hidden = true; welcome.hidden = false; renderConversationHistory(); });
 
 function loadConfig() {
   try {
     const raw = localStorage.getItem(configKey);
-    if (!raw) return { endpoint: sharedAiEndpoint, model: "gemini-flash-lite-latest" };
+    if (!raw) return { endpoint: sharedAiEndpoint, model: getDefaultSharedModel() };
     const saved = JSON.parse(raw);
     return { endpoint: typeof saved.endpoint === "string" ? saved.endpoint : "", model: typeof saved.model === "string" ? saved.model : "" };
-  } catch { return { endpoint: sharedAiEndpoint, model: "gemini-flash-lite-latest" }; }
+  } catch { return { endpoint: sharedAiEndpoint, model: getDefaultSharedModel() }; }
 }
 function loadProvider() {
   try {
@@ -200,11 +216,13 @@ function openDatabase() {
   return new Promise((resolve, reject) => {
     if (!("indexedDB" in window)) { reject(new Error("Este navegador no permite guardar el modelo localmente.")); return; }
     const request = indexedDB.open(gemmaDbName, 1);
+    let blocked = false;
     request.onupgradeneeded = () => {
       if (!request.result.objectStoreNames.contains("models")) request.result.createObjectStore("models", { keyPath: "id" });
     };
-    request.onsuccess = () => resolve(request.result);
+    request.onsuccess = () => { if (blocked) { request.result.close(); return; } resolve(request.result); };
     request.onerror = () => reject(request.error || new Error("No se pudo abrir el almacenamiento local."));
+    request.onblocked = () => { blocked = true; reject(new Error("Cierra las otras pestañas de AI technologies y vuelve a intentarlo.")); };
   });
 }
 async function storeGemmaFile(file) {
@@ -237,6 +255,7 @@ async function removeGemmaFile() {
       transaction.objectStore("models").delete(gemmaModelId);
       transaction.oncomplete = resolve;
       transaction.onerror = () => reject(transaction.error || new Error("No se pudo borrar el modelo local."));
+      transaction.onabort = () => reject(transaction.error || new Error("Se canceló la desinstalación del modelo local."));
     });
   } finally { db.close(); }
 }
@@ -257,12 +276,15 @@ async function refreshGemmaStatus() {
   updateConnectionState();
 }
 async function refreshSharedStatus() {
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), 12_000);
   try {
     const serviceUrl = location.hostname.endsWith("pages.dev") ? sharedAiEndpoint : "https://ai-technologies.pages.dev/api/chat";
-    const response = await fetch(serviceUrl, { cache: "no-store" });
+    const response = await fetch(serviceUrl, { cache: "no-store", signal: controller.signal });
     const status = await response.json().catch(() => ({}));
     sharedApiAvailable = Boolean(response.ok && status.ready);
   } catch { sharedApiAvailable = false; }
+  finally { window.clearTimeout(timeout); }
   sharedApiChecked = true;
   updateConnectionState();
   return sharedApiAvailable;
@@ -311,7 +333,7 @@ function renderAttachments() {
 }
 document.querySelector("#attach-button").addEventListener("click", () => attachmentInput.click());
 document.querySelector("#open-whatsapp-assistant").addEventListener("click", () => whatsappInput.click());
-async function extractWhatsAppTxt(zipFile) {
+async function extractWhatsAppTxt(zipFile, outputLimit = maxAttachmentBytes) {
   const bytes = new Uint8Array(await zipFile.arrayBuffer());
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   let eocd = -1;
@@ -343,25 +365,49 @@ async function extractWhatsAppTxt(zipFile) {
   const nameLength = view.getUint16(entry.localOffset + 26, true);
   const extraLength = view.getUint16(entry.localOffset + 28, true);
   const start = entry.localOffset + 30 + nameLength + extraLength;
-  const compressed = bytes.slice(start, start + entry.compressedSize);
-  let output;
-  if (entry.method === 0) output = compressed;
+  const end = start + entry.compressedSize;
+  if (end > bytes.length) throw new Error("El archivo TXT dentro del ZIP está incompleto o dañado.");
+  const compressed = bytes.subarray(start, end);
+  let outputParts;
+  let outputSize;
+  if (entry.method === 0) {
+    if (compressed.byteLength > outputLimit) throw new Error("El TXT descomprimido supera el espacio disponible para adjuntos.");
+    outputParts = [compressed];
+    outputSize = compressed.byteLength;
+  }
   else if (entry.method === 8 && "DecompressionStream" in window) {
-    const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
-    output = new Uint8Array(await new Response(stream).arrayBuffer());
+    const reader = new Blob([compressed]).stream().pipeThrough(new DecompressionStream("deflate-raw")).getReader();
+    const chunks = [];
+    outputSize = 0;
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        outputSize += value.byteLength;
+        if (outputSize > outputLimit) {
+          await reader.cancel().catch(() => {});
+          throw new Error("El TXT descomprimido supera el espacio disponible para adjuntos.");
+        }
+        chunks.push(value);
+      }
+    } finally { reader.releaseLock(); }
+    outputParts = chunks;
   } else throw new Error("Este ZIP usa una compresión que el navegador no admite. Prueba exportar el chat sin archivos multimedia.");
-  if (output.byteLength > 25 * 1024 * 1024) throw new Error("El TXT descomprimido supera el límite de 25 MB.");
-  return new File([output], entry.name.split("/").pop() || "WhatsApp Chat.txt", { type: "text/plain" });
+  if (outputSize > outputLimit) throw new Error("El TXT descomprimido supera el espacio disponible para adjuntos.");
+  return new File(outputParts, entry.name.split("/").pop() || "WhatsApp Chat.txt", { type: "text/plain" });
 }
 whatsappInput.addEventListener("change", () => {
   const selected = whatsappInput.files?.[0];
   if (!selected) return;
   (async () => {
     try {
-      if (selected.size > 25 * 1024 * 1024) throw new Error("El archivo debe pesar menos de 25 MB.");
-      const file = /\.zip$/i.test(selected.name) ? await extractWhatsAppTxt(selected) : selected;
-      if ([...pendingAttachments, file].reduce((sum, item) => sum + item.size, 0) > 25 * 1024 * 1024) throw new Error("Los archivos adjuntos no pueden superar 25 MB en total.");
-      pendingAttachments = [...pendingAttachments.filter((item) => !/\.txt$/i.test(item.name)), file];
+      if (selected.size > maxAttachmentBytes) throw new Error("El archivo debe pesar menos de 25 MB.");
+      const remaining = pendingAttachments.filter((item) => !/\.txt$/i.test(item.name));
+      if (remaining.length >= maxAttachments) throw new Error(`Puedes adjuntar hasta ${maxAttachments} archivos en total.`);
+      const remainingBytes = remaining.reduce((sum, item) => sum + item.size, 0);
+      const file = /\.zip$/i.test(selected.name) ? await extractWhatsAppTxt(selected, maxAttachmentBytes - remainingBytes) : selected;
+      if (remainingBytes + file.size > maxAttachmentBytes) throw new Error("Los archivos adjuntos no pueden superar 25 MB en total.");
+      pendingAttachments = [...remaining, file];
       renderAttachments(); updateComposer();
       messageInput.value = "Según este chat, ¿qué le gusta a la otra persona?";
       updateComposer(); messageInput.focus();
@@ -378,11 +424,26 @@ attachmentInput.addEventListener("change", () => {
   attachmentInput.value = "";
   (async () => {
     try {
-      const prepared = await Promise.all(accepted.map((file) => /\.zip$/i.test(file.name) ? extractWhatsAppTxt(file) : file));
-      if ([...pendingAttachments, ...prepared].reduce((sum, file) => sum + file.size, 0) > 25 * 1024 * 1024) throw new Error("El tamaño total de los archivos no puede superar 25 MB.");
-      pendingAttachments = [...pendingAttachments, ...prepared].slice(0, 4);
+      const slots = maxAttachments - pendingAttachments.length;
+      if (slots <= 0) throw new Error(`Puedes adjuntar hasta ${maxAttachments} archivos en total.`);
+      const selectedFiles = accepted.slice(0, slots);
+      const droppedFiles = accepted.length - selectedFiles.length;
+      const existingBytes = pendingAttachments.reduce((sum, file) => sum + file.size, 0);
+      const knownBytes = existingBytes + selectedFiles.filter((file) => !/\.zip$/i.test(file.name)).reduce((sum, file) => sum + file.size, 0);
+      if (knownBytes > maxAttachmentBytes) throw new Error("El tamaño total de los archivos no puede superar 25 MB.");
+      const prepared = [];
+      for (let index = 0; index < selectedFiles.length; index++) {
+        const file = selectedFiles[index];
+        const usedBytes = existingBytes + prepared.reduce((sum, item) => sum + item.size, 0);
+        const reservedBytes = selectedFiles.slice(index + 1).filter((item) => !/\.zip$/i.test(item.name)).reduce((sum, item) => sum + item.size, 0);
+        const outputBudget = Math.max(0, maxAttachmentBytes - usedBytes - reservedBytes);
+        prepared.push(/\.zip$/i.test(file.name) ? await extractWhatsAppTxt(file, outputBudget) : file);
+      }
+      if (existingBytes + prepared.reduce((sum, file) => sum + file.size, 0) > maxAttachmentBytes) throw new Error("El tamaño total de los archivos no puede superar 25 MB.");
+      pendingAttachments = [...pendingAttachments, ...prepared];
       renderAttachments(); updateComposer();
-      if (prepared.some((file) => /\.txt$/i.test(file.name))) showToast("ZIP abierto: se adjuntó el TXT del chat. Autoriza el envío completo antes de preguntar.");
+      if (droppedFiles) showToast(`Se añadieron ${prepared.length} archivos. El límite es de ${maxAttachments}; los demás no se añadieron.`);
+      else if (prepared.some((file) => /\.txt$/i.test(file.name))) showToast("Se adjuntó un TXT de chat. Autoriza el envío completo antes de preguntar.");
     } catch (error) { showToast(error.message || "No pudimos extraer el chat del ZIP."); }
   })();
 });
@@ -418,8 +479,8 @@ async function loadSharedModels() {
       const categories = [...new Set(sharedModels.map((model) => model.category).filter((category) => category !== "Live"))];
       const configuredModel = sharedModels.find((model) => model.id === config.model);
       if (!configuredModel || configuredModel.category === "Live") {
-        const defaultChatModel = [...sharedModels.filter((model) => model.category === "General")].sort((a, b) => modelQuality(b) - modelQuality(a))[0];
-        if (defaultChatModel) { config.model = defaultChatModel.id; persistConfig(); }
+        config.model = getDefaultSharedModel();
+        persistConfig();
       }
       if (sharedModels.some((model) => model.id === config.model && model.category !== "Live")) activeModelCategory = sharedModels.find((model) => model.id === config.model).category;
       else if (!categories.includes(activeModelCategory)) activeModelCategory = categories[0] || "General";
@@ -580,6 +641,8 @@ async function beginLiveMicrophone(socket) {
 function stopLiveSession(closeDialog = false) {
   liveGeneration += 1;
   liveReady = false;
+  liveTokenController?.abort();
+  liveTokenController = null;
   const socket = liveSocket;
   liveSocket = null;
   if (socket && socket.readyState < WebSocket.CLOSING) socket.close(1000, "Sesión terminada por el usuario");
@@ -640,12 +703,23 @@ async function startLiveSession() {
     let tokenResponse;
     let tokenData;
     let selectedLiveModel = liveModels[0];
-    for (const model of liveModels.slice(0, 3)) {
-      selectedLiveModel = model;
-      tokenResponse = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ model: model.id }) });
-      tokenData = await tokenResponse.json().catch(() => ({}));
-      if (generation !== liveGeneration) return;
-      if (tokenResponse.ok) break;
+    liveTokenController = new AbortController();
+    const tokenController = liveTokenController;
+    const tokenTimeout = window.setTimeout(() => tokenController.abort(), 15_000);
+    try {
+      for (const model of liveModels.slice(0, 3)) {
+        selectedLiveModel = model;
+        tokenResponse = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ model: model.id }), signal: tokenController.signal });
+        tokenData = await tokenResponse.json().catch(() => ({}));
+        if (generation !== liveGeneration) return;
+        if (tokenResponse.ok) break;
+      }
+    } catch (error) {
+      if (error.name === "AbortError" && generation === liveGeneration) throw new Error("Gemini Live tardó demasiado en preparar la conexión. Inténtalo de nuevo.");
+      throw error;
+    } finally {
+      window.clearTimeout(tokenTimeout);
+      if (liveTokenController === tokenController) liveTokenController = null;
     }
     if (!tokenResponse?.ok || typeof tokenData?.token !== "string") throw new Error(tokenData?.error?.message || "No se pudo obtener un permiso temporal para Gemini Live.");
     if (generation !== liveGeneration) return;
@@ -752,7 +826,7 @@ document.querySelector("#custom-ai-preset-local").addEventListener("click", () =
 document.querySelector("#open-settings-from-hero")?.addEventListener("click", openSettings);
 document.querySelector("#gemini-preset").addEventListener("click", () => {
   endpointInput.value = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
-  modelInput.value = "gemini-3.5-flash-lite";
+  modelInput.value = "gemini-flash-lite-latest";
   keyInput.value = "";
   keyInput.focus();
   showToast("Gemini está preparado. Añade tu clave personal para conectar.");
@@ -762,7 +836,7 @@ document.querySelector("#shared-ai-preset").addEventListener("click", async (eve
   button.disabled = true;
   try {
     if (!await refreshSharedStatus()) throw new Error("todavía no está disponible");
-    config = { endpoint: sharedAiEndpoint, model: "gemini-3.5-flash-lite" };
+    config = { endpoint: sharedAiEndpoint, model: getDefaultSharedModel() };
     apiKey = "";
     apiHistory = [];
     try { localStorage.setItem(configKey, JSON.stringify(config)); } catch { /* Connection remains active for this page session. */ }
@@ -800,7 +874,7 @@ settingsForm.addEventListener("submit", (event) => {
   showToast("API propia activada en esta sesión");
 });
 document.querySelector("#reset-settings").addEventListener("click", () => {
-  config = { endpoint: sharedAiEndpoint, model: "gemini-3.5-flash-lite" };
+  config = { endpoint: sharedAiEndpoint, model: getDefaultSharedModel() };
   apiKey = "";
   apiHistory = [];
   try { localStorage.setItem(configKey, JSON.stringify(config)); } catch { /* Default remains active for this session. */ }
@@ -910,16 +984,19 @@ async function activateGemma() {
 }
 
 async function askGemma(text) {
+  const requestEpoch = conversationEpoch;
   const pending = addMessage("Gemma está preparando el dispositivo…", "assistant", { pending: true });
   busy = true;
   updateComposer();
   sendButton.setAttribute("aria-busy", "true");
   try {
     await activateGemma();
+    if (requestEpoch !== conversationEpoch) return;
     pending.content.textContent = "";
     pending.message.classList.remove("is-pending");
     let receivedText = "";
     for await (const chunk of gemmaConversation.sendMessageStreaming(text)) {
+      if (requestEpoch !== conversationEpoch) return;
       for (const item of chunk.content || []) {
         if (item.type === "text" && item.text) {
           receivedText += item.text;
@@ -931,6 +1008,7 @@ async function askGemma(text) {
     if (!receivedText.trim()) pending.content.textContent = "No llegó texto de respuesta. Intenta con otra pregunta.";
   } catch (error) {
     pending.message.remove();
+    if (requestEpoch !== conversationEpoch) return;
     addNotice("Gemma no pudo responder.", error.message || "Revisa el modelo instalado y el soporte WebGPU del navegador.", true);
   } finally {
     busy = false;
@@ -942,15 +1020,18 @@ async function askGemma(text) {
 }
 
 async function askConfiguredAI(text, attachments = []) {
+  const requestEpoch = conversationEpoch;
+  const controller = new AbortController();
+  activeRequestController = controller;
   const pending = addMessage("Preparando respuesta…", "assistant", { pending: true });
   busy = true;
   updateComposer();
   sendButton.setAttribute("aria-busy", "true");
   let timeout;
   try {
-    const controller = new AbortController();
     timeout = window.setTimeout(() => controller.abort(), 60000);
     const attachmentParts = await Promise.all(attachments.map(readAttachment));
+    if (requestEpoch !== conversationEpoch) return;
     const userMessage = { role: "user", parts: [{ text }, ...attachmentParts] };
     const requestEndpoint = activeProvider === "shared" && !location.hostname.endsWith("pages.dev") ? "https://ai-technologies.pages.dev/api/chat" : config.endpoint;
     const selectedModel = config.model;
@@ -978,6 +1059,7 @@ async function askConfiguredAI(text, attachments = []) {
         signal: controller.signal
       });
       data = await response.json().catch(() => ({}));
+      if (requestEpoch !== conversationEpoch) return;
       if (response.ok) { usedModel = candidate; break; }
       const message = data?.error?.message || data?.message || `El endpoint respondió con estado ${response.status}.`;
       lastError = new Error(message);
@@ -1011,6 +1093,7 @@ async function askConfiguredAI(text, attachments = []) {
     if (apiHistory.length > 10) apiHistory = apiHistory.slice(-10);
   } catch (error) {
     pending.message.remove();
+    if (requestEpoch !== conversationEpoch) return;
     const detail = error.name === "AbortError"
       ? "La solicitud tardó demasiado. Revisa el endpoint y vuelve a intentar."
       : error instanceof TypeError
@@ -1019,6 +1102,7 @@ async function askConfiguredAI(text, attachments = []) {
     addNotice("No llegó la respuesta.", detail, true);
   } finally {
     window.clearTimeout(timeout);
+    if (activeRequestController === controller) activeRequestController = null;
     busy = false;
     sendButton.removeAttribute("aria-busy");
     updateComposer();
@@ -1033,18 +1117,21 @@ composer.addEventListener("submit", async (event) => {
   const attachments = pendingAttachments.slice();
   if (busy) return;
   if (!text && !attachments.length) { await startLiveSession(); return; }
+  if (attachments.length && activeProvider !== "shared") { showToast("Cambia a la IA compartida para enviar archivos. Tus adjuntos siguen aquí."); return; }
+  if (activeProvider === "shared" && !sharedApiChecked) { showToast("La IA compartida todavía se está conectando. Tu pregunta sigue escrita; inténtalo de nuevo en un momento."); return; }
+  if (activeProvider === "shared" && !sharedApiAvailable) { showToast(`La IA compartida no está disponible ahora. ${attachments.length ? "Tus adjuntos y la pregunta" : "Tu pregunta"} siguen aquí para reintentar.`); return; }
   const chatFile = attachments.find((file) => /\.txt$/i.test(file.name));
   if (chatFile && !chatFullConsent.checked) { showToast("Autoriza el envío del chat completo para continuar."); return; }
   const prompt = text || "Analiza la conversación adjunta y responde la pregunta del usuario.";
   welcome.hidden = true;
   conversation.hidden = false;
   if (!currentConversationId) currentConversationId = `chat-${Date.now()}`;
+  updateCurrentChatTitle();
   addMessage(`${prompt}${attachments.length ? `\n\n📎 ${attachments.map((file) => file.name).join(", ")}` : ""}`, "user");
   messageInput.value = "";
   pendingAttachments = []; renderAttachments();
   updateComposer();
-  if (attachments.length && activeProvider !== "shared") addNotice("Los archivos requieren la IA compartida.", "Selecciona la IA compartida para enviar imágenes, PDF o texto.", true);
-  else if (activeProvider === "gemma" && gemmaInstalled) await askGemma(prompt);
+  if (activeProvider === "gemma" && gemmaInstalled) await askGemma(prompt);
   else if (activeProvider === "shared" && config.endpoint === sharedAiEndpoint) {
     if (sharedApiAvailable) await askConfiguredAI(prompt, attachments);
     else addNotice("La IA compartida no está disponible ahora.", "Comprueba tu conexión o abre Opciones de IA para reintentar, usar Gemma o conectar tu propia API.", true);
@@ -1060,6 +1147,7 @@ composer.addEventListener("submit", async (event) => {
 
 newChatButton.addEventListener("click", () => {
   persistConversation();
+  cancelConversationWork();
   currentConversationId = null;
   apiHistory = [];
   gemmaConversation = null;
@@ -1079,7 +1167,7 @@ async function initializeAssistant() {
   await refreshGemmaStatus();
   if (activeProvider === "gemma" && !gemmaInstalled) saveProvider("shared");
   if (activeProvider === "shared" && config.endpoint !== sharedAiEndpoint) {
-    config = { endpoint: sharedAiEndpoint, model: "gemini-3.5-flash-lite" };
+    config = { endpoint: sharedAiEndpoint, model: getDefaultSharedModel() };
     try { localStorage.setItem(configKey, JSON.stringify(config)); } catch { /* Shared remains the default for this session. */ }
   }
   await refreshSharedStatus();

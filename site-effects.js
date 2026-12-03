@@ -69,7 +69,7 @@
         } catch {
           showHelp("El navegador no permitió cambiar el modo de pantalla. Puedes usar el menú del navegador para ampliar la página o instalarla como app.");
         }
-      } else if (isIOS() && !isStandalone()) {
+      } else if (isIOS && !isStandalone()) {
         showHelp("En iPhone y iPad, abre el botón Compartir de Safari y elige “Añadir a pantalla de inicio”. Al abrirla desde ese icono, la página se verá como una app y aprovechará mejor la pantalla.");
       } else {
         showHelp("Este navegador no ofrece el control de pantalla completa para páginas web. Prueba el modo de pantalla completa desde el menú del navegador o instala la página como app.");
@@ -101,17 +101,15 @@
         }
         return;
       }
-      if (isIOS() && !isStandalone()) {
+      if (isIOS && !isStandalone()) {
         showHelp("Para tener AI technologies como app y verla sin la barra del navegador: en Safari toca Compartir y después “Añadir a pantalla de inicio”.");
       } else {
         showHelp("Si tu navegador permite instalar páginas, abre su menú y elige “Instalar app” o “Añadir a pantalla de inicio”. La disponibilidad depende del navegador y de que el sitio esté publicado con HTTPS.");
       }
     });
-    installButton.hidden = true;
-  }
-
-  function isIOS() {
-    return /iPhone|iPad|iPod/i.test(navigator.userAgent || "") || (/Mac/i.test(platformInfo) && navigator.maxTouchPoints > 1);
+    // Keep a help entry available when the browser has no install prompt
+    // (notably Safari on iPhone and iPad).
+    installButton.hidden = isStandalone();
   }
 
   const readingProgress = document.querySelector(".welcome-progress span");

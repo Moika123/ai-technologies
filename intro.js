@@ -20,9 +20,18 @@
   const assistantSteps = ["Preparando tu espacio de ideas…", "Conectando las herramientas…", "Tu asistente está listo."];
   const steps = screen.dataset.intro === "assistant" ? assistantSteps : homeSteps;
   let step = 0;
+  let finished = false;
+  let finishTimer;
   const stepTimer = window.setInterval(() => { step = Math.min(step + 1, steps.length - 1); status.textContent = steps[step]; }, duration / steps.length);
-  const finish = () => { window.clearInterval(stepTimer); screen.classList.add("is-finished"); window.setTimeout(() => screen.remove(), 400); };
+  const finish = () => {
+    if (finished) return;
+    finished = true;
+    window.clearInterval(stepTimer);
+    window.clearTimeout(finishTimer);
+    screen.classList.add("is-finished");
+    window.setTimeout(() => screen.remove(), 400);
+  };
   screen.querySelector(".intro-skip").addEventListener("click", finish);
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { finish(); return; }
-  window.setTimeout(finish, duration);
+  finishTimer = window.setTimeout(finish, duration);
 })();

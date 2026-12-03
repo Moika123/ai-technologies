@@ -71,6 +71,10 @@ Se unificó el fondo oscuro de las páginas públicas y el asistente, eliminando
 
 La IA compartida queda como opción inicial si no hay otra elección guardada y se recupera un modelo disponible cuando el anterior ya no aparece. El selector muestra el estado de carga y permite reintentar. Se corrigió el formato REST del token Live y el mensaje WebSocket para que Gemini reciba la configuración de audio en `generationConfig.responseModalities`. También se manejan los errores al salir de pantalla completa o abrir la instalación para mostrar una indicación en pantalla. Esta versión solo incluye correcciones.
 
+## Versión 2.0.3 — Estabilidad
+
+Se limitó la descompresión de ZIP para evitar bloqueos por archivos demasiado grandes, se valida el tamaño total de adjuntos antes de procesarlos y se aplica el mismo máximo de archivos desde ambas entradas. Los archivos permanecen adjuntos si la IA compartida no está lista o se eligió otra conexión. Al cambiar o borrar conversaciones, se cancela la respuesta anterior y se limpia el contexto local para que no se mezcle con otro chat. También se corrigieron el título al abrir conversaciones guardadas, el guardado de respuestas pendientes, el acceso a las instrucciones de instalación en navegadores sin prompt y el cierre repetido de las intros. Esta versión solo incluye correcciones.
+
 La antigua sección de herramientas cotidianas se retiró del sitio para centrar el catálogo en las apps propias.
 
 ## Versión 1.3.3
