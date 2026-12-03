@@ -64,9 +64,9 @@ export async function onRequest({ request, env }) {
         uses: 1,
         expireTime: expiresAt,
         newSessionExpireTime: startExpiresAt,
-        liveConnectConstraints: {
+        bidiGenerateContentSetup: {
           model: `models/${model}`,
-          config: {
+          generationConfig: {
             responseModalities: ["AUDIO"]
           }
         }
