@@ -350,3 +350,22 @@ body{min-width:320px;max-width:100%;overflow-x:hidden;overflow-x:clip}.site-shel
 :root[data-platform="windows"] .button-primary{box-shadow:0 2px 7px #0003}
 :root[data-platform="windows"] .button-primary:hover{box-shadow:0 5px 18px #0005,0 0 0 1px #c9f36a35}
 @media(prefers-reduced-motion:reduce){:root[data-platform="windows"] *{scroll-behavior:auto!important}}
+/* Android / Material presentation. Comfortable touch targets and browser-safe layout. */
+:root[data-platform="android"]{--font-body:Roboto,"Noto Sans",Arial,sans-serif;--font-display:Roboto,"Noto Sans",Arial,sans-serif;--android-glass:rgba(22,26,36,.9);--android-stroke:rgba(255,255,255,.1)}
+:root[data-platform="android"] body{font-family:var(--font-body);-webkit-tap-highlight-color:transparent;text-rendering:optimizeLegibility}
+:root[data-platform="android"] :where(h1,h2,h3,.brand,.card-title,.assistant-welcome h1){font-family:var(--font-display);letter-spacing:normal}
+:root[data-platform="android"] .topbar,:root[data-platform="android"] .assistant-topbar,:root[data-platform="android"] .chat-topbar{background:var(--android-glass);backdrop-filter:blur(14px) saturate(135%);-webkit-backdrop-filter:blur(14px) saturate(135%);border-color:var(--android-stroke)}
+:root[data-platform="android"] :where(.button,.top-cta,.filter-chip,.suggestion-card,.model-launcher,.assistant-config-button,.attach-button,.favorite-toggle,.chat-drop,.app-dialog,.assistant-settings,.composer,.search-box){border-radius:16px}
+:root[data-platform="android"] :where(input,textarea,select){font-family:var(--font-body);font-size:16px!important;border-radius:12px}
+:root[data-platform="android"] :where(button,.button,.top-cta,.filter-chip,.favorite-toggle,.suggestion-card,.model-launcher,.assistant-config-button,.attach-button,.send-button){min-height:44px;touch-action:manipulation}
+:root[data-platform="android"] :where(a,button,input,textarea,select,summary){-webkit-tap-highlight-color:transparent}
+:root[data-platform="android"] :where(button,.button,.top-cta,.filter-chip,.suggestion-card,.model-launcher,.assistant-config-button,.attach-button,.send-button){transition-duration:.18s}
+:root[data-platform="android"] .assistant-layout{height:100vh;height:100dvh;min-height:0}
+:root[data-platform="android"] .assistant-content,:root[data-platform="android"] .app-dialog,:root[data-platform="android"] .assistant-settings{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+:root[data-platform="android"] .composer-wrap{padding-bottom:max(12px,env(safe-area-inset-bottom))}
+:root[data-platform="android"] .assistant-topbar{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+:root[data-platform="android"] .intro-screen{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+:root[data-platform="android"] .dialog-close,:root[data-platform="android"] .settings-close{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:#ffffff0a}
+:root[data-platform="android"] .suggestion-card:active,:root[data-platform="android"] .filter-chip:active,:root[data-platform="android"] .button:active{transform:scale(.97)}
+@media(max-width:760px){:root[data-platform="android"] .site-shell{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}:root[data-platform="android"] .app-dialog,:root[data-platform="android"] .assistant-settings{max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px)}}
+@media(prefers-reduced-motion:reduce){:root[data-platform="android"] *{scroll-behavior:auto!important}}
