@@ -115,6 +115,10 @@ Se unificaron los estados de enfoque y toque de los controles en portada, catál
 
 Se corrigió el filtrado de archivos de imagen en la función de IA compartida: las imágenes adjuntas ahora conservan el formato que Gemini espera y no se descartan antes de enviar la pregunta. También se reforzaron las comprobaciones del indicador de lectura y del botón para volver arriba para que el catálogo siga funcionando si esos elementos no están presentes.
 
+## Versión 2.2.8 — Interfaz inspirada en iOS
+
+Se actualizó el estilo de portada, catálogo y asistente con tipografía de sistema, paneles translúcidos, tarjetas y controles redondeados, acentos azules y ventanas con efecto vidrio. El diseño sigue siendo adaptable y respeta la opción de movimiento reducido.
+
 La antigua sección de herramientas cotidianas se retiró del sitio para centrar el catálogo en las apps propias.
 
 ## Versión 1.3.3

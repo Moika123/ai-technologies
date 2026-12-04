@@ -215,3 +215,81 @@ body { text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; 
 @media (prefers-reduced-motion:reduce) {
   :where(.button,.top-cta,.immersive-button,.card-link,.filter-chip,.favorite-toggle,.suggestion-card,.assistant-name-trigger,.send-button):active { transform:none; }
 }
+
+/* 2.2.8 — an iOS-inspired design system across the home, catalog, and assistant. */
+:root {
+  --ios-blue: #0066cc;
+  --ios-blue-pressed: #0056b3;
+  --ios-radius-card: 24px;
+  --ios-motion: cubic-bezier(.2,.8,.2,1);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+}
+body, button, input, textarea, select { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif; }
+:where(.button,.top-cta,.immersive-button,.card-link,.filter-chip,.favorite-toggle,.suggestion-card,.assistant-name-trigger,.send-button,.conversation-actions button,.history-action,.history-remove) { transition-timing-function: var(--ios-motion); }
+:where(button,a,input,textarea,select):focus-visible { outline-color: var(--ios-blue); box-shadow: 0 0 0 4px #0a84ff26; }
+
+/* Light, calm surfaces for the landing page and app library. */
+.welcome-body, .apps-body {
+  --bg: #f2f2f7; --surface: #fff; --surface-2: #e5e5ea; --line: rgba(60,60,67,.16); --text: #1c1c1e; --muted: #6e6e73;
+  background: #f2f2f7; color: #1c1c1e;
+}
+.welcome-body::after, .apps-body::after { background: radial-gradient(ellipse at 12% 12%,#0a84ff0a,transparent 34%),radial-gradient(ellipse at 90% 42%,#af52de0a,transparent 32%); }
+.welcome-topbar, .apps-topbar { border-color:#ffffffb8; border-radius:0 0 20px 20px; background:#f7f7f7d9; box-shadow:0 1px 0 #3c3c4314; backdrop-filter:blur(24px) saturate(180%); -webkit-backdrop-filter:blur(24px) saturate(180%); }
+.welcome-body .top-cta, .apps-body .top-cta, .welcome-body .button-primary, .apps-body .button-primary { border-color:transparent; border-radius:999px; background:var(--ios-blue); box-shadow:0 5px 14px #0a84ff26; color:#fff; }
+.welcome-body .top-cta:hover, .apps-body .top-cta:hover, .welcome-body .button-primary:hover, .apps-body .button-primary:hover { border-color:transparent; background:var(--ios-blue-pressed); color:#fff; }
+.welcome-body .top-cta span, .apps-body .top-cta span { color:#fff; }
+.welcome-hero { border-radius:32px; box-shadow:0 22px 55px #1c1c1e1c,inset 0 1px #ffffff20; }
+.welcome-values, .release-notes, .featured-app, .creator-section, .feature-card, .use-card, .step-card, .apps-intro, .app-card { border-color:#3c3c4318; border-radius:var(--ios-radius-card); box-shadow:0 8px 24px #1c1c1e0a,0 1px 3px #1c1c1e08; }
+.welcome-values, .feature-card, .use-card, .step-card, .app-card { background:#ffffffed; }
+.feature-card:hover, .use-card:hover, .app-card:hover { border-color:#0a84ff44; box-shadow:0 14px 34px #1c1c1e14; }
+.release-notes, .featured-app, .creator-section { background:linear-gradient(145deg,#fff,#f9f9fb); }
+.search-box, .filter-chip, .welcome-body .immersive-button, .apps-body .immersive-button { border-color:#3c3c4324; border-radius:999px; background:#ffffffd9; box-shadow:0 2px 8px #1c1c1e08; }
+.search-box:focus-within { border-color:#0a84ff88; box-shadow:0 0 0 4px #0a84ff1c; }
+.filter-chip.selected { border-color:transparent; background:var(--ios-blue); color:#fff; box-shadow:0 4px 12px #0a84ff28; }
+.filter-chip.selected .filter-count { color:#fff; }
+.welcome-body .feature-card h3, .welcome-body .use-card-copy b, .welcome-body .step-card h3, .apps-body .card-title, .welcome-body .value-item b { color:#1c1c1e; }
+.welcome-body .feature-card p, .welcome-body .use-card-copy i, .apps-body .card-description { color:#636366; }
+.app-card { overflow:hidden; }
+.card-visual { border-radius:18px 18px 0 0; }
+.app-dialog, .immersive-dialog, .profile-dialog { border:1px solid #ffffff6b; border-radius:28px; background:#f7f7f9f2; box-shadow:0 24px 80px #0003; backdrop-filter:blur(28px) saturate(160%); -webkit-backdrop-filter:blur(28px) saturate(160%); }
+.app-dialog::backdrop, .immersive-dialog::backdrop, .profile-dialog::backdrop { background:#1c1c1e66; backdrop-filter:blur(8px); }
+.profile-card { border-radius:25px; background:#fff; box-shadow:0 16px 50px #1c1c1e20; }
+.profile-card input { border-radius:14px; }
+.welcome-body .welcome-footer, .apps-body .apps-footer { color:#6e6e73; }
+
+/* Dark iOS workspace for the assistant with translucent chrome and Messages-like bubbles. */
+.assistant-body { --assistant-lime:#64d2ff; background:#0b0b0f; color:#f5f5f7; }
+.assistant-layout { background:#0b0b0f; }
+.assistant-sidebar { border-color:#38383e; border-radius:0 20px 20px 0; background:#17171c; }
+.assistant-topbar { border-color:#38383e; background:#17171cdb; backdrop-filter:blur(24px) saturate(160%); -webkit-backdrop-filter:blur(24px) saturate(160%); }
+.assistant-config-button, .assistant-gemma-button, .model-state, .conversation-actions button, .model-picker { border-radius:999px; }
+.assistant-config-button, .send-button { border-color:transparent; background:var(--ios-blue); color:#fff; }
+.assistant-config-button:hover, .send-button:hover { border-color:transparent; background:var(--ios-blue-pressed); color:#fff; }
+.assistant-name-trigger span:last-child { color:#64d2ff; }
+.suggestion-card, .conversation-toolbar, .composer, .provider-preset, .settings-note, .gemma-license-note { border-color:#ffffff18; border-radius:20px; background:#1c1c22; box-shadow:0 6px 20px #0002; }
+.suggestion-card:hover, .provider-preset:hover { border-color:#0a84ff70; background:#22232b; }
+.composer { background:#1c1c22ed; backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); }
+.composer textarea, .settings-field input, .gemma-file-label input { border-radius:14px; }
+.message.user .message-content { border-color:#0a84ff; border-radius:20px 20px 5px 20px; background:#0a84ff; color:#fff; }
+.message:not(.user) .message-content { border-color:#2c2c32; border-radius:5px 20px 20px 20px; background:#222228; color:#f2f2f7; }
+.message-sender { color:#64d2ff; }
+.assistant-settings, .gemma-dialog, .model-dialog, .live-dialog { border-radius:28px; background:#1c1c22f2; box-shadow:0 24px 80px #0008; backdrop-filter:blur(28px) saturate(150%); -webkit-backdrop-filter:blur(28px) saturate(150%); }
+.assistant-settings::backdrop, .gemma-dialog::backdrop, .model-dialog::backdrop, .live-dialog::backdrop { background:#0009; backdrop-filter:blur(8px); }
+.model-choice, .model-mode-buttons button, .history-item, .history-action, .history-remove { border-radius:14px; }
+@media (max-width:760px) { .welcome-topbar,.apps-topbar { border-radius:0 0 16px 16px; } .welcome-hero { border-radius:26px; } .assistant-sidebar { border-radius:0 24px 24px 0; } .assistant-topbar { background:#17171ce8; } }
+@media (prefers-reduced-motion:reduce) { :root { scroll-behavior:auto; } .welcome-hero::before { animation:none; } }
+
+.welcome-body :is(.welcome-title-wrap h1 span,.welcome-tagline,.values-link span,.release-notes h2 span,.featured-app-copy h2 span,.feature-heading h2 span,.use-heading h2 span,.how-heading h2 span,.step-number,.card-link span,.filter-count) { color:#0066cc; }
+.welcome-body .welcome-title-wrap h1 span { background-image:linear-gradient(100deg,#3c8df5,#59bde8,#8b8cf5); }
+.welcome-body .welcome-tagline { color:#0066cc; }
+.send-button.is-live { border-color:transparent; background:linear-gradient(135deg,#64d2ff,#0a84ff); color:#07111d; box-shadow:0 5px 19px #0a84ff2c; }
+.send-button.is-live:not(:disabled):hover { box-shadow:0 8px 24px #0a84ff55; }
+.welcome-body .immersive-dialog, .apps-body .immersive-dialog { border-color:#ffffffb0; background:#f7f7f9f2; color:#1c1c1e; }
+.welcome-body .immersive-dialog p, .apps-body .immersive-dialog p { color:#636366; }
+.welcome-body .immersive-dialog-close, .apps-body .immersive-dialog-close { border-color:#3c3c4324; background:#e5e5ea; color:#3c3c43; }
+.welcome-body .immersive-dialog-ok, .apps-body .immersive-dialog-ok { border-color:transparent; border-radius:999px; background:#0066cc; color:#fff; }
+.app-dialog { color:#1c1c1e; }
+.app-dialog .detail-category, .app-dialog .detail-platforms { color:#6e6e73!important; }
+.app-dialog .detail-status.is-ready { color:#167d37; border-color:#167d3733; background:#167d3710; }
+.app-dialog .detail-section-title { color:#1c1c1e; }
+.app-dialog .detail-copy, .app-dialog .dialog-ready { color:#636366!important; }
