@@ -197,3 +197,21 @@ body { text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; 
   .welcome-status-card { transition:none!important; }
   .app-dialog[open] { animation:none!important; }
 }
+
+/* 2.2.6 — align micro-interactions, readability, and focus across the full site. */
+:where(.welcome-body,.apps-body,.assistant-body) { text-rendering:optimizeLegibility; -webkit-font-smoothing:antialiased; }
+:where(.button,.top-cta,.immersive-button,.card-link,.filter-chip,.favorite-toggle,.suggestion-card,.assistant-name-trigger,.send-button) { -webkit-tap-highlight-color:transparent; }
+:where(.button,.top-cta,.immersive-button,.card-link,.filter-chip,.favorite-toggle,.suggestion-card,.assistant-name-trigger,.send-button):focus-visible { outline-color:#dcf6a2; outline-offset:3px; }
+:where(.button,.top-cta,.immersive-button,.card-link,.filter-chip,.favorite-toggle,.assistant-name-trigger,.send-button):active { transform:scale(.985); }
+.release-notes li::marker { color:#d0ef8c; }
+.message-body,.message-content,.assistant-disclaimer,.settings-intro { overflow-wrap:anywhere; }
+.assistant-name-trigger:active { transform:scale(.97); }
+@media (max-width:620px) {
+  .welcome-footer,.apps-footer { row-gap:10px; }
+  .catalog-footer { row-gap:12px; }
+  .assistant-name-trigger { max-width:32vw; }
+  .composer { border-radius:17px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  :where(.button,.top-cta,.immersive-button,.card-link,.filter-chip,.favorite-toggle,.suggestion-card,.assistant-name-trigger,.send-button):active { transform:none; }
+}

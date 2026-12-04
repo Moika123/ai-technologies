@@ -107,6 +107,10 @@ Los textos largos se ajustan dentro de los controles y secciones para evitar des
 
 Las intros mantienen sus animaciones diferenciadas y dejan de repetir la actualización final de estado. El controlador tolera que el botón para saltar la intro no esté presente, sin interrumpir la inicialización de la página. Se conserva la duración de tres segundos y el comportamiento de movimiento reducido.
 
+## Versión 2.2.6 — Afinación general
+
+Se unificaron los estados de enfoque y toque de los controles en portada, catálogo y asistente. Se refinó el acomodo de textos largos, nombres personalizados y pies de página en pantallas estrechas, respetando las preferencias de movimiento del dispositivo.
+
 La antigua sección de herramientas cotidianas se retiró del sitio para centrar el catálogo en las apps propias.
 
 ## Versión 1.3.3
