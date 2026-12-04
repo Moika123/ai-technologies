@@ -91,6 +91,7 @@ let currentConversationId = null;
 let savedConversations = loadConversations();
 let conversationEpoch = 0;
 let activeRequestController = null;
+let assistantWorkGeneration = 0;
 
 document.addEventListener("ai:assistant-name-changed", (event) => {
   const value = normalizeAssistantName(event.detail?.name);
@@ -102,8 +103,12 @@ document.addEventListener("ai:assistant-name-changed", (event) => {
 
 function cancelConversationWork() {
   conversationEpoch += 1;
+  assistantWorkGeneration += 1;
   activeRequestController?.abort();
   activeRequestController = null;
+  busy = false;
+  sendButton.removeAttribute("aria-busy");
+  updateComposer();
 }
 function getDefaultSharedModel() {
   return sharedModels.find((model) => model.category === "General" && model.id === "gemini-flash-lite-latest")?.id
@@ -1029,6 +1034,7 @@ async function activateGemma() {
 
 async function askGemma(text) {
   const requestEpoch = conversationEpoch;
+  const workGeneration = ++assistantWorkGeneration;
   const pending = addMessage("Gemma está preparando el dispositivo…", "assistant", { pending: true });
   busy = true;
   updateComposer();
@@ -1055,16 +1061,19 @@ async function askGemma(text) {
     if (requestEpoch !== conversationEpoch) return;
     addNotice("Gemma no pudo responder.", error.message || "Revisa el modelo instalado y el soporte WebGPU del navegador.", true);
   } finally {
-    busy = false;
-    sendButton.removeAttribute("aria-busy");
-    updateComposer();
-    messageInput.focus();
-    scrollToLatest();
+    if (workGeneration === assistantWorkGeneration) {
+      busy = false;
+      sendButton.removeAttribute("aria-busy");
+      updateComposer();
+      messageInput.focus();
+      scrollToLatest();
+    }
   }
 }
 
 async function askConfiguredAI(text, attachments = []) {
   const requestEpoch = conversationEpoch;
+  const workGeneration = ++assistantWorkGeneration;
   const controller = new AbortController();
   activeRequestController = controller;
   const pending = addMessage("Preparando respuesta…", "assistant", { pending: true });
@@ -1155,11 +1164,13 @@ async function askConfiguredAI(text, attachments = []) {
   } finally {
     window.clearTimeout(timeout);
     if (activeRequestController === controller) activeRequestController = null;
-    busy = false;
-    sendButton.removeAttribute("aria-busy");
-    updateComposer();
-    messageInput.focus();
-    scrollToLatest();
+    if (workGeneration === assistantWorkGeneration) {
+      busy = false;
+      sendButton.removeAttribute("aria-busy");
+      updateComposer();
+      messageInput.focus();
+      scrollToLatest();
+    }
   }
 }
 
