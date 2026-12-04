@@ -95,6 +95,10 @@ Al abrir el asistente se puede elegir el nombre de la IA. Se guarda en el navega
 
 Se mejoraron el enfoque y la navegación por tarjetas del catálogo, la legibilidad y el espaciado de las notas en móvil, y el desplazamiento interno y presentación del compositor del asistente. Los nuevos estados respetan la preferencia de movimiento reducido.
 
+## Versión 2.2.3 — Guardado y accesibilidad
+
+El nombre elegido para la IA ahora también se conserva en una cookie cuando el navegador bloquea localStorage. Continúan las mejoras de enfoque por teclado, espaciado móvil y desplazamiento del asistente.
+
 La antigua sección de herramientas cotidianas se retiró del sitio para centrar el catálogo en las apps propias.
 
 ## Versión 1.3.3

@@ -1,6 +1,7 @@
 (() => {
   const storageKey = "aiTechnologies.displayName";
   const assistantNameKey = "aiTechnologies.assistantName";
+  const assistantCookieKey = "ai_technologies_assistant";
   const cookieKey = "ai_technologies_name";
   const isAssistantPage = document.body.classList.contains("assistant-body");
   const cookieRead = () => {
@@ -13,7 +14,12 @@
   };
   let name = readName().trim().slice(0, 40);
   let assistantName = "";
-  try { assistantName = localStorage.getItem(assistantNameKey)?.trim().slice(0, 32) || ""; } catch { /* The name remains editable for this page session. */ }
+  try { assistantName = localStorage.getItem(assistantNameKey) || ""; } catch { /* Read the cookie fallback below. */ }
+  if (!assistantName) {
+    const savedAssistantCookie = document.cookie.split("; ").find((part) => part.startsWith(`${assistantCookieKey}=`));
+    try { assistantName = savedAssistantCookie ? decodeURIComponent(savedAssistantCookie.slice(assistantCookieKey.length + 1)) : ""; } catch { assistantName = ""; }
+  }
+  assistantName = assistantName.trim().slice(0, 32);
   const dialog = document.createElement("dialog");
   dialog.className = "profile-dialog";
   dialog.setAttribute("aria-labelledby", "profile-title");
@@ -80,6 +86,7 @@
     updateName(value);
     if (assistantNameInput) {
       try { localStorage.setItem(assistantNameKey, nextAssistantName); } catch { /* Keep the selected name for this page session. */ }
+      document.cookie = `${assistantCookieKey}=${encodeURIComponent(nextAssistantName)}; Max-Age=15552000; Path=/; SameSite=Lax${location.protocol === "https:" ? "; Secure" : ""}`;
       updateAssistantName(nextAssistantName);
     }
     dialog.close();

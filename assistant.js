@@ -54,7 +54,11 @@ const maxAttachmentBytes = 25 * 1024 * 1024;
 const maxAttachments = 4;
 function normalizeAssistantName(value) { return String(value || "").replace(/[^\p{L}\p{N} .'-]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 32); }
 let assistantName = "Asistente";
-try { assistantName = normalizeAssistantName(localStorage.getItem(assistantNameKey)) || "Asistente"; } catch { /* The visible name remains available for this session. */ }
+try { assistantName = normalizeAssistantName(localStorage.getItem(assistantNameKey)) || "Asistente"; } catch { /* Read the cookie fallback below. */ }
+if (assistantName === "Asistente") {
+  const savedNameCookie = document.cookie.split("; ").find((part) => part.startsWith("ai_technologies_assistant="));
+  try { assistantName = normalizeAssistantName(savedNameCookie ? decodeURIComponent(savedNameCookie.slice("ai_technologies_assistant=".length)) : "") || assistantName; } catch { /* Keep the default display name. */ }
+}
 let toastTimer;
 let apiKey = "";
 let apiHistory = [];
