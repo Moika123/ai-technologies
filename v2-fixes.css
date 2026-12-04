@@ -384,3 +384,20 @@ body, button, input, textarea, select { font-family: -apple-system, BlinkMacSyst
 .apps-body .app-dialog .detail-status:not(.is-ready) i { background:#8a4c08; }
 .apps-body .app-dialog .detail-meta-item span { color:#636366; }
 .apps-body .app-dialog .detail-meta-item b { color:#1c1c1e; }
+
+/* 2.3.0 — final light-surface controls and icon contrast. */
+.welcome-body .immersive-button,.apps-body .immersive-button { color:#1c1c1e; border-color:#3c3c4324; background:#ffffffd9; }
+.welcome-body .immersive-button:hover,.apps-body .immersive-button:hover { color:#1c1c1e; border-color:#0066cc66; background:#eaf3ff; }
+.welcome-body .immersive-button > span,.apps-body .immersive-button > span { color:#0066cc; }
+.welcome-body .value-icon { color:#42720e; background:#e8f1df; }
+.welcome-body .value-icon-purple { color:#6544b8; background:#efebfa; }
+.welcome-body .value-icon-orange { color:#a64d0d; background:#fbefe5; }
+.welcome-body .feature-lime { color:#426b0b; background:#e8f1df; }
+.welcome-body .feature-violet { color:#6544b8; background:#efebfa; }
+.welcome-body .feature-orange { color:#a64d0d; background:#fbefe5; }
+.welcome-body .feature-blue { color:#005ea8; background:#e6f2fc; }
+.welcome-body .prototype-note { color:#5e4b98; }
+.apps-body .apps-footer-home { color:#0066cc; }
+.apps-body .apps-footer-home:hover { color:#0056b3; }
+.apps-body .empty-state > span { color:#0066cc; }
+.apps-body .catalog-footer .footer-star { color:#0066cc!important; }

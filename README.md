@@ -172,3 +172,7 @@ Se retiraron las variantes visuales separadas de Windows y Android. Todo el siti
 ## Versión 2.2.10 — Correcciones de contraste
 
 Se corrigieron textos claros sobre fondos claros en portada y catálogo, incluidos títulos, notas, filtros, búsqueda, disponibilidad de apps y créditos. Se fijó el esquema de color claro de los controles del navegador en esas páginas. El asistente conserva su presentación oscura.
+
+## Versión 2.3.0 — Ajustes de interfaz
+
+Se corrigieron los colores de los controles de pantalla completa, iconos, enlaces y cuadros de nombre en las páginas claras. Se mantiene el estilo único inspirado en iOS, con el asistente en tema oscuro.
