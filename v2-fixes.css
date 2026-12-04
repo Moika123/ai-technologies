@@ -293,3 +293,30 @@ body, button, input, textarea, select { font-family: -apple-system, BlinkMacSyst
 .app-dialog .detail-status.is-ready { color:#167d37; border-color:#167d3733; background:#167d3710; }
 .app-dialog .detail-section-title { color:#1c1c1e; }
 .app-dialog .detail-copy, .app-dialog .dialog-ready { color:#636366!important; }
+
+/* 2.2.9 — softer, consistent motion for the single iOS-inspired design. */
+:where(.welcome-body,.apps-body,.assistant-body) { --ios-motion:cubic-bezier(.22,1,.36,1); }
+:where(.welcome-topbar,.apps-topbar,.assistant-topbar) { transition:background-color .28s var(--ios-motion),box-shadow .28s var(--ios-motion); }
+:where(.button,.top-cta,.immersive-button,.card-link,.filter-chip,.favorite-toggle,.suggestion-card,.assistant-name-trigger,.send-button,.feature-card,.use-card,.app-card,.step-card,.provider-preset) {
+  transition-property:transform,opacity,color,background-color,border-color,box-shadow,filter;
+  transition-duration:.28s;
+  transition-timing-function:var(--ios-motion);
+}
+@media (hover:hover) and (pointer:fine) {
+  :where(.feature-card,.use-card,.app-card,.step-card,.suggestion-card,.provider-preset):hover { transform:translateY(-3px); }
+  .welcome-body .app-card:hover,.apps-body .app-card:hover { transform:translateY(-4px) scale(1.008); }
+}
+:where(.button,.top-cta,.immersive-button,.card-link,.filter-chip,.favorite-toggle,.suggestion-card,.assistant-name-trigger,.send-button):active {
+  transform:scale(.975);
+  transition-duration:.12s;
+}
+.app-dialog[open],.assistant-settings[open],.profile-dialog[open],.immersive-dialog[open] { animation:ios-sheet-arrive .38s cubic-bezier(.18,.89,.32,1.18) both; }
+@keyframes ios-sheet-arrive { from { opacity:0; transform:translateY(18px) scale(.96); } to { opacity:1; transform:translateY(0) scale(1); } }
+.message { animation:ios-message-arrive .3s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes ios-message-arrive { from { opacity:0; transform:translateY(10px) scale(.985); } to { opacity:1; transform:translateY(0) scale(1); } }
+.intro-screen.is-finished { transition:opacity .42s ease,visibility .42s ease; }
+@media (prefers-reduced-motion:reduce) {
+  :where(.button,.top-cta,.immersive-button,.card-link,.filter-chip,.favorite-toggle,.suggestion-card,.assistant-name-trigger,.send-button,.feature-card,.use-card,.app-card,.step-card,.provider-preset):hover,
+  :where(.button,.top-cta,.immersive-button,.card-link,.filter-chip,.favorite-toggle,.suggestion-card,.assistant-name-trigger,.send-button):active { transform:none; }
+  .app-dialog[open],.assistant-settings[open],.profile-dialog[open],.immersive-dialog[open],.message { animation:none; }
+}

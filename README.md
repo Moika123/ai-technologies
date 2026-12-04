@@ -164,3 +164,7 @@ La tienda solo enlaza a los archivos. El sitio puede publicarse en GitHub Pages;
 ## Vista previa
 
 Abre `index.html` para ver la presentación de AI technologies, entra a `apps.html` para explorar el catálogo y abre `asistente.html` para conversar con la IA o preguntar sobre un chat exportado de WhatsApp. La función de chats forma parte del asistente; ya no tiene página ni ficha separada.
+
+## Versión 2.2.9 — Estilo iOS único y animaciones
+
+Se retiraron las variantes visuales separadas de Windows y Android. Todo el sitio ahora comparte el estilo inspirado en iOS, sin cambiar los ajustes adaptables de tamaño, tacto y áreas seguras. Se suavizaron las entradas de fichas y ventanas, y las respuestas de botones, respetando la preferencia de movimiento reducido.
