@@ -91,6 +91,9 @@ export async function onRequest({ request, env }) {
 
   const model = typeof input?.model === "string" && /^[\w.-]{1,100}$/.test(input.model) ? input.model : defaultModel;
   const imageMode = input?.task === "image";
+  const assistantName = typeof input?.assistantName === "string"
+    ? input.assistantName.replace(/[^\p{L}\p{N} .'-]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 32) || "Asistente"
+    : "Asistente";
   const incoming = Array.isArray(input?.messages) ? input.messages.slice(-10) : [];
   // Ignore client-supplied system instructions; the trusted system prompt is added below.
   const messages = incoming
@@ -109,7 +112,7 @@ export async function onRequest({ request, env }) {
         "x-goog-api-key": env.GEMINI_API_KEY
       },
       body: JSON.stringify({
-        systemInstruction: { parts: [{ text: "Eres el asistente de AI technologies. Responde en español con claridad, amabilidad y brevedad. Nunca afirmes que eres una persona." }] },
+        systemInstruction: { parts: [{ text: `Te llamas ${assistantName}. Eres una IA de AI technologies. Responde en español con claridad, amabilidad y brevedad. Nunca afirmes que eres una persona.` }] },
         contents: messages.map((message) => ({ role: message.role === "assistant" ? "model" : "user", parts: message.parts })),
         generationConfig: imageMode
           ? { maxOutputTokens: 384, responseModalities: ["TEXT", "IMAGE"] }

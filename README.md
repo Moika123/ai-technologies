@@ -87,6 +87,10 @@ El asistente ahora reduce su altura mínima en ventanas bajas y permite recorrer
 
 La intro termina antes de mostrar el cuadro para guardar el nombre del visitante, que ahora puede desplazarse dentro de la pantalla en móviles y ventanas bajas. Se uniformaron los contornos de enfoque, estados de toque y lectura de texto en portada, catálogo y asistente. Se conservaron los efectos de movimiento respetando la preferencia de reducir animaciones.
 
+## Versión 2.2.1 — Nombre personalizable para la IA
+
+Al abrir el asistente se puede elegir el nombre de la IA. Se guarda en el navegador y se puede cambiar tocando el nombre en el encabezado. El nombre aparece en las respuestas, el estado de conexión y la conversación Live, y se usa como presentación para los proveedores compartido, propio y Gemma local.
+
 La antigua sección de herramientas cotidianas se retiró del sitio para centrar el catálogo en las apps propias.
 
 ## Versión 1.3.3

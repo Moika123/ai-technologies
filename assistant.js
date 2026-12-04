@@ -45,12 +45,16 @@ const modelState = document.querySelector("#model-state");
 const toast = document.querySelector("#demo-toast");
 const configKey = "aiTechnologies.assistantConfig";
 const providerKey = "aiTechnologies.assistantProvider";
+const assistantNameKey = "aiTechnologies.assistantName";
 const gemmaModelId = "gemma3-1b-int4-web";
 const sharedAiEndpoint = `${location.protocol}//${location.host}/api/chat`;
 const conversationStoreKey = "aiTechnologies.conversations.v1";
 const gemmaDbName = "aiTechnologiesLocalModels";
 const maxAttachmentBytes = 25 * 1024 * 1024;
 const maxAttachments = 4;
+function normalizeAssistantName(value) { return String(value || "").replace(/[^\p{L}\p{N} .'-]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 32); }
+let assistantName = "Asistente";
+try { assistantName = normalizeAssistantName(localStorage.getItem(assistantNameKey)) || "Asistente"; } catch { /* The visible name remains available for this session. */ }
 let toastTimer;
 let apiKey = "";
 let apiHistory = [];
@@ -84,6 +88,14 @@ let savedConversations = loadConversations();
 let conversationEpoch = 0;
 let activeRequestController = null;
 
+document.addEventListener("ai:assistant-name-changed", (event) => {
+  const value = normalizeAssistantName(event.detail?.name);
+  if (!value) return;
+  assistantName = value;
+  gemmaConversation = null;
+  document.querySelectorAll(".message-sender").forEach((item) => { item.textContent = assistantName; });
+});
+
 function cancelConversationWork() {
   conversationEpoch += 1;
   activeRequestController?.abort();
@@ -114,7 +126,7 @@ function loadConversations() {
   catch { return []; }
 }
 function persistConversation() {
-  const messages = [...messageList.querySelectorAll(".message:not(.is-pending)")].map((item) => ({ role: item.classList.contains("user") ? "user" : "assistant", text: item.querySelector(".message-content")?.textContent || "" })).filter((item) => item.text);
+  const messages = [...messageList.querySelectorAll(".message:not(.is-pending)")].map((item) => ({ role: item.classList.contains("user") ? "user" : "assistant", text: item.querySelector(".message-body, .message-content")?.textContent || "" })).filter((item) => item.text);
   if (!messages.length || !currentConversationId) return;
   const entry = { id: currentConversationId, title: messages.find((item) => item.role === "user")?.text.slice(0, 54) || "Conversación", updatedAt: Date.now(), messages };
   const oldEntry = savedConversations.find((item) => item.id === entry.id);
@@ -181,26 +193,26 @@ function updateConnectionState() {
   const welcomeCard = document.querySelector("#welcome-status-card");
   let connected = false;
   if (activeProvider === "gemma" && localReady) {
-    if (stateLabel) stateLabel.textContent = "Gemma local · este dispositivo";
-    composerState.textContent = "Gemma corre en este dispositivo";
+    if (stateLabel) stateLabel.textContent = `${assistantName} · IA local en este dispositivo`;
+    composerState.textContent = `${assistantName} corre en este dispositivo`;
     providerSmall.textContent = "Gemma local instalada";
     if (gemmaButtonLabel) gemmaButtonLabel.textContent = "Gemma instalada";
     connected = true;
     if (modeTag) modeTag.textContent = "GEMMA LOCAL";
   } else if (activeProvider === "shared") {
-    if (stateLabel) stateLabel.textContent = sharedApiAvailable ? "IA compartida · Gemini Flash-Lite" : sharedApiChecked ? "IA compartida no disponible" : "Conectando IA compartida…";
-    composerState.textContent = sharedApiAvailable ? "IA compartida del sitio activa" : sharedApiChecked ? "Revisa la conexión o elige otro modo" : "Comprobando la IA compartida…";
-    providerSmall.textContent = sharedApiAvailable ? "Compartida · Gemini Flash-Lite" : sharedApiChecked ? "Conexión no disponible" : "Comprobando conexión…";
+    if (stateLabel) stateLabel.textContent = sharedApiAvailable ? `${assistantName} · IA compartida` : sharedApiChecked ? "IA compartida no disponible" : "Conectando IA compartida…";
+    composerState.textContent = sharedApiAvailable ? `${assistantName} está lista para responder` : sharedApiChecked ? "Revisa la conexión o elige otro modo" : "Comprobando la IA compartida…";
+    providerSmall.textContent = sharedApiAvailable ? `Compartida · ${assistantName}` : sharedApiChecked ? "Conexión no disponible" : "Comprobando conexión…";
     if (gemmaButtonLabel) gemmaButtonLabel.textContent = localReady ? "Cambiar a Gemma" : "Instalar Gemma";
     connected = sharedApiAvailable;
     if (modeTag) modeTag.textContent = "IA COMPARTIDA";
-    if (welcomeStatus) welcomeStatus.textContent = sharedApiAvailable ? "La IA compartida está lista" : sharedApiChecked ? "No pudimos conectar ahora" : "Comprobando la IA compartida…";
-    if (welcomeDetail) welcomeDetail.textContent = sharedApiAvailable ? "Gemini Flash-Lite ya está disponible para tus preguntas." : sharedApiChecked ? "Puedes reintentar desde Opciones de IA o usar Gemma." : "La conexión se verifica automáticamente.";
+    if (welcomeStatus) welcomeStatus.textContent = sharedApiAvailable ? `${assistantName} está lista para conversar` : sharedApiChecked ? "No pudimos conectar ahora" : "Comprobando la IA compartida…";
+    if (welcomeDetail) welcomeDetail.textContent = sharedApiAvailable ? `${assistantName} ya está disponible para tus preguntas.` : sharedApiChecked ? "Puedes reintentar desde Opciones de IA o usar Gemma." : "La conexión se verifica automáticamente.";
     if (welcomePill) welcomePill.textContent = sharedApiAvailable ? "EN LÍNEA" : sharedApiChecked ? "SIN CONEXIÓN" : "INICIANDO";
     if (welcomeCard) welcomeCard.classList.toggle("is-unavailable", sharedApiChecked && !sharedApiAvailable);
   } else if (activeProvider === "custom" && customReady) {
     const geminiSelected = config.endpoint.includes("generativelanguage.googleapis.com");
-    if (stateLabel) stateLabel.textContent = geminiSelected ? `Gemini · ${config.model}` : `API propia · ${config.model}`;
+    if (stateLabel) stateLabel.textContent = geminiSelected ? `${assistantName} · Gemini personal` : `${assistantName} · IA propia`;
     composerState.textContent = geminiSelected && !apiKey ? "Vuelve a introducir tu clave de Gemini" : "Conexión API propia activa";
     providerSmall.textContent = config.model;
     if (gemmaButtonLabel) gemmaButtonLabel.textContent = localReady ? "Cambiar a Gemma" : "Instalar Gemma";
@@ -571,10 +583,20 @@ function addMessage(text, role = "user", options = {}) {
   avatar.textContent = role === "user" ? displayName.trim().charAt(0).toLocaleUpperCase("es") : "✳";
   const content = document.createElement("div");
   content.className = "message-content";
-  content.textContent = text;
+  let messageBody = content;
+  if (role === "assistant") {
+    const sender = document.createElement("span");
+    sender.className = "message-sender";
+    sender.textContent = assistantName;
+    const body = document.createElement("span");
+    body.className = "message-body";
+    body.textContent = text;
+    content.append(sender, body);
+    messageBody = body;
+  } else content.textContent = text;
   message.append(avatar, content);
   messageList.append(message);
-  return { message, content };
+  return { message, content: messageBody };
 }
 function addNotice(title, text, isError = false) {
   const note = document.createElement("div");
@@ -752,7 +774,7 @@ async function startLiveSession() {
         generationConfig: { responseModalities: ["AUDIO"] },
         inputAudioTranscription: {},
         outputAudioTranscription: {},
-        systemInstruction: { parts: [{ text: "Habla en español de forma clara, amable y natural. Eres el asistente de AI technologies y conversas en tiempo real." }] }
+        systemInstruction: { parts: [{ text: `Te llamas ${assistantName}. Habla en español de forma clara, amable y natural. Eres una IA de AI technologies y conversas en tiempo real.` }] }
       } }));
       socket.onmessage = (event) => {
         let response;
@@ -993,7 +1015,7 @@ async function activateGemma() {
   await gemmaRuntimePromise;
   if (!gemmaConversation) {
     gemmaConversation = await gemmaEngine.createConversation({
-      preface: { messages: [{ role: "system", content: "Eres el Asistente IA de AI technologies. Responde en español, con claridad, amabilidad y concisión. Si no sabes algo, dilo con honestidad." }] },
+      preface: { messages: [{ role: "system", content: `Te llamas ${assistantName}. Eres una IA de AI technologies. Responde en español con claridad, amabilidad y concisión. Si no sabes algo, dilo con honestidad.` }] },
       sessionConfig: { maxOutputTokens: 512 }
     });
   }
@@ -1077,8 +1099,8 @@ async function askConfiguredAI(text, attachments = []) {
         headers: { "Content-Type": "application/json", ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}) },
         body: JSON.stringify({
           model: candidate,
-          ...(usesSharedApi ? { task } : {}),
-          messages: [{ role: "system", content: "Responde en español y de forma breve, clara y útil." }, ...(usesSharedApi ? apiHistory : openAiHistory), outgoingUserMessage],
+          ...(usesSharedApi ? { task, assistantName } : {}),
+          messages: [{ role: "system", content: `Te llamas ${assistantName}. Responde en español y de forma breve, clara y útil.` }, ...(usesSharedApi ? apiHistory : openAiHistory), outgoingUserMessage],
           max_tokens: 512,
           ...(config.endpoint.includes("generativelanguage.googleapis.com") && candidate.startsWith("gemini-2.5") ? { reasoning_effort: "none" } : {})
         }),
