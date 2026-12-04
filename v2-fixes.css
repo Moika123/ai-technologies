@@ -179,3 +179,21 @@ body { text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; 
   .app-card { transition:none!important; }
   .app-card:focus-within { transform:none; }
 }
+
+/* 2.2.4 — clearer active states and resilient text flow. */
+:where(.assistant-main,.apps-portal,.welcome-main) :where(p,li,button,a) { overflow-wrap:anywhere; }
+.welcome-status-card { transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease; }
+.welcome-status-card:focus-within { border-color:#a999ff70; box-shadow:0 0 0 4px #a999ff12; }
+.filter-chip:focus-visible,.card-link:focus-visible,.favorite-toggle:focus-visible { position:relative; z-index:1; }
+.app-dialog { width:min(560px,calc(100vw - 28px)); }
+.app-dialog[open] { animation:dialog-arrive .28s cubic-bezier(.2,.75,.2,1) both; }
+.assistant-name-trigger { flex-shrink:1; }
+@media (max-width:420px) {
+  .welcome-status-card { align-items:flex-start; }
+  .welcome-status-copy { overflow-wrap:anywhere; }
+  .app-dialog { max-height:calc(100dvh - 24px); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .welcome-status-card { transition:none!important; }
+  .app-dialog[open] { animation:none!important; }
+}

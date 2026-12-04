@@ -99,6 +99,10 @@ Se mejoraron el enfoque y la navegación por tarjetas del catálogo, la legibili
 
 El nombre elegido para la IA ahora también se conserva en una cookie cuando el navegador bloquea localStorage. Continúan las mejoras de enfoque por teclado, espaciado móvil y desplazamiento del asistente.
 
+## Versión 2.2.4 — Legibilidad y controles
+
+Los textos largos se ajustan dentro de los controles y secciones para evitar desbordamientos. Las fichas del catálogo y el cuadro de detalles se ajustan a pantallas pequeñas; los nuevos estados de enfoque y entrada respetan la preferencia de movimiento reducido.
+
 La antigua sección de herramientas cotidianas se retiró del sitio para centrar el catálogo en las apps propias.
 
 ## Versión 1.3.3
