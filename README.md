@@ -173,6 +173,10 @@ Se retiraron las variantes visuales separadas de Windows y Android. Todo el siti
 
 Se corrigieron textos claros sobre fondos claros en portada y catálogo, incluidos títulos, notas, filtros, búsqueda, disponibilidad de apps y créditos. Se fijó el esquema de color claro de los controles del navegador en esas páginas. El asistente conserva su presentación oscura.
 
+## Versión 2.3.3 — Superficies translúcidas
+
+Se añadieron transparencias y desenfoque moderado a las barras, tarjetas, filtros y ventanas para dar más profundidad al diseño iOS oscuro. En pantallas pequeñas se reduce el efecto y se mantienen fondos sólidos de respaldo para navegadores sin soporte.
+
 ## Versión 2.3.2 — Interfaz oscura uniforme
 
 Se quitó la mezcla de superficies blancas y oscuras que aparecía al combinar las capas visuales de iOS. Portada y catálogo ahora usan un acabado oscuro uniforme con esquinas redondeadas, transparencias, estados legibles y controles adaptados.

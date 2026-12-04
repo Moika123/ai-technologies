@@ -481,3 +481,51 @@ body, button, input, textarea, select { font-family: -apple-system, BlinkMacSyst
   .welcome-body .welcome-values,.welcome-body .release-notes,.welcome-body .featured-app { background-color:#141b25; }
   .apps-body .apps-topbar { background:rgba(11,14,20,.94); }
 }
+
+/* 2.3.3 — add restrained iOS glass depth to the shared dark interface. */
+.welcome-topbar,.apps-topbar,.assistant-topbar {
+  background:rgba(13,17,25,.72);
+  border-color:#ffffff12;
+  box-shadow:0 10px 32px #0002,inset 0 1px #ffffff08;
+  -webkit-backdrop-filter:blur(24px) saturate(155%);
+  backdrop-filter:blur(24px) saturate(155%);
+}
+.welcome-topbar,.apps-topbar { border-radius:0 0 20px 20px; }
+.welcome-values,.welcome-body .release-notes,.welcome-body .featured-app,.welcome-body .creator-section,
+.welcome-body .feature-card,.welcome-body .use-card,.welcome-body .step-card,.apps-body .app-card {
+  background-color:rgba(22,29,40,.78);
+  -webkit-backdrop-filter:blur(16px) saturate(135%);
+  backdrop-filter:blur(16px) saturate(135%);
+  box-shadow:0 18px 46px #0003,inset 0 1px #ffffff0a;
+}
+.welcome-values { background:linear-gradient(135deg,#1b2532d9,#111923d9); }
+.welcome-body .release-notes,.welcome-body .featured-app { background:radial-gradient(ellipse at 92% 0%,#a999ff16,transparent 38%),linear-gradient(135deg,#1a2432e8,#111923e8); }
+.welcome-body .creator-section { background:linear-gradient(120deg,#172536e8,#17251fe8); }
+.welcome-body .feature-card,.welcome-body .use-card,.welcome-body .step-card,.apps-body .app-card { background:linear-gradient(150deg,#1a2330e8,#111821e8); }
+.welcome-body .feature-card:hover,.welcome-body .use-card:hover,.welcome-body .step-card:hover,.apps-body .app-card:hover { background:linear-gradient(150deg,#222e3deF,#172330ef); }
+.apps-body .apps-intro { box-shadow:0 28px 70px #0005,inset 0 1px #ffffff0c; }
+.apps-body .search-box,.apps-body .filter-chip,.welcome-body .profile-trigger,.apps-body .profile-trigger,
+.welcome-body .immersive-button,.apps-body .immersive-button {
+  background:rgba(24,32,44,.76);
+  -webkit-backdrop-filter:blur(14px) saturate(145%);
+  backdrop-filter:blur(14px) saturate(145%);
+}
+.welcome-body .profile-dialog,.apps-body .profile-dialog,.apps-body .app-dialog,.welcome-body .immersive-dialog,.apps-body .immersive-dialog {
+  background:rgba(21,28,39,.91);
+  -webkit-backdrop-filter:blur(28px) saturate(155%);
+  backdrop-filter:blur(28px) saturate(155%);
+}
+.assistant-sidebar { background:linear-gradient(180deg,#111a27eF,#0e141feF); }
+.composer { background:linear-gradient(145deg,#192333d9,#121a27e8); -webkit-backdrop-filter:blur(18px) saturate(140%); backdrop-filter:blur(18px) saturate(140%); }
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+  .welcome-topbar,.apps-topbar,.assistant-topbar { background:#111720; }
+  .welcome-values,.welcome-body .release-notes,.welcome-body .featured-app,.welcome-body .creator-section,
+  .welcome-body .feature-card,.welcome-body .use-card,.welcome-body .step-card,.apps-body .app-card,
+  .apps-body .search-box,.apps-body .filter-chip,.welcome-body .profile-trigger,.apps-body .profile-trigger,
+  .welcome-body .immersive-button,.apps-body .immersive-button,.welcome-body .profile-dialog,.apps-body .profile-dialog,
+  .apps-body .app-dialog,.welcome-body .immersive-dialog,.apps-body .immersive-dialog,.composer { background-color:#151c27; }
+}
+@media (max-width:700px) {
+  .welcome-topbar,.apps-topbar,.assistant-topbar { -webkit-backdrop-filter:blur(16px) saturate(145%); backdrop-filter:blur(16px) saturate(145%); }
+  .welcome-body .feature-card,.welcome-body .use-card,.welcome-body .step-card,.apps-body .app-card { -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); }
+}
