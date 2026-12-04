@@ -111,6 +111,10 @@ Las intros mantienen sus animaciones diferenciadas y dejan de repetir la actuali
 
 Se unificaron los estados de enfoque y toque de los controles en portada, catálogo y asistente. Se refinó el acomodo de textos largos, nombres personalizados y pies de página en pantallas estrechas, respetando las preferencias de movimiento del dispositivo.
 
+## Versión 2.2.7 — Corrección de errores
+
+Se corrigió el filtrado de archivos de imagen en la función de IA compartida: las imágenes adjuntas ahora conservan el formato que Gemini espera y no se descartan antes de enviar la pregunta. También se reforzaron las comprobaciones del indicador de lectura y del botón para volver arriba para que el catálogo siga funcionando si esos elementos no están presentes.
+
 La antigua sección de herramientas cotidianas se retiró del sitio para centrar el catálogo en las apps propias.
 
 ## Versión 1.3.3

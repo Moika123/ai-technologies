@@ -215,8 +215,8 @@ let scrollQueued = false;
 function updateScrollDecorations() {
   const scrollable = document.documentElement.scrollHeight - window.innerHeight;
   const progress = scrollable > 0 ? Math.min(100, (window.scrollY / scrollable) * 100) : 0;
-  progressFill.style.width = `${progress}%`;
-  backToTop.classList.toggle("visible", window.scrollY > 500);
+  if (progressFill) progressFill.style.width = `${progress}%`;
+  if (backToTop) backToTop.classList.toggle("visible", window.scrollY > 500);
   scrollQueued = false;
 }
 window.addEventListener("scroll", () => {
