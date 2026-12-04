@@ -320,3 +320,67 @@ body, button, input, textarea, select { font-family: -apple-system, BlinkMacSyst
   :where(.button,.top-cta,.immersive-button,.card-link,.filter-chip,.favorite-toggle,.suggestion-card,.assistant-name-trigger,.send-button):active { transform:none; }
   .app-dialog[open],.assistant-settings[open],.profile-dialog[open],.immersive-dialog[open],.message { animation:none; }
 }
+
+/* 2.2.10 — repair contrast and native control colors on the light iOS surfaces. */
+.welcome-body,.apps-body { color-scheme:light; }
+.welcome-body .brand,.apps-body .brand,.welcome-body .welcome-footer .brand,.apps-body .apps-footer .brand { color:#1c1c1e; }
+.welcome-body .brand-light,.apps-body .brand-light { color:#6e6e73; }
+.welcome-body .welcome-nav a,.apps-body .apps-nav a,.apps-body .apps-nav-current { color:#636366; }
+.welcome-body .welcome-nav a:hover,.apps-body .apps-nav a:hover { color:#1c1c1e; }
+.welcome-body .welcome-status { color:#636366; }
+.welcome-body .value-item b { color:#1c1c1e; }
+.welcome-body .value-item small,.welcome-body .feature-index,.welcome-body .use-card-copy small { color:#6e6e73; }
+.welcome-body .value-divider { background:#3c3c4324; }
+.welcome-body .values-link,.welcome-body .creator-copy h2 span { color:#0066cc; }
+.welcome-body .release-notes .eyebrow,.welcome-body .featured-app-copy .eyebrow { color:#636366; }
+.welcome-body .release-notes h2,.welcome-body .featured-app-copy h2,.welcome-body .feature-heading h2,.welcome-body .use-heading h2,.welcome-body .how-heading h2 { color:#1c1c1e; }
+.welcome-body .release-notes > p,.welcome-body .release-notes li,.welcome-body .featured-app-copy > p,.welcome-body .assistant-benefits,.welcome-body .feature-heading > p,.welcome-body .use-heading > p,.welcome-body .how-heading > p,.welcome-body .step-card p,.welcome-body .creator-copy p { color:#636366; }
+.welcome-body .release-notes h2 span,.welcome-body .featured-app-copy h2 span,.welcome-body .feature-heading h2 span,.welcome-body .use-heading h2 span,.welcome-body .how-heading h2 span,.welcome-body .step-number { color:#0066cc; }
+.welcome-body .release-notes li::before { background:#e8f1fb; color:#0066cc; }
+.welcome-body .step-line { background:linear-gradient(90deg,#0066cc55,#3c3c4318 65%,transparent); }
+.welcome-body .creator-credit-label,.welcome-body .creator-credit small { color:#6e6e73; }
+.welcome-body .chatgpt-wordmark { color:#1c1c1e; }
+.welcome-body .chatgpt-wordmark span { color:#0066cc; }
+.welcome-body .welcome-footer > span,.apps-body .apps-footer > span,.apps-body .apps-footer-credit { color:#636366; }
+.apps-body .apps-section-heading h2,.apps-body .apps-section-heading > p { color:#1c1c1e; }
+.apps-body .search-box { color:#636366; }
+.apps-body .search-box input { color:#1c1c1e; }
+.apps-body .search-box input::placeholder,.apps-body .search-icon { color:#6e6e73; }
+.apps-body .search-box kbd { color:#636366; border-color:#d1d1d6; background:#f2f2f7; }
+.apps-body .filter-chip { color:#636366; }
+.apps-body .filter-chip:hover { border-color:#d1d1d6; background:#e5e5ea; color:#1c1c1e; }
+.apps-body .filter-chip.selected,.apps-body .filter-chip.selected:hover { border-color:transparent; background:#0066cc; color:#fff; }
+.apps-body .filter-chip.selected .filter-count { color:#fff; }
+.apps-body .category-label,.apps-body .platforms { color:#636366; }
+.apps-body .status-pill { border-color:#cce8d2; background:#e8f5e9; color:#287d3c; }
+.apps-body .status-pill.soon { border-color:#f2d6a5; background:#fff4df; color:#8a4c08; }
+.apps-body .card-actions { border-color:#d1d1d6; }
+.apps-body .card-link { color:#0066cc; }
+.apps-body .catalog-footer { color:#636366; }
+.apps-body .catalog-footer b { color:#1c1c1e; }
+.apps-body .empty-state h3 { color:#1c1c1e; }
+.apps-body .empty-state p { color:#636366; }
+.welcome-body .profile-trigger,.apps-body .profile-trigger { border-color:#3c3c4324; background:#ffffffd9; color:#1c1c1e; }
+.welcome-body .profile-trigger:hover,.apps-body .profile-trigger:hover { border-color:#0a84ff66; background:#eaf3ff; }
+.welcome-body .profile-dialog { color:#1c1c1e; }
+.welcome-body .profile-card h2,.welcome-body .profile-card label { color:#1c1c1e; }
+.welcome-body .profile-card h2 span { color:#0066cc; }
+.welcome-body .profile-card p { color:#636366; }
+.welcome-body .profile-card input { border-color:#d1d1d6; background:#f2f2f7; color:#1c1c1e; }
+.welcome-body .profile-card input::placeholder { color:#6e6e73; }
+.welcome-body .profile-card input:focus { border-color:#0066cc; box-shadow:0 0 0 4px #0066cc1c; }
+.welcome-body .profile-card>small { color:#636366; }
+.apps-body .app-dialog .dialog-content > p { color:#636366; }
+.apps-body .app-dialog .dialog-close { color:#636366; }
+.apps-body .profile-dialog { color:#1c1c1e; }
+.apps-body .profile-card h2,.apps-body .profile-card label { color:#1c1c1e; }
+.apps-body .profile-card h2 span { color:#0066cc; }
+.apps-body .profile-card p { color:#636366; }
+.apps-body .profile-card input { border-color:#d1d1d6; background:#f2f2f7; color:#1c1c1e; }
+.apps-body .profile-card input::placeholder { color:#6e6e73; }
+.apps-body .profile-card input:focus { border-color:#0066cc; box-shadow:0 0 0 4px #0066cc1c; }
+.apps-body .profile-card>small { color:#636366; }
+.apps-body .app-dialog .detail-status:not(.is-ready) { border-color:#f2d6a5; background:#fff4df; color:#8a4c08; }
+.apps-body .app-dialog .detail-status:not(.is-ready) i { background:#8a4c08; }
+.apps-body .app-dialog .detail-meta-item span { color:#636366; }
+.apps-body .app-dialog .detail-meta-item b { color:#1c1c1e; }

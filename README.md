@@ -168,3 +168,7 @@ Abre `index.html` para ver la presentación de AI technologies, entra a `apps.ht
 ## Versión 2.2.9 — Estilo iOS único y animaciones
 
 Se retiraron las variantes visuales separadas de Windows y Android. Todo el sitio ahora comparte el estilo inspirado en iOS, sin cambiar los ajustes adaptables de tamaño, tacto y áreas seguras. Se suavizaron las entradas de fichas y ventanas, y las respuestas de botones, respetando la preferencia de movimiento reducido.
+
+## Versión 2.2.10 — Correcciones de contraste
+
+Se corrigieron textos claros sobre fondos claros en portada y catálogo, incluidos títulos, notas, filtros, búsqueda, disponibilidad de apps y créditos. Se fijó el esquema de color claro de los controles del navegador en esas páginas. El asistente conserva su presentación oscura.
