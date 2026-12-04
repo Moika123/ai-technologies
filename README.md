@@ -91,6 +91,10 @@ La intro termina antes de mostrar el cuadro para guardar el nombre del visitante
 
 Al abrir el asistente se puede elegir el nombre de la IA. Se guarda en el navegador y se puede cambiar tocando el nombre en el encabezado. El nombre aparece en las respuestas, el estado de conexión y la conversación Live, y se usa como presentación para los proveedores compartido, propio y Gemma local.
 
+## Versión 2.2.2 — Pulido visual
+
+Se mejoraron el enfoque y la navegación por tarjetas del catálogo, la legibilidad y el espaciado de las notas en móvil, y el desplazamiento interno y presentación del compositor del asistente. Los nuevos estados respetan la preferencia de movimiento reducido.
+
 La antigua sección de herramientas cotidianas se retiró del sitio para centrar el catálogo en las apps propias.
 
 ## Versión 1.3.3

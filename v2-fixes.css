@@ -160,3 +160,22 @@ body { text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; 
   .release-notes, .featured-app { background-color: #141b25; }
   .apps-topbar { background: rgba(11,14,20,.92); }
 }
+
+/* 2.2.2 — final spacing, focus, and motion polish for every page. */
+.app-card { overflow:hidden; transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease; }
+.app-card:focus-within { transform:translateY(-3px); border-color:#c9ed7970; box-shadow:0 20px 46px #0006; }
+.release-notes { gap:15px; }
+.release-notes ul { gap:8px; }
+.release-notes li { line-height:1.65; }
+.assistant-content { overscroll-behavior:contain; scroll-padding-block:20px; }
+.composer { box-shadow:0 18px 50px #0004,inset 0 1px #ffffff0a; }
+.apps-intro, .featured-app, .release-notes, .welcome-status-card { min-width:0; }
+@media (max-width:620px) {
+  .release-notes { gap:12px; padding:22px 18px; }
+  .release-notes p, .release-notes li { font-size:14px; }
+  .apps-intro { padding:clamp(22px,7vw,34px); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .app-card { transition:none!important; }
+  .app-card:focus-within { transform:none; }
+}
