@@ -11,7 +11,7 @@
       screen.classList.add("is-finished");
       window.setTimeout(() => { screen.remove(); announceIntroFinished(); }, 400);
     };
-    screen.querySelector(".intro-skip").addEventListener("click", finishChatIntro);
+    screen.querySelector(".intro-skip")?.addEventListener("click", finishChatIntro);
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) finishChatIntro();
     else window.setTimeout(finishChatIntro, duration);
     return;
@@ -24,6 +24,7 @@
   let finished = false;
   let finishTimer;
   const stepTimer = window.setInterval(() => {
+    if (step >= steps.length - 1) { window.clearInterval(stepTimer); return; }
     step = Math.min(step + 1, steps.length - 1);
     if (!status || status.textContent === steps[step]) return;
     status.classList.remove("is-changing");
@@ -40,7 +41,7 @@
     screen.classList.add("is-finished");
     window.setTimeout(() => { screen.remove(); announceIntroFinished(); }, 400);
   };
-  screen.querySelector(".intro-skip").addEventListener("click", finish);
+  screen.querySelector(".intro-skip")?.addEventListener("click", finish);
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { finish(); return; }
   finishTimer = window.setTimeout(finish, duration);
 })();

@@ -103,6 +103,10 @@ El nombre elegido para la IA ahora también se conserva en una cookie cuando el 
 
 Los textos largos se ajustan dentro de los controles y secciones para evitar desbordamientos. Las fichas del catálogo y el cuadro de detalles se ajustan a pantallas pequeñas; los nuevos estados de enfoque y entrada respetan la preferencia de movimiento reducido.
 
+## Versión 2.2.5 — Intros y estabilidad
+
+Las intros mantienen sus animaciones diferenciadas y dejan de repetir la actualización final de estado. El controlador tolera que el botón para saltar la intro no esté presente, sin interrumpir la inicialización de la página. Se conserva la duración de tres segundos y el comportamiento de movimiento reducido.
+
 La antigua sección de herramientas cotidianas se retiró del sitio para centrar el catálogo en las apps propias.
 
 ## Versión 1.3.3
