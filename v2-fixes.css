@@ -940,3 +940,36 @@ body, button, input, textarea, select { font-family: -apple-system, BlinkMacSyst
 .intro-screen[data-intro="home"] .intro-mark { background:linear-gradient(145deg,#e4d887,#a8d67e 58%,#79bd94); border-color:#d8eda880; }
 .intro-screen[data-intro="home"] .intro-kicker { color:#d4eca6; }
 .intro-screen[data-intro="home"] .intro-progress span { background:linear-gradient(90deg,#d8d883,#a3d27c,#6eb894,#aa91c6,#dfad6d); }
+
+/* 2.4.4 — pulido visual inspirado en iOS, aplicado con estándares web. */
+:root{--font-body:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",sans-serif;--font-display:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif;--line:rgba(255,255,255,.1)}
+html{-webkit-text-size-adjust:100%}body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.welcome-topbar,.apps-topbar,.assistant-topbar{-webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px)}
+.welcome-values,.release-notes,.featured-app,.creator-section,.feature-card,.use-card,.step-card,.apps-intro,.app-card,.assistant-sidebar,.conversation-toolbar,.composer,.suggestion-card{border-radius:22px;box-shadow:0 12px 34px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.055)}
+.welcome-body .top-cta,.apps-body .top-cta,.welcome-body .button-primary,.apps-body .button-primary{border-radius:999px;box-shadow:0 5px 18px rgba(160,190,115,.2)}
+.filter-chip,.search-box,.suggestion-card,.send-button,.immersive-button{border-radius:999px}
+.app-card{overflow:hidden}.app-card:hover,.feature-card:hover,.use-card:hover{transform:translateY(-3px)}
+@supports(padding:max(0px)){.site-shell{padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}.footer{padding-bottom:env(safe-area-inset-bottom)}}
+@media(max-width:700px){.welcome-values,.release-notes,.featured-app,.creator-section,.feature-card,.use-card,.step-card,.apps-intro,.app-card{border-radius:18px}.welcome-body::after,.apps-body::after{opacity:.42;filter:blur(66px)}}
+
+/* 2.4.4 palette correction: remove blue cast from shared UI. */
+:root{--ios-blue:#a7c982;--ios-blue-pressed:#8eae68}
+.welcome-body,.apps-body{background:#13120f;color:#f5f1e9}
+.welcome-body::after,.apps-body::after{background:radial-gradient(ellipse at 8% 8%,#edbd5733,transparent 34%),radial-gradient(ellipse at 88% 18%,#a66b8d24,transparent 36%),radial-gradient(ellipse at 22% 86%,#78b96b20,transparent 38%),radial-gradient(ellipse at 82% 82%,#d16c4822,transparent 38%)}
+.welcome-topbar,.apps-topbar{background:rgba(26,24,20,.88);border-color:#d7bb8250}
+.welcome-body .top-cta,.apps-body .top-cta,.welcome-body .button-primary,.apps-body .button-primary{background:linear-gradient(110deg,#d8ad5c,#b77b63 52%,#789d68);color:#191711;box-shadow:0 6px 20px #b9975430}
+.welcome-body .top-cta:hover,.apps-body .top-cta:hover,.welcome-body .button-primary:hover,.apps-body .button-primary:hover{background:linear-gradient(110deg,#e9c777,#cf8b71 52%,#91b77b)}
+.welcome-body .welcome-values,.welcome-body .feature-card,.welcome-body .use-card,.welcome-body .step-card,.welcome-body .release-notes,.welcome-body .featured-app,.welcome-body .creator-section,.apps-body .apps-intro,.apps-body .app-card{background:linear-gradient(135deg,#292a20,#302522 55%,#282331);border-color:#d0bd8b35}
+.apps-body .search-box,.apps-body .filter-chip{background:#28261f;border-color:#c4a87955;color:#f2eadb}
+.apps-body .filter-chip.selected,.apps-body .filter-chip.selected:hover{background:#88a96c;border-color:#c2d6a1;color:#172014}
+.apps-body .status-pill{color:#c8e5a6;background:#759b4b30;border-color:#a6c87d65}
+.apps-body .card-link,.apps-body .apps-footer-home{color:#b6d69a}
+.welcome-body .feature-blue{color:#b5e5cb;background:#528c6b45}
+.assistant-body{--assistant-bg:#12120f;--assistant-surface:#201f19;--assistant-border:#ffffff1c;--assistant-lime:#b9d88c;background:#12120f;color:#f4f0e7}
+.assistant-layout,.assistant-main{background:#12120f}
+.assistant-sidebar{background:linear-gradient(180deg,#201f19,#191815);border-color:#cbbd9a24}
+.composer{background:linear-gradient(145deg,#29271f,#201f1a);border-color:#d4c49b35}
+.assistant-body .assistant-eyebrow>span,.assistant-body .send-button:not(.is-live){background:#a9c97d;color:#192014}
+.assistant-body .welcome-orb-core,.assistant-body .message-avatar{background:linear-gradient(145deg,#d9b96d,#b2cc85 52%,#d99070)}
+.assistant-body .suggestion-blue{color:#b5e5cb;background:#528c6b35}
+@media(max-width:700px){.welcome-topbar,.apps-topbar{background:rgba(26,24,20,.94)}.welcome-values,.release-notes,.featured-app,.creator-section,.feature-card,.use-card,.step-card,.apps-intro,.app-card{background:#24231d}}
