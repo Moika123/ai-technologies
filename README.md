@@ -173,6 +173,10 @@ Se retiraron las variantes visuales separadas de Windows y Android. Todo el siti
 
 Se corrigieron textos claros sobre fondos claros en portada y catálogo, incluidos títulos, notas, filtros, búsqueda, disponibilidad de apps y créditos. Se fijó el esquema de color claro de los controles del navegador en esas páginas. El asistente conserva su presentación oscura.
 
+## Versión 2.3.5 — Renovación del asistente
+
+Se mejoraron el inicio, la barra, los mensajes, el compositor, el selector de modelos y las ventanas del asistente con la paleta azul, cian y violeta. El indicador lateral refleja la conexión real. Gemini personal ya no aparece como conectado cuando falta la clave API.
+
 ## Versión 2.3.4 — Paleta azul y cristal
 
 Se armonizó el tema oscuro con acentos azules, cian y violetas en portada, catálogo, asistente e intros. Se mejoraron los fondos ambientales, botones, estados y superficies translúcidas; los efectos se ajustan en móvil y respetan la preferencia de transparencia reducida.

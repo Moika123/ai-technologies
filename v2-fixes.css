@@ -603,3 +603,53 @@ body, button, input, textarea, select { font-family: -apple-system, BlinkMacSyst
 @media (prefers-reduced-transparency:reduce) {
   .welcome-topbar,.apps-topbar,.assistant-topbar,.welcome-values,.welcome-body .release-notes,.welcome-body .featured-app,.welcome-body .creator-section,.welcome-body .feature-card,.welcome-body .use-card,.welcome-body .step-card,.apps-body .app-card,.assistant-body .composer { -webkit-backdrop-filter:none; backdrop-filter:none; }
 }
+
+/* 2.3.5 — give the assistant a clearer hierarchy and live connection feedback. */
+.assistant-body { --assistant-bg:#080c13; --assistant-surface:#121b28; --assistant-border:#9bbfff20; --assistant-text:#f4f7fb; }
+.assistant-sidebar { background:linear-gradient(180deg,#111b2aeF,#0c121deF); border-color:#a5c9ff1c; }
+.assistant-brand .brand-mark { background:linear-gradient(145deg,#72dfff,#7d8bff); box-shadow:0 5px 20px #54bfff33; }
+.assistant-brand .brand-mark span { background:#101827; }
+.assistant-body .welcome-shell { border-color:#84bdff30; background:radial-gradient(ellipse at 86% 24%,#8c76ff24,transparent 39%),radial-gradient(ellipse at 8% 100%,#39c9e817,transparent 47%),linear-gradient(135deg,#172336ed,#101824ed 64%,#17162ded); box-shadow:0 28px 78px #0006,inset 0 1px #ffffff12; -webkit-backdrop-filter:blur(22px) saturate(140%); backdrop-filter:blur(22px) saturate(140%); }
+.assistant-body .welcome-orb-glow { background:radial-gradient(circle,#67dfff44,#a999ff29 48%,transparent 72%); }
+.assistant-body .welcome-orb-core { border-color:#78dafa88; background:linear-gradient(145deg,#68dcff,#8b8cff); color:#101725; box-shadow:0 0 45px #62cfff40,0 13px 29px #0006; }
+.assistant-body .ring-two { border-color:#78dafa33; }
+.assistant-body .orb-particle.particle-two { background:#ffbd8b; box-shadow:0 0 9px #ffbd8b; }
+.assistant-body .assistant-welcome h1>span,.assistant-body .assistant-eyebrow>span { color:#78dafa; }
+.assistant-body .assistant-eyebrow>span { background:#78dafa; box-shadow:0 0 10px #78dafa99; }
+.assistant-body .welcome-benefits span { border-color:#91bfff20; background:#a6caff0a; color:#d8e8fa; }
+.assistant-body .welcome-status-card { border-color:#8bbcff28; background:linear-gradient(120deg,#172438d9,#121b29dd); box-shadow:0 16px 40px #0004,inset 0 1px #ffffff0b; -webkit-backdrop-filter:blur(18px) saturate(135%); backdrop-filter:blur(18px) saturate(135%); }
+.assistant-body .welcome-status-icon { color:#78dafa; background:#78dafa19; }
+.assistant-body .welcome-status-pill { border-color:#78dafa30; background:#78dafa12; color:#9ce9ff; }
+.assistant-body .welcome-status-card.is-unavailable .welcome-status-pill { border-color:#ffb98445; background:#ffb98412; color:#ffd0a8; }
+.assistant-body .suggestion-card { border-color:#92baff24; background:linear-gradient(140deg,#b8d8ff0c,#a494ff08); box-shadow:inset 0 1px #ffffff08; }
+.assistant-body .suggestion-card:hover { border-color:#78dafa62; background:linear-gradient(140deg,#62d9f418,#a494ff16); box-shadow:0 14px 34px #0005,0 0 22px #62d9f40c; }
+.assistant-body .suggestion-green,.assistant-body .suggestion-lime { color:#86e1f7; background:#62d9f419; }
+.assistant-body .suggestion-violet { color:#c1b3ff; background:#a999ff20; }
+.assistant-body .suggestion-orange { color:#ffd0a8; background:#ffb9841a; }
+.assistant-body .conversation-toolbar { border-color:#93baff20; }
+.assistant-body .conversation-label>span { color:#78dafa; }
+.assistant-body .conversation-actions button { border-color:#9bbfff24; background:#152032; color:#d6e5f4; }
+.assistant-body .conversation-actions button:hover { border-color:#78dafa66; background:#1b2b40; }
+.assistant-body .message.user .message-content { border-color:#a999ff40; background:linear-gradient(135deg,#9180ff22,#61d9f412); }
+.assistant-body .message-content { border-color:#a8c9f519; background:linear-gradient(140deg,#bcd8ff0c,#a9a6ff08); }
+.assistant-body .model-launcher { border-color:#8bbcff52; background:linear-gradient(125deg,#54c9ef18,#8f7aff20); color:#d9eaff; box-shadow:inset 0 1px #ffffff0c; }
+.assistant-body .model-launcher:hover { border-color:#78dafa9c; background:linear-gradient(125deg,#54c9ef27,#8f7aff2b); }
+.assistant-body .model-dialog .settings-form,.assistant-body #assistant-settings .settings-form { border-color:#91baff2c; background:radial-gradient(ellipse at 100% 0%,#8b75ff20,transparent 42%),linear-gradient(145deg,#182438f5,#111824f7); box-shadow:0 32px 100px #000b,inset 0 1px #ffffff12; -webkit-backdrop-filter:blur(28px) saturate(150%); backdrop-filter:blur(28px) saturate(150%); }
+.assistant-body .model-mode-buttons button,.assistant-body .model-choice { border-color:#98bfff20; background:linear-gradient(145deg,#1a2636,#131b27); color:#dce7f2; }
+.assistant-body .model-mode-buttons button[aria-pressed="true"],.assistant-body .model-choice:hover,.assistant-body .model-choice[aria-pressed="true"] { border-color:#78dafa80; background:linear-gradient(125deg,#5bcaf01c,#9a83ff1e); color:#effbff; box-shadow:0 8px 24px #0004,inset 0 1px #ffffff10; }
+.assistant-body .provider-card { border-color:#8e9dff2e; background:linear-gradient(125deg,#6f75ff12,#60d7ee0c); }
+.assistant-body .provider-card-icon { background:#8e9dff20; color:#c6b9ff; }
+.assistant-body .provider-card b { color:#e3e8f6; }
+.assistant-body .provider-pending.is-online { background:#78dafa; box-shadow:0 0 12px #78dafa; }
+.assistant-body .provider-pending.is-offline { background:#ffb984; box-shadow:0 0 12px #ffb98488; }
+.assistant-body .composer { border-color:#8db8ed30; background:linear-gradient(145deg,#172337e8,#111a27ed); box-shadow:0 20px 55px #0006,inset 0 1px #ffffff0c; }
+.assistant-body .composer:focus-within { border-color:#78dafa77; box-shadow:0 20px 55px #0006,0 0 0 4px #78dafa10; }
+.assistant-body .attach-button { border-color:#9bbfff28; background:#b8d8ff0a; color:#b5dfff; }
+.assistant-body .attach-button:hover { border-color:#78dafa70; background:#78dafa17; }
+.assistant-body .attachment-chip { border-color:#78dafa30; background:#78dafa10; color:#d1f5ff; }
+.assistant-body .assistant-disclaimer,.assistant-body .assistant-attribution { color:#8995a7; }
+.assistant-body .model-state.is-configured .model-indicator { background:#78dafa; box-shadow:0 0 12px #78dafa99; }
+@media (max-width:700px) {
+  .assistant-body .welcome-shell,.assistant-body .welcome-status-card,.assistant-body .composer { -webkit-backdrop-filter:blur(12px) saturate(125%); backdrop-filter:blur(12px) saturate(125%); }
+  .assistant-body .welcome-shell { background:radial-gradient(ellipse at 85% 20%,#8c76ff20,transparent 42%),linear-gradient(145deg,#172336f2,#101824f5); }
+}

@@ -192,9 +192,11 @@ function saveProvider(provider) {
   updateConnectionState();
 }
 function updateConnectionState() {
-  const customReady = Boolean(config.endpoint && config.model);
+  const customGemini = Boolean(config.endpoint?.includes("generativelanguage.googleapis.com"));
+  const customReady = Boolean(config.endpoint && config.model && (!customGemini || apiKey));
   const localReady = gemmaInstalled;
   const providerSmall = document.querySelector(".provider-card small");
+  const providerIndicator = document.querySelector(".provider-pending");
   const modeTag = document.querySelector("#assistant-mode-tag");
   const welcomeStatus = document.querySelector("#welcome-shared-status");
   const welcomeDetail = document.querySelector("#welcome-shared-detail");
@@ -220,13 +222,18 @@ function updateConnectionState() {
     if (welcomePill) welcomePill.textContent = sharedApiAvailable ? "EN LÍNEA" : sharedApiChecked ? "SIN CONEXIÓN" : "INICIANDO";
     if (welcomeCard) welcomeCard.classList.toggle("is-unavailable", sharedApiChecked && !sharedApiAvailable);
   } else if (activeProvider === "custom" && customReady) {
-    const geminiSelected = config.endpoint.includes("generativelanguage.googleapis.com");
-    if (stateLabel) stateLabel.textContent = geminiSelected ? `${assistantName} · Gemini personal` : `${assistantName} · IA propia`;
-    composerState.textContent = geminiSelected && !apiKey ? "Vuelve a introducir tu clave de Gemini" : "Conexión API propia activa";
+    if (stateLabel) stateLabel.textContent = customGemini ? `${assistantName} · Gemini personal` : `${assistantName} · IA propia`;
+    composerState.textContent = "Conexión API propia activa";
     providerSmall.textContent = config.model;
     if (gemmaButtonLabel) gemmaButtonLabel.textContent = localReady ? "Cambiar a Gemma" : "Instalar Gemma";
     connected = true;
-    if (modeTag) modeTag.textContent = config.endpoint.includes("generativelanguage.googleapis.com") ? "GEMINI PERSONAL" : "API PERSONAL";
+    if (modeTag) modeTag.textContent = customGemini ? "GEMINI PERSONAL" : "API PERSONAL";
+  } else if (activeProvider === "custom" && customGemini && !apiKey) {
+    if (stateLabel) stateLabel.textContent = `${assistantName} · falta clave de Gemini`;
+    composerState.textContent = "Añade tu clave personal para usar Gemini";
+    providerSmall.textContent = `${config.model || "Gemini"} · falta clave`;
+    if (gemmaButtonLabel) gemmaButtonLabel.textContent = localReady ? "Cambiar a Gemma" : "Instalar Gemma";
+    if (modeTag) modeTag.textContent = "FALTA CLAVE";
   } else {
     if (stateLabel) stateLabel.textContent = localReady ? "Gemma instalada · lista para usar" : "Elige cómo conectar la IA";
     composerState.textContent = localReady ? "Pulsa “Usar Gemma local” para empezar" : "Instala Gemma local o configura tu propia API";
@@ -235,6 +242,8 @@ function updateConnectionState() {
     if (modeTag) modeTag.textContent = "IA COMPARTIDA";
   }
   modelState?.classList.toggle("is-configured", connected);
+  providerIndicator?.classList.toggle("is-online", connected);
+  providerIndicator?.classList.toggle("is-offline", activeProvider === "shared" && sharedApiChecked && !sharedApiAvailable || activeProvider === "custom" && customGemini && !apiKey);
   const dot = document.querySelector(".model-indicator");
   dot?.classList.toggle("is-online", connected);
   const disclaimer = document.querySelector("#privacy-disclaimer");
@@ -1179,6 +1188,11 @@ composer.addEventListener("submit", async (event) => {
   const text = messageInput.value.trim();
   const attachments = pendingAttachments.slice();
   if (busy) return;
+  if (activeProvider === "custom" && config.endpoint?.includes("generativelanguage.googleapis.com") && !apiKey) {
+    showToast("Vuelve a introducir tu clave personal de Gemini para continuar.");
+    openSettings();
+    return;
+  }
   if (!text && !attachments.length) { await startLiveSession(); return; }
   if (attachments.length && activeProvider !== "shared") { showToast("Cambia a la IA compartida para enviar archivos. Tus adjuntos siguen aquí."); return; }
   if (activeProvider === "shared" && !sharedApiChecked) { showToast("La IA compartida todavía se está conectando. Tu pregunta sigue escrita; inténtalo de nuevo en un momento."); return; }
@@ -1199,10 +1213,7 @@ composer.addEventListener("submit", async (event) => {
     if (sharedApiAvailable) await askConfiguredAI(prompt, attachments);
     else addNotice("La IA compartida no está disponible ahora.", "Comprueba tu conexión o abre Opciones de IA para reintentar, usar Gemma o conectar tu propia API.", true);
   }
-  else if (activeProvider === "custom" && config.endpoint && config.model) {
-    if (config.endpoint.includes("generativelanguage.googleapis.com") && !apiKey) addNotice("Clave de sesión requerida", "Abre Configurar API y vuelve a introducir tu clave de Gemini; la web no la guarda al cerrar la pestaña.");
-    else await askConfiguredAI(prompt);
-  }
+  else if (activeProvider === "custom" && config.endpoint && config.model) await askConfiguredAI(prompt);
   else addNotice("Elige cómo conectar la IA.", "Instala Gemma para usarla en este dispositivo o abre “Configurar API” para conectar un proveedor propio.");
   persistConversation();
   scrollToLatest();
