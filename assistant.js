@@ -15,6 +15,7 @@ const attachmentRow = document.querySelector("#attachment-row");
 const chatUploadConsent = document.querySelector("#chat-upload-consent");
 const chatFullConsent = document.querySelector("#chat-full-consent");
 const modelDialog = document.querySelector("#model-dialog");
+const addonsDialog = document.querySelector("#addons-dialog");
 const modelChoiceGrid = document.querySelector("#model-choice-grid");
 const activeModelLabel = document.querySelector("#active-model-label");
 const modelCategoryTabs = document.querySelector("#model-category-tabs");
@@ -560,6 +561,14 @@ function modelQuality(model) {
   const livePreference = model?.category === "Live" ? (/extended.?thinking/i.test(id) ? 15 : /translate/i.test(id) ? 5 : 25) : 0;
   return versionScore + tierScore + specialization + livePreference;
 }
+function liveModelPriority(model) {
+  const id = String(model?.id || "").toLowerCase();
+  if (id === "gemini-4-live") return 4000;
+  if (id.startsWith("gemini-3.8-live")) return 3000;
+  if (id.includes("3.1-flash-live")) return 2000;
+  if (id.includes("native-audio")) return 1000;
+  return 0;
+}
 function renderModelPicker() {
   const models = sharedModels.filter((model) => model.category === activeModelCategory);
   modelCategoryTabs.querySelectorAll("button").forEach((button) => button.setAttribute("aria-pressed", String(button.textContent === activeModelCategory)));
@@ -584,6 +593,9 @@ document.querySelector("#open-models").addEventListener("click", async () => {
 });
 document.querySelector("#close-model-dialog").addEventListener("click", () => modelDialog.close());
 modelDialog.addEventListener("click", (event) => { if (event.target === modelDialog) modelDialog.close(); });
+document.querySelector("#open-addons").addEventListener("click", () => addonsDialog.showModal());
+document.querySelector("#close-addons").addEventListener("click", () => addonsDialog.close());
+addonsDialog.addEventListener("click", (event) => { if (event.target === addonsDialog) addonsDialog.close(); });
 function showToast(text) {
   toast.textContent = text;
   toast.classList.add("visible");
@@ -733,7 +745,8 @@ async function startLiveSession() {
     if (generation !== liveGeneration) return;
     liveEndButton.disabled = false;
   }
-  const liveModels = sharedModels.filter((model) => model.category === "Live").sort((a, b) => modelQuality(b) - modelQuality(a));
+  const liveModels = sharedModels.filter((model) => model.category === "Live" && liveModelPriority(model) > 0)
+    .sort((a, b) => liveModelPriority(b) - liveModelPriority(a) || modelQuality(b) - modelQuality(a));
   if (!liveModels.length) {
     if (liveDialog.open) liveDialog.close();
     showToast(sharedModelsError ? `No se pudo cargar Live: ${sharedModelsError}` : "Tu clave no muestra un modelo Live disponible en Gemini API.");

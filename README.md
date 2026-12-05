@@ -173,6 +173,10 @@ Se retiraron las variantes visuales separadas de Windows y Android. Todo el siti
 
 Se corrigieron textos claros sobre fondos claros en portada y catálogo, incluidos títulos, notas, filtros, búsqueda, disponibilidad de apps y créditos. Se fijó el esquema de color claro de los controles del navegador en esas páginas. El asistente conserva su presentación oscura.
 
+## Versión 2.3.6 — Live y complementos
+
+Live prioriza Gemini 4 Live, seguido de modelos Live anteriores y el modelo de audio nativo como respaldo. Se rediseñó su interfaz con un orbe circular y degradados multicolor. Se añadió una pestaña de complementos con interfaces de Gmail, Drive, Calendar y archivos; los conectores externos aún no están enlazados.
+
 ## Versión 2.3.5 — Renovación del asistente
 
 Se mejoraron el inicio, la barra, los mensajes, el compositor, el selector de modelos y las ventanas del asistente con la paleta azul, cian y violeta. El indicador lateral refleja la conexión real. Gemini personal ya no aparece como conectado cuando falta la clave API.
