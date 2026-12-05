@@ -173,6 +173,10 @@ Se retiraron las variantes visuales separadas de Windows y Android. Todo el siti
 
 Se corrigieron textos claros sobre fondos claros en portada y catálogo, incluidos títulos, notas, filtros, búsqueda, disponibilidad de apps y créditos. Se fijó el esquema de color claro de los controles del navegador en esas páginas. El asistente conserva su presentación oscura.
 
+## Versión 2.3.9 — Intros y animaciones
+
+Se renovó la coreografía de las intros de portada y asistente, con identidades distintas, brillos y capas ambientales. También se suavizaron entradas de secciones, tarjetas y mensajes, respetando movimiento reducido.
+
 ## Versión 2.3.8 — Paleta variada en todo el sitio
 
 Se extendieron los tonos cálidos, rosa, violeta, verde y turquesa a portada, catálogo e intros. Se reforzó el contraste del asistente y sus textos secundarios sobre fondos oscuros.
