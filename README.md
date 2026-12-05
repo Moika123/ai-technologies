@@ -173,6 +173,14 @@ Se retiraron las variantes visuales separadas de Windows y Android. Todo el siti
 
 Se corrigieron textos claros sobre fondos claros en portada y catálogo, incluidos títulos, notas, filtros, búsqueda, disponibilidad de apps y créditos. Se fijó el esquema de color claro de los controles del navegador en esas páginas. El asistente conserva su presentación oscura.
 
+## Versión 2.3.8 — Paleta variada en todo el sitio
+
+Se extendieron los tonos cálidos, rosa, violeta, verde y turquesa a portada, catálogo e intros. Se reforzó el contraste del asistente y sus textos secundarios sobre fondos oscuros.
+
+## Versión 2.3.7 — Contraste y variedad de color
+
+Se aclararon textos secundarios y se sumaron acentos cálidos al asistente y al orbe Live.
+
 ## Versión 2.3.6 — Live y complementos
 
 Live prioriza Gemini 4 Live, seguido de modelos Live anteriores y el modelo de audio nativo como respaldo. Se rediseñó su interfaz con un orbe circular y degradados multicolor. Se añadió una pestaña de complementos con interfaces de Gmail, Drive, Calendar y archivos; los conectores externos aún no están enlazados.
