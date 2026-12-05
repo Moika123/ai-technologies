@@ -173,6 +173,10 @@ Se retiraron las variantes visuales separadas de Windows y Android. Todo el siti
 
 Se corrigieron textos claros sobre fondos claros en portada y catálogo, incluidos títulos, notas, filtros, búsqueda, disponibilidad de apps y créditos. Se fijó el esquema de color claro de los controles del navegador en esas páginas. El asistente conserva su presentación oscura.
 
+## Versión 2.4.1 — Colores equilibrados
+
+Se redujo el rosa y se amplió la presencia de verdes, rojos, amarillos, naranjas y turquesas en la portada, el catálogo, las intros y Live.
+
 ## Versión 2.4.0 — Paleta amplia y Live
 
 Se ampliaron los colores de portada, catálogo e intros con verdes, rojos, naranjas, rosas y violetas. Live ahora reconoce variantes actuales del modelo Gemini 4 Live y las prioriza sobre generaciones anteriores compatibles.

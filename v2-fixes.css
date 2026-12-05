@@ -852,3 +852,26 @@ body, button, input, textarea, select { font-family: -apple-system, BlinkMacSyst
 .intro-screen[data-intro="home"] .intro-mark { background:linear-gradient(130deg,#f0ba5f,#e27889 36%,#a879cf 68%,#58b985); }
 .intro-screen[data-intro="home"] .intro-progress span { background:linear-gradient(90deg,#efb44e,#dc6b62,#ce77ba,#5bc487,#63bde0); }
 .assistant-body .live-dialog { background:radial-gradient(ellipse at 15% 5%,#ee685b40,transparent 36%),radial-gradient(ellipse at 85% 15%,#bd72d345,transparent 35%),radial-gradient(ellipse at 20% 90%,#61c96840,transparent 39%),radial-gradient(ellipse at 82% 90%,#e5aa4640,transparent 39%),linear-gradient(145deg,#2b202e,#192b22); }
+
+/* 2.4.1 — replace pink-led gradients with balanced green, red, amber and violet. */
+.welcome-body::after,.apps-body::after { background:radial-gradient(ellipse at 8% 6%,#f3b83f42,transparent 34%),radial-gradient(ellipse at 88% 14%,#76c84a38,transparent 36%),radial-gradient(ellipse at 16% 84%,#4fc18a35,transparent 38%),radial-gradient(ellipse at 84% 82%,#e45a483d,transparent 38%),radial-gradient(ellipse at 52% 45%,#7864c832,transparent 45%); }
+.welcome-body .top-cta,.apps-body .top-cta,.welcome-body .button-primary,.apps-body .button-primary { background:linear-gradient(110deg,#e15445,#e9a936 32%,#63ad55 66%,#438e7b); border-color:#f3ca7075; }
+.welcome-body .top-cta:hover,.apps-body .top-cta:hover,.welcome-body .button-primary:hover,.apps-body .button-primary:hover { background:linear-gradient(110deg,#f17251,#f2bf4d 32%,#81c65c 66%,#55ae96); }
+.welcome-body .welcome-values { background:linear-gradient(120deg,#30462d,#292d38 36%,#573729 70%,#245040); }
+.welcome-body .feature-card,.welcome-body .use-card,.welcome-body .step-card { background:linear-gradient(125deg,#315037,#363044 36%,#57372d 70%,#245143); border-color:#91d07348; }
+.welcome-body .feature-card:hover,.welcome-body .use-card:hover,.welcome-body .step-card:hover { background:linear-gradient(125deg,#3e6942,#453b59 36%,#6a4133 70%,#2e6954); border-color:#f1c25288; }
+.welcome-body .release-notes { background:radial-gradient(ellipse at 10% 0,#f1b7323a,transparent 38%),radial-gradient(ellipse at 90% 100%,#66bd5935,transparent 42%),linear-gradient(125deg,#3b382a,#263d34 56%,#453029); }
+.welcome-body .featured-app { background:radial-gradient(ellipse at 0 100%,#56c4753b,transparent 42%),radial-gradient(ellipse at 100% 0,#ef6a4c35,transparent 42%),linear-gradient(125deg,#2b3930,#3c3037 53%,#493324); }
+.welcome-body .creator-section { background:linear-gradient(115deg,#75472d,#394c32 34%,#49344e 67%,#71392f); }
+.apps-body .apps-intro { background:radial-gradient(ellipse at 10% 86%,#53c65b50,transparent 38%),radial-gradient(ellipse at 86% 12%,#f0b53742,transparent 38%),radial-gradient(ellipse at 70% 85%,#e75c493d,transparent 38%),linear-gradient(125deg,#304a31,#393144 55%,#60352f); }
+.apps-body .search-box,.apps-body .filter-chip { background:linear-gradient(120deg,#303d2c,#393044,#49332a); border-color:#9cce6a66; }
+.apps-body .filter-chip.selected,.apps-body .filter-chip.selected:hover { background:linear-gradient(110deg,#df5144,#eca935 34%,#65b651 68%,#468f80); border-color:#f5d07788; }
+.apps-body .app-card { background:linear-gradient(130deg,#314d34,#393047 38%,#58372c 72%,#25503f); border-color:#87c96a55; }
+.apps-body .app-card:hover { background:linear-gradient(130deg,#416a3b,#493b59 38%,#6a4334 72%,#316b50); border-color:#f1c45f99; }
+.apps-body .card-visual.visual-green { background:radial-gradient(ellipse at 50% 110%,#eab64055,transparent 62%),#26382a; }
+.apps-body .card-visual.visual-purple { background:radial-gradient(ellipse at 50% 110%,#65c96b50,transparent 62%),#272a32; }
+.apps-body .card-visual.visual-orange { background:radial-gradient(ellipse at 50% 110%,#e3584e50,transparent 62%),#302722; }
+.intro-screen[data-intro="home"] { background:radial-gradient(ellipse at 13% 18%,#e8b53f80,transparent 34%),radial-gradient(ellipse at 85% 20%,#69c35375,transparent 36%),radial-gradient(ellipse at 22% 86%,#df504b70,transparent 38%),radial-gradient(ellipse at 84% 82%,#43b88970,transparent 38%),linear-gradient(145deg,#343025,#1b3025 52%,#432a22); }
+.intro-screen[data-intro="home"] .intro-mark { background:linear-gradient(125deg,#f3bf45,#e65a47 34%,#67ba4c 68%,#45a98a); }
+.intro-screen[data-intro="home"] .intro-progress span { background:linear-gradient(90deg,#ed5546,#eeb83e,#67bd4f,#42b99a,#8b69c9); }
+.assistant-body .live-dialog { background:radial-gradient(ellipse at 12% 5%,#e84f493d,transparent 36%),radial-gradient(ellipse at 86% 10%,#eeb53a35,transparent 35%),radial-gradient(ellipse at 16% 92%,#62bc4a3b,transparent 39%),radial-gradient(ellipse at 86% 90%,#41b9953b,transparent 39%),linear-gradient(145deg,#282e25,#262231); }
