@@ -563,7 +563,7 @@ function modelQuality(model) {
 }
 function liveModelPriority(model) {
   const id = String(model?.id || "").toLowerCase();
-  if (id === "gemini-4-live") return 4000;
+  if (id.startsWith("gemini-4-live")) return 4000;
   if (id.startsWith("gemini-3.8-live")) return 3000;
   if (id.includes("3.1-flash-live")) return 2000;
   if (id.includes("native-audio")) return 1000;
