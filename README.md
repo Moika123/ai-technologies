@@ -173,6 +173,10 @@ Se retiraron las variantes visuales separadas de Windows y Android. Todo el siti
 
 Se corrigieron textos claros sobre fondos claros en portada y catálogo, incluidos títulos, notas, filtros, búsqueda, disponibilidad de apps y créditos. Se fijó el esquema de color claro de los controles del navegador en esas páginas. El asistente conserva su presentación oscura.
 
+## Versión 2.4.2 — Paleta coherente
+
+Se rehízo el color del sitio con carbón y verdes jade como base, y ámbar, terracota y violeta como acentos. Se quitaron las mezclas saturadas de varios colores en cada superficie.
+
 ## Versión 2.4.1 — Colores equilibrados
 
 Se redujo el rosa y se amplió la presencia de verdes, rojos, amarillos, naranjas y turquesas en la portada, el catálogo, las intros y Live.
