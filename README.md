@@ -173,6 +173,10 @@ Se retiraron las variantes visuales separadas de Windows y Android. Todo el siti
 
 Se corrigieron textos claros sobre fondos claros en portada y catálogo, incluidos títulos, notas, filtros, búsqueda, disponibilidad de apps y créditos. Se fijó el esquema de color claro de los controles del navegador en esas páginas. El asistente conserva su presentación oscura.
 
+## Versión 2.4.3 — Verdes más claros
+
+Se aclararon los verdes de botones, fondos, filtros e iconos hacia tonos jade y salvia. Se mantiene la paleta carbón con acentos tierra y violeta.
+
 ## Versión 2.4.2 — Paleta coherente
 
 Se rehízo el color del sitio con carbón y verdes jade como base, y ámbar, terracota y violeta como acentos. Se quitaron las mezclas saturadas de varios colores en cada superficie.
