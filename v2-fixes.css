@@ -1119,3 +1119,23 @@ html:has(body.welcome-body){background:#191714!important}
 .intro-screen .intro-mark{background:linear-gradient(145deg,#d8b45c,#80a76b 52%,#c62828)!important}
 .intro-screen .intro-kicker{color:#e6c96f!important}
 .intro-screen .intro-progress span{background:linear-gradient(90deg,#557d50,#c62828 55%,#d8b45c)!important}
+
+/* 2.5.3 — Apple-inspired web polish: clear hierarchy, quieter depth, tactile controls. */
+:root{--ease-out:cubic-bezier(.2,.75,.2,1);--focus-ring:#e2c36f;--surface-glass:rgba(34,36,29,.82)}
+html{scroll-behavior:smooth;scroll-padding-top:92px}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+h1,h2,h3,.brand,.card-title{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif;letter-spacing:-.035em}
+:where(button,a,input,textarea,select):focus-visible{outline:3px solid var(--focus-ring)!important;outline-offset:3px!important;box-shadow:0 0 0 5px #e2c36f28!important}
+:where(button,a,input,textarea,select){touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.welcome-topbar,.apps-topbar,.assistant-topbar{-webkit-backdrop-filter:blur(24px) saturate(155%);backdrop-filter:blur(24px) saturate(155%)}
+.welcome-hero,.apps-intro,.welcome-values,.release-notes,.featured-app,.creator-section,.feature-card,.use-card,.step-card,.app-card,.assistant-sidebar,.composer,.suggestion-card{box-shadow:0 10px 32px #0003,inset 0 1px #ffffff0a}
+.welcome-hero,.apps-intro{border-radius:30px}
+.welcome-body .top-cta,.apps-body .top-cta,.welcome-body .button-primary,.apps-body .button-primary,.assistant-body .send-button{min-height:44px;border-radius:999px;transition:transform .2s var(--ease-out),filter .2s,box-shadow .2s}
+:where(.top-cta,.button-primary,.send-button):hover{filter:brightness(1.08);box-shadow:0 8px 22px #0003}
+.app-card,.feature-card,.use-card,.suggestion-card{transition:transform .24s var(--ease-out),border-color .24s,box-shadow .24s}
+.app-card:hover,.feature-card:hover,.use-card:hover,.suggestion-card:hover{transform:translateY(-3px)}
+.welcome-body .app-card,.apps-body .app-card{border-radius:22px}
+.assistant-body .composer{border-radius:22px}
+:where(p,li,.card-description,.feature-card p,.assistant-intro){line-height:1.65}
+@media(max-width:700px){.welcome-hero,.apps-intro{border-radius:22px}.welcome-copy{padding-top:32px;padding-bottom:50px}.topbar{gap:12px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}:where(*,::before,::after){animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
