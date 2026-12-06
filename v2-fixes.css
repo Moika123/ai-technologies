@@ -1030,3 +1030,18 @@ body.welcome-body::after,body.apps-body::after{background:radial-gradient(ellips
 .welcome-hero .title-spark,.welcome-hero .orbit,.welcome-hero .welcome-orbit{color:#bad984!important;border-color:#9cbf6a55!important}
 .welcome-body .immersive-button,.welcome-body .top-cta{background:#35402b!important;border-color:#a4c47b70!important;color:#edf3df!important}
 .welcome-body .immersive-button span,.welcome-body .top-cta span{color:#c4e297!important}
+
+/* 2.4.10 — green-led landing; remove remaining blue from canvas and artwork. */
+html:has(body.welcome-body){background:#182018!important}
+.welcome-body{background:#182018!important}
+.welcome-body .welcome-hero{background:radial-gradient(ellipse at 65% 38%,#76a94b43,transparent 50%),radial-gradient(ellipse at 22% 90%,#b5ca6b27,transparent 44%),linear-gradient(128deg,#263321,#22291d 58%,#30291d)!important}
+.welcome-body .welcome-title-wrap h1 span{background-image:linear-gradient(100deg,#e4dc83,#b5dc75 55%,#7bc18a)!important}
+.welcome-body .welcome-tagline{color:#c6df81!important}
+.welcome-body .panel-back{background:linear-gradient(145deg,#38412b,#2c3222)!important;border-color:#b5ce7d70!important}
+.welcome-body .panel-back :where(.panel-icon,.panel-symbol,.panel-glow){background-color:#a9ce6c!important;color:#24311d!important}
+.welcome-body .panel-front{background:linear-gradient(145deg,#3d512e,#293823)!important}
+.welcome-body .float-chip{background:#303e28!important;border-color:#b7d77b80!important}
+.welcome-body .welcome-topbar{background:rgba(28,34,25,.96)!important;border-color:#a4be7855!important}
+.welcome-body .welcome-topbar :where(.immersive-button,.top-cta){background:#35452b!important;color:#e8efd8!important;border-color:#a7c77b70!important}
+.welcome-body .welcome-topbar :where(.immersive-button span,.top-cta span){color:#c7e58e!important}
+.welcome-body .title-spark,.welcome-body .art-caption,.welcome-body .welcome-bottom{color:#c5db91!important}
