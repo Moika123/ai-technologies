@@ -1060,3 +1060,20 @@ html:has(body.welcome-body){background:#191714!important}
 .welcome-body .welcome-topbar :where(.immersive-button,.top-cta){background:linear-gradient(110deg,#6f8050,#a9795e)!important;color:#fff4e4!important;border-color:#d2bb8c60!important}
 .welcome-body .welcome-topbar :where(.immersive-button span,.top-cta span){color:#fff0ce!important}
 .welcome-body .art-caption,.welcome-body .welcome-bottom{color:#cbc2b1!important}
+
+/* 2.5.0 — clearer catalog and assistant surfaces, with warm balanced accents. */
+.apps-body .apps-intro{background:radial-gradient(ellipse at 82% 25%,#9b765728,transparent 42%),radial-gradient(ellipse at 12% 92%,#97b76a23,transparent 42%),linear-gradient(125deg,#292820,#25221f 62%,#30241e)!important;border-color:#c5ae8050!important}
+.apps-body .apps-intro-copy h1 span{color:#c3d98e!important}
+.apps-body .apps-intro-visual .stack-front{background:linear-gradient(145deg,#3d482d,#282b22)!important;border-color:#b7cd8b66!important}
+.apps-body .apps-intro-visual .stack-back{background:linear-gradient(145deg,#44352b,#2b2420)!important;border-color:#c8957150!important}
+.apps-body .search-box{background:#24231e!important;border-color:#bca87a50!important}
+.apps-body .search-box:focus-within{border-color:#aec783!important;box-shadow:0 0 0 4px #aec78320!important}
+.apps-body .app-card{background:linear-gradient(145deg,#292820,#24211e)!important;border-color:#b7a77e3d!important}
+.apps-body .app-card:hover{background:linear-gradient(145deg,#333328,#2d2520)!important;border-color:#d1b77980!important;box-shadow:0 18px 46px #0005!important}
+.apps-body .visual-purple .visual-icon{background:linear-gradient(145deg,#d0c09a,#a69579)!important;color:#29251f!important}
+.apps-body .visual-purple{background:radial-gradient(ellipse at 50% 110%,#bc986a35,transparent 62%),#26231e!important}
+.apps-body .filter-chip.selected{background:#8ca56b!important;color:#192016!important}
+.assistant-body .assistant-topbar{background:rgba(31,29,24,.94)!important}
+.assistant-body .assistant-config-button,.assistant-body .send-button:not(.is-live){background:linear-gradient(120deg,#a9c77e,#c69a6d)!important;color:#222018!important}
+.assistant-body .model-launcher{border-color:#c7a27865!important;background:linear-gradient(120deg,#a9c77e20,#c17e6b18)!important}
+@media(max-width:680px){.apps-body .apps-intro{background:linear-gradient(145deg,#292820,#28231f)!important}.apps-body .apps-intro-visual{opacity:.92}}
