@@ -1010,3 +1010,11 @@ body.welcome-body::after,body.apps-body::after{background:radial-gradient(ellips
 .apps-body .apps-intro,.apps-body .app-card,.welcome-body .welcome-values,.welcome-body .feature-card,.welcome-body .use-card,.welcome-body .step-card,.welcome-body .release-notes,.welcome-body .featured-app,.welcome-body .creator-section{background-color:#29271f!important}
 .assistant-layout,.assistant-main{background-color:#15130f!important;background-image:radial-gradient(ellipse at 76% 0%,#8c628b20,transparent 40%),radial-gradient(ellipse at 12% 90%,#85a85d20,transparent 38%)!important}
 .assistant-sidebar,.composer{background-color:#24221c!important}
+
+/* 2.4.8 — remove the remaining navy cast from the hero and artwork panels. */
+.welcome-hero{border-color:#766b50!important;background:radial-gradient(ellipse at 82% 24%,#a579a51b,transparent 34%),radial-gradient(ellipse at 12% 93%,#adc97a1b,transparent 38%),linear-gradient(128deg,#28271f 0%,#211f1a 56%,#2b2420 100%)!important}
+.welcome-hero .panel-front{background:linear-gradient(150deg,#38362aed,#24221df5)!important}
+.welcome-hero .panel-back{background:linear-gradient(150deg,#3b3035ee,#25221ff5)!important}
+.welcome-hero .float-chip{background:#28251fdf!important;border-color:#d5bc8838!important}
+.welcome-hero .welcome-copy>p{color:#d0c9bd!important}
+.welcome-hero .welcome-bottom,.welcome-hero .scroll-hint{color:#c8c1b5!important}
