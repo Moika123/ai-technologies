@@ -28,9 +28,10 @@ En Cloudflare Pages, configura `GEMINI_API_KEY` como secreto del entorno. La cla
 
 Abre `index.html` para revisar las páginas estáticas. Para probar las funciones de Cloudflare, usa el entorno local de Pages con Wrangler. Publica los cambios en la rama conectada a GitHub Pages/Cloudflare Pages según la configuración del proyecto.
 
-## Versión 2.4.9
+## Versión actual: 0.0.1
 
-Se redujo el matiz azul de los fondos y controles de portada, catálogo y asistente, sustituyéndolo por carbón cálido, salvia, tierra y acentos suaves. Se pulieron tipografía del sistema, superficies translúcidas, esquinas y áreas seguras para móvil.
+Primera versión en desarrollo del sitio.\r\n\r\n### Regla de versiones\r\n\r\nCada publicación sube la última cifra: 0.0.1, 0.0.2, 0.0.3 y así sucesivamente. Al llegar a 10, se aumenta la cifra intermedia y la última vuelve a 0 (por ejemplo, 0.0.9 → 0.1.0). Cuando la cifra intermedia llegue a 10, se aumenta la primera cifra y las demás vuelven a 0 (por ejemplo, 0.9.9 → 1.0.0).
+
 
 
 
