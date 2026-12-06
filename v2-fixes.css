@@ -1077,3 +1077,18 @@ html:has(body.welcome-body){background:#191714!important}
 .assistant-body .assistant-config-button,.assistant-body .send-button:not(.is-live){background:linear-gradient(120deg,#a9c77e,#c69a6d)!important;color:#222018!important}
 .assistant-body .model-launcher{border-color:#c7a27865!important;background:linear-gradient(120deg,#a9c77e20,#c17e6b18)!important}
 @media(max-width:680px){.apps-body .apps-intro{background:linear-gradient(145deg,#292820,#28231f)!important}.apps-body .apps-intro-visual{opacity:.92}}
+
+/* 2.5.1 — seasonal holiday colorway and green brand mark. */
+:root{--holiday-pine:#73966a;--holiday-pine-light:#a8c88a;--holiday-berry:#b65a55;--holiday-gold:#d5b66b}
+.welcome-body .brand-mark,.apps-body .brand-mark,.assistant-brand .brand-mark{background:linear-gradient(145deg,#b5d58a,#6c9a62)!important;box-shadow:0 5px 18px #78a66d35!important;border:1px solid #d9edbd70}
+.welcome-body .brand-mark span,.apps-body .brand-mark span,.assistant-brand .brand-mark span{background:#20311f!important}
+.welcome-body .top-cta,.apps-body .top-cta,.welcome-body .button-primary,.apps-body .button-primary{background:linear-gradient(110deg,#6f9565,#a94f50 58%,#c2a45f)!important;color:#fff8e8!important;border-color:#dfc37a70!important}
+.welcome-body .welcome-hero{background:radial-gradient(ellipse at 68% 35%,#789b5c24,transparent 46%),radial-gradient(ellipse at 15% 90%,#ad535321,transparent 42%),radial-gradient(ellipse at 90% 85%,#d4b76b19,transparent 40%),linear-gradient(128deg,#22271f,#24211e 58%,#2a211f)!important}
+.welcome-body .welcome-title-wrap h1 span{background-image:linear-gradient(100deg,#dfc879,#a9c88a 52%,#cf7770)!important}
+.welcome-body .welcome-tagline,.welcome-body .trust-stars{color:#dfc879!important}
+.apps-body .apps-intro{background:radial-gradient(ellipse at 80% 20%,#b65a5526,transparent 40%),radial-gradient(ellipse at 10% 90%,#73966a2a,transparent 42%),linear-gradient(125deg,#29271f,#26221f 62%,#30231f)!important}
+.apps-body .app-card{border-color:#73966a4d!important}
+.apps-body .filter-chip.selected,.apps-body .status-pill{background:#426344!important;color:#f0f5e9!important;border-color:#88aa7770!important}
+.assistant-body .assistant-sidebar,.assistant-body .assistant-main{background-color:#211f19!important}
+.assistant-body .assistant-eyebrow>span,.assistant-body .send-button:not(.is-live),.assistant-body .assistant-config-button{background:linear-gradient(120deg,#73966a,#b65a55)!important;color:#fff8e8!important}
+.assistant-body .assistant-welcome h1>span,.assistant-body .conversation-label>span{color:#a8c88a!important}
