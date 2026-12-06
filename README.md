@@ -29,9 +29,9 @@ En Cloudflare Pages, configura `GEMINI_API_KEY` como secreto del entorno. La cla
 
 Abre `index.html` para revisar las páginas estáticas. Para probar las funciones de Cloudflare, usa el entorno local de Pages con Wrangler. Publica los cambios en la rama conectada a GitHub Pages/Cloudflare Pages según la configuración del proyecto.
 
-## Versión actual: 0.0.3
+## Versión actual: 0.0.4
 
-Versión en desarrollo. La política de privacidad explica cuándo las preguntas y archivos se envían a proveedores externos, cómo funciona Live y cómo borrar conversaciones locales.
+Versión en desarrollo. Esta entrega sincroniza los metadatos, hace explícitas las funciones aún pendientes y aclara el estado de la conexión Live.
 
 ### Regla de versiones
 

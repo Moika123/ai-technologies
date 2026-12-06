@@ -759,7 +759,7 @@ async function startLiveSession() {
     showToast(sharedModelsError ? `No se pudo cargar Live: ${sharedModelsError}` : "Tu clave no muestra un modelo Live disponible en Gemini API.");
     return;
   }
-  liveUserCaption.textContent = "Te escucho cuando conectemos.";
+  liveUserCaption.textContent = "Esperando permiso del micrófono…";
   liveAiCaption.textContent = "La respuesta aparecerá aquí.";
   setLiveStatus("Solicitando permiso para el micrófono…");
   liveEndButton.disabled = true;
@@ -772,6 +772,7 @@ async function startLiveSession() {
     const microphone = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
     if (generation !== liveGeneration) { microphone.getTracks().forEach((track) => track.stop()); return; }
     liveStream = microphone;
+    liveUserCaption.textContent = "Conectando con Gemini Live…";
     setLiveStatus("Preparando una conexión segura…");
     const endpoint = location.hostname.endsWith("pages.dev") ? `${location.protocol}//${location.host}/api/live-token` : "https://ai-technologies.pages.dev/api/live-token";
     let tokenResponse;
@@ -825,13 +826,14 @@ async function startLiveSession() {
         }
         if (response.error) { window.clearTimeout(connectTimer); window.clearTimeout(socketErrorTimer); reject(new Error(response.error.message || "Gemini Live rechazó la conexión.")); }
         const serverContent = response.serverContent;
-        if (serverContent?.inputTranscription?.text) liveUserCaption.textContent = `${liveUserCaption.textContent === "Te escucho cuando conectemos." ? "" : liveUserCaption.textContent}${serverContent.inputTranscription.text}`;
+        if (serverContent?.inputTranscription?.text) liveUserCaption.textContent = `${["Esperando permiso del micrófono…", "Conectando con Gemini Live…", "Te escucho…"].includes(liveUserCaption.textContent) ? "" : liveUserCaption.textContent}${serverContent.inputTranscription.text}`;
         if (serverContent?.outputTranscription?.text) liveAiCaption.textContent = `${liveAiCaption.textContent === "La respuesta aparecerá aquí." ? "" : liveAiCaption.textContent}${serverContent.outputTranscription.text}`;
         if (serverContent?.interrupted) {
           liveAudioPlayers.forEach((player) => { try { player.stop(); } catch {} });
           liveAudioPlayers.clear();
           livePlaybackTime = liveAudioContext?.currentTime || 0;
           setLiveStatus("Te escucho…");
+          liveUserCaption.textContent = "Te escucho…";
         }
         (serverContent?.modelTurn?.parts || []).forEach((part) => {
           const audio = part.inlineData || part.inline_data;
