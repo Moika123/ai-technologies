@@ -248,13 +248,19 @@ function updateConnectionState() {
   const dot = document.querySelector(".model-indicator");
   dot?.classList.toggle("is-online", connected);
   const disclaimer = document.querySelector("#privacy-disclaimer");
-  disclaimer.textContent = activeProvider === "gemma"
-    ? "Gemma procesa tus preguntas en este dispositivo; no salen del navegador."
+  disclaimer.replaceChildren(document.createTextNode(activeProvider === "gemma"
+    ? "Gemma procesa tus preguntas en este dispositivo; no salen del navegador. "
     : activeProvider === "shared"
-      ? "Tus preguntas viajan por la función serverless del sitio a Gemini para generar respuestas."
+      ? "La IA compartida envía preguntas y archivos a Google Gemini por Cloudflare. "
     : activeProvider === "custom"
-      ? "Las preguntas se envían a la dirección de API propia que configuraste."
-      : "Instala Gemma local o configura una API para empezar a conversar.";
+      ? "Las preguntas se envían al servicio de IA que configuraste. "
+      : "Elige una IA para empezar. "));
+  const privacyLink = document.createElement("a");
+  privacyLink.href = "privacidad.html";
+  privacyLink.target = "_blank";
+  privacyLink.rel = "noopener";
+  privacyLink.textContent = "Lee la política de privacidad.";
+  disclaimer.append(privacyLink);
 }
 
 function openDatabase() {
@@ -733,6 +739,7 @@ async function startLiveSession() {
     showToast("Para Live, activa primero la IA compartida del sitio.");
     return;
   }
+  if (!window.confirm("Live necesita el micrófono. El audio se transmite en tiempo real a Google Gemini durante la sesión y Google puede procesarlo según sus políticas. AI technologies no ofrece grabaciones para descargar. ¿Iniciar Live?")) return;
   if (!navigator.mediaDevices?.getUserMedia || !window.isSecureContext) {
     showToast("Live necesita un navegador compatible y una conexión segura (HTTPS).");
     return;
@@ -1196,6 +1203,13 @@ async function askConfiguredAI(text, attachments = []) {
   }
 }
 
+function confirmSharedAiDisclosure() {
+  const disclosure = "La IA compartida envía tu pregunta y los archivos adjuntos a Google Gemini a través de Cloudflare para generar una respuesta. Las conversaciones quedan guardadas en este navegador hasta que las elimines. Los chats exportados pueden incluir datos de otras personas. Lee la política de privacidad, enlazada debajo del cuadro de mensaje. ¿Enviar ahora?";
+  try { if (sessionStorage.getItem("aiTechnologies.sharedDisclosureAccepted") === "yes") return true; } catch {}
+  if (!window.confirm(disclosure)) return false;
+  try { sessionStorage.setItem("aiTechnologies.sharedDisclosureAccepted", "yes"); } catch {}
+  return true;
+}
 composer.addEventListener("submit", async (event) => {
   event.preventDefault();
   const text = messageInput.value.trim();
@@ -1210,6 +1224,7 @@ composer.addEventListener("submit", async (event) => {
   if (attachments.length && activeProvider !== "shared") { showToast("Cambia a la IA compartida para enviar archivos. Tus adjuntos siguen aquí."); return; }
   if (activeProvider === "shared" && !sharedApiChecked) { showToast("La IA compartida todavía se está conectando. Tu pregunta sigue escrita; inténtalo de nuevo en un momento."); return; }
   if (activeProvider === "shared" && !sharedApiAvailable) { showToast(`La IA compartida no está disponible ahora. ${attachments.length ? "Tus adjuntos y la pregunta" : "Tu pregunta"} siguen aquí para reintentar.`); return; }
+  if (activeProvider === "shared" && !confirmSharedAiDisclosure()) return;
   const chatFile = attachments.find((file) => /\.txt$/i.test(file.name));
   if (chatFile && !chatFullConsent.checked) { showToast("Autoriza el envío del chat completo para continuar."); return; }
   const prompt = text || "Analiza la conversación adjunta y responde la pregunta del usuario.";
@@ -1262,3 +1277,6 @@ async function initializeAssistant() {
 }
 initializeAssistant();
 renderConversationHistory();
+
+
+\n
