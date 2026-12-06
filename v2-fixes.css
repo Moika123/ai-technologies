@@ -1092,3 +1092,30 @@ html:has(body.welcome-body){background:#191714!important}
 .assistant-body .assistant-sidebar,.assistant-body .assistant-main{background-color:#211f19!important}
 .assistant-body .assistant-eyebrow>span,.assistant-body .send-button:not(.is-live),.assistant-body .assistant-config-button{background:linear-gradient(120deg,#73966a,#b65a55)!important;color:#fff8e8!important}
 .assistant-body .assistant-welcome h1>span,.assistant-body .conversation-label>span{color:#a8c88a!important}
+
+/* 2.5.2 — full holiday treatment: pine green, vivid Christmas red and warm gold. */
+:root{--holiday-pine:#496e49;--holiday-leaf:#88aa72;--holiday-red:#c62828;--holiday-red-bright:#e53935;--holiday-gold:#d8b45c}
+.welcome-body,.apps-body,.assistant-body{background:#171915!important}
+.welcome-body::after,.apps-body::after{background:radial-gradient(ellipse at 8% 10%,#c6282826,transparent 36%),radial-gradient(ellipse at 88% 16%,#6f9d6428,transparent 38%),radial-gradient(ellipse at 80% 88%,#d8b45c18,transparent 40%)!important}
+.welcome-body .welcome-topbar,.apps-body .apps-topbar,.assistant-body .assistant-topbar{background:rgba(29,34,27,.96)!important;border-color:#88aa7248!important}
+.welcome-body .welcome-hero{background:radial-gradient(ellipse at 72% 26%,#c628282b,transparent 44%),radial-gradient(ellipse at 20% 92%,#6f9d6438,transparent 45%),linear-gradient(128deg,#20271f,#24231d 58%,#30211e)!important;border-color:#88aa725e!important}
+.welcome-body .welcome-values,.welcome-body .feature-card,.welcome-body .use-card,.welcome-body .step-card,.welcome-body .release-notes,.welcome-body .featured-app,.welcome-body .creator-section{background:linear-gradient(135deg,#292d25,#30231f 55%,#28251f)!important;border-color:#b89a5b55!important}
+.welcome-body .welcome-title-wrap h1 span{background-image:linear-gradient(100deg,#e6c96f,#9fbe7b 50%,#ef594b)!important}
+.welcome-body .top-cta,.welcome-body .button-primary,.apps-body .top-cta,.apps-body .button-primary{background:linear-gradient(110deg,#557d50 0%,#c62828 62%,#d8b45c)!important;border-color:#e0c77570!important;color:#fff8e8!important}
+.welcome-body .welcome-tagline,.welcome-body .trust-stars{color:#e3c66e!important}
+.apps-body .apps-intro{background:radial-gradient(ellipse at 82% 18%,#c6282830,transparent 42%),radial-gradient(ellipse at 12% 90%,#729b6538,transparent 42%),linear-gradient(125deg,#292c24,#2d211e 62%,#30281e)!important;border-color:#b99d5c66!important}
+.apps-body .app-card{background:linear-gradient(145deg,#292c24,#30231f)!important;border-color:#82976b70!important}
+.apps-body .app-card:hover{background:linear-gradient(145deg,#343b2b,#44221f)!important;border-color:#d3483c!important}
+.apps-body .filter-chip.selected,.apps-body .status-pill{background:#4c7449!important;color:#f5f4e9!important;border-color:#91af76!important}
+.apps-body .status-pill.soon{background:#a72a27!important;color:#fff0dc!important;border-color:#e06b50!important}
+.apps-body .visual-purple,.apps-body .visual-purple .visual-icon{background:linear-gradient(145deg,#c8a969,#977d4f)!important;color:#211e17!important}
+.assistant-body,.assistant-layout,.assistant-main{background-color:#171915!important}
+.assistant-body .assistant-sidebar{background:linear-gradient(180deg,#252a22,#1d201b)!important}
+.assistant-body .assistant-welcome h1>span,.assistant-body .conversation-label>span{color:#9fbe7b!important}
+.assistant-body .assistant-config-button,.assistant-body .send-button:not(.is-live){background:linear-gradient(120deg,#4f794a,#c62828)!important;color:#fff8e8!important}
+.assistant-body .suggestion-card{background:linear-gradient(130deg,#292e27,#30221f)!important;border-color:#b69b5a45!important}
+.assistant-body .suggestion-blue{color:#e6c96f!important;background:#c6282822!important}
+.intro-screen[data-intro="home"],.intro-screen[data-intro="assistant"]{background:radial-gradient(ellipse at 16% 18%,#70996770,transparent 36%),radial-gradient(ellipse at 86% 78%,#c6282858,transparent 42%),linear-gradient(145deg,#1c241d,#251f1d 58%,#29251c)!important}
+.intro-screen .intro-mark{background:linear-gradient(145deg,#d8b45c,#80a76b 52%,#c62828)!important}
+.intro-screen .intro-kicker{color:#e6c96f!important}
+.intro-screen .intro-progress span{background:linear-gradient(90deg,#557d50,#c62828 55%,#d8b45c)!important}
