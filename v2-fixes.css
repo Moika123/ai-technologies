@@ -1018,3 +1018,15 @@ body.welcome-body::after,body.apps-body::after{background:radial-gradient(ellips
 .welcome-hero .float-chip{background:#28251fdf!important;border-color:#d5bc8838!important}
 .welcome-hero .welcome-copy>p{color:#d0c9bd!important}
 .welcome-hero .welcome-bottom,.welcome-hero .scroll-hint{color:#c8c1b5!important}
+
+/* 2.4.9 — sage-led home hero palette, no blue or blue-violet accents. */
+.welcome-hero{background:radial-gradient(ellipse at 70% 40%,#83a85b30,transparent 48%),radial-gradient(ellipse at 20% 88%,#c6b2671c,transparent 42%),linear-gradient(128deg,#242a20,#20231b 58%,#29261c)!important;border-color:#9fb77a66!important}
+.welcome-title-wrap h1 span{background-image:linear-gradient(100deg,#e6d883,#a9d47e 55%,#78b98d)!important;color:#add58d}
+.welcome-eyebrow,.welcome-tagline,.trust-stars,.welcome-bottom .scroll-hint{color:#c3df94!important}
+.welcome-hero .panel-front{background:linear-gradient(150deg,#35432d,#242c22)!important;border-color:#b5d08a70!important}
+.welcome-hero .panel-back{background:linear-gradient(150deg,#3b3b27,#292d22)!important;border-color:#d4c67b60!important}
+.welcome-hero .panel-front .panel-glow{background:radial-gradient(circle,#a5d87166,transparent 70%)!important}
+.welcome-hero .float-chip{background:#2e3828e8!important;border-color:#b5d08a60!important;color:#e4edcf!important}
+.welcome-hero .title-spark,.welcome-hero .orbit,.welcome-hero .welcome-orbit{color:#bad984!important;border-color:#9cbf6a55!important}
+.welcome-body .immersive-button,.welcome-body .top-cta{background:#35402b!important;border-color:#a4c47b70!important;color:#edf3df!important}
+.welcome-body .immersive-button span,.welcome-body .top-cta span{color:#c4e297!important}
