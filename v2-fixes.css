@@ -1139,3 +1139,18 @@ h1,h2,h3,.brand,.card-title{font-family:-apple-system,BlinkMacSystemFont,"SF Pro
 :where(p,li,.card-description,.feature-card p,.assistant-intro){line-height:1.65}
 @media(max-width:700px){.welcome-hero,.apps-intro{border-radius:22px}.welcome-copy{padding-top:32px;padding-bottom:50px}.topbar{gap:12px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}:where(*,::before,::after){animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* 2.5.4 — iPhone/WebKit compatibility and accessible touch sizing. */
+html{min-height:100%;-webkit-text-size-adjust:100%;overscroll-behavior-y:contain}
+body{min-height:100vh;min-height:100dvh;-webkit-overflow-scrolling:touch}
+:where(button,.button,.top-cta,.nav-link,.sidebar-link,.filter-chip,.dialog-close,.settings-close,.send-button,.immersive-button){min-height:44px}
+:where(button,.button,.top-cta,.nav-link,.sidebar-link,.filter-chip,.dialog-close,.settings-close,.send-button,.immersive-button){touch-action:manipulation}
+:where(input:not([type=checkbox]),textarea,select){font-size:16px;scroll-margin-bottom:calc(24px + env(safe-area-inset-bottom))}
+.site-shell{padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+.topbar,.assistant-topbar{padding-top:env(safe-area-inset-top)}
+.footer{padding-bottom:max(16px,env(safe-area-inset-bottom))}
+:where(dialog){max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px);overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+:where(.app-dialog,.assistant-settings,.immersive-dialog){padding-bottom:max(22px,env(safe-area-inset-bottom))}
+@media(max-width:760px){.assistant-layout{height:100vh;height:100dvh;min-height:0}.assistant-content,.assistant-main{min-height:0}.assistant-sidebar{padding-bottom:max(16px,env(safe-area-inset-bottom))}.assistant-composer-wrap,.composer-wrap{padding-bottom:max(12px,env(safe-area-inset-bottom))}}
+@media(prefers-reduced-transparency:reduce){.welcome-topbar,.apps-topbar,.assistant-topbar,.welcome-body .float-chip,.apps-body .apps-orbit-dot{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background-color:#22231d!important}}
+@supports not (height:100dvh){.assistant-layout,.assistant-body{height:100vh}}
