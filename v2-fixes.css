@@ -1000,3 +1000,13 @@ html{-webkit-text-size-adjust:100%}body{-webkit-font-smoothing:antialiased;text-
 :where(.welcome-body,.apps-body,.assistant-body) :where(button,a,input,textarea,select):focus-visible{outline-color:#d1b36f;box-shadow:0 0 0 4px #d1b36f25}
 .assistant-body :where(.suggestion-blue,.assistant-blue){color:#b8d78d;background:#527c5938}
 .assistant-body .send-button:not(.is-live),.assistant-body .assistant-config-button{background:#a9c77e;color:#202319}
+
+/* 2.4.7 — cache-busted warm palette, removing legacy blue surfaces and accents. */
+:root{--ios-blue:#b6d48c!important;--ios-blue-pressed:#91b66b!important}
+body.welcome-body,body.apps-body,body.assistant-body{background-color:#15130f!important;color:#f5f1e8}
+body.welcome-body::after,body.apps-body::after{background:radial-gradient(ellipse at 10% 8%,#e7b95730,transparent 34%),radial-gradient(ellipse at 87% 18%,#a9688422,transparent 36%),radial-gradient(ellipse at 22% 88%,#7db66722,transparent 38%),radial-gradient(ellipse at 82% 82%,#ce684522,transparent 38%)!important}
+.welcome-body .top-cta,.apps-body .top-cta,.welcome-body .button-primary,.apps-body .button-primary,.apps-body .filter-chip.selected,.assistant-body .send-button:not(.is-live),.assistant-body .assistant-config-button{background-color:#a8c780!important;color:#202319!important;border-color:#c6d8a1!important}
+.welcome-body .feature-blue,.assistant-body .suggestion-blue{color:#b6d9bf!important;background:#527c5945!important}
+.apps-body .apps-intro,.apps-body .app-card,.welcome-body .welcome-values,.welcome-body .feature-card,.welcome-body .use-card,.welcome-body .step-card,.welcome-body .release-notes,.welcome-body .featured-app,.welcome-body .creator-section{background-color:#29271f!important}
+.assistant-layout,.assistant-main{background-color:#15130f!important;background-image:radial-gradient(ellipse at 76% 0%,#8c628b20,transparent 40%),radial-gradient(ellipse at 12% 90%,#85a85d20,transparent 38%)!important}
+.assistant-sidebar,.composer{background-color:#24221c!important}
