@@ -29,9 +29,9 @@ En Cloudflare Pages, configura `GEMINI_API_KEY` como secreto del entorno. La cla
 
 Abre `index.html` para revisar las páginas estáticas. Para probar las funciones de Cloudflare, usa el entorno local de Pages con Wrangler. Publica los cambios en la rama conectada a GitHub Pages/Cloudflare Pages según la configuración del proyecto.
 
-## Versión actual: 0.0.5
+## Versión actual: 0.0.6
 
-Esta entrega mejora la claridad del catálogo y de la información de privacidad: distingue el historial local de la IA compartida, explica los requisitos de Gemma y permite iniciar búsquedas desde la portada.
+Esta entrega corrige un error de sintaxis que detenía el asistente, evita que los controles se recorten en ventanas medianas y armoniza el color de bienvenida del asistente con el resto del sitio.
 
 ### Regla de versiones
 

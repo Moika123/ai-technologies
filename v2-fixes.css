@@ -1180,3 +1180,27 @@ body{min-height:100vh;min-height:100dvh;-webkit-overflow-scrolling:touch}
 .assistant-body .suggestion-card{min-height:74px;padding:15px 17px}
 :where(.welcome-body,.apps-body,.assistant-body) :where(a,button,input,textarea,select){transition-timing-function:cubic-bezier(.2,.75,.2,1)}
 @media(max-width:700px){.feature-grid{gap:13px}.feature-card,.use-card,.step-card{padding:22px}.apps-body .card-description{font-size:14px}.assistant-body .message-content{max-width:90%;font-size:15px}}
+
+/* 0.0.6: keep assistant controls inside medium windows and use the site's warm palette. */
+@media (min-width:761px) and (max-width:1100px) {
+  .assistant-topbar { gap:9px; padding-inline:14px; }
+  .assistant-topbar .topbar-right { gap:8px; }
+  .assistant-topbar .immersive-actions { flex:0 0 auto; gap:6px; }
+  .assistant-topbar .immersive-button { width:40px; min-width:40px; padding-inline:0; gap:0; border-radius:14px; }
+  .assistant-topbar .immersive-button b { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; }
+}
+.assistant-body .welcome-shell {
+  border-color:#c2d69a55!important;
+  background:radial-gradient(ellipse at 82% 20%,#d29a6333,transparent 39%),radial-gradient(ellipse at 10% 94%,#a6c47c30,transparent 44%),linear-gradient(135deg,#28291f,#20231b 62%,#2c211d)!important;
+  box-shadow:0 24px 72px #0005,inset 0 1px #fff1!important;
+}
+.assistant-body .welcome-orb-glow { background:radial-gradient(circle,#c8dc9a55,#e3b47735 50%,transparent 73%)!important; }
+.assistant-body .welcome-orb-core { border-color:#e5c88b88!important; background:linear-gradient(145deg,#e6c77e,#b8d58e 58%,#db9974)!important; color:#28251c!important; box-shadow:0 0 42px #d9b57538,0 13px 29px #0006!important; }
+.assistant-body .assistant-welcome h1>span:nth-child(2),.assistant-body .assistant-welcome h1>span,.assistant-body .assistant-eyebrow>span { color:#c4dc96!important; }
+.assistant-body .assistant-welcome h1 em { background-image:linear-gradient(100deg,#f6eddb 0%,#d9dfb9 55%,#d8a07a 100%)!important; }
+.assistant-body .welcome-benefits>span { border-color:#d7d2aa30!important; background:#d7d2aa0d!important; }
+.assistant-body .welcome-status-card { border-color:#c3d39b35!important; background:linear-gradient(120deg,#303225e8,#2a2620ed)!important; }
+.assistant-body .welcome-status-icon { color:#c4dc96!important; background:#c4dc961a!important; }
+.assistant-body .welcome-status-pill { border-color:#c4dc9640!important; background:#c4dc9615!important; color:#e0edc5!important; }
+.assistant-body .send-button.is-live { border-color:#e4ce9d75!important; background:linear-gradient(130deg,#c6d995,#e2bd78 58%,#d98d72)!important; color:#29271e!important; box-shadow:0 5px 18px #d2b47730!important; }
+.assistant-body .send-button.is-live:not(:disabled):hover { box-shadow:0 8px 22px #d2b47750!important; }

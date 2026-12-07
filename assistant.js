@@ -1279,6 +1279,3 @@ async function initializeAssistant() {
 }
 initializeAssistant();
 renderConversationHistory();
-
-
-\n
