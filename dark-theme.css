@@ -1,4 +1,4 @@
-/* 0.0.8 — one consistent dark palette across every page. */
+/* 0.0.9 — one consistent dark palette across every page. */
 :root {
   color-scheme: dark;
   --page-bg: #151611;
@@ -235,3 +235,28 @@ body.privacy-body {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* Keep decorative and interactive accents inside the same warm palette. */
+.welcome-body .tile-back { border-color: rgba(227, 155, 121, .24) !important; background: linear-gradient(145deg, #393128, #24231d) !important; }
+.welcome-body .tile-symbol { color: #e6c477 !important; }
+.welcome-body .panel-back { border-color: rgba(227, 155, 121, .28) !important; background: linear-gradient(145deg, #352c24, #24231d) !important; }
+.welcome-body .panel-back :where(.panel-icon, .panel-symbol, .panel-glow) { background-color: #d5b56d !important; color: #26231b !important; }
+.welcome-body .profile-trigger, .apps-body .profile-trigger { border-color: var(--line-soft) !important; background: #25261f !important; color: var(--text-primary) !important; box-shadow: 0 5px 16px rgba(0, 0, 0, .16) !important; }
+.welcome-body .profile-trigger:hover, .apps-body .profile-trigger:hover { border-color: rgba(193, 220, 154, .55) !important; background: #2c2e24 !important; }
+.apps-body .stack-back { border-color: rgba(227, 155, 121, .28) !important; background: linear-gradient(145deg, #352c24, #24231d) !important; }
+.apps-body .stack-back span { border-color: rgba(229, 196, 119, .35) !important; background: linear-gradient(145deg, #e5c477, #bfce91) !important; color: #25241d !important; }
+.apps-body .stack-back i { background: rgba(229, 196, 119, .24) !important; }
+.apps-body .visual-purple { border-color: rgba(229, 196, 119, .22) !important; background: radial-gradient(ellipse at 50% 110%, rgba(193, 220, 154, .16), transparent 62%), #24251e !important; }
+.apps-body .visual-purple .visual-icon { background: linear-gradient(145deg, #e5c477, #bfce91) !important; color: #24241c !important; }
+.assistant-body :where(.sidebar-link-icon, .addons-link .sidebar-link-icon, .title-spark-mini, .assistant-eyebrow > span, .welcome-section-heading > span, .assistant-content a, .assistant-footer a, .privacy-disclaimer a, .chatgpt-wordmark span) { color: var(--accent-sage) !important; }
+.assistant-body .addons-link:hover { background: rgba(193, 220, 154, .08) !important; color: var(--text-primary) !important; }
+.assistant-body .model-launcher { border-color: rgba(193, 220, 154, .32) !important; background: linear-gradient(120deg, rgba(193, 220, 154, .1), rgba(229, 196, 119, .08)) !important; color: var(--text-primary) !important; }
+.assistant-body .model-launcher:hover, .assistant-body .model-mode-buttons button[aria-pressed="true"] { border-color: rgba(193, 220, 154, .6) !important; background: rgba(193, 220, 154, .13) !important; color: var(--text-primary) !important; }
+.assistant-body .live-dialog { border-color: rgba(229, 196, 119, .28) !important; background: radial-gradient(ellipse at 50% 8%, rgba(193, 220, 154, .13), transparent 48%), linear-gradient(150deg, #25261f, #171813) !important; }
+.assistant-body .live-orb::before { border-color: rgba(229, 196, 119, .48) !important; }
+.assistant-body .live-orb::after { border-color: rgba(193, 220, 154, .48) !important; }
+.assistant-body .live-orb span { background: radial-gradient(circle, rgba(193, 220, 154, .34), rgba(227, 155, 121, .22) 65%, transparent) !important; }
+.assistant-body .live-panel .settings-kicker { color: var(--accent-gold) !important; }
+.assistant-body .model-mode-buttons button { border-color: var(--line-soft) !important; background: #25261f !important; color: var(--text-secondary) !important; }
+.assistant-body .model-choice { border-color: var(--line-soft) !important; background: linear-gradient(140deg, #25261f, #1b1c17) !important; color: var(--text-primary) !important; }
+.assistant-body .model-choice:hover, .assistant-body .model-choice[aria-pressed="true"] { border-color: rgba(193, 220, 154, .55) !important; background: rgba(193, 220, 154, .09) !important; }
