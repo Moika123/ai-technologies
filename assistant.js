@@ -47,6 +47,7 @@ const toast = document.querySelector("#demo-toast");
 const configKey = "aiTechnologies.assistantConfig";
 const providerKey = "aiTechnologies.assistantProvider";
 const assistantNameKey = "aiTechnologies.assistantName";
+const addonPermissionKey = "aiTechnologies.addonPermissionMode.v1";
 const gemmaModelId = "gemma3-1b-int4-web";
 const sharedAiEndpoint = `${location.protocol}//${location.host}/api/chat`;
 const conversationStoreKey = "aiTechnologies.conversations.v1";
@@ -603,6 +604,26 @@ modelDialog.addEventListener("click", (event) => { if (event.target === modelDia
 document.querySelector("#open-addons").addEventListener("click", () => addonsDialog.showModal());
 document.querySelector("#close-addons").addEventListener("click", () => addonsDialog.close());
 addonsDialog.addEventListener("click", (event) => { if (event.target === addonsDialog) addonsDialog.close(); });
+const addonPermissionStatus = document.querySelector("#addon-permission-saved");
+const addonPermissionChoices = [...document.querySelectorAll('input[name="addon-permission-mode"]')];
+const addonPermissionNames = { free: "Libre", "low-risk": "Bajo riesgo", always: "Preguntar siempre" };
+let addonPermissionMode = "low-risk";
+try {
+  const savedPermissionMode = localStorage.getItem(addonPermissionKey);
+  if (Object.hasOwn(addonPermissionNames, savedPermissionMode)) addonPermissionMode = savedPermissionMode;
+} catch { /* Use the safe default for this tab when storage is unavailable. */ }
+function renderAddonPermissionMode() {
+  addonPermissionChoices.forEach((input) => { input.checked = input.value === addonPermissionMode; });
+  addonPermissionStatus.textContent = `Modo ${addonPermissionNames[addonPermissionMode]} activo en este navegador.`;
+}
+addonPermissionChoices.forEach((input) => input.addEventListener("change", () => {
+  if (!input.checked || !Object.hasOwn(addonPermissionNames, input.value)) return;
+  addonPermissionMode = input.value;
+  try { localStorage.setItem(addonPermissionKey, addonPermissionMode); } catch { /* Keep the choice for this open tab. */ }
+  renderAddonPermissionMode();
+  showToast(`Permisos de complementos: ${addonPermissionNames[addonPermissionMode]}`);
+}));
+renderAddonPermissionMode();
 function showToast(text) {
   toast.textContent = text;
   toast.classList.add("visible");
