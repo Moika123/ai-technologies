@@ -28,9 +28,9 @@ Configura `GEMINI_API_KEY` como secreto en Cloudflare Pages. La clave se usa en 
 
 Puedes abrir `index.html` para revisar las páginas. Para probar las funciones de Cloudflare, usa Wrangler. Publica los cambios en la rama conectada a GitHub Pages.
 
-## Versión 0.1.2
+## Versión 0.1.3
 
-Fondo continuo carbón, salvia y terracota; encabezados móviles claros, cuadros emergentes oscuros y botones táctiles legibles.
+Live migrado a v1beta, con selección del modelo Live compatible y reintentos de conexión; estados visibles y protección contra inicios duplicados.
 
 ### Regla de versiones
 

@@ -53,11 +53,14 @@ export async function onRequest({ request, env }) {
   const model = typeof input?.model === "string" ? input.model : "";
   const supportedLiveModel = /^gemini-[\w.-]*(?:live|native-audio)[\w.-]*$/i.test(model) && !/translate|transcribe|tts/i.test(model);
   if (!supportedLiveModel) return json({ error: { message: "El modelo seleccionado no es compatible con conversaciones Live." } }, 400, responseOrigin);
+  const assistantName = typeof input?.assistantName === "string"
+    ? input.assistantName.replace(/[^\p{L}\p{N} .'-]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 32) || "Asistente"
+    : "Asistente";
   try {
     const expiresAt = new Date(Date.now() + 30 * 60_000).toISOString();
     const startExpiresAt = new Date(Date.now() + 60_000).toISOString();
-    // Ephemeral Live tokens are only supported by Gemini API v1alpha.
-    const upstream = await fetch("https://generativelanguage.googleapis.com/v1alpha/auth_tokens", {
+    // Ephemeral tokens and constrained Live WebSockets use Gemini API v1beta.
+    const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/auth_tokens", {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
       body: JSON.stringify({
@@ -68,6 +71,11 @@ export async function onRequest({ request, env }) {
           model: `models/${model}`,
           generationConfig: {
             responseModalities: ["AUDIO"]
+          },
+          inputAudioTranscription: {},
+          outputAudioTranscription: {},
+          systemInstruction: {
+            parts: [{ text: `Te llamas ${assistantName}. Habla en español de forma clara, amable y natural. Eres una IA de AI technologies y conversas en tiempo real.` }]
           }
         }
       })

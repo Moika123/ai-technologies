@@ -86,6 +86,7 @@ let liveAudioProcessor = null;
 let liveTokenController = null;
 let livePlaybackTime = 0;
 let liveReady = false;
+let liveStarting = false;
 let liveGeneration = 0;
 let gemmaRuntimePromise = null;
 let currentConversationId = null;
@@ -367,7 +368,7 @@ function updateComposer() {
   sendButton.title = hasContent ? "Enviar mensaje" : "Iniciar conversación de voz en tiempo real";
   sendButton.querySelector(".send-button-icon").textContent = hasContent ? "↑" : "◉";
   sendButton.querySelector(".send-button-label").textContent = hasContent ? "Enviar" : "Live";
-  sendButton.disabled = busy;
+  sendButton.disabled = busy || liveStarting;
   messageInput.style.height = "auto";
   messageInput.style.height = `${Math.min(messageInput.scrollHeight, 150)}px`;
 }
@@ -691,6 +692,7 @@ function playLiveAudio(base64) {
 }
 async function beginLiveMicrophone(socket) {
   if (!liveAudioContext) throw new Error("No se pudo preparar el audio de esta sesión.");
+  if (socket.readyState !== WebSocket.OPEN) throw new Error("Gemini cerró la conexión antes de iniciar el micrófono. Inténtalo de nuevo.");
   await liveAudioContext.resume();
   livePlaybackTime = liveAudioContext.currentTime;
   liveAudioSource = liveAudioContext.createMediaStreamSource(liveStream);
@@ -712,6 +714,7 @@ async function beginLiveMicrophone(socket) {
 }
 function stopLiveSession(closeDialog = false) {
   liveGeneration += 1;
+  liveStarting = false;
   liveReady = false;
   liveTokenController?.abort();
   liveTokenController = null;
@@ -731,10 +734,12 @@ function stopLiveSession(closeDialog = false) {
   liveEndButton.disabled = true;
   liveEndButton.innerHTML = "<span>■</span> Terminar conversación";
   if (closeDialog && liveDialog.open) liveDialog.close();
+  sendButton.removeAttribute("aria-busy");
+  sendButton.classList.remove("is-loading");
+  updateComposer();
 }
 async function startLiveSession() {
-  if (busy || liveSocket) return;
-  const generation = ++liveGeneration;
+  if (busy || liveSocket || liveStarting) return;
   if (activeProvider !== "shared" || !sharedApiAvailable) {
     showToast("Para Live, activa primero la IA compartida del sitio.");
     return;
@@ -744,27 +749,28 @@ async function startLiveSession() {
     showToast("Live necesita un navegador compatible y una conexión segura (HTTPS).");
     return;
   }
-  if (!sharedModelsLoaded) {
-    setLiveStatus("Buscando modelos Live disponibles…");
-    liveEndButton.disabled = true;
-    liveDialog.showModal();
-    await loadSharedModels();
-    if (generation !== liveGeneration) return;
-    liveEndButton.disabled = false;
-  }
-  const liveModels = sharedModels.filter((model) => model.category === "Live" && liveModelPriority(model) > 0)
-    .sort((a, b) => liveModelPriority(b) - liveModelPriority(a) || modelQuality(b) - modelQuality(a));
-  if (!liveModels.length) {
-    if (liveDialog.open) liveDialog.close();
-    showToast(sharedModelsError ? `No se pudo cargar Live: ${sharedModelsError}` : "Tu clave no muestra un modelo Live disponible en Gemini API.");
-    return;
-  }
-  liveUserCaption.textContent = "Esperando permiso del micrófono…";
-  liveAiCaption.textContent = "La respuesta aparecerá aquí.";
-  setLiveStatus("Solicitando permiso para el micrófono…");
+  liveStarting = true;
+  const generation = ++liveGeneration;
+  sendButton.disabled = true;
+  sendButton.setAttribute("aria-busy", "true");
+  sendButton.classList.add("is-loading");
+  sendButton.querySelector(".send-button-icon").textContent = "◌";
+  sendButton.querySelector(".send-button-label").textContent = "Conectando…";
   liveEndButton.disabled = true;
   if (!liveDialog.open) liveDialog.showModal();
   try {
+    if (!sharedModelsLoaded) {
+      setLiveStatus("Buscando modelos Live disponibles…");
+      await loadSharedModels();
+      if (generation !== liveGeneration) return;
+    }
+    const liveModels = sharedModels.filter((model) => model.category === "Live" && liveModelPriority(model) > 0)
+      .sort((a, b) => liveModelPriority(b) - liveModelPriority(a) || modelQuality(b) - modelQuality(a));
+    if (!liveModels.length) throw new Error(sharedModelsError ? `No se pudo cargar Live: ${sharedModelsError}` : "Tu clave no muestra un modelo Live disponible en Gemini API.");
+
+    liveUserCaption.textContent = "Esperando permiso del micrófono…";
+    liveAiCaption.textContent = "La respuesta aparecerá aquí.";
+    setLiveStatus("Solicitando permiso para el micrófono…");
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     if (!AudioContextClass) throw new Error("Este navegador no admite audio en tiempo real.");
     liveAudioContext = new AudioContextClass();
@@ -773,90 +779,112 @@ async function startLiveSession() {
     if (generation !== liveGeneration) { microphone.getTracks().forEach((track) => track.stop()); return; }
     liveStream = microphone;
     liveUserCaption.textContent = "Conectando con Gemini Live…";
-    setLiveStatus("Preparando una conexión segura…");
     const endpoint = location.hostname.endsWith("pages.dev") ? `${location.protocol}//${location.host}/api/live-token` : "https://ai-technologies.pages.dev/api/live-token";
-    let tokenResponse;
-    let tokenData;
-    let selectedLiveModel = liveModels[0];
-    liveTokenController = new AbortController();
-    const tokenController = liveTokenController;
-    const tokenTimeout = window.setTimeout(() => tokenController.abort(), 15_000);
-    try {
-      for (const model of liveModels.slice(0, 3)) {
-        selectedLiveModel = model;
-        tokenResponse = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ model: model.id }), signal: tokenController.signal });
-        tokenData = await tokenResponse.json().catch(() => ({}));
+    let connectedModel = null;
+    let lastConnectionError = null;
+    const candidates = liveModels.slice(0, 5);
+    for (let index = 0; index < candidates.length; index += 1) {
+      const model = candidates[index];
+      if (generation !== liveGeneration) return;
+      setLiveStatus(index ? `Probando ${model.name}…` : `Conectando con ${model.name}…`);
+      let socket = null;
+      try {
+        const controller = new AbortController();
+        liveTokenController = controller;
+        const tokenTimeout = window.setTimeout(() => controller.abort(), 12_000);
+        let tokenResponse;
+        let tokenData;
+        try {
+          tokenResponse = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ model: model.id, assistantName }),
+            signal: controller.signal
+          });
+          tokenData = await tokenResponse.json().catch(() => ({}));
+        } catch (error) {
+          if (error.name === "AbortError") throw new Error("Gemini tardó demasiado en preparar el permiso de Live.");
+          throw error;
+        } finally {
+          window.clearTimeout(tokenTimeout);
+          if (liveTokenController === controller) liveTokenController = null;
+        }
         if (generation !== liveGeneration) return;
-        if (tokenResponse.ok) break;
-      }
-    } catch (error) {
-      if (error.name === "AbortError" && generation === liveGeneration) throw new Error("Gemini Live tardó demasiado en preparar la conexión. Inténtalo de nuevo.");
-      throw error;
-    } finally {
-      window.clearTimeout(tokenTimeout);
-      if (liveTokenController === tokenController) liveTokenController = null;
-    }
-    if (!tokenResponse?.ok || typeof tokenData?.token !== "string") throw new Error(tokenData?.error?.message || "No se pudo obtener un permiso temporal para Gemini Live.");
-    if (generation !== liveGeneration) return;
-    selectedLiveModel = liveModels.find((model) => model.id === tokenData.model) || selectedLiveModel;
-    const url = new URL("wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained");
-    url.searchParams.set("access_token", tokenData.token);
-    setLiveStatus(`Conectando con ${selectedLiveModel.name}…`);
-    const socket = new WebSocket(url);
-    liveSocket = socket;
-    await new Promise((resolve, reject) => {
-      const connectTimer = window.setTimeout(() => reject(new Error("Gemini Live tardó demasiado en conectar.")), 20_000);
-      let socketErrorTimer;
-      let setupStarted = false;
-      socket.onopen = () => socket.send(JSON.stringify({ setup: {
-        model: `models/${selectedLiveModel.id}`,
-        generationConfig: { responseModalities: ["AUDIO"] },
-        inputAudioTranscription: {},
-        outputAudioTranscription: {},
-        systemInstruction: { parts: [{ text: `Te llamas ${assistantName}. Habla en español de forma clara, amable y natural. Eres una IA de AI technologies y conversas en tiempo real.` }] }
-      } }));
-      socket.onmessage = (event) => {
-        let response;
-        try { response = JSON.parse(event.data); } catch { return; }
-        if (response.setupComplete && !setupStarted) {
-          setupStarted = true;
-          window.clearTimeout(connectTimer);
-          window.clearTimeout(socketErrorTimer);
-          beginLiveMicrophone(socket).then(resolve).catch(reject);
-        }
-        if (response.error) { window.clearTimeout(connectTimer); window.clearTimeout(socketErrorTimer); reject(new Error(response.error.message || "Gemini Live rechazó la conexión.")); }
-        const serverContent = response.serverContent;
-        if (serverContent?.inputTranscription?.text) liveUserCaption.textContent = `${["Esperando permiso del micrófono…", "Conectando con Gemini Live…", "Te escucho…"].includes(liveUserCaption.textContent) ? "" : liveUserCaption.textContent}${serverContent.inputTranscription.text}`;
-        if (serverContent?.outputTranscription?.text) liveAiCaption.textContent = `${liveAiCaption.textContent === "La respuesta aparecerá aquí." ? "" : liveAiCaption.textContent}${serverContent.outputTranscription.text}`;
-        if (serverContent?.interrupted) {
-          liveAudioPlayers.forEach((player) => { try { player.stop(); } catch {} });
-          liveAudioPlayers.clear();
-          livePlaybackTime = liveAudioContext?.currentTime || 0;
-          setLiveStatus("Te escucho…");
-          liveUserCaption.textContent = "Te escucho…";
-        }
-        (serverContent?.modelTurn?.parts || []).forEach((part) => {
-          const audio = part.inlineData || part.inline_data;
-          if (audio?.data && String(audio.mimeType || audio.mime_type || "").startsWith("audio/pcm")) playLiveAudio(audio.data);
+        if (!tokenResponse?.ok || typeof tokenData?.token !== "string") throw new Error(tokenData?.error?.message || `No se pudo preparar ${model.name}.`);
+
+        const url = new URL("wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained");
+        url.searchParams.set("access_token", tokenData.token);
+        socket = new WebSocket(url);
+        liveSocket = socket;
+        await new Promise((resolve, reject) => {
+          let setupComplete = false;
+          let settled = false;
+          const connectTimer = window.setTimeout(() => fail(new Error(`${model.name} tardó demasiado en conectar.`)), 15_000);
+          const finish = (callback, value) => {
+            if (settled) return;
+            settled = true;
+            window.clearTimeout(connectTimer);
+            callback(value);
+          };
+          const fail = (error) => finish(reject, error);
+          socket.onopen = () => {
+            if (generation !== liveGeneration) { fail(new Error("La sesión Live se canceló.")); return; }
+            socket.send(JSON.stringify({ setup: {
+              model: `models/${model.id}`,
+              generationConfig: { responseModalities: ["AUDIO"] },
+              inputAudioTranscription: {},
+              outputAudioTranscription: {},
+              systemInstruction: { parts: [{ text: `Te llamas ${assistantName}. Habla en español de forma clara, amable y natural. Eres una IA de AI technologies y conversas en tiempo real.` }] }
+            } }));
+          };
+          socket.onmessage = (event) => {
+            let response;
+            try { response = JSON.parse(event.data); } catch { return; }
+            if (response.error) { fail(new Error(response.error.message || `${model.name} rechazó la conexión.`)); return; }
+            if (response.setupComplete && !setupComplete) {
+              setupComplete = true;
+              finish(resolve);
+            }
+            const serverContent = response.serverContent;
+            if (serverContent?.inputTranscription?.text) liveUserCaption.textContent = `${["Esperando permiso del micrófono…", "Conectando con Gemini Live…", "Te escucho…"].includes(liveUserCaption.textContent) ? "" : liveUserCaption.textContent}${serverContent.inputTranscription.text}`;
+            if (serverContent?.outputTranscription?.text) liveAiCaption.textContent = `${liveAiCaption.textContent === "La respuesta aparecerá aquí." ? "" : liveAiCaption.textContent}${serverContent.outputTranscription.text}`;
+            if (serverContent?.interrupted) {
+              liveAudioPlayers.forEach((player) => { try { player.stop(); } catch {} });
+              liveAudioPlayers.clear();
+              livePlaybackTime = liveAudioContext?.currentTime || 0;
+              setLiveStatus("Te escucho…");
+              liveUserCaption.textContent = "Te escucho…";
+            }
+            (serverContent?.modelTurn?.parts || []).forEach((part) => {
+              const audio = part.inlineData || part.inline_data;
+              if (audio?.data && String(audio.mimeType || audio.mime_type || "").startsWith("audio/pcm")) playLiveAudio(audio.data);
+            });
+            if (serverContent?.turnComplete) setLiveStatus("Conectado · puedes seguir hablando");
+          };
+          socket.onerror = () => { if (!setupComplete) fail(new Error(`No se pudo abrir la conexión con ${model.name}.`)); };
+          socket.onclose = (event) => {
+            if (!setupComplete) fail(new Error(event.reason || `${model.name} cerró la conexión (código ${event.code}).`));
+            else if (liveSocket === socket) {
+              stopLiveSession(false);
+              setLiveStatus("La conexión Live terminó.");
+              liveEndButton.disabled = false;
+              liveEndButton.innerHTML = "<span>✓</span> Cerrar";
+            }
+          };
         });
-        if (serverContent?.turnComplete) setLiveStatus("Conectado · puedes seguir hablando");
-      };
-      socket.onerror = () => {
-        setLiveStatus("La conexión tuvo un problema; buscando el motivo…");
-        socketErrorTimer = window.setTimeout(() => reject(new Error("No se pudo abrir la conexión Live. Revisa que el proyecto permita el modelo y vuelve a intentar.")), 3_000);
-      };
-      socket.onclose = (event) => {
-        window.clearTimeout(connectTimer);
-        window.clearTimeout(socketErrorTimer);
-        if (!liveReady && liveSocket === socket) reject(new Error(event.reason || `Gemini cerró la conexión Live (código ${event.code}). Revisa el acceso al modelo seleccionado.`));
-        else if (liveSocket === socket) {
-          stopLiveSession(false);
-          setLiveStatus("La conexión Live terminó.");
-          liveEndButton.disabled = false;
-          liveEndButton.innerHTML = "<span>✓</span> Cerrar";
-        }
-      };
-    });
+        connectedModel = model;
+        break;
+      } catch (error) {
+        if (socket && socket.readyState < WebSocket.CLOSING) socket.close();
+        if (liveSocket === socket) liveSocket = null;
+        if (generation !== liveGeneration) return;
+        lastConnectionError = error;
+        if (index < candidates.length - 1) setLiveStatus(`No conectó con ${model.name}; probando otro modelo…`);
+      }
+    }
+    if (!connectedModel || !liveSocket) throw new Error(lastConnectionError?.message || "No se pudo conectar con los modelos Live disponibles.");
+    if (generation !== liveGeneration) return;
+    await beginLiveMicrophone(liveSocket);
   } catch (error) {
     if (generation !== liveGeneration) return;
     stopLiveSession(false);
@@ -868,6 +896,13 @@ async function startLiveSession() {
     setLiveStatus(detail);
     liveEndButton.disabled = false;
     liveEndButton.innerHTML = "<span>×</span> Cerrar";
+  } finally {
+    if (generation === liveGeneration) {
+      liveStarting = false;
+      sendButton.removeAttribute("aria-busy");
+      sendButton.classList.remove("is-loading");
+      updateComposer();
+    }
   }
 }
 const liveAudioPlayers = new Set();
