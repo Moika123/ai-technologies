@@ -2,7 +2,7 @@
   "id": "./index.html",
   "name": "AI technologies — Soluciones a todo",
   "short_name": "AI technologies",
-  "description": "AI technologies 0.0.9: proyectos web y asistente de inteligencia artificial.",
+  "description": "AI technologies 0.0.10: proyectos web y asistente de inteligencia artificial.",
   "lang": "es",
   "start_url": "./index.html",
   "scope": "./",
@@ -17,5 +17,3 @@
     { "name": "Explorar aplicaciones", "short_name": "Aplicaciones", "url": "./apps.html", "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }] }
   ]
 }
-
-\n
