@@ -636,6 +636,7 @@ const googleAddons = [
   { name: "Slides", scope: "https://www.googleapis.com/auth/presentations.readonly", api: "Google Slides API" },
   { name: "YouTube", scope: "https://www.googleapis.com/auth/youtube.readonly", api: "YouTube Data API" }
 ];
+const googleServiceMime = { Docs: "application/vnd.google-apps.document", Sheets: "application/vnd.google-apps.spreadsheet", Slides: "application/vnd.google-apps.presentation" };
 let googleClientId = "";
 let googleIdentityPromise = null;
 let googleTokenClient = null;
@@ -653,6 +654,12 @@ googleAddons.forEach((service) => {
   action.textContent = "Conectar Google";
   action.addEventListener("click", () => connectGoogleAddon(service));
   card.querySelector("div")?.append(action);
+  const queryForm = document.createElement("form");
+  queryForm.className = "addon-query-form";
+  queryForm.innerHTML = `<label class="sr-only" for="addon-query-${service.name.toLowerCase()}">Buscar en ${service.name}</label><input id="addon-query-${service.name.toLowerCase()}" type="search" placeholder="Buscar en ${service.name}" maxlength="120" required><button type="submit">Buscar</button><p class="addon-query-status" role="status"></p><ul class="addon-query-results"></ul>`;
+  queryForm.hidden = true;
+  queryForm.addEventListener("submit", (event) => { event.preventDefault(); searchGoogleAddon(service, queryForm); });
+  card.querySelector("div")?.append(queryForm);
 });
 function addGoogleSetupUi() {
   const panel = document.querySelector(".addons-panel");
@@ -707,17 +714,95 @@ async function connectGoogleAddon(service) {
         const card = googleServiceCards.get(service.name);
         const status = card?.querySelector(".addon-status");
         if (status) { status.textContent = "Autorizado en esta pestaña"; status.classList.add("addon-ready"); }
-        showToast(`${service.name} autorizado. Falta conectar sus acciones al asistente.`);
+        const queryForm = googleServiceCards.get(service.name)?.querySelector(".addon-query-form");
+        if (queryForm) queryForm.hidden = false;
+        const connectButton = googleServiceCards.get(service.name)?.querySelector(".addon-connect");
+        if (connectButton) connectButton.textContent = "Renovar permiso";
+        showToast(`${service.name} autorizado para consultas de solo lectura.`);
       },
       error_callback: (error) => showToast(error.message || "No se pudo abrir la ventana de Google.")
     });
     googleTokenClient.requestAccessToken({ prompt: googleSessionTokens.has(service.name) ? "" : "consent" });
   } catch (error) { showToast(error.message || "No se pudo iniciar la conexión con Google."); }
 }
+async function googleApi(url, token) {
+  const response = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data?.error?.message || `Google respondió con el estado ${response.status}.`);
+  return data;
+}
+function googleDriveSearch(query, mimeType) {
+  const clauses = ["trashed = false", `name contains '${query.replace(/[\\']/g, "\\$&")}'`];
+  if (mimeType) clauses.push(`mimeType = '${mimeType}'`);
+  const params = new URLSearchParams({ q: clauses.join(" and "), pageSize: "10", orderBy: "modifiedTime desc", fields: "files(id,name,mimeType,modifiedTime,webViewLink)" });
+  return `https://www.googleapis.com/drive/v3/files?${params}`;
+}
+async function fetchAddonResults(service, query, token) {
+  if (service.name === "Gmail") {
+    const params = new URLSearchParams({ q: query, maxResults: "8" });
+    const listing = await googleApi(`https://gmail.googleapis.com/gmail/v1/users/me/messages?${params}`, token);
+    const messages = await Promise.all((listing.messages || []).slice(0, 8).map((message) => googleApi(`https://gmail.googleapis.com/gmail/v1/users/me/messages/${encodeURIComponent(message.id)}?format=metadata&metadataHeaders=Subject&metadataHeaders=From&fields=id,snippet,internalDate,payload(headers)`, token)));
+    return messages.map((message) => ({ title: message.payload?.headers?.find((header) => header.name.toLowerCase() === "subject")?.value || "Correo sin asunto", detail: `${message.payload?.headers?.find((header) => header.name.toLowerCase() === "from")?.value || "Remitente desconocido"} · ${message.snippet || ""}` }));
+  }
+  if (service.name === "Calendar") {
+    const params = new URLSearchParams({ q: query, timeMin: new Date().toISOString(), maxResults: "10", singleEvents: "true", orderBy: "startTime" });
+    const data = await googleApi(`https://www.googleapis.com/calendar/v3/calendars/primary/events?${params}`, token);
+    return (data.items || []).map((item) => ({ title: item.summary || "Evento sin título", detail: `${item.start?.dateTime || item.start?.date || "Fecha por confirmar"} · ${item.location || item.description || ""}` }));
+  }
+  if (["Drive", "Docs", "Sheets", "Slides"].includes(service.name)) {
+    const data = await googleApi(googleDriveSearch(query, googleServiceMime[service.name]), token);
+    return (data.files || []).map((file) => ({ title: file.name, detail: `Modificado: ${file.modifiedTime ? new Date(file.modifiedTime).toLocaleDateString("es") : "sin fecha"}`, url: file.webViewLink }));
+  }
+  if (service.name === "Contacts") {
+    const params = new URLSearchParams({ query, pageSize: "10", personFields: "names,emailAddresses,organizations" });
+    const data = await googleApi(`https://people.googleapis.com/v1/people:searchContacts?${params}`, token);
+    return (data.results || []).map(({ person }) => ({ title: person.names?.[0]?.displayName || "Contacto", detail: person.emailAddresses?.[0]?.value || person.organizations?.[0]?.name || "" }));
+  }
+  if (service.name === "Tasks") {
+    const lists = await googleApi("https://tasks.googleapis.com/tasks/v1/users/@me/lists?maxResults=100", token);
+    const tasks = await Promise.all((lists.items || []).slice(0, 10).map(async (list) => {
+      const data = await googleApi(`https://tasks.googleapis.com/tasks/v1/lists/${encodeURIComponent(list.id)}/tasks?showCompleted=true&maxResults=100`, token);
+      return (data.items || []).filter((task) => `${task.title} ${task.notes || ""}`.toLocaleLowerCase().includes(query.toLocaleLowerCase())).map((task) => ({ title: task.title || "Tarea", detail: `${list.title} · ${task.status === "completed" ? "Completada" : "Pendiente"}` }));
+    }));
+    return tasks.flat().slice(0, 10);
+  }
+  if (service.name === "YouTube") {
+    const params = new URLSearchParams({ part: "snippet", q: query, type: "video,playlist,channel", maxResults: "8" });
+    const data = await googleApi(`https://www.googleapis.com/youtube/v3/search?${params}`, token);
+    return (data.items || []).map((item) => ({ title: item.snippet?.title || "Resultado de YouTube", detail: item.snippet?.description || "", url: item.id?.videoId ? `https://www.youtube.com/watch?v=${item.id.videoId}` : item.id?.playlistId ? `https://www.youtube.com/playlist?list=${item.id.playlistId}` : undefined }));
+  }
+  return [];
+}
+async function searchGoogleAddon(service, form) {
+  const status = form.querySelector(".addon-query-status");
+  const list = form.querySelector(".addon-query-results");
+  const query = form.querySelector("input[type=search]").value.trim();
+  const session = googleSessionTokens.get(service.name);
+  if (!session || session.expiresAt <= Date.now()) { status.textContent = "El permiso venció. Vuelve a conectar el servicio."; return; }
+  if (addonPermissionMode === "always" && !window.confirm(`¿Permites consultar ${service.name} con esta búsqueda?`)) return;
+  status.textContent = `Buscando en ${service.name}…`;
+  list.replaceChildren();
+  const submit = form.querySelector('button[type="submit"]'); submit.disabled = true;
+  try {
+    const results = await fetchAddonResults(service, query, session.token);
+    results.forEach((result) => {
+      const item = document.createElement("li");
+      const title = result.url ? document.createElement("a") : document.createElement("b");
+      title.textContent = result.title;
+      if (result.url) { title.href = result.url; title.target = "_blank"; title.rel = "noopener noreferrer"; }
+      item.append(title);
+      if (result.detail) { const detail = document.createElement("small"); detail.textContent = result.detail; item.append(detail); }
+      list.append(item);
+    });
+    status.textContent = results.length ? `${results.length} resultado(s). Solo se consultó Google; no se modificó nada.` : "No encontramos resultados con esa búsqueda.";
+  } catch (error) {
+    status.textContent = error.message || "No se pudo consultar el servicio. Revisa que su API esté habilitada en Google Cloud.";
+  } finally { submit.disabled = false; }
+}
 function disconnectGoogleAddons() {
   googleSessionTokens.forEach(({ token }) => { try { window.google?.accounts?.oauth2?.revoke(token, () => {}); } catch { /* Expired tokens need no extra action. */ } });
   googleSessionTokens.clear();
-  googleServiceCards.forEach((card) => { const status = card.querySelector(".addon-status"); if (status) { status.textContent = "Conexión pendiente"; status.classList.remove("addon-ready"); } });
+  googleServiceCards.forEach((card) => { const status = card.querySelector(".addon-status"); if (status) { status.textContent = "Conexión pendiente"; status.classList.remove("addon-ready"); } const form = card.querySelector(".addon-query-form"); if (form) { form.hidden = true; form.querySelector(".addon-query-results").replaceChildren(); form.querySelector(".addon-query-status").textContent = ""; } const button = card.querySelector(".addon-connect"); if (button) button.textContent = "Conectar Google"; });
   showToast("Servicios desconectados de esta pestaña.");
 }
 addGoogleSetupUi();

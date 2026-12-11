@@ -22,8 +22,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css" />
-    <link rel="stylesheet" href="privacy.css?v=0.1.5" />
-    <link rel="stylesheet" href="dark-theme.css?v=0.1.5" />
+    <link rel="stylesheet" href="privacy.css?v=0.1.6" />
+    <link rel="stylesheet" href="dark-theme.css?v=0.1.6" />
   </head>
   <body class="privacy-body">
     <header class="privacy-topbar"><a class="privacy-brand" href="index.html"><span aria-hidden="true">✳</span> AI technologies</a><nav aria-label="Navegación"><a href="index.html">Inicio</a><a href="apps.html">Catálogo</a><a href="asistente.html">Asistente IA</a></nav></header>
@@ -31,18 +31,18 @@
       <div class="privacy-eyebrow">CLARO Y SIN LETRA PEQUEÑA</div>
       <h1>Política de privacidad</h1>
       <p class="privacy-lead">Esta página explica qué información se usa al navegar por AI technologies y qué sucede cuando eliges un proveedor de inteligencia artificial. AI technologies es un proyecto independiente de Moisés; no requiere crear una cuenta.</p>
-      <p class="privacy-updated">Última actualización: 11 de diciembre de 2026 · Versión 0.1.5</p>
+      <p class="privacy-updated">Última actualización: 11 de diciembre de 2026 · Versión 0.1.6</p>
 
       <section><h2>Elige cómo se procesa tu información</h2>
         <article><h3>IA compartida del sitio · Google Gemini</h3><p>Cuando envías una pregunta o un archivo con la opción compartida, el contenido se envía desde el navegador a una función de Cloudflare, que lo reenvía a Google Gemini para generar la respuesta. Cloudflare procesa la solicitud para entregarla; el sitio no guarda una copia de las solicitudes o respuestas en una base de datos propia. El tratamiento que hagan Cloudflare y Google se rige también por sus políticas: <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">privacidad de Cloudflare</a> y <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">privacidad de Google</a>.</p><p>Antes del primer envío de cada pestaña aparece un aviso para que confirmes el envío. Si no aceptas, la pregunta no se envía.</p></article>
         <article><h3>Chats exportados de WhatsApp y otros archivos</h3><p>Si usas la IA compartida, los archivos que adjuntes se transmiten a Google Gemini junto con la pregunta. Un ZIP se descomprime en el navegador y su contenido TXT se prepara para enviarse; el contenido completo puede incluir datos personales de otras personas. Comparte solo conversaciones que tengas derecho a usar y quita los datos sensibles que no sean necesarios. La autorización de carga que aparece junto al archivo es adicional a la confirmación general.</p></article>
         <article><h3>Gemini Live y el micrófono</h3><p>Gemini Live no solicita acceso al micrófono hasta que lo inicias. Tras tu confirmación y el permiso del navegador, el audio se transmite en tiempo real a Google Gemini mientras dura la sesión. Al terminar, AI technologies cierra la conexión y las pistas del micrófono. No se crea una grabación descargable en la aplicación; Google puede procesar el audio conforme a sus políticas.</p></article>
-        <article><h3>Tu propia IA</h3><p>Si configuras un servicio o dirección propios, las preguntas y archivos enviados se entregan al servicio que indiques. Tú eliges ese proveedor y sus condiciones. La clave API que introduces se mantiene en la memoria de la pestaña actual y no se guarda en el almacenamiento local del sitio.</p></article>
+        <article><h3>Complementos de Google</h3><p>Si configuras OAuth y autorizas un servicio, Google muestra su pantalla de consentimiento. Al consultar Gmail, Drive u otro servicio, el navegador envía la búsqueda y el token temporal directamente a la API de Google correspondiente; AI technologies no recibe ni almacena el token o los resultados en un servidor propio. Los tokens viven solo en memoria de la pestaña y se pierden al cerrarla. Puedes revocarlos desde Complementos o desde tu cuenta de Google. La autorización inicial de Google sigue siendo necesaria sin importar el modo Libre, Bajo riesgo o Preguntar siempre.</p></article><article><h3>Tu propia IA</h3><p>Si configuras un servicio o dirección propios, las preguntas y archivos enviados se entregan al servicio que indiques. Tú eliges ese proveedor y sus condiciones. La clave API que introduces se mantiene en la memoria de la pestaña actual y no se guarda en el almacenamiento local del sitio.</p></article>
         <article><h3>Gemma local</h3><p>Si instalas y seleccionas Gemma, las preguntas se procesan en el navegador de este dispositivo. El archivo del modelo (aproximadamente 584 MB) se guarda en el almacenamiento del navegador y requiere WebGPU. Puedes usar «Desinstalar y borrar» en los ajustes del asistente para eliminarlo. Antes de usarlo, revisa los <a href="https://ai.google.dev/gemma/terms" target="_blank" rel="noopener noreferrer">Términos oficiales de Gemma</a>; la descarga inicial se ofrece desde Hugging Face.</p></article>
       </section>
 
       <section><h2>Información guardada en tu dispositivo</h2>
-        <ul><li>El nombre que eliges y tus conversaciones se guardan en el almacenamiento local del navegador (y puede usarse una cookie como alternativa para el nombre) para que sigan disponibles en ese dispositivo.</li><li>Las conversaciones se borran desde el botón «Eliminar» del chat o desde su menú en la lista. Borrar los datos del sitio en el navegador también los elimina.</li><li>La configuración del proveedor y tus favoritos pueden guardarse localmente. La clave API personal no se guarda allí.</li><li>La aplicación no ofrece cuentas ni sincroniza conversaciones entre dispositivos.</li></ul>
+        <ul><li>El nombre que eliges y tus conversaciones se guardan en el almacenamiento local del navegador (y puede usarse una cookie como alternativa para el nombre) para que sigan disponibles en ese dispositivo.</li><li>Las conversaciones se borran desde el botón «Eliminar» del chat o desde su menú en la lista. Borrar los datos del sitio en el navegador también los elimina.</li><li>El ID público de cliente OAuth y la configuración del proveedor pueden guardarse localmente; los tokens de Google solo permanecen en memoria. La clave API personal no se guarda allí.</li><li>La aplicación no ofrece cuentas ni sincroniza conversaciones entre dispositivos.</li></ul>
       </section>
 
       <section><h2>Respuestas generadas por IA</h2><p>El asistente es una inteligencia artificial y puede equivocarse, inventar datos o dar respuestas incompletas. Comprueba la información importante antes de actuar. Puedes reportar una respuesta problemática desde el enlace de reporte en el asistente; el enlace no adjunta tu conversación automáticamente.</p></section>
@@ -50,6 +50,6 @@
       <section><h2>Contacto y cambios</h2><p>Para preguntas sobre esta política o para reportar un problema, usa el <a href="https://github.com/Moika123/ai-technologies/issues" target="_blank" rel="noopener noreferrer">repositorio del proyecto en GitHub</a>. Esta política se actualizará si cambian las funciones o los servicios utilizados.</p></section>
       <a class="privacy-back" href="asistente.html">Volver al asistente <span aria-hidden="true">↗</span></a>
     </main>
-    <footer class="privacy-footer"><span>Creado por Moisés · con ayuda de ChatGPT</span><span>AI technologies · 0.1.5</span></footer>
+    <footer class="privacy-footer"><span>Creado por Moisés · con ayuda de ChatGPT</span><span>AI technologies · 0.1.6</span></footer>
   </body>
 </html>
