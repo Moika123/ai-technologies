@@ -3,6 +3,18 @@ const maxRequestsPerMinute = 12;
 const requestWindowMs = 60_000;
 const recentRequests = new Map();
 const trustedSiteOrigins = ["https://moika123.github.io"];
+const googleToolNames = new Set(["search_gmail", "search_drive", "search_calendar", "search_contacts", "search_tasks", "search_youtube", "create_gmail_draft", "create_calendar_event", "create_task"]);
+const googleTools = [{ functionDeclarations: [
+  { name: "search_gmail", description: "Busca correos del usuario en Gmail. Solo lectura.", parameters: { type: "OBJECT", properties: { query: { type: "STRING", description: "Palabras o remitente para buscar" } }, required: ["query"] } },
+  { name: "search_drive", description: "Busca archivos del usuario en Google Drive. Solo lectura.", parameters: { type: "OBJECT", properties: { query: { type: "STRING", description: "Nombre o palabras del archivo" } }, required: ["query"] } },
+  { name: "search_calendar", description: "Busca próximos eventos del usuario en Google Calendar. Solo lectura.", parameters: { type: "OBJECT", properties: { query: { type: "STRING", description: "Palabras del evento" } }, required: ["query"] } },
+  { name: "search_contacts", description: "Busca contactos del usuario. Solo lectura.", parameters: { type: "OBJECT", properties: { query: { type: "STRING", description: "Nombre o correo" } }, required: ["query"] } },
+  { name: "search_tasks", description: "Busca tareas del usuario. Solo lectura.", parameters: { type: "OBJECT", properties: { query: { type: "STRING", description: "Palabras de la tarea" } }, required: ["query"] } },
+  { name: "search_youtube", description: "Busca videos y listas de YouTube. Solo lectura.", parameters: { type: "OBJECT", properties: { query: { type: "STRING", description: "Tema, video o canal" } }, required: ["query"] } },
+  { name: "create_gmail_draft", description: "Guarda un borrador nuevo en Gmail, nunca lo envía.", parameters: { type: "OBJECT", properties: { to: { type: "STRING" }, subject: { type: "STRING" }, body: { type: "STRING" } }, required: ["to", "subject", "body"] } },
+  { name: "create_calendar_event", description: "Crea un evento personal en Calendar sin invitados ni notificaciones.", parameters: { type: "OBJECT", properties: { summary: { type: "STRING" }, start: { type: "STRING", description: "Fecha y hora ISO con zona horaria" }, end: { type: "STRING", description: "Fecha y hora ISO con zona horaria" }, description: { type: "STRING" } }, required: ["summary", "start", "end"] } },
+  { name: "create_task", description: "Crea una tarea en la primera lista de Google Tasks.", parameters: { type: "OBJECT", properties: { title: { type: "STRING" }, notes: { type: "STRING" }, due: { type: "STRING", description: "Fecha ISO opcional" } }, required: ["title"] } }
+] }];
 
 function json(data, status, origin) {
   return new Response(JSON.stringify(data), {
@@ -96,9 +108,15 @@ export async function onRequest({ request, env }) {
     : "Asistente";
   const incoming = Array.isArray(input?.messages) ? input.messages.slice(-10) : [];
   // Ignore client-supplied system instructions; the trusted system prompt is added below.
+  const allowTools = input?.googleTools === true;
   const messages = incoming
     .filter((message) => ["user", "assistant"].includes(message?.role) && (typeof message.content === "string" || Array.isArray(message.parts)))
-    .map((message) => ({ role: message.role, parts: Array.isArray(message.parts) ? message.parts.slice(0, 6).map((part) => part?.inlineData && typeof part.inlineData.data === "string" ? { inline_data: { mime_type: String(part.inlineData.mimeType || "").slice(0, 100), data: part.inlineData.data } } : { text: String(part?.text || "").slice(0, /Archivo .*\.(?:txt|zip):/i.test(String(part?.text || "")) ? 25 * 1024 * 1024 : 2_000) }) : [{ text: message.content.trim().slice(0, 2_000) }] }))
+    .map((message) => ({ role: message.role, parts: Array.isArray(message.parts) ? message.parts.slice(0, 8).flatMap((part) => {
+      if (part?.inlineData && typeof part.inlineData.data === "string") return [{ inline_data: { mime_type: String(part.inlineData.mimeType || "").slice(0, 100), data: part.inlineData.data } }];
+      if (allowTools && part?.functionCall && googleToolNames.has(part.functionCall.name)) return [{ function_call: { name: part.functionCall.name, args: part.functionCall.args && typeof part.functionCall.args === "object" ? part.functionCall.args : {} } }];
+      if (allowTools && part?.functionResponse && googleToolNames.has(part.functionResponse.name)) return [{ function_response: { name: part.functionResponse.name, response: { result: JSON.stringify(part.functionResponse.response || {}).slice(0, 8_000) } } }];
+      return part?.text ? [{ text: String(part.text).slice(0, /Archivo .*\.(?:txt|zip):/i.test(String(part.text)) ? 25 * 1024 * 1024 : 2_000) }] : [];
+    }) : [{ text: message.content.trim().slice(0, 2_000) }] }))
     // Inline image data is normalized to Gemini's REST snake_case field above.
     // Keep it when checking that a message has usable content, or valid image
     // attachments are silently dropped and the conversation is rejected.
@@ -115,8 +133,9 @@ export async function onRequest({ request, env }) {
         "x-goog-api-key": env.GEMINI_API_KEY
       },
       body: JSON.stringify({
-        systemInstruction: { parts: [{ text: `Te llamas ${assistantName}. Eres una IA de AI technologies. Responde en español con claridad, amabilidad y brevedad. Nunca afirmes que eres una persona.` }] },
+        systemInstruction: { parts: [{ text: `Te llamas ${assistantName}. Eres una IA de AI technologies. Responde en español con claridad, amabilidad y brevedad. Nunca afirmes que eres una persona.${allowTools ? " Puedes consultar servicios de Google conectados usando las herramientas disponibles cuando la petición lo requiera. Usa solo los resultados devueltos; nunca inventes datos personales ni afirmes que realizaste acciones que no están disponibles." : ""}` }] },
         contents: messages.map((message) => ({ role: message.role === "assistant" ? "model" : "user", parts: message.parts })),
+        ...(allowTools ? { tools: googleTools, toolConfig: { functionCallingConfig: { mode: "AUTO" } } } : {}),
         generationConfig: imageMode
           ? { maxOutputTokens: 384, responseModalities: ["TEXT", "IMAGE"] }
           : { maxOutputTokens: 384 }
@@ -133,13 +152,14 @@ export async function onRequest({ request, env }) {
     const generated = JSON.parse(responseBody);
     const parts = generated.candidates?.[0]?.content?.parts || [];
     const answer = parts.map((part) => part.text || "").join("").trim();
+    const toolCalls = allowTools ? parts.flatMap((part) => part.functionCall && googleToolNames.has(part.functionCall.name) ? [{ name: part.functionCall.name, args: part.functionCall.args || {} }] : []) : [];
     const images = parts.flatMap((part) => {
       const image = part.inlineData || part.inline_data;
       if (!image || typeof image.data !== "string" || !/^image\/[\w.+-]+$/i.test(image.mimeType || image.mime_type || "")) return [];
       return [{ mimeType: image.mimeType || image.mime_type, data: image.data }];
     });
-    if (!answer && !images.length) return json({ error: { message: "Gemini respondió sin texto ni imagen. Prueba con otro modelo." } }, 502, responseOrigin);
-    return new Response(JSON.stringify({ choices: [{ message: { role: "assistant", content: answer || "Aquí tienes la imagen generada." } }], images }), {
+    if (!answer && !images.length && !toolCalls.length) return json({ error: { message: "Gemini respondió sin texto ni imagen. Prueba con otro modelo." } }, 502, responseOrigin);
+    return new Response(JSON.stringify({ choices: [{ message: { role: "assistant", content: answer || "" } }], images, toolCalls }), {
       status: upstream.status,
       headers: {
         "Content-Type": "application/json; charset=utf-8",

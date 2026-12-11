@@ -626,11 +626,11 @@ addonPermissionChoices.forEach((input) => input.addEventListener("change", () =>
 renderAddonPermissionMode();
 const googleClientIdKey = "aiTechnologies.googleOAuthClientId";
 const googleAddons = [
-  { name: "Gmail", scope: "https://www.googleapis.com/auth/gmail.readonly", api: "Gmail API" },
+  { name: "Gmail", scope: "https://www.googleapis.com/auth/gmail.compose", api: "Gmail API" },
   { name: "Drive", scope: "https://www.googleapis.com/auth/drive.readonly", api: "Google Drive API" },
-  { name: "Calendar", scope: "https://www.googleapis.com/auth/calendar.events.readonly", api: "Google Calendar API" },
+  { name: "Calendar", scope: "https://www.googleapis.com/auth/calendar.events", api: "Google Calendar API" },
   { name: "Contacts", scope: "https://www.googleapis.com/auth/contacts.readonly", api: "People API" },
-  { name: "Tasks", scope: "https://www.googleapis.com/auth/tasks.readonly", api: "Tasks API" },
+  { name: "Tasks", scope: "https://www.googleapis.com/auth/tasks", api: "Tasks API" },
   { name: "Docs", scope: "https://www.googleapis.com/auth/documents.readonly", api: "Google Docs API" },
   { name: "Sheets", scope: "https://www.googleapis.com/auth/spreadsheets.readonly", api: "Google Sheets API" },
   { name: "Slides", scope: "https://www.googleapis.com/auth/presentations.readonly", api: "Google Slides API" },
@@ -725,8 +725,8 @@ async function connectGoogleAddon(service) {
     googleTokenClient.requestAccessToken({ prompt: googleSessionTokens.has(service.name) ? "" : "consent" });
   } catch (error) { showToast(error.message || "No se pudo iniciar la conexión con Google."); }
 }
-async function googleApi(url, token) {
-  const response = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+async function googleApi(url, token, options = {}) {
+  const response = await fetch(url, { ...options, headers: { Authorization: `Bearer ${token}`, ...(options.body ? { "Content-Type": "application/json" } : {}), ...(options.headers || {}) } });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(data?.error?.message || `Google respondió con el estado ${response.status}.`);
   return data;
@@ -798,6 +798,43 @@ async function searchGoogleAddon(service, form) {
   } catch (error) {
     status.textContent = error.message || "No se pudo consultar el servicio. Revisa que su API esté habilitada en Google Cloud.";
   } finally { submit.disabled = false; }
+}
+async function invokeGoogleAiTool(name, args = {}) {
+  const service = ({ search_gmail: "Gmail", search_drive: "Drive", search_calendar: "Calendar", search_contacts: "Contacts", search_tasks: "Tasks", search_youtube: "YouTube", create_gmail_draft: "Gmail", create_calendar_event: "Calendar", create_task: "Tasks" })[name];
+  if (!service) return { error: "Herramienta no disponible." };
+  const session = googleSessionTokens.get(service);
+  if (!session || session.expiresAt <= Date.now()) return { error: `${service} no está conectado en esta pestaña. Pide al usuario que lo conecte desde Complementos.` };
+  const writes = ["create_gmail_draft", "create_calendar_event", "create_task"].includes(name);
+  const sensitive = name === "create_calendar_event";
+  const description = writes ? ({ create_gmail_draft: "guardar un borrador en Gmail", create_calendar_event: "crear un evento en Calendar", create_task: "crear una tarea" })[name] : `buscar en ${service}`;
+  if ((addonPermissionMode === "always" || (addonPermissionMode === "low-risk" && sensitive)) && !window.confirm(`¿Permites ${description}?`)) return { cancelled: true };
+  if (name === "create_gmail_draft") {
+    const to = String(args.to || "").trim().slice(0, 254), subject = String(args.subject || "").replace(/[\r\n]/g, " ").slice(0, 200), body = String(args.body || "").slice(0, 12_000);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to) || !subject || !body) return { error: "No se creó el borrador: revisa destinatario, asunto y mensaje." };
+    const mime = `To: ${to}\r\nSubject: ${subject}\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\n${body}`;
+    const raw = btoa(unescape(encodeURIComponent(mime))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+    await googleApi("https://gmail.googleapis.com/gmail/v1/users/me/drafts", session.token, { method: "POST", body: JSON.stringify({ message: { raw } }) });
+    return { service, result: "Borrador guardado en Gmail. No se envió." };
+  }
+  if (name === "create_calendar_event") {
+    const start = new Date(args.start), end = new Date(args.end), summary = String(args.summary || "").trim().slice(0, 180);
+    if (!summary || !Number.isFinite(start.getTime()) || !Number.isFinite(end.getTime()) || end <= start) return { error: "No se creó el evento: revisa título, inicio y fin." };
+    const event = await googleApi("https://www.googleapis.com/calendar/v3/calendars/primary/events", session.token, { method: "POST", body: JSON.stringify({ summary, description: String(args.description || "").slice(0, 1000), start: { dateTime: start.toISOString() }, end: { dateTime: end.toISOString() } }) });
+    return { service, result: `Evento creado: ${event.summary}. No se añadieron invitados.` };
+  }
+  if (name === "create_task") {
+    const title = String(args.title || "").trim().slice(0, 200);
+    if (!title) return { error: "La tarea necesita un título." };
+    const lists = await googleApi("https://tasks.googleapis.com/tasks/v1/users/@me/lists?maxResults=1", session.token);
+    if (!lists.items?.length) return { error: "No hay una lista de tareas disponible en Google Tasks." };
+    const due = args.due && Number.isFinite(new Date(args.due).getTime()) ? new Date(args.due).toISOString() : undefined;
+    const task = await googleApi(`https://tasks.googleapis.com/tasks/v1/lists/${encodeURIComponent(lists.items[0].id)}/tasks`, session.token, { method: "POST", body: JSON.stringify({ title, notes: String(args.notes || "").slice(0, 1000), ...(due ? { due } : {}) }) });
+    return { service, result: `Tarea creada: ${task.title}.` };
+  }
+  const query = String(args.query || "").trim().slice(0, 120);
+  if (!query) return { error: "La búsqueda llegó vacía." };
+  const results = await fetchAddonResults(googleAddons.find((addon) => addon.name === service), query, session.token);
+  return { service, query, results: results.slice(0, 8) };
 }
 function disconnectGoogleAddons() {
   googleSessionTokens.forEach(({ token }) => { try { window.google?.accounts?.oauth2?.revoke(token, () => {}); } catch { /* Expired tokens need no extra action. */ } });
@@ -1367,6 +1404,7 @@ async function askConfiguredAI(text, attachments = []) {
         : (message.parts || []).map((part) => part.text || (part.inlineData ? "[archivo adjunto de una conversación anterior]" : "")).filter(Boolean).join("\n")
     }));
     const outgoingUserMessage = usesSharedApi ? userMessage : { role: "user", content: text };
+    const requestMessages = [{ role: "system", content: `Te llamas ${assistantName}. Responde en español y de forma breve, clara y útil.` }, ...(usesSharedApi ? apiHistory : openAiHistory), outgoingUserMessage];
     const compatibleModels = sharedModels.filter((model) => model.category === selectedInfo?.category && model.id !== selectedModel).sort((a, b) => modelQuality(b) - modelQuality(a));
     const lowerTierModels = compatibleModels.filter((model) => modelQuality(model) < modelQuality(selectedInfo));
     const fallbackModels = activeProvider === "shared" ? (lowerTierModels.length ? lowerTierModels : compatibleModels).slice(0, 4) : [];
@@ -1381,8 +1419,8 @@ async function askConfiguredAI(text, attachments = []) {
         headers: { "Content-Type": "application/json", ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}) },
         body: JSON.stringify({
           model: candidate,
-          ...(usesSharedApi ? { task, assistantName } : {}),
-          messages: [{ role: "system", content: `Te llamas ${assistantName}. Responde en español y de forma breve, clara y útil.` }, ...(usesSharedApi ? apiHistory : openAiHistory), outgoingUserMessage],
+          ...(usesSharedApi ? { task, assistantName, googleTools: googleSessionTokens.size > 0 } : {}),
+          messages: requestMessages,
           max_tokens: 512,
           ...(config.endpoint.includes("generativelanguage.googleapis.com") && candidate.startsWith("gemini-2.5") ? { reasoning_effort: "none" } : {})
         }),
@@ -1396,6 +1434,26 @@ async function askConfiguredAI(text, attachments = []) {
       const upstreamStatus = Number(message.match(/Gemini\s*\((\d{3})\)/i)?.[1]);
       const retryable = [400, 404, 429, 502, 503].includes(response.status) || [400, 404, 429, 500, 502, 503].includes(upstreamStatus);
       if (!retryable || index === attempts.length - 1) throw lastError;
+    }
+    for (let round = 0; round < 3 && Array.isArray(data?.toolCalls) && data.toolCalls.length; round += 1) {
+      const calls = data.toolCalls.slice(0, 4);
+      requestMessages.push({ role: "assistant", parts: calls.map((call) => ({ functionCall: { name: call.name, args: call.args || {} } })) });
+      const toolResponses = [];
+      for (const call of calls) {
+        let result;
+        try { result = await invokeGoogleAiTool(call.name, call.args); }
+        catch (error) { result = { error: String(error.message || "No se pudo consultar el complemento.").slice(0, 240) }; }
+        toolResponses.push({ functionResponse: { name: call.name, response: result } });
+      }
+      requestMessages.push({ role: "user", parts: toolResponses });
+      const followup = await fetch(requestEndpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}) },
+        body: JSON.stringify({ model: usedModel, task, assistantName, googleTools: true, messages: requestMessages, max_tokens: 512 }),
+        signal: controller.signal
+      });
+      data = await followup.json().catch(() => ({}));
+      if (!followup.ok) throw new Error(data?.error?.message || `El asistente respondió con estado ${followup.status}.`);
     }
     if (usedModel !== selectedModel) {
       config.model = usedModel;

@@ -28,9 +28,9 @@ Configura `GEMINI_API_KEY` como secreto en Cloudflare Pages. La clave se usa en 
 
 Puedes abrir `index.html` para revisar las páginas. Para probar las funciones de Cloudflare, usa Wrangler. Publica los cambios en la rama conectada a GitHub Pages.
 
-## Versión 0.1.6
+## Versión 0.1.7
 
-Complementos pueden autorizar y consultar en modo de solo lectura Gmail, Drive, Calendar, Contacts, Tasks, Docs, Sheets, Slides y YouTube desde el navegador. Los tokens viven en memoria y se revocan desde la pestaña. Requiere ID OAuth y APIs habilitadas en Google Cloud.
+El asistente puede invocar herramientas de Google para búsquedas y consultas, crear borradores en Gmail, tareas y eventos de Calendar. Las acciones usan permisos OAuth; bajo riesgo confirma eventos y nunca envía correos. Requiere ID OAuth y APIs habilitadas en Google Cloud.
 
 ### Regla de versiones
 
