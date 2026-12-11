@@ -50,6 +50,7 @@ const assistantNameKey = "aiTechnologies.assistantName";
 const addonPermissionKey = "aiTechnologies.addonPermissionMode.v1";
 const gemmaModelId = "gemma3-1b-int4-web";
 const sharedAiEndpoint = `${location.protocol}//${location.host}/api/chat`;
+const sharedDisclosureKey = "aiTechnologies.sharedDisclosureAccepted.v1";
 const conversationStoreKey = "aiTechnologies.conversations.v1";
 const gemmaDbName = "aiTechnologiesLocalModels";
 const maxAttachmentBytes = 25 * 1024 * 1024;
@@ -63,6 +64,8 @@ if (assistantName === "Asistente") {
 }
 let toastTimer;
 let apiKey = "";
+let sharedDisclosureAcceptedInMemory = false;
+let bypassSharedDisclosureOnce = false;
 let apiHistory = [];
 let pendingAttachments = [];
 let sharedModels = [];
@@ -1515,12 +1518,49 @@ async function askConfiguredAI(text, attachments = []) {
 }
 
 function confirmSharedAiDisclosure() {
-  const disclosure = "La IA compartida envía tu pregunta y los archivos adjuntos a Google Gemini a través de Cloudflare para generar una respuesta. Las conversaciones quedan guardadas en este navegador hasta que las elimines. Los chats exportados pueden incluir datos de otras personas. Lee la política de privacidad, enlazada debajo del cuadro de mensaje. ¿Enviar ahora?";
-  try { if (sessionStorage.getItem("aiTechnologies.sharedDisclosureAccepted") === "yes") return true; } catch {}
-  if (!window.confirm(disclosure)) return false;
-  try { sessionStorage.setItem("aiTechnologies.sharedDisclosureAccepted", "yes"); } catch {}
-  return true;
+  if (bypassSharedDisclosureOnce) { bypassSharedDisclosureOnce = false; return true; }
+  if (sharedDisclosureAcceptedInMemory) return true;
+  try { if (localStorage.getItem(sharedDisclosureKey) === "yes") { sharedDisclosureAcceptedInMemory = true; return true; } } catch {}
+  const dialog = document.querySelector("#shared-disclosure-dialog");
+  if (!dialog || !dialog.showModal) {
+    const accepted = window.confirm("La IA compartida envía tu pregunta y archivos a Cloudflare y Google Gemini. Las conversaciones quedan guardadas en este navegador hasta que las elimines. ¿Continuar?");
+    if (accepted) sharedDisclosureAcceptedInMemory = true;
+    return accepted;
+  }
+  if (!dialog.open) dialog.showModal();
+  document.querySelector("#accept-shared-disclosure").focus();
+  return false;
 }
+document.querySelector("#accept-shared-disclosure")?.addEventListener("click", () => {
+  try { localStorage.setItem(sharedDisclosureKey, "yes"); } catch { showToast("No se pudo guardar el permiso; podrás retirarlo al cerrar la pestaña."); }
+  sharedDisclosureAcceptedInMemory = true;
+  document.querySelector("#shared-disclosure-dialog").close();
+  bypassSharedDisclosureOnce = true;
+  composer.requestSubmit();
+});
+document.querySelector("#decline-shared-disclosure")?.addEventListener("click", () => {
+  document.querySelector("#shared-disclosure-dialog").close();
+  messageInput.focus();
+});
+document.querySelector("#reset-shared-consent")?.addEventListener("click", () => {
+  try { localStorage.removeItem(sharedDisclosureKey); } catch {}
+  sharedDisclosureAcceptedInMemory = false;
+  settings.close();
+  updateSharedConsentControl();
+  showToast("Te volveremos a pedir permiso antes del próximo envío compartido.");
+});
+function updateSharedConsentControl() {
+  const button = document.querySelector("#reset-shared-consent");
+  if (!button) return;
+  let accepted = sharedDisclosureAcceptedInMemory;
+  try { accepted ||= localStorage.getItem(sharedDisclosureKey) === "yes"; } catch {}
+  button.hidden = !accepted;
+}
+updateSharedConsentControl();
+document.querySelector("#shared-disclosure-dialog")?.addEventListener("cancel", () => messageInput.focus());
+document.querySelector("#shared-disclosure-dialog")?.addEventListener("click", (event) => {
+  if (event.target === event.currentTarget) event.currentTarget.close();
+});
 composer.addEventListener("submit", async (event) => {
   event.preventDefault();
   const text = messageInput.value.trim();
