@@ -120,7 +120,7 @@ export async function onRequest({ request, env }) {
     // Inline image data is normalized to Gemini's REST snake_case field above.
     // Keep it when checking that a message has usable content, or valid image
     // attachments are silently dropped and the conversation is rejected.
-    .filter((message) => message.parts.some((part) => part.text || part.inlineData || part.inline_data));
+    .filter((message) => message.parts.some((part) => part.text || part.inlineData || part.inline_data || part.function_call || part.function_response));
   if (!messages.length || incoming.some((message) => !message || typeof message !== "object" || !(typeof message.content === "string" || Array.isArray(message.parts)) || !["user", "assistant", "system"].includes(message.role)) || messages.at(-1).role !== "user") {
     return json({ error: { message: "La conversación enviada no tiene un formato válido." } }, 400, responseOrigin);
   }
