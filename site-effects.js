@@ -166,12 +166,14 @@
   }, { passive: true });
   document.addEventListener("pointermove", (event) => {
     if (!activeCard) return;
-    point = event;
+    point = { x: event.clientX, y: event.clientY };
     if (frame) return;
+    const card = activeCard;
     frame = requestAnimationFrame(() => {
-      const rect = activeCard.getBoundingClientRect();
-      activeCard.style.setProperty("--spot-x", `${point.clientX - rect.left}px`);
-      activeCard.style.setProperty("--spot-y", `${point.clientY - rect.top}px`);
+      if (!card.isConnected || activeCard !== card || !point) { frame = 0; return; }
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty("--spot-x", `${point.x - rect.left}px`);
+      card.style.setProperty("--spot-y", `${point.y - rect.top}px`);
       frame = 0;
     });
   }, { passive: true });
