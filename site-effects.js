@@ -145,6 +145,14 @@
     });
   }
 
+  if ("IntersectionObserver" in window) {
+    const offscreenTargets = document.querySelectorAll(".app-card, .feature-card, .use-card, .step-card, .addon-card, .welcome-visual, .apps-intro-visual, .assistant-welcome .welcome-orb-wrap");
+    const visibilityObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => entry.target.classList.toggle("is-offscreen", !entry.isIntersecting));
+    }, { rootMargin: "160px 0px" });
+    offscreenTargets.forEach((item) => visibilityObserver.observe(item));
+  }
+
   if (reduced || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
   let frame = 0;
   let activeCard = null;

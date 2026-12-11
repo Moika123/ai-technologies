@@ -644,10 +644,23 @@ const googleSessionTokens = new Map();
 try { googleClientId = localStorage.getItem(googleClientIdKey) || ""; } catch { /* Configure for this session only. */ }
 const addonCards = [...document.querySelectorAll(".addons-grid .addon-card")];
 const googleServiceCards = new Map();
+const googleAddonIconFiles = { Gmail: "gmail", Drive: "drive", Calendar: "calendar", Contacts: "contacts", Tasks: "tasks", Docs: "docs", Sheets: "sheets", Slides: "slides" };
 googleAddons.forEach((service) => {
   const card = addonCards.find((item) => item.querySelector("h3")?.textContent.trim() === service.name);
   if (!card) return;
   googleServiceCards.set(service.name, card);
+  const iconName = googleAddonIconFiles[service.name];
+  const iconSlot = card.querySelector(".addon-symbol");
+  if (iconName && iconSlot) {
+    const icon = document.createElement("img");
+    icon.src = `assets/google-icons/${iconName}.svg`;
+    icon.alt = "";
+    icon.width = 36;
+    icon.height = 36;
+    icon.decoding = "async";
+    iconSlot.replaceChildren(icon);
+    iconSlot.classList.add("addon-symbol-image");
+  }
   const action = document.createElement("button");
   action.type = "button";
   action.className = "addon-connect";
