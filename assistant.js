@@ -852,6 +852,19 @@ async function invokeGoogleAiTool(name, args = {}) {
   const results = await fetchAddonResults(googleAddons.find((addon) => addon.name === service), query, session.token);
   return { service, query, results: results.slice(0, 8) };
 }
+async function invokeBrowserAiTool(endpoint, args = {}, signal) {
+  const url = String(args.url || "").trim();
+  if (!url) return { error: "La dirección de la página llegó vacía." };
+  const response = await fetch(endpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ task: "browse_web", url }),
+    signal
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || typeof data.content !== "string") throw new Error(data?.error?.message || `Browser Run respondió con el estado ${response.status}.`);
+  return { url: data.url || url, content: data.content };
+}
 function disconnectGoogleAddons() {
   googleSessionTokens.forEach(({ token }) => { try { window.google?.accounts?.oauth2?.revoke(token, () => {}); } catch { /* Expired tokens need no extra action. */ } });
   googleSessionTokens.clear();
@@ -1435,7 +1448,7 @@ async function askConfiguredAI(text, attachments = []) {
         headers: { "Content-Type": "application/json", ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}) },
         body: JSON.stringify({
           model: candidate,
-          ...(usesSharedApi ? { task, assistantName, googleTools: googleSessionTokens.size > 0 } : {}),
+          ...(usesSharedApi ? { task, assistantName, googleTools: googleSessionTokens.size > 0, webTools: true } : {}),
           messages: requestMessages,
           max_tokens: 512,
           ...(config.endpoint.includes("generativelanguage.googleapis.com") && candidate.startsWith("gemini-2.5") ? { reasoning_effort: "none" } : {})
@@ -1451,13 +1464,20 @@ async function askConfiguredAI(text, attachments = []) {
       const retryable = [400, 404, 429, 502, 503].includes(response.status) || [400, 404, 429, 500, 502, 503].includes(upstreamStatus);
       if (!retryable || index === attempts.length - 1) throw lastError;
     }
+    let browserCallsUsed = 0;
     for (let round = 0; round < 3 && Array.isArray(data?.toolCalls) && data.toolCalls.length; round += 1) {
       const calls = data.toolCalls.slice(0, 4);
       requestMessages.push({ role: "assistant", parts: calls.map((call) => ({ functionCall: { name: call.name, args: call.args || {} } })) });
       const toolResponses = [];
       for (const call of calls) {
         let result;
-        try { result = await invokeGoogleAiTool(call.name, call.args); }
+        try {
+          if (call.name === "browse_web") {
+            if (!usesSharedApi) throw new Error("La navegación web solo está disponible con la IA compartida del sitio.");
+            if (browserCallsUsed >= 2) result = { error: "Límite de este turno: ya se leyeron dos páginas. Continúa con la información disponible y responde ahora." };
+            else { browserCallsUsed += 1; result = await invokeBrowserAiTool(requestEndpoint, call.args, controller.signal); }
+          } else result = await invokeGoogleAiTool(call.name, call.args);
+        }
         catch (error) { result = { error: String(error.message || "No se pudo consultar el complemento.").slice(0, 240) }; }
         toolResponses.push({ functionResponse: { name: call.name, response: result } });
       }
@@ -1465,7 +1485,7 @@ async function askConfiguredAI(text, attachments = []) {
       const followup = await fetch(requestEndpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json", ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}) },
-        body: JSON.stringify({ model: usedModel, task, assistantName, googleTools: true, messages: requestMessages, max_tokens: 512 }),
+        body: JSON.stringify({ model: usedModel, task, assistantName, googleTools: usesSharedApi && googleSessionTokens.size > 0, webTools: usesSharedApi, messages: requestMessages, max_tokens: 512 }),
         signal: controller.signal
       });
       data = await followup.json().catch(() => ({}));
@@ -1523,7 +1543,7 @@ function confirmSharedAiDisclosure() {
   try { if (localStorage.getItem(sharedDisclosureKey) === "yes") { sharedDisclosureAcceptedInMemory = true; return true; } } catch {}
   const dialog = document.querySelector("#shared-disclosure-dialog");
   if (!dialog || !dialog.showModal) {
-    const accepted = window.confirm("La IA compartida envía tu pregunta y archivos a Cloudflare y Google Gemini. Las conversaciones quedan guardadas en este navegador hasta que las elimines. ¿Continuar?");
+    const accepted = window.confirm("La IA compartida envía tu pregunta y archivos a Cloudflare y Google Gemini. Si hace falta investigar en la web, también puede abrir páginas públicas con Browser Run y enviar el texto leído a Gemini. Las conversaciones quedan guardadas en este navegador hasta que las elimines. ¿Continuar?");
     if (accepted) sharedDisclosureAcceptedInMemory = true;
     return accepted;
   }

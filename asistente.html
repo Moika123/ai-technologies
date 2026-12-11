@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#151611" />
-    <meta name="description" content="Asistente IA web · versión 0.2.7. Usa Gemini compartido, conecta tu servicio o instala Gemma local; consulta las opciones de privacidad." />
+    <meta name="description" content="Asistente IA web · versión 0.2.8. Usa Gemini compartido, conecta tu servicio o instala Gemma local; consulta las opciones de privacidad." />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="AI technologies" />
     <meta property="og:title" content="Asistente IA — AI technologies" />
@@ -14,24 +14,24 @@
     <meta property="og:image" content="https://moika123.github.io/ai-technologies/social-card.svg" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Asistente IA — AI technologies" />
-    <meta name="twitter:description" content="Asistente IA web · versión 0.2.7. Usa Gemini compartido, conecta tu servicio o instala Gemma local." />
+    <meta name="twitter:description" content="Asistente IA web · versión 0.2.8. Usa Gemini compartido, conecta tu servicio o instala Gemma local." />
     <meta name="twitter:image" content="https://moika123.github.io/ai-technologies/social-card.svg" />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <link rel="manifest" href="manifest.webmanifest" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <title>Asistente IA 0.2.7 — AI technologies</title>
+    <title>Asistente IA 0.2.8 — AI technologies</title>
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="assistant.css" />
     <link rel="stylesheet" href="enhancements.css" />
     <link rel="stylesheet" href="intro.css" />
     <link rel="stylesheet" href="v2.css" />
-    <link rel="stylesheet" href="v2-fixes.css?v=0.2.7" />
-    <link rel="stylesheet" href="dark-theme.css?v=0.2.7" />
+    <link rel="stylesheet" href="v2-fixes.css?v=0.2.8" />
+    <link rel="stylesheet" href="dark-theme.css?v=0.2.8" />
     <script src="intro.js" defer></script>
     <script src="profile.js" defer></script>
-    <script src="assistant.js?v=0.2.7" defer></script>
-      <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Asistente IA — AI technologies","softwareVersion":"0.2.7","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","url":"https://moika123.github.io/ai-technologies/asistente.html","description":"Asistente web para conversar con distintos proveedores de IA y consultar archivos exportados."}</script>
+    <script src="assistant.js?v=0.2.8" defer></script>
+      <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Asistente IA — AI technologies","softwareVersion":"0.2.8","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","url":"https://moika123.github.io/ai-technologies/asistente.html","description":"Asistente web para conversar con distintos proveedores de IA y consultar archivos exportados."}</script>
   </head>
   <body class="assistant-body">
     <section class="intro-screen" id="intro-screen" data-intro="assistant" aria-label="Preparando el asistente de inteligencia artificial">
@@ -118,7 +118,7 @@
             <label class="chat-upload-consent" id="chat-upload-consent" hidden><input id="chat-full-consent" type="checkbox" /><span>Autoriza enviar el archivo TXT completo (hasta 25 MB) a la IA compartida. Adjunta el chat exportado de WhatsApp y luego pregunta, por ejemplo: “¿Qué películas le gustan a Ana?”</span></label>
             <div class="composer-bottom"><span class="composer-note"><i>✳</i> <span id="composer-state">Configura una IA para empezar</span></span><span class="composer-tools"><small id="char-count">0 / 2000</small><button class="attach-button" id="attach-button" type="button" aria-label="Adjuntar archivo" title="Adjuntar imagen, PDF o texto">＋</button><button class="send-button is-live" id="send-button" type="submit" aria-label="Iniciar conversación Live"><span class="send-button-icon">◉</span><span class="send-button-label">Live</span></button></span></div>
           </form>
-          <p class="assistant-disclaimer" id="privacy-disclaimer">La IA puede equivocarse. La IA compartida envía preguntas y archivos a Google Gemini por Cloudflare. Gemma solo se procesa localmente cuando eliges Gemma. <a href="privacidad.html" target="_blank" rel="noopener">Lee la política de privacidad.</a></p>
+          <p class="assistant-disclaimer" id="privacy-disclaimer">La IA puede equivocarse. La IA compartida envía preguntas y archivos a Google Gemini por Cloudflare; si necesita investigar, puede leer páginas públicas con Browser Run. Gemma solo se procesa localmente cuando eliges Gemma. <a href="privacidad.html" target="_blank" rel="noopener">Lee la política de privacidad.</a></p>
           <p class="assistant-disclaimer">¿Encontraste una respuesta problemática? <a href="https://github.com/Moika123/ai-technologies/issues/new?title=Informe%20de%20respuesta%20de%20IA" target="_blank" rel="noopener noreferrer">Reporta el problema en GitHub</a>. No se adjunta tu conversación automáticamente.</p>
           <p class="assistant-attribution">Creado por Moisés · Interfaz realizada con ayuda de ChatGPT · <a href="privacidad.html" target="_blank" rel="noopener">Privacidad</a></p>
         </div>
@@ -148,7 +148,7 @@
       <section class="disclosure-panel">
         <p class="settings-kicker">ANTES DE ENVIAR</p>
         <h2 id="shared-disclosure-title">Tu mensaje saldrá de este dispositivo<span>.</span></h2>
-        <p>La IA compartida envía tu pregunta y los archivos adjuntos a Cloudflare y Google Gemini para generar la respuesta. Las conversaciones se guardan en este navegador hasta que las borres. Un chat exportado puede contener datos de otras personas; adjúntalo solo si tienes permiso para compartirlo.</p>
+        <p>La IA compartida envía tu pregunta y los archivos adjuntos a Cloudflare y Google Gemini para generar la respuesta. Si el asistente decide que necesita investigar, Browser Run puede abrir páginas públicas y enviar el texto encontrado a Gemini. No debe usarse para páginas privadas o con inicio de sesión. Las conversaciones se guardan en este navegador hasta que las borres. Un chat exportado puede contener datos de otras personas; adjúntalo solo si tienes permiso para compartirlo.</p>
         <p><a href="privacidad.html" target="_blank" rel="noopener noreferrer">Leer la política de privacidad</a></p>
         <div class="settings-actions"><button class="settings-reset" id="decline-shared-disclosure" type="button">Ahora no</button><button class="button button-primary" id="accept-shared-disclosure" type="button">Aceptar y continuar</button></div>
       </section>
