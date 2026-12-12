@@ -870,7 +870,7 @@ async function connectGoogleAddons() {
       },
       error_callback: (error) => showToast(error.message || "No se pudo abrir la ventana de Google.")
     });
-    googleTokenClient.requestAccessToken({ prompt: googleConnectionStarted ? "" : "select_account consent" });
+    googleTokenClient.requestAccessToken({ prompt: googleConnectionStarted ? "" : "select_account" });
   } catch (error) { showToast(error.message || "No se pudo iniciar la conexión con Google."); }
 }
 async function googleApi(url, token, options = {}) {
