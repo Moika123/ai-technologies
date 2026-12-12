@@ -52,6 +52,8 @@ const gemmaModelId = "gemma3-1b-int4-web";
 const sharedAiEndpoint = `${location.protocol}//${location.host}/api/chat`;
 const sharedDisclosureKey = "aiTechnologies.sharedDisclosureAccepted.v1";
 const conversationStoreKey = "aiTechnologies.conversations.v1";
+const scheduledOwnerKey = "aiTechnologies.scheduledOwner.v1";
+const scheduledApiUrl = new URL("/api/scheduled", location.origin).toString();
 const gemmaDbName = "aiTechnologiesLocalModels";
 const maxAttachmentBytes = 25 * 1024 * 1024;
 const maxAttachments = 4;
@@ -607,6 +609,91 @@ modelDialog.addEventListener("click", (event) => { if (event.target === modelDia
 document.querySelector("#open-addons").addEventListener("click", () => addonsDialog.showModal());
 document.querySelector("#close-addons").addEventListener("click", () => addonsDialog.close());
 addonsDialog.addEventListener("click", (event) => { if (event.target === addonsDialog) addonsDialog.close(); });
+
+const scheduledDialog = document.querySelector("#scheduled-dialog");
+const scheduledForm = document.querySelector("#scheduled-form");
+const scheduledPrompt = document.querySelector("#scheduled-prompt");
+const scheduledAt = document.querySelector("#scheduled-at");
+const scheduledList = document.querySelector("#scheduled-task-list");
+function getScheduledOwnerToken() {
+  try {
+    let token = localStorage.getItem(scheduledOwnerKey);
+    if (!token) {
+      const bytes = crypto.getRandomValues(new Uint8Array(16)); bytes[6] = (bytes[6] & 15) | 64; bytes[8] = (bytes[8] & 63) | 128;
+      const hex = [...bytes].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+      token = `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+      localStorage.setItem(scheduledOwnerKey, token);
+    }
+    return token;
+  } catch { return ""; }
+}
+function setScheduledMinimum() {
+  const minDate = new Date(Date.now() + 2 * 60_000);
+  minDate.setSeconds(0, 0);
+  const local = new Date(minDate.getTime() - minDate.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+  scheduledAt.min = local;
+  if (!scheduledAt.value || scheduledAt.value < local) scheduledAt.value = local;
+}
+function renderScheduledTasks(tasks) {
+  scheduledList.replaceChildren();
+  if (!tasks.length) {
+    const empty = document.createElement("p"); empty.className = "scheduled-empty"; empty.textContent = "Todavía no tienes tareas programadas."; scheduledList.append(empty); return;
+  }
+  const labels = { scheduled: "Pendiente", running: "En curso", complete: "Resultado listo", failed: "No se pudo completar" };
+  for (const task of tasks) {
+    const card = document.createElement("article"); card.className = `scheduled-task-card status-${task.status}`;
+    const header = document.createElement("div"); header.className = "scheduled-task-header";
+    const status = document.createElement("span"); status.className = "scheduled-task-status"; status.textContent = labels[task.status] || "Tarea";
+    const date = document.createElement("time"); date.dateTime = new Date(task.run_at).toISOString(); date.textContent = new Date(task.run_at).toLocaleString("es", { dateStyle: "medium", timeStyle: "short" });
+    header.append(status, date);
+    const prompt = document.createElement("p"); prompt.className = "scheduled-task-prompt"; prompt.textContent = task.prompt;
+    card.append(header, prompt);
+    if (task.result) { const result = document.createElement("p"); result.className = "scheduled-task-result"; result.textContent = task.result; card.append(result); }
+    if (["scheduled", "complete", "failed"].includes(task.status)) {
+      const remove = document.createElement("button"); remove.type = "button"; remove.className = "scheduled-task-delete"; remove.textContent = "Eliminar";
+      remove.addEventListener("click", async () => {
+        try { const response = await fetch(`${scheduledApiUrl}?id=${encodeURIComponent(task.id)}`, { method: "DELETE", headers: { Authorization: `Bearer ${getScheduledOwnerToken()}` } }); const data = await response.json(); if (!response.ok) throw new Error(data.error || "No se pudo eliminar."); await loadScheduledTasks(); }
+        catch (error) { showToast(error.message || "No se pudo eliminar la tarea."); }
+      });
+      card.append(remove);
+    }
+    scheduledList.append(card);
+  }
+}
+async function loadScheduledTasks() {
+  const token = getScheduledOwnerToken();
+  if (!token) { scheduledList.textContent = "Este navegador no permite guardar la clave privada del dispositivo."; return; }
+  try {
+    const response = await fetch(scheduledApiUrl, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "El servicio de tareas no está disponible.");
+    renderScheduledTasks(data.tasks || []);
+  } catch (error) {
+    scheduledList.replaceChildren(); const note = document.createElement("p"); note.className = "scheduled-empty"; note.textContent = `${error.message || "No se pudo conectar."} Si todavía no se configuró Cloudflare, esta función aparecerá disponible cuando el servicio esté listo.`; scheduledList.append(note);
+  }
+}
+document.querySelector("#open-scheduled-tasks").addEventListener("click", () => { setScheduledMinimum(); scheduledDialog.showModal(); loadScheduledTasks(); clearInterval(scheduledPollTimer); scheduledPollTimer = setInterval(loadScheduledTasks, 60_000); });
+document.querySelector("#close-scheduled-tasks").addEventListener("click", () => scheduledDialog.close());
+scheduledDialog.addEventListener("click", (event) => { if (event.target === scheduledDialog) scheduledDialog.close(); });
+document.querySelector("#refresh-scheduled-tasks").addEventListener("click", loadScheduledTasks);
+scheduledDialog.addEventListener("close", () => clearInterval(scheduledPollTimer));
+let scheduledPollTimer;
+scheduledForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const token = getScheduledOwnerToken();
+  const runAt = new Date(scheduledAt.value).getTime();
+  const prompt = scheduledPrompt.value.trim();
+  if (!token) { showToast("Este navegador no permite guardar la clave privada del dispositivo."); return; }
+  if (!prompt || !Number.isFinite(runAt)) { showToast("Escribe la tarea y elige una hora."); return; }
+  const submit = scheduledForm.querySelector("button[type=submit]"); submit.disabled = true;
+  try {
+    const response = await fetch(scheduledApiUrl, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ prompt, runAt }) });
+    const data = await response.json(); if (!response.ok) throw new Error(data.error || "No se pudo programar la tarea.");
+    scheduledPrompt.value = ""; setScheduledMinimum(); showToast("Tarea programada. Cloudflare la ejecutará a la hora elegida."); await loadScheduledTasks();
+  } catch (error) { showToast(error.message || "El servicio de tareas no está disponible."); }
+  finally { submit.disabled = false; }
+});
+setScheduledMinimum();
 const addonPermissionStatus = document.querySelector("#addon-permission-saved");
 const addonPermissionChoices = [...document.querySelectorAll('input[name="addon-permission-mode"]')];
 const addonPermissionNames = { free: "Libre", "low-risk": "Bajo riesgo", always: "Preguntar siempre" };

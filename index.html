@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#151611" />
-    <meta name="description" content="AI technologies 0.2.8: proyecto web independiente de Moisés con un asistente de inteligencia artificial." />
+    <meta name="description" content="AI technologies 0.2.9: proyecto web independiente de Moisés con un asistente de inteligencia artificial." />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="AI technologies" />
     <meta property="og:title" content="AI technologies — Soluciones a todo" />
@@ -20,13 +20,13 @@
     <link rel="manifest" href="manifest.webmanifest" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <title>AI technologies 0.2.8 — Soluciones a todo</title>
+    <title>AI technologies 0.2.9 — Soluciones a todo</title>
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="intro.css" />
     <link rel="stylesheet" href="enhancements.css" />
     <link rel="stylesheet" href="v2.css" />
-    <link rel="stylesheet" href="v2-fixes.css?v=0.2.8" />
-    <link rel="stylesheet" href="dark-theme.css?v=0.2.8" />
+    <link rel="stylesheet" href="v2-fixes.css?v=0.2.9" />
+    <link rel="stylesheet" href="dark-theme.css?v=0.2.9" />
     <script src="intro.js" defer></script>
     <script src="profile.js" defer></script>
       <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"AI technologies","url":"https://moika123.github.io/ai-technologies/","description":"Proyecto digital independiente creado por Moisés, con aplicaciones web y un asistente de IA.","founder":{"@type":"Person","name":"Moisés"}}</script>
@@ -49,7 +49,7 @@
       <main class="welcome-main" id="main-content" tabindex="-1">
         <section class="welcome-hero" aria-labelledby="welcome-title">
           <div class="welcome-copy">
-            <div class="eyebrow welcome-eyebrow"><span class="live-dot"></span> AI TECHNOLOGIES · VERSIÓN 0.2.8</div>
+            <div class="eyebrow welcome-eyebrow"><span class="live-dot"></span> AI TECHNOLOGIES · VERSIÓN 0.2.9</div>
             <div class="welcome-title-wrap"><h1 id="welcome-title">La tecnología<br />puede hacer <span>más.</span></h1><span class="title-spark" aria-hidden="true">✳</span></div>
             <div class="welcome-tagline"><span></span> SOLUCIONES A TODO</div>
             <p>Ideas digitales con propósito. Aplicaciones pensadas para resolver, simplificar y acompañarte en lo que haces cada día.</p>
@@ -82,9 +82,9 @@
 
         <section class="release-notes reveal" aria-labelledby="release-title">
           <div class="eyebrow muted-eyebrow"><span class="live-dot"></span> NOVEDADES DEL SITIO</div>
-          <h2 id="release-title">AI technologies <span>0.2.8</span></h2>
-          <p>El asistente ahora puede prepararse para investigar en páginas públicas con controles de uso y privacidad.</p>
-          <ul><li>Se integró la herramienta de navegación web Browser Run en el asistente compartido; requiere configurar un secreto en Cloudflare.</li><li>La navegación está limitada a dos páginas por turno y no abre cuentas privadas.</li><li>La política y el aviso explican que el texto consultado se comparte con Gemini.</li><li>La búsqueda puede detenerse al alcanzar la cuota diaria del navegador.</li></ul>
+          <h2 id="release-title">AI technologies <span>0.2.9</span></h2>
+          <p>El asistente ya puede programar una tarea para que Cloudflare la ejecute más tarde con Gemini.</p>
+          <ul><li>Escribe una instrucción, elige fecha y hora, y Cloudflare la procesa aunque cierres la página.</li><li>Al volver al asistente puedes consultar el resultado, actualizar el estado o eliminar la tarea.</li><li>La cuota compartida está protegida por un máximo inicial de veinte ejecuciones programadas al día.</li><li>Configurar D1 y publicar el Worker de tareas es necesario para activar la función; no se envían avisos push si el sitio está cerrado.</li></ul>
           <a class="button button-primary" href="asistente.html">Probar el asistente</a>
         </section>
 

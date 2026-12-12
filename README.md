@@ -18,6 +18,7 @@ Creado por Moisés, con asistencia de ChatGPT en el diseño y desarrollo.
 - `app.js`: catálogo y búsqueda.
 - `assistant.js` y `profile.js`: asistente y preferencias del navegador.
 - `functions/api/`: funciones Cloudflare para chat, Gemini Live y lectura web segura con Browser Run.
+- `scheduled-worker/`: Worker independiente con Cron Trigger y D1 para ejecutar tareas programadas aunque la página esté cerrada.
 - `manifest.webmanifest` y `favicon.svg`: instalación web e icono.
 
 ## IA compartida
@@ -39,9 +40,22 @@ No pongas el token en JavaScript, HTML, GitHub ni en la configuración pública.
 
 Puedes abrir `index.html` para revisar las páginas. Para probar las funciones de Cloudflare, usa Wrangler. Publica los cambios en la rama conectada a GitHub Pages.
 
-## Versión 0.2.8
+## Versión 0.2.9
 
-El asistente compartido puede leer páginas públicas con Cloudflare Browser Run cuando Gemini lo solicita. La navegación está limitada a dos páginas rápidas por turno; el texto consultado vuelve a Gemini para redactar la respuesta. Se actualizó el aviso y la política de privacidad, y se añadieron límites para páginas privadas, tiempo de carga y frecuencia de navegación.
+Se añadió la base de tareas programadas: el asistente puede guardar una instrucción y pedirle a Gemini que la ejecute más tarde mediante un Worker con Cron Trigger. La función requiere configurar D1 y desplegar el Worker siguiendo los pasos de abajo. La privacidad explica qué se guarda y cuándo se envía la instrucción.
+
+### Tareas programadas con Cloudflare
+
+La función aparece en «Programar para después». Para activarla, configura la misma base D1 `ai-technologies-reminders` como binding `REMINDERS_DB` en el proyecto Cloudflare Pages y en el Worker. Pages necesita el binding para crear, listar y borrar tareas; el Worker lo usa para consultar las tareas vencidas.
+
+1. Instala Wrangler e inicia sesión en Cloudflare (`npx wrangler login`).
+2. Crea la base: `npx wrangler d1 create ai-technologies-reminders`. Copia el ID que devuelve al campo `database_id` de `scheduled-worker/wrangler.toml`.
+3. Crea las tablas: `npx wrangler d1 execute ai-technologies-reminders --remote --file=scheduled-worker/schema.sql`.
+4. En Cloudflare Pages → Settings → Functions → D1 database bindings, añade `REMINDERS_DB` y selecciónala.
+5. En `scheduled-worker/wrangler.toml`, conserva `MAX_AI_RUNS_PER_DAY = "20"` o bájalo. Configura la clave como secreto del Worker: `npx wrangler secret put GEMINI_API_KEY`.
+6. Publica el Worker desde esa carpeta: `npx wrangler deploy`.
+
+El Cron Trigger revisa tareas cada minuto y procesa un máximo de cinco por ejecución, con un tope diario global de veinte llamadas a Gemini. Si se alcanza el tope, las tareas pendientes pasan al siguiente día UTC. Gemini puede tardar o alcanzar su propia cuota; hay hasta tres intentos. Los resultados se guardan durante 30 días. La persona ve el resultado al volver a «Programar para después»; no se envía una notificación push si el sitio está cerrado. Para permitir que cada visitante cree tareas, el binding `REMINDERS_DB` debe estar conectado en Pages y el Worker debe estar publicado. La instrucción se transmite a Cloudflare y, al ejecutarse, a Google Gemini.
 
 ### Regla de versiones
 

@@ -1,0 +1,15 @@
+name = "ai-technologies-scheduled"
+main = "src/index.js"
+compatibility_date = "2026-12-12"
+
+[triggers]
+crons = ["* * * * *"]
+
+[[d1_databases]]
+binding = "REMINDERS_DB"
+database_name = "ai-technologies-reminders"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+
+[vars]
+ALLOWED_ORIGINS = "https://moika123.github.io"
+MAX_AI_RUNS_PER_DAY = "20"
