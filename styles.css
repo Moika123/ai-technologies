@@ -192,7 +192,7 @@ a,button,.app-card,.filter-chip,.glass-panel,.discovery-card,.feature-card{trans
 @media(max-width:650px){.featured-app{margin:0 0 60px;padding:25px 19px;border-radius:19px}.featured-app-copy h2{font-size:34px}.featured-app-copy>p{font-size:16px}.assistant-benefits{font-size:14px}.assistant-preview{padding:16px}.assistant-preview-foot{font-size:11px}.apps-topbar .profile-trigger{max-width:100px;padding:7px 9px;font-size:12px}}
 @media(prefers-reduced-motion:reduce){.profile-trigger,.preview-orb{transition:none;animation:none}}
 
-/* 0.2.9 — Improve footer and creator-copy readability on phones. */
+/* 0.3.0 — Improve footer and creator-copy readability on phones. */
 @media(max-width:650px){
   .creator-copy p{font-size:14px!important;line-height:1.6}
   .creator-credit-label,.chatgpt-wordmark,.creator-credit small{font-size:12px!important;line-height:1.45}

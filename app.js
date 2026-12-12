@@ -1,7 +1,7 @@
 // Edit this list when the app names, descriptions, platforms, or download links are ready.
 // Keep downloadUrl empty until a real, trusted download destination is available.
 const apps = [
-  { id: "assistant", name: "Asistente IA", category: "Utilidades", description: "Pide ayuda, ordena ideas, analiza exportaciones de WhatsApp y vuelve a tus conversaciones guardadas en este dispositivo.", symbol: "✳", theme: "purple", platforms: "Web · Cloudflare", status: "Disponible", appUrl: "asistente.html", downloadUrl: "" }
+  { id: "assistant", name: "Asistente IA", category: "Utilidades", description: "Pide ayuda, ordena ideas, analiza exportaciones de WhatsApp y programa tareas para más tarde.", symbol: "✳", theme: "purple", platforms: "Web · Cloudflare", status: "Disponible", appUrl: "asistente.html", downloadUrl: "" }
 ];
 
 const grid = document.querySelector("#app-grid");

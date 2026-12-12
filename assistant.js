@@ -615,6 +615,10 @@ const scheduledForm = document.querySelector("#scheduled-form");
 const scheduledPrompt = document.querySelector("#scheduled-prompt");
 const scheduledAt = document.querySelector("#scheduled-at");
 const scheduledList = document.querySelector("#scheduled-task-list");
+const scheduledTaskLimit = document.querySelector("#scheduled-task-limit");
+const scheduledSubmit = scheduledForm.querySelector("button[type=submit]");
+let scheduledActiveCount = 0;
+scheduledSubmit.disabled = true;
 function getScheduledOwnerToken() {
   try {
     let token = localStorage.getItem(scheduledOwnerKey);
@@ -636,6 +640,9 @@ function setScheduledMinimum() {
 }
 function renderScheduledTasks(tasks) {
   scheduledList.replaceChildren();
+  scheduledActiveCount = tasks.filter((task) => ["scheduled", "running"].includes(task.status)).length;
+  scheduledTaskLimit.textContent = `${scheduledActiveCount} de 5 activas`;
+  scheduledSubmit.disabled = scheduledActiveCount >= 5;
   if (!tasks.length) {
     const empty = document.createElement("p"); empty.className = "scheduled-empty"; empty.textContent = "Todavía no tienes tareas programadas."; scheduledList.append(empty); return;
   }
@@ -669,6 +676,9 @@ async function loadScheduledTasks() {
     if (!response.ok) throw new Error(data.error || "El servicio de tareas no está disponible.");
     renderScheduledTasks(data.tasks || []);
   } catch (error) {
+    scheduledActiveCount = 0;
+    scheduledTaskLimit.textContent = "No disponible";
+    scheduledSubmit.disabled = true;
     scheduledList.replaceChildren(); const note = document.createElement("p"); note.className = "scheduled-empty"; note.textContent = `${error.message || "No se pudo conectar."} Si todavía no se configuró Cloudflare, esta función aparecerá disponible cuando el servicio esté listo.`; scheduledList.append(note);
   }
 }
@@ -685,13 +695,13 @@ scheduledForm.addEventListener("submit", async (event) => {
   const prompt = scheduledPrompt.value.trim();
   if (!token) { showToast("Este navegador no permite guardar la clave privada del dispositivo."); return; }
   if (!prompt || !Number.isFinite(runAt)) { showToast("Escribe la tarea y elige una hora."); return; }
-  const submit = scheduledForm.querySelector("button[type=submit]"); submit.disabled = true;
+  scheduledSubmit.disabled = true;
   try {
     const response = await fetch(scheduledApiUrl, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ prompt, runAt }) });
     const data = await response.json(); if (!response.ok) throw new Error(data.error || "No se pudo programar la tarea.");
     scheduledPrompt.value = ""; setScheduledMinimum(); showToast("Tarea programada. Cloudflare la ejecutará a la hora elegida."); await loadScheduledTasks();
   } catch (error) { showToast(error.message || "El servicio de tareas no está disponible."); }
-  finally { submit.disabled = false; }
+  finally { scheduledSubmit.disabled = scheduledActiveCount >= 5; }
 });
 setScheduledMinimum();
 const addonPermissionStatus = document.querySelector("#addon-permission-saved");
@@ -734,7 +744,7 @@ const googleSessionTokens = new Map();
 try { googleClientId = localStorage.getItem(googleClientIdKey) || ""; } catch { /* Configure for this session only. */ }
 const addonCards = [...document.querySelectorAll(".addons-grid .addon-card")];
 const googleServiceCards = new Map();
-const googleAddonIconFiles = { Gmail: "gmail", Drive: "drive", Calendar: "calendar", Contacts: "contacts", Tasks: "tasks", Docs: "docs", Sheets: "sheets", Slides: "slides" };
+const googleAddonIconFiles = { Gmail: "gmail", Drive: "drive", Calendar: "calendar", Contacts: "contacts", Tasks: "tasks", Docs: "docs", Sheets: "sheets", Slides: "slides", YouTube: "youtube" };
 googleAddons.forEach((service) => {
   const card = addonCards.find((item) => item.querySelector("h3")?.textContent.trim() === service.name);
   if (!card) return;
@@ -872,7 +882,7 @@ async function fetchAddonResults(service, query, token) {
   if (service.name === "YouTube") {
     const params = new URLSearchParams({ part: "snippet", q: query, type: "video,playlist,channel", maxResults: "8" });
     const data = await googleApi(`https://www.googleapis.com/youtube/v3/search?${params}`, token);
-    return (data.items || []).map((item) => ({ title: item.snippet?.title || "Resultado de YouTube", detail: item.snippet?.description || "", url: item.id?.videoId ? `https://www.youtube.com/watch?v=${item.id.videoId}` : item.id?.playlistId ? `https://www.youtube.com/playlist?list=${item.id.playlistId}` : undefined }));
+    return (data.items || []).map((item) => ({ title: item.snippet?.title || "Resultado de YouTube", detail: item.snippet?.description || "", url: item.id?.videoId ? `https://www.youtube.com/watch?v=${item.id.videoId}` : item.id?.playlistId ? `https://www.youtube.com/playlist?list=${item.id.playlistId}` : item.id?.channelId ? `https://www.youtube.com/channel/${item.id.channelId}` : undefined }));
   }
   return [];
 }
@@ -955,10 +965,22 @@ async function invokeBrowserAiTool(endpoint, args = {}, signal) {
 function disconnectGoogleAddons() {
   googleSessionTokens.forEach(({ token }) => { try { window.google?.accounts?.oauth2?.revoke(token, () => {}); } catch { /* Expired tokens need no extra action. */ } });
   googleSessionTokens.clear();
-  googleServiceCards.forEach((card) => { const status = card.querySelector(".addon-status"); if (status) { status.textContent = "Conexión pendiente"; status.classList.remove("addon-ready"); } const form = card.querySelector(".addon-query-form"); if (form) { form.hidden = true; form.querySelector(".addon-query-results").replaceChildren(); form.querySelector(".addon-query-status").textContent = ""; } const button = card.querySelector(".addon-connect"); if (button) button.textContent = "Conectar Google"; });
+  googleServiceCards.forEach((card) => { const status = card.querySelector(".addon-status"); if (status) { status.textContent = "Desconectado"; status.classList.remove("addon-ready"); } const form = card.querySelector(".addon-query-form"); if (form) { form.hidden = true; form.querySelector(".addon-query-results").replaceChildren(); form.querySelector(".addon-query-status").textContent = ""; } const button = card.querySelector(".addon-connect"); if (button) button.textContent = "Conectar Google"; });
   showToast("Servicios desconectados de esta pestaña.");
 }
 addGoogleSetupUi();
+const addonSearch = document.querySelector("#addon-search");
+const addonNoResults = document.querySelector("#addon-search-empty");
+addonSearch?.addEventListener("input", () => {
+  const query = addonSearch.value.trim().toLocaleLowerCase("es");
+  let visibleCount = 0;
+  addonCards.forEach((card) => {
+    const matches = `${card.querySelector("h3")?.textContent || ""} ${card.querySelector("p")?.textContent || ""}`.toLocaleLowerCase("es").includes(query);
+    card.hidden = !matches;
+    if (matches) visibleCount += 1;
+  });
+  if (addonNoResults) addonNoResults.hidden = visibleCount > 0;
+});
 function showToast(text) {
   toast.textContent = text;
   toast.classList.add("visible");

@@ -1,6 +1,6 @@
 const allowedOrigins = ["https://moika123.github.io"];
 const maxPromptLength = 1000;
-const maxActiveTasks = 10;
+const maxActiveTasks = 5;
 
 function response(data, status, origin) {
   return new Response(JSON.stringify(data), { status, headers: {
@@ -46,8 +46,6 @@ export async function onRequest({ request, env }) {
     if (!Number.isSafeInteger(runAt) || runAt < now + 60_000 || runAt > now + 365 * 24 * 60 * 60_000) return response({ error: "Elige una fecha de al menos un minuto en el futuro y dentro del próximo año." }, 400, origin);
     const active = await env.REMINDERS_DB.prepare("SELECT COUNT(*) AS count FROM scheduled_tasks WHERE owner_hash = ? AND status IN ('scheduled','running')").bind(owner).first();
     if ((active?.count || 0) >= maxActiveTasks) return response({ error: `Puedes tener hasta ${maxActiveTasks} tareas activas en este dispositivo.` }, 429, origin);
-    const globalActive = await env.REMINDERS_DB.prepare("SELECT COUNT(*) AS count FROM scheduled_tasks WHERE status IN ('scheduled','running')").first();
-    if ((globalActive?.count || 0) >= 500) return response({ error: "El servicio alcanzó su máximo de tareas pendientes. Inténtalo otro día." }, 429, origin);
     const id = crypto.randomUUID();
     await env.REMINDERS_DB.prepare("INSERT INTO scheduled_tasks (id, owner_hash, prompt, run_at, status, result, attempts, created_at) VALUES (?, ?, ?, ?, 'scheduled', NULL, 0, ?)").bind(id, owner, prompt, runAt, now).run();
     return response({ task: { id, prompt, run_at: runAt, status: "scheduled", created_at: now } }, 201, origin);

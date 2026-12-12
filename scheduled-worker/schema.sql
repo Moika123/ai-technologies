@@ -13,8 +13,3 @@ CREATE TABLE IF NOT EXISTS scheduled_tasks (
 
 CREATE INDEX IF NOT EXISTS scheduled_tasks_due ON scheduled_tasks(status, run_at);
 CREATE INDEX IF NOT EXISTS scheduled_tasks_owner ON scheduled_tasks(owner_hash, created_at DESC);
-
-CREATE TABLE IF NOT EXISTS scheduled_usage (
-  day TEXT PRIMARY KEY,
-  count INTEGER NOT NULL DEFAULT 0
-);

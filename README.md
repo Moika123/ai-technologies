@@ -40,7 +40,7 @@ No pongas el token en JavaScript, HTML, GitHub ni en la configuración pública.
 
 Puedes abrir `index.html` para revisar las páginas. Para probar las funciones de Cloudflare, usa Wrangler. Publica los cambios en la rama conectada a GitHub Pages.
 
-## Versión 0.2.9
+## Versión 0.3.0
 
 Se añadió la base de tareas programadas: el asistente puede guardar una instrucción y pedirle a Gemini que la ejecute más tarde mediante un Worker con Cron Trigger. La función requiere configurar D1 y desplegar el Worker siguiendo los pasos de abajo. La privacidad explica qué se guarda y cuándo se envía la instrucción.
 
@@ -52,10 +52,10 @@ La función aparece en «Programar para después». Para activarla, configura la
 2. Crea la base: `npx wrangler d1 create ai-technologies-reminders`. Copia el ID que devuelve al campo `database_id` de `scheduled-worker/wrangler.toml`.
 3. Crea las tablas: `npx wrangler d1 execute ai-technologies-reminders --remote --file=scheduled-worker/schema.sql`.
 4. En Cloudflare Pages → Settings → Functions → D1 database bindings, añade `REMINDERS_DB` y selecciónala.
-5. En `scheduled-worker/wrangler.toml`, conserva `MAX_AI_RUNS_PER_DAY = "20"` o bájalo. Configura la clave como secreto del Worker: `npx wrangler secret put GEMINI_API_KEY`.
+5. Configura la clave de Gemini como secreto del Worker: `npx wrangler secret put GEMINI_API_KEY`.
 6. Publica el Worker desde esa carpeta: `npx wrangler deploy`.
 
-El Cron Trigger revisa tareas cada minuto y procesa un máximo de cinco por ejecución, con un tope diario global de veinte llamadas a Gemini. Si se alcanza el tope, las tareas pendientes pasan al siguiente día UTC. Gemini puede tardar o alcanzar su propia cuota; hay hasta tres intentos. Los resultados se guardan durante 30 días. La persona ve el resultado al volver a «Programar para después»; no se envía una notificación push si el sitio está cerrado. Para permitir que cada visitante cree tareas, el binding `REMINDERS_DB` debe estar conectado en Pages y el Worker debe estar publicado. La instrucción se transmite a Cloudflare y, al ejecutarse, a Google Gemini.
+Cada navegador puede tener hasta cinco tareas activas a la vez; al completar o eliminar una, queda libre un espacio. No hay un límite diario agregado por el sitio. Gemini conserva las cuotas y límites propios de la cuenta. El Cron Trigger revisa tareas cada minuto y procesa hasta cinco vencidas por revisión; si llegan más, las siguientes se procesan en revisiones posteriores. Gemini puede tardar o alcanzar su propia cuota; hay hasta tres intentos. Los resultados se guardan durante 30 días. La persona ve el resultado al volver a «Programar para después»; no se envía una notificación push si el sitio está cerrado. Para permitir que cada visitante cree tareas, el binding `REMINDERS_DB` debe estar conectado en Pages y el Worker debe estar publicado. La instrucción se transmite a Cloudflare y, al ejecutarse, a Google Gemini; la revisión de cinco vencidas por minuto es una velocidad de procesamiento, no un límite diario.
 
 ### Regla de versiones
 

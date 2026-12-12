@@ -12,4 +12,3 @@ database_id = "REPLACE_WITH_D1_DATABASE_ID"
 
 [vars]
 ALLOWED_ORIGINS = "https://moika123.github.io"
-MAX_AI_RUNS_PER_DAY = "20"

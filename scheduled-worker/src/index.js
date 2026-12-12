@@ -1,18 +1,7 @@
 const DEFAULT_MODEL = "gemini-flash-lite-latest";
 const MAX_PER_RUN = 5;
 
-function utcDay(timestamp) { return new Date(timestamp).toISOString().slice(0, 10); }
-function nextUtcDay(timestamp) { const date = new Date(timestamp); date.setUTCHours(24, 0, 0, 0); return date.getTime(); }
-
 async function runTask(task, env, now) {
-  const day = utcDay(now);
-  const limit = Math.max(1, Math.min(100, Number(env.MAX_AI_RUNS_PER_DAY) || 20));
-  const usageReservation = await env.REMINDERS_DB.prepare("INSERT INTO scheduled_usage (day, count) VALUES (?, 1) ON CONFLICT(day) DO UPDATE SET count = count + 1 WHERE count < ? RETURNING count").bind(day, limit).first();
-  if (!usageReservation) {
-    await env.REMINDERS_DB.prepare("UPDATE scheduled_tasks SET status = 'scheduled', run_at = ?, claimed_at = NULL WHERE id = ? AND status = 'running'").bind(nextUtcDay(now), task.id).run();
-    return;
-  }
-
   try {
     const model = typeof env.GEMINI_MODEL === "string" && /^[a-zA-Z0-9._-]{1,100}$/.test(env.GEMINI_MODEL) ? env.GEMINI_MODEL : DEFAULT_MODEL;
     const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
@@ -48,7 +37,6 @@ export default {
     const now = Date.now();
     await env.REMINDERS_DB.prepare("DELETE FROM scheduled_tasks WHERE created_at < ? AND status IN ('complete','failed')").bind(now - 30 * 24 * 60 * 60_000).run();
     await env.REMINDERS_DB.prepare("DELETE FROM scheduled_tasks WHERE status = 'scheduled' AND run_at < ?").bind(now - 7 * 24 * 60 * 60_000).run();
-    await env.REMINDERS_DB.prepare("DELETE FROM scheduled_usage WHERE day < ?").bind(utcDay(now - 7 * 24 * 60 * 60_000)).run();
     await env.REMINDERS_DB.prepare("UPDATE scheduled_tasks SET status = CASE WHEN attempts >= 2 THEN 'failed' ELSE 'scheduled' END, attempts = attempts + 1, result = CASE WHEN attempts >= 2 THEN 'No se pudo completar la tarea después de varios intentos. Puedes programarla de nuevo.' ELSE result END, finished_at = CASE WHEN attempts >= 2 THEN ? ELSE finished_at END, run_at = CASE WHEN attempts >= 2 THEN run_at ELSE ? END, claimed_at = NULL WHERE status = 'running' AND claimed_at < ?").bind(now, now + 60_000, now - 120_000).run();
     const { results } = await env.REMINDERS_DB.prepare("SELECT id, prompt, attempts FROM scheduled_tasks WHERE status = 'scheduled' AND run_at <= ? ORDER BY run_at LIMIT ?").bind(now, MAX_PER_RUN).all();
     for (const task of results || []) {
