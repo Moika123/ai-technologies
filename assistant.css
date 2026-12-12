@@ -216,3 +216,5 @@
 #reset-shared-consent:hover { border-color:#e9b57a66; color:#ffe0c1; }
 @media(max-width:520px){.disclosure-panel{padding:24px 20px}.disclosure-panel .settings-actions{flex-direction:column-reverse}.disclosure-panel .settings-actions>*{width:100%;min-height:44px}.settings-actions #reset-shared-consent{width:100%;}}
 @media(prefers-reduced-motion:reduce){.disclosure-dialog[open]{animation:none!important}}
+
+.addon-google-setup #google-connect-all{min-height:44px;padding:10px 16px;font-size:12px}.addon-google-setup #google-connect-all:disabled{opacity:.58;cursor:not-allowed;transform:none}.addon-google-setup #google-setup-status{min-height:18px}

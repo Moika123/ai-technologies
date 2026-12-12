@@ -36,13 +36,17 @@ Para habilitarlo en Cloudflare Pages, configura estas variables en **Settings �
 
 No pongas el token en JavaScript, HTML, GitHub ni en la configuración pública. Si faltan estos valores, el asistente no ofrece la herramienta web. El uso está sujeto a la cuota diaria de Browser Run de la cuenta y puede responder con error 429 al agotarse.
 
+### Conexión OAuth de Google
+
+La función `functions/api/google-config.js` entrega únicamente el ID público de cliente OAuth. En Cloudflare Pages, añade `GOOGLE_OAUTH_CLIENT_ID` como variable de texto en el entorno de producción; no es una clave API y no debe contener secretos. En Google Cloud crea un cliente OAuth de tipo aplicación web, añade `https://moika123.github.io` y `https://ai-technologies.pages.dev` como orígenes autorizados y habilita las APIs de los complementos que vayas a usar. Configura la pantalla de consentimiento con `privacidad.html` como política. Google puede limitar usuarios mientras la aplicación está en pruebas y exige revisión para determinados permisos sensibles o restringidos.
+
 ## Desarrollo y publicación
 
 Puedes abrir `index.html` para revisar las páginas. Para probar las funciones de Cloudflare, usa Wrangler. Publica los cambios en la rama conectada a GitHub Pages.
 
-## Versión 0.3.6
+## Versión 0.3.7
 
-Las secciones y tarjetas fuera de pantalla pausan sus animaciones hasta que se acercan al área visible y las reanudan al volver. Las barras animadas usan `transform` en lugar de recalcular su ancho, y la decoración se mueve con propiedades que puede componer el navegador. La caché local guarda CSS, JavaScript e iconos SVG del mismo sitio; no almacena páginas HTML ni llamadas a la API. El efecto del puntero reutiliza la geometría de la tarjeta, y el asistente monta en pantalla hasta 36 mensajes por tanda para que historiales largos no hagan pesada la conversación. Gemma sigue cargándose solo cuando se instala o activa. Al publicar una nueva versión, incrementa también `CACHE_NAME` en `service-worker.js` para que el navegador descarte la caché de la versión anterior. Los cambios conservan los efectos y la calidad visual.
+Los complementos de Google ahora usan un único botón para iniciar la conexión, seleccionar cuenta y pedir los permisos disponibles en una sola ventana. El ID OAuth se sirve desde una función de Cloudflare, no se pide a cada visitante ni se guarda como secreto en el navegador. Los tokens permanecen en memoria y se envían directamente a las APIs de Google. Para activarlo, configura `GOOGLE_OAUTH_CLIENT_ID` como variable de texto en Cloudflare Pages, habilita las APIs necesarias y autoriza los orígenes `https://moika123.github.io` y `https://ai-technologies.pages.dev` en Google Cloud. Los permisos sensibles o restringidos pueden requerir verificación de Google antes de habilitar la app para todo el público.
 
 ## Versión 0.3.5
 

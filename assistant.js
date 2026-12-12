@@ -740,9 +740,8 @@ addonPermissionChoices.forEach((input) => input.addEventListener("change", () =>
   showToast(`Permisos de complementos: ${addonPermissionNames[addonPermissionMode]}`);
 }));
 renderAddonPermissionMode();
-const googleClientIdKey = "aiTechnologies.googleOAuthClientId";
 const googleAddons = [
-  { name: "Gmail", scope: "https://www.googleapis.com/auth/gmail.compose", api: "Gmail API" },
+  { name: "Gmail", scope: "https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/gmail.compose", api: "Gmail API" },
   { name: "Drive", scope: "https://www.googleapis.com/auth/drive.readonly", api: "Google Drive API" },
   { name: "Calendar", scope: "https://www.googleapis.com/auth/calendar.events", api: "Google Calendar API" },
   { name: "Contacts", scope: "https://www.googleapis.com/auth/contacts.readonly", api: "People API" },
@@ -757,7 +756,9 @@ let googleClientId = "";
 let googleIdentityPromise = null;
 let googleTokenClient = null;
 const googleSessionTokens = new Map();
-try { googleClientId = localStorage.getItem(googleClientIdKey) || ""; } catch { /* Configure for this session only. */ }
+let googleConnectionStarted = false;
+const googleConfigEndpoint = "https://ai-technologies.pages.dev/api/google-config";
+const legacyGoogleClientIdKey = "aiTechnologies.googleOAuthClientId";
 const addonCards = [...document.querySelectorAll(".addons-grid .addon-card")];
 const googleServiceCards = new Map();
 const googleAddonIconFiles = { Gmail: "gmail", Drive: "drive", Calendar: "calendar", Contacts: "contacts", Tasks: "tasks", Docs: "docs", Sheets: "sheets", Slides: "slides", YouTube: "youtube" };
@@ -778,12 +779,6 @@ googleAddons.forEach((service) => {
     iconSlot.replaceChildren(icon);
     iconSlot.classList.add("addon-symbol-image");
   }
-  const action = document.createElement("button");
-  action.type = "button";
-  action.className = "addon-connect";
-  action.textContent = "Conectar Google";
-  action.addEventListener("click", () => connectGoogleAddon(service));
-  card.querySelector("div")?.append(action);
   const queryForm = document.createElement("form");
   queryForm.className = "addon-query-form";
   queryForm.innerHTML = `<label class="sr-only" for="addon-query-${service.name.toLowerCase()}">Buscar en ${service.name}</label><input id="addon-query-${service.name.toLowerCase()}" type="search" placeholder="Buscar en ${service.name}" maxlength="120" required><button type="submit">Buscar</button><p class="addon-query-status" role="status"></p><ul class="addon-query-results"></ul>`;
@@ -791,30 +786,41 @@ googleAddons.forEach((service) => {
   queryForm.addEventListener("submit", (event) => { event.preventDefault(); searchGoogleAddon(service, queryForm); });
   card.querySelector("div")?.append(queryForm);
 });
+async function loadGoogleClientConfig() {
+  const status = document.querySelector("#google-setup-status");
+  const connectButton = document.querySelector("#google-connect-all");
+  try {
+    const response = await fetch(googleConfigEndpoint, { headers: { Accept: "application/json" }, cache: "no-store" });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || typeof data.clientId !== "string" || !/^[\w.-]+\.apps\.googleusercontent\.com$/.test(data.clientId)) throw new Error("La conexión de Google todavía no está configurada en el sitio.");
+    googleClientId = data.clientId;
+    if (status) status.textContent = "Listo. Conecta tu cuenta una vez y elige qué permisos aceptar en Google.";
+    if (connectButton) { connectButton.disabled = false; connectButton.textContent = "Conectar cuenta de Google"; }
+  } catch (error) {
+    try {
+      const legacyClientId = localStorage.getItem(legacyGoogleClientIdKey) || "";
+      if (/^[\w.-]+\.apps\.googleusercontent\.com$/.test(legacyClientId)) {
+        googleClientId = legacyClientId;
+        if (status) status.textContent = "Conexión anterior detectada. Puedes conectar Google desde este botón.";
+        if (connectButton) { connectButton.disabled = false; connectButton.textContent = "Conectar cuenta de Google"; }
+        return;
+      }
+    } catch { /* Continue with the site configuration error. */ }
+    if (status) status.textContent = error.message || "No se pudo cargar la conexión de Google.";
+    if (connectButton) { connectButton.disabled = true; connectButton.textContent = "Conexión en preparación"; }
+  }
+}
 function addGoogleSetupUi() {
   const panel = document.querySelector(".addons-panel");
   if (!panel || document.querySelector("#google-oauth-setup")) return;
   const section = document.createElement("section");
   section.className = "addon-google-setup";
   section.id = "google-oauth-setup";
-  section.innerHTML = '<h3>Preparar conexión de Google</h3><p>Necesitas un ID de cliente OAuth para aplicación web creado en Google Cloud y las APIs habilitadas. Este ID no es una contraseña; no pegues aquí secretos.</p><form id="google-client-form"><label for="google-client-id">ID de cliente OAuth</label><div><input id="google-client-id" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="…apps.googleusercontent.com" required><button type="submit">Guardar ID</button></div></form><p id="google-setup-status" role="status"></p><button class="addon-disconnect-all" id="google-disconnect-all" type="button">Desconectar servicios de esta pestaña</button>';
+  section.innerHTML = '<h3>Conecta tu cuenta de Google</h3><p>Elige tu cuenta en la ventana oficial de Google. Los permisos se solicitan para los servicios disponibles; puedes rechazarlos o revocarlos después. Tu contraseña nunca pasa por AI technologies.</p><button class="addon-connect" id="google-connect-all" type="button" disabled>Preparando conexión…</button><p id="google-setup-status" role="status" aria-live="polite">Cargando conexión segura de Google…</p><button class="addon-disconnect-all" id="google-disconnect-all" type="button">Desconectar Google</button>';
   panel.insertBefore(section, panel.querySelector(".addon-permissions"));
-  const input = section.querySelector("#google-client-id");
-  input.value = googleClientId;
-  const status = section.querySelector("#google-setup-status");
-  status.textContent = googleClientId ? "ID guardado en este navegador. Los tokens se mantienen solo en memoria mientras esta pestaña está abierta." : "Sin configurar. Las cuentas aún no están conectadas.";
-  section.querySelector("#google-client-form").addEventListener("submit", (event) => {
-    event.preventDefault();
-    const value = input.value.trim();
-    if (!/^[\w.-]+\.apps\.googleusercontent\.com$/.test(value)) { status.textContent = "El ID debe terminar en .apps.googleusercontent.com."; return; }
-    googleClientId = value;
-    try { localStorage.setItem(googleClientIdKey, value); } catch { /* Keep the ID for this tab. */ }
-    googleTokenClient = null;
-    googleIdentityPromise = null;
-    status.textContent = "ID guardado. Añade esta dirección web como origen autorizado en Google Cloud.";
-    showToast("Configuración de Google guardada en este navegador.");
-  });
+  section.querySelector("#google-connect-all").addEventListener("click", connectGoogleAddons);
   section.querySelector("#google-disconnect-all").addEventListener("click", disconnectGoogleAddons);
+  loadGoogleClientConfig();
 }
 function loadGoogleIdentity() {
   if (window.google?.accounts?.oauth2) return Promise.resolve();
@@ -830,29 +836,41 @@ function loadGoogleIdentity() {
   });
   return googleIdentityPromise;
 }
-async function connectGoogleAddon(service) {
-  if (!googleClientId) { addGoogleSetupUi(); document.querySelector("#google-client-id")?.focus(); showToast("Primero configura el ID OAuth de Google Cloud."); return; }
+async function connectGoogleAddons() {
+  if (!googleClientId) { await loadGoogleClientConfig(); if (!googleClientId) return; }
   try {
     await loadGoogleIdentity();
     googleTokenClient = window.google.accounts.oauth2.initTokenClient({
       client_id: googleClientId,
-      scope: service.scope,
+      scope: [...new Set(googleAddons.flatMap((service) => service.scope.split(/\s+/)))].join(" "),
       include_granted_scopes: true,
       callback: (response) => {
-        if (response.error || !response.access_token) { showToast(response.error_description || "Google no autorizó esta conexión."); return; }
-        googleSessionTokens.set(service.name, { token: response.access_token, expiresAt: Date.now() + Number(response.expires_in || 3600) * 1000 });
-        const card = googleServiceCards.get(service.name);
-        const status = card?.querySelector(".addon-status");
-        if (status) { status.textContent = "Autorizado en esta pestaña"; status.classList.add("addon-ready"); }
-        const queryForm = googleServiceCards.get(service.name)?.querySelector(".addon-query-form");
-        if (queryForm) queryForm.hidden = false;
-        const connectButton = googleServiceCards.get(service.name)?.querySelector(".addon-connect");
-        if (connectButton) connectButton.textContent = "Renovar permiso";
-        showToast(`${service.name} autorizado para consultas de solo lectura.`);
+        if (response.error || !response.access_token) { showToast(response.error_description || "Google no autorizó la conexión."); return; }
+        const grantedScopes = new Set(String(response.scope || "").split(/\s+/).filter(Boolean));
+        const expiresAt = Date.now() + Number(response.expires_in || 3600) * 1000;
+        googleSessionTokens.clear();
+        googleAddons.forEach((service) => {
+          const granted = service.scope.split(/\s+/).every((scope) => grantedScopes.has(scope));
+          const card = googleServiceCards.get(service.name);
+          const status = card?.querySelector(".addon-status");
+          const form = card?.querySelector(".addon-query-form");
+          if (granted) {
+            googleSessionTokens.set(service.name, { token: response.access_token, expiresAt });
+            if (status) { status.textContent = "Conectado en esta pestaña"; status.classList.add("addon-ready"); }
+            if (form) form.hidden = false;
+          } else {
+            if (status) { status.textContent = "Permiso no concedido"; status.classList.remove("addon-ready"); }
+            if (form) form.hidden = true;
+          }
+        });
+        googleConnectionStarted = true;
+        const status = document.querySelector("#google-setup-status");
+        if (status) status.textContent = "Cuenta conectada. Los permisos duran mientras el token siga vigente en esta pestaña; puedes desconectarla cuando quieras.";
+        showToast(googleSessionTokens.size ? `${googleSessionTokens.size} servicio(s) de Google conectados en esta pestaña.` : "No se concedieron permisos para los servicios.");
       },
       error_callback: (error) => showToast(error.message || "No se pudo abrir la ventana de Google.")
     });
-    googleTokenClient.requestAccessToken({ prompt: googleSessionTokens.has(service.name) ? "" : "consent" });
+    googleTokenClient.requestAccessToken({ prompt: googleConnectionStarted ? "" : "select_account consent" });
   } catch (error) { showToast(error.message || "No se pudo iniciar la conexión con Google."); }
 }
 async function googleApi(url, token, options = {}) {
@@ -980,10 +998,13 @@ async function invokeBrowserAiTool(endpoint, args = {}, signal) {
   return { url: data.url || url, content: data.content };
 }
 function disconnectGoogleAddons() {
-  googleSessionTokens.forEach(({ token }) => { try { window.google?.accounts?.oauth2?.revoke(token, () => {}); } catch { /* Expired tokens need no extra action. */ } });
+  new Set([...googleSessionTokens.values()].map(({ token }) => token)).forEach((token) => { try { window.google?.accounts?.oauth2?.revoke(token, () => {}); } catch { /* Expired tokens need no extra action. */ } });
   googleSessionTokens.clear();
-  googleServiceCards.forEach((card) => { const status = card.querySelector(".addon-status"); if (status) { status.textContent = "Desconectado"; status.classList.remove("addon-ready"); } const form = card.querySelector(".addon-query-form"); if (form) { form.hidden = true; form.querySelector(".addon-query-results").replaceChildren(); form.querySelector(".addon-query-status").textContent = ""; } const button = card.querySelector(".addon-connect"); if (button) button.textContent = "Conectar Google"; });
-  showToast("Servicios desconectados de esta pestaña.");
+  googleConnectionStarted = false;
+  googleServiceCards.forEach((card) => { const status = card.querySelector(".addon-status"); if (status) { status.textContent = "Desconectado"; status.classList.remove("addon-ready"); } const form = card.querySelector(".addon-query-form"); if (form) { form.hidden = true; form.querySelector(".addon-query-results").replaceChildren(); form.querySelector(".addon-query-status").textContent = ""; } });
+  const status = document.querySelector("#google-setup-status");
+  if (status) status.textContent = "Google se desconectó de esta pestaña.";
+  showToast("Google desconectado de esta pestaña.");
 }
 addGoogleSetupUi();
 const addonSearch = document.querySelector("#addon-search");
