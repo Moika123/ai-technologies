@@ -19,7 +19,7 @@ Creado por Moisés, con asistencia de ChatGPT en el diseño y desarrollo.
 - `assistant.js` y `profile.js`: asistente y preferencias del navegador.
 - `functions/api/`: funciones Cloudflare para chat, Gemini Live y lectura web segura con Browser Run.
 - `scheduled-worker/`: Worker independiente con Cron Trigger y D1 para ejecutar tareas programadas aunque la página esté cerrada.
-- `manifest.webmanifest` y `favicon.svg`: instalación web e icono.
+- `manifest.webmanifest`, `service-worker.js` y `favicon.svg`: instalación web, caché local de recursos estáticos e icono.
 
 ## IA compartida
 
@@ -40,9 +40,15 @@ No pongas el token en JavaScript, HTML, GitHub ni en la configuración pública.
 
 Puedes abrir `index.html` para revisar las páginas. Para probar las funciones de Cloudflare, usa Wrangler. Publica los cambios en la rama conectada a GitHub Pages.
 
+## Versión 0.3.6
+
+Las secciones y tarjetas fuera de pantalla pausan sus animaciones hasta que se acercan al área visible y las reanudan al volver. Las barras animadas usan `transform` en lugar de recalcular su ancho, y la decoración se mueve con propiedades que puede componer el navegador. La caché local guarda CSS, JavaScript e iconos SVG del mismo sitio; no almacena páginas HTML ni llamadas a la API. El efecto del puntero reutiliza la geometría de la tarjeta, y el asistente monta en pantalla hasta 36 mensajes por tanda para que historiales largos no hagan pesada la conversación. Gemma sigue cargándose solo cuando se instala o activa. Al publicar una nueva versión, incrementa también `CACHE_NAME` en `service-worker.js` para que el navegador descarte la caché de la versión anterior. Los cambios conservan los efectos y la calidad visual.
+
 ## Versión 0.3.5
 
 La interfaz del asistente se reorganiza para teléfonos: las acciones del encabezado se desplazan en una fila accesible, la ilustración ya no cubre el texto y el estado del proveedor se lee mejor junto al campo de mensaje. Se quitaron los acentos azules residuales de la portada, el catálogo y el asistente, manteniendo el tema oscuro y la paleta verde, crema y terracota.
+
+## Versión 0.3.4
 
 Se corrigió la distribución en tabletas: los encabezados de portada y catálogo ya no comprimen la navegación, y el asistente abre su historial en un panel lateral con controles cómodos. Los controles y enlaces del asistente ahora siguen la paleta cálida común. Se conserva el tema oscuro y el ajuste de movimiento reducido.
 

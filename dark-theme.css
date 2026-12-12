@@ -454,6 +454,7 @@ body.privacy-body {
   .welcome-body .creator-section { content-visibility: auto; contain-intrinsic-size: auto 320px; }
   .apps-body .apps-catalog { content-visibility: auto; contain-intrinsic-size: auto 900px; }
   .apps-body .catalog-guide { content-visibility: auto; contain-intrinsic-size: auto 340px; }
+  .assistant-body .assistant-welcome { content-visibility: auto; contain-intrinsic-size: auto 680px; }
 }
 
 /* Defer off-screen card painting and pause decorative timelines until nearby. */
@@ -463,6 +464,7 @@ body.privacy-body {
   .welcome-body .step-card { content-visibility: auto; contain-intrinsic-size: auto 230px; }
   .apps-body .app-card { content-visibility: auto; contain-intrinsic-size: auto 340px; }
   .assistant-body .addon-card { content-visibility: auto; contain-intrinsic-size: auto 140px; }
+  .assistant-body .suggestion-card { content-visibility: auto; contain-intrinsic-size: auto 74px; }
 }
 .is-offscreen, .is-offscreen * { animation-play-state: paused !important; }
 .addon-symbol-image { padding: 3px; background: #fff; border-color: #ffffff30; }
@@ -480,6 +482,52 @@ body.privacy-body {
 
 @supports (content-visibility: auto) {
   .privacy-body .privacy-main > section { content-visibility: auto; contain-intrinsic-size: auto 470px; }
+}
+
+/* Keep decorative motion on the compositor without reserving GPU layers site-wide. */
+.welcome-progress span, .scroll-progress span {
+  width: 100%;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform .12s linear;
+}
+.intro-progress span { width: 100%; transform: scaleX(0); transform-origin: left center; }
+.intro-progress span::after { left: 0; transform: translateX(-112.5%); }
+@keyframes intro-progress { to { transform: scaleX(1); } }
+@keyframes intro-progress-glint { to { transform: translateX(275%); } }
+.panel-progress i { width: 92%; transform: scaleX(.673913); transform-origin: left center; }
+@keyframes progress-glide { to { transform: scaleX(1); } }
+.download-lines i { transform-origin: center bottom; }
+.download-lines i:nth-child(1) { --equalize-scale: .571429; }
+.download-lines i:nth-child(2) { --equalize-scale: .285714; }
+.download-lines i:nth-child(3) { --equalize-scale: .4; }
+@keyframes equalize { to { transform: scaleY(var(--equalize-scale, .5)); } }
+
+.load-older-messages {
+  display: block;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0 auto 18px;
+  padding: 9px 14px;
+  border: 1px solid #ffffff1c;
+  border-radius: 999px;
+  background: #ffffff08;
+  color: #c7cbd3;
+  font: 500 12px var(--font-body);
+  cursor: pointer;
+  transition: transform .2s, border-color .2s, background-color .2s, opacity .2s;
+}
+.load-older-messages:hover { transform: translateY(-1px); border-color: #c9f36a55; background: #c9f36a0c; }
+.load-older-messages:disabled { opacity: .6; cursor: progress; }
+.load-older-messages[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .intro-progress span { transform: scaleX(1); }
+  .intro-progress span::after { display: none; }
+  .welcome-progress span, .scroll-progress span { transition: none; }
+}
+@media (max-width: 760px) {
+  .assistant-body .assistant-main { overflow-x: clip; }
+  .assistant-body .assistant-topbar .topbar-right { flex-wrap: wrap !important; overflow: visible !important; }
 }
 
 .skip-link { position: fixed; z-index: 2500; top: max(8px, env(safe-area-inset-top)); left: max(8px, env(safe-area-inset-left)); transform: translateY(calc(-100% - 16px)); padding: 11px 16px; border: 1px solid rgba(193,220,154,.55); border-radius: 12px; background: rgba(18,21,16,.96); color: #f1f3ed; box-shadow: 0 8px 26px rgba(0,0,0,.3); font-weight: 650; text-decoration: none; }

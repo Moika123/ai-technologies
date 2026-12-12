@@ -6,6 +6,7 @@ const newChatButton = document.querySelector("#new-chat");
 const welcome = document.querySelector("#assistant-welcome");
 const conversation = document.querySelector("#conversation");
 const messageList = document.querySelector("#message-list");
+const loadOlderMessagesButton = document.querySelector("#load-older-messages");
 const assistantContent = document.querySelector(".assistant-content");
 const composer = document.querySelector("#composer");
 const messageInput = document.querySelector("#message-input");
@@ -96,6 +97,9 @@ let liveStarting = false;
 let liveGeneration = 0;
 let gemmaRuntimePromise = null;
 let currentConversationId = null;
+const messageRenderBatchSize = 36;
+let historyLoadedStartIndex = 0;
+let olderHistoryLoading = false;
 let savedConversations = loadConversations();
 let conversationEpoch = 0;
 let activeRequestController = null;
@@ -143,13 +147,22 @@ function loadConversations() {
   catch { return []; }
 }
 function persistConversation() {
-  const messages = [...messageList.querySelectorAll(".message:not(.is-pending)")].map((item) => ({ role: item.classList.contains("user") ? "user" : "assistant", text: item.querySelector(".message-body, .message-content")?.textContent || "" })).filter((item) => item.text);
-  if (!messages.length || !currentConversationId) return;
+  const renderedMessages = [...messageList.querySelectorAll(".message:not(.is-pending)")].map((item) => ({ role: item.classList.contains("user") ? "user" : "assistant", text: item.querySelector(".message-body, .message-content")?.textContent || "" })).filter((item) => item.text);
+  if (!renderedMessages.length || !currentConversationId) return;
+  const oldEntry = savedConversations.find((item) => item.id === currentConversationId);
+  const preservedPrefix = oldEntry?.messages.slice(0, Math.min(historyLoadedStartIndex, oldEntry.messages.length)) || [];
+  const messages = [...preservedPrefix, ...renderedMessages];
   const entry = { id: currentConversationId, title: messages.find((item) => item.role === "user")?.text.slice(0, 54) || "Conversación", updatedAt: Date.now(), messages };
-  const oldEntry = savedConversations.find((item) => item.id === entry.id);
   if (oldEntry?.titleEdited) { entry.title = oldEntry.title; entry.titleEdited = true; }
   savedConversations = [entry, ...savedConversations.filter((item) => item.id !== entry.id)].slice(0, 20);
   try { localStorage.setItem(conversationStoreKey, JSON.stringify(savedConversations)); renderConversationHistory(); } catch { showToast("No hay espacio para guardar más conversaciones en este navegador."); }
+  const visibleMessages = [...messageList.querySelectorAll(".message:not(.is-pending)")];
+  const pruneCount = Math.max(0, visibleMessages.length - messageRenderBatchSize);
+  if (pruneCount) {
+    visibleMessages.slice(0, pruneCount).forEach((message) => message.remove());
+    historyLoadedStartIndex += pruneCount;
+    loadOlderMessagesButton.hidden = false;
+  }
 }
 function renderConversationHistory() {
   const host = document.querySelector("#conversation-history");
@@ -158,12 +171,23 @@ function renderConversationHistory() {
   savedConversations.forEach((item) => {
     const row = document.createElement("div"); row.className = "history-row";
     const button = document.createElement("button"); button.type = "button"; button.className = "history-item"; button.textContent = item.title; button.title = item.title;
-    button.addEventListener("click", () => { persistConversation(); cancelConversationWork(); const selected = savedConversations.find((entry) => entry.id === item.id) || item; currentConversationId = selected.id; apiHistory = selected.messages.filter((message) => ["user", "assistant"].includes(message.role)).map(({ role, text }) => ({ role, content: text })).slice(-10); gemmaConversation = null; messageList.replaceChildren(); selected.messages.forEach((message) => addMessage(message.text, message.role)); welcome.hidden = true; conversation.hidden = false; updateCurrentChatTitle(); closeSidebar(); });
+    button.addEventListener("click", () => {
+      persistConversation(); cancelConversationWork();
+      const selected = savedConversations.find((entry) => entry.id === item.id) || item;
+      currentConversationId = selected.id;
+      apiHistory = selected.messages.filter((message) => ["user", "assistant"].includes(message.role)).map(({ role, text }) => ({ role, content: text })).slice(-10);
+      gemmaConversation = null;
+      messageList.replaceChildren();
+      historyLoadedStartIndex = Math.max(0, selected.messages.length - messageRenderBatchSize);
+      selected.messages.slice(historyLoadedStartIndex).forEach((message) => addMessage(message.text, message.role));
+      loadOlderMessagesButton.hidden = historyLoadedStartIndex === 0;
+      welcome.hidden = true; conversation.hidden = false; updateCurrentChatTitle(); closeSidebar(); scrollToLatest();
+    });
     const rename = document.createElement("button"); rename.type = "button"; rename.className = "history-action"; rename.textContent = "✎"; rename.title = `Cambiar nombre: ${item.title}`; rename.setAttribute("aria-label", rename.title);
     rename.addEventListener("click", () => { const title = window.prompt("Escribe el nombre de esta conversación:", item.title); if (!title?.trim()) return; item.title = title.trim().slice(0, 54); item.titleEdited = true; try { localStorage.setItem(conversationStoreKey, JSON.stringify(savedConversations)); } catch {} renderConversationHistory(); updateCurrentChatTitle(); });
     const configure = document.createElement("button"); configure.type = "button"; configure.className = "history-action"; configure.textContent = "⚙"; configure.title = "Configurar IA"; configure.setAttribute("aria-label", `Configurar IA para ${item.title}`); configure.addEventListener("click", openSettings);
     const remove = document.createElement("button"); remove.type = "button"; remove.className = "history-remove"; remove.textContent = "×"; remove.setAttribute("aria-label", `Borrar conversación: ${item.title}`);
-    remove.addEventListener("click", () => { savedConversations = savedConversations.filter((entry) => entry.id !== item.id); try { localStorage.setItem(conversationStoreKey, JSON.stringify(savedConversations)); } catch {} if (currentConversationId === item.id) { cancelConversationWork(); currentConversationId = null; apiHistory = []; gemmaConversation = null; messageList.replaceChildren(); welcome.hidden = false; conversation.hidden = true; } renderConversationHistory(); });
+    remove.addEventListener("click", () => { savedConversations = savedConversations.filter((entry) => entry.id !== item.id); try { localStorage.setItem(conversationStoreKey, JSON.stringify(savedConversations)); } catch {} if (currentConversationId === item.id) { cancelConversationWork(); currentConversationId = null; historyLoadedStartIndex = 0; loadOlderMessagesButton.hidden = true; apiHistory = []; gemmaConversation = null; messageList.replaceChildren(); welcome.hidden = false; conversation.hidden = true; } renderConversationHistory(); });
     row.append(button, rename, configure, remove); host.append(row);
   });
   updateCurrentChatTitle();
@@ -172,7 +196,7 @@ function updateCurrentChatTitle() { const label = document.querySelector("#curre
 
 document.querySelector("#configure-current-chat").addEventListener("click", openSettings);
 document.querySelector("#rename-current-chat").addEventListener("click", () => { const item = savedConversations.find((entry) => entry.id === currentConversationId); if (!item) return; const title = window.prompt("Escribe el nombre de esta conversación:", item.title); if (!title?.trim()) return; item.title = title.trim().slice(0, 54); item.titleEdited = true; try { localStorage.setItem(conversationStoreKey, JSON.stringify(savedConversations)); } catch {} renderConversationHistory(); });
-document.querySelector("#delete-current-chat").addEventListener("click", () => { if (!currentConversationId) return; const id = currentConversationId; cancelConversationWork(); savedConversations = savedConversations.filter((item) => item.id !== id); try { localStorage.setItem(conversationStoreKey, JSON.stringify(savedConversations)); } catch {} currentConversationId = null; apiHistory = []; gemmaConversation = null; messageList.replaceChildren(); conversation.hidden = true; welcome.hidden = false; renderConversationHistory(); });
+document.querySelector("#delete-current-chat").addEventListener("click", () => { if (!currentConversationId) return; const id = currentConversationId; cancelConversationWork(); savedConversations = savedConversations.filter((item) => item.id !== id); try { localStorage.setItem(conversationStoreKey, JSON.stringify(savedConversations)); } catch {} currentConversationId = null; historyLoadedStartIndex = 0; loadOlderMessagesButton.hidden = true; apiHistory = []; gemmaConversation = null; messageList.replaceChildren(); conversation.hidden = true; welcome.hidden = false; renderConversationHistory(); });
 
 function loadConfig() {
   try {
@@ -745,11 +769,12 @@ googleAddons.forEach((service) => {
   const iconSlot = card.querySelector(".addon-symbol");
   if (iconName && iconSlot) {
     const icon = document.createElement("img");
-    icon.src = `assets/google-icons/${iconName}.svg`;
     icon.alt = "";
     icon.width = 36;
     icon.height = 36;
+    icon.loading = "lazy";
     icon.decoding = "async";
+    icon.src = `assets/google-icons/${iconName}.svg`;
     iconSlot.replaceChildren(icon);
     iconSlot.classList.add("addon-symbol-image");
   }
@@ -1002,9 +1027,35 @@ function addMessage(text, role = "user", options = {}) {
     messageBody = body;
   } else content.textContent = text;
   message.append(avatar, content);
-  messageList.append(message);
+  (options.container || messageList).append(message);
   return { message, content: messageBody };
 }
+async function loadOlderConversationMessages() {
+  if (olderHistoryLoading || !currentConversationId || historyLoadedStartIndex <= 0) return;
+  const selected = savedConversations.find((item) => item.id === currentConversationId);
+  if (!selected) return;
+  olderHistoryLoading = true;
+  loadOlderMessagesButton.disabled = true;
+  const previousHeight = assistantContent.scrollHeight;
+  const previousTop = assistantContent.scrollTop;
+  try {
+    const start = Math.max(0, historyLoadedStartIndex - messageRenderBatchSize);
+    const fragment = document.createDocumentFragment();
+    selected.messages.slice(start, historyLoadedStartIndex).forEach((message) => addMessage(message.text, message.role, { container: fragment }));
+    messageList.prepend(fragment);
+    historyLoadedStartIndex = start;
+    loadOlderMessagesButton.hidden = start === 0;
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    assistantContent.scrollTop = previousTop + assistantContent.scrollHeight - previousHeight;
+  } finally {
+    olderHistoryLoading = false;
+    loadOlderMessagesButton.disabled = false;
+  }
+}
+loadOlderMessagesButton?.addEventListener("click", loadOlderConversationMessages);
+assistantContent.addEventListener("scroll", () => {
+  if (assistantContent.scrollTop <= 90 && !loadOlderMessagesButton.hidden) void loadOlderConversationMessages();
+}, { passive: true });
 function addNotice(title, text, isError = false) {
   const note = document.createElement("div");
   note.className = `demo-response${isError ? " is-error" : ""}`;
@@ -1726,6 +1777,8 @@ newChatButton.addEventListener("click", () => {
   persistConversation();
   cancelConversationWork();
   currentConversationId = null;
+  historyLoadedStartIndex = 0;
+  loadOlderMessagesButton.hidden = true;
   apiHistory = [];
   gemmaConversation = null;
   messageList.replaceChildren();

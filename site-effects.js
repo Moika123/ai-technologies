@@ -19,6 +19,9 @@
   };
   updateDeviceProfile();
   Object.values(deviceQueries).forEach((query) => query.addEventListener?.("change", updateDeviceProfile));
+  if ("serviceWorker" in navigator && window.isSecureContext) {
+    navigator.serviceWorker.register("./service-worker.js?v=0.3.6", { scope: "./" }).catch(() => {});
+  }
   document.body.classList.add("page-ready");
   document.querySelectorAll("[data-current-year]").forEach((item) => { item.textContent = new Date().getFullYear(); });
 
@@ -118,7 +121,7 @@
     const updateReadingProgress = () => {
       const scrollable = document.documentElement.scrollHeight - window.innerHeight;
       const progress = scrollable > 0 ? Math.min(100, Math.max(0, (window.scrollY / scrollable) * 100)) : 0;
-      readingProgress.style.width = `${progress}%`;
+      readingProgress.style.transform = `scaleX(${progress / 100})`;
       progressFrame = 0;
     };
     const queueProgressUpdate = () => {
@@ -146,7 +149,7 @@
   }
 
   if ("IntersectionObserver" in window) {
-    const offscreenTargets = document.querySelectorAll(".app-card, .feature-card, .use-card, .step-card, .addon-card, .welcome-visual, .apps-intro-visual, .assistant-welcome .welcome-orb-wrap");
+    const offscreenTargets = document.querySelectorAll(".app-card, .feature-card, .use-card, .step-card, .addon-card, .suggestion-card, .welcome-visual, .apps-intro-visual, .assistant-welcome .welcome-orb-wrap, .release-notes, .featured-app, .feature-section, .use-section, .how-section, .creator-section, .apps-catalog, .catalog-guide, .privacy-main > section, .assistant-welcome");
     const visibilityObserver = new IntersectionObserver((entries) => {
       entries.forEach((entry) => entry.target.classList.toggle("is-offscreen", !entry.isIntersecting));
     }, { rootMargin: "160px 0px" });
@@ -156,13 +159,31 @@
   if (reduced || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
   let frame = 0;
   let activeCard = null;
+  let activeCardBounds = null;
   let point = null;
+  let boundsFrame = 0;
+  const refreshActiveCardBounds = () => {
+    if (!activeCard || boundsFrame) return;
+    boundsFrame = requestAnimationFrame(() => {
+      activeCardBounds = activeCard?.isConnected ? activeCard.getBoundingClientRect() : null;
+      boundsFrame = 0;
+    });
+  };
+  window.addEventListener("scroll", refreshActiveCardBounds, { passive: true });
+  window.addEventListener("resize", refreshActiveCardBounds, { passive: true });
   document.addEventListener("pointerover", (event) => {
     const card = event.target.closest(".feature-card, .app-card, .tool-card, .use-card");
-    if (card) activeCard = card;
+    if (card && card !== activeCard) {
+      activeCard = card;
+      activeCardBounds = card.getBoundingClientRect();
+    }
   }, { passive: true });
   document.addEventListener("pointerout", (event) => {
-    if (activeCard && !activeCard.contains(event.relatedTarget)) activeCard = null;
+    if (activeCard && !activeCard.contains(event.relatedTarget)) {
+      activeCard = null;
+      activeCardBounds = null;
+      point = null;
+    }
   }, { passive: true });
   document.addEventListener("pointermove", (event) => {
     if (!activeCard) return;
@@ -171,7 +192,8 @@
     const card = activeCard;
     frame = requestAnimationFrame(() => {
       if (!card.isConnected || activeCard !== card || !point) { frame = 0; return; }
-      const rect = card.getBoundingClientRect();
+      const rect = activeCardBounds;
+      if (!rect) { frame = 0; return; }
       card.style.setProperty("--spot-x", `${point.x - rect.left}px`);
       card.style.setProperty("--spot-y", `${point.y - rect.top}px`);
       frame = 0;
