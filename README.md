@@ -40,7 +40,9 @@ No pongas el token en JavaScript, HTML, GitHub ni en la configuración pública.
 
 Puedes abrir `index.html` para revisar las páginas. Para probar las funciones de Cloudflare, usa Wrangler. Publica los cambios en la rama conectada a GitHub Pages.
 
-## Versión 0.3.4
+## Versión 0.3.5
+
+La interfaz del asistente se reorganiza para teléfonos: las acciones del encabezado se desplazan en una fila accesible, la ilustración ya no cubre el texto y el estado del proveedor se lee mejor junto al campo de mensaje. Se quitaron los acentos azules residuales de la portada, el catálogo y el asistente, manteniendo el tema oscuro y la paleta verde, crema y terracota.
 
 Se corrigió la distribución en tabletas: los encabezados de portada y catálogo ya no comprimen la navegación, y el asistente abre su historial en un panel lateral con controles cómodos. Los controles y enlaces del asistente ahora siguen la paleta cálida común. Se conserva el tema oscuro y el ajuste de movimiento reducido.
 
