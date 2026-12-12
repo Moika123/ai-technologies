@@ -41,7 +41,7 @@ No pongas el token en JavaScript, HTML, GitHub ni en la configuración pública.
 
 La conexión persistente funciona en `https://ai-technologies.pages.dev`, donde Cloudflare puede emitir una cookie segura y ejecutar la función OAuth. En GitHub Pages, el botón dirige a esa versión para iniciar sesión. El repositorio y la publicación estática de GitHub se mantienen.
 
-En Google Cloud, conserva el ID de cliente web actual y añade esta URI de redirección autorizada exactamente: `https://ai-technologies.pages.dev/api/google-auth/callback`. Configura el secreto del cliente en Cloudflare Pages como `GOOGLE_OAUTH_CLIENT_SECRET`; nunca lo pongas en el navegador ni en GitHub. La pantalla OAuth sigue en modo de pruebas: solo las cuentas agregadas como usuarias de prueba pueden conectarse. Mientras siga en modo de pruebas, Google puede hacer caducar los tokens de renovación a los siete días para estos permisos.
+En Google Cloud, conserva el ID de cliente web actual y añade esta URI de redirección autorizada exactamente: `https://ai-technologies.pages.dev/api/google-auth/callback`. Configura el secreto del cliente en Cloudflare Pages como `GOOGLE_OAUTH_CLIENT_SECRET`; nunca lo pongas en el navegador ni en GitHub. La pantalla OAuth está en producción y es externa, pero Google aún no ha aprobado los permisos sensibles o restringidos. Hasta que la verificación termine, puede aparecer una advertencia y se aplica un límite de 100 usuarios a los permisos no aprobados.
 
 Conecta el D1 existente `ai-technologies-reminders` al proyecto Pages con el binding `REMINDERS_DB` (el mismo binding que usa el planificador). Aplica la migración: `npx wrangler d1 execute ai-technologies-reminders --remote --file=scheduled-worker/migrations/0003_google_oauth.sql`. En **Pages → Settings → Variables and Secrets**, crea `GOOGLE_TOKEN_ENCRYPTION_KEY` como secreto con 32 bytes aleatorios codificados en Base64. Esta clave no debe cambiar después de guardar tokens: si se pierde o reemplaza, los tokens ya guardados no podrán descifrarse y habrá que desconectar y volver a conectar Google.
 
@@ -52,6 +52,10 @@ Google puede exigir verificación para publicar permisos sensibles o restringido
 ## Desarrollo y publicación
 
 Puedes abrir `index.html` para revisar las páginas. Para probar las funciones de Cloudflare, usa Wrangler. Publica los cambios en la rama conectada a GitHub Pages.
+
+## Versión 0.4.1
+
+La portada describe el objetivo real del asistente y su política de uso responsable. El modo de imágenes de Gemini activa el filtro de contenido sexual más estricto disponible y el prompt del servidor rechaza solicitudes de imágenes íntimas no consentidas o contenido sexual de menores. La política de privacidad y esta guía reflejan que OAuth está publicado en producción y pendiente de aprobación de sus permisos.
 
 ## Versión 0.4.0
 
