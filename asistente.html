@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#151611" />
-    <meta name="description" content="Asistente IA web · versión 0.3.8. Usa Gemini compartido, programa tareas para más tarde y consulta opciones de privacidad." />
+    <meta name="description" content="Asistente IA web · versión 0.3.9. Usa Gemini compartido, programa tareas para más tarde y consulta opciones de privacidad." />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="AI technologies" />
     <meta property="og:title" content="Asistente IA — AI technologies" />
@@ -14,25 +14,26 @@
     <meta property="og:image" content="https://moika123.github.io/ai-technologies/social-card.svg" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Asistente IA — AI technologies" />
-    <meta name="twitter:description" content="Asistente IA web · versión 0.3.8. Usa Gemini compartido y programa tareas para más tarde." />
+    <meta name="twitter:description" content="Asistente IA web · versión 0.3.9. Usa Gemini compartido y programa tareas para más tarde." />
     <meta name="twitter:image" content="https://moika123.github.io/ai-technologies/social-card.svg" />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <link rel="manifest" href="manifest.webmanifest" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <title>Asistente IA 0.3.8 — AI technologies</title>
+    <title>Asistente IA 0.3.9 — AI technologies</title>
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="assistant.css" />
-    <link rel="stylesheet" href="scheduled.css?v=0.3.8" />
+    <link rel="stylesheet" href="scheduled.css?v=0.3.9" />
     <link rel="stylesheet" href="enhancements.css" />
     <link rel="stylesheet" href="intro.css" />
     <link rel="stylesheet" href="v2.css" />
-    <link rel="stylesheet" href="v2-fixes.css?v=0.3.8" />
-    <link rel="stylesheet" href="dark-theme.css?v=0.3.8" />
+    <link rel="stylesheet" href="v2-fixes.css?v=0.3.9" />
+    <link rel="stylesheet" href="dark-theme.css?v=0.3.9" />
+    <link rel="stylesheet" href="assistant-info.css?v=0.3.9" />
     <script src="intro.js" defer></script>
-    <script src="profile.js?v=0.3.8" defer></script>
-    <script src="assistant.js?v=0.3.8" defer></script>
-      <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Asistente IA — AI technologies","softwareVersion":"0.3.8","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","url":"https://moika123.github.io/ai-technologies/asistente.html","description":"Asistente web para conversar con distintos proveedores de IA y consultar archivos exportados."}</script>
+    <script src="profile.js?v=0.3.9" defer></script>
+    <script src="assistant.js?v=0.3.9" defer></script>
+      <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Asistente IA — AI technologies","softwareVersion":"0.3.9","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","url":"https://moika123.github.io/ai-technologies/asistente.html","description":"Asistente web para conversar con distintos proveedores de IA y consultar archivos exportados."}</script>
   </head>
   <body class="assistant-body">
     <section class="intro-screen" id="intro-screen" data-intro="assistant" aria-label="Preparando el asistente de inteligencia artificial">
@@ -56,6 +57,7 @@
         <div class="history-empty"><span>◷</span><p>Tus conversaciones<br />aparecerán aquí.</p></div>
         <div class="sidebar-bottom">
           <div class="provider-card"><span class="provider-card-icon">◇</span><div><b>Conexión de IA</b><small>IA compartida del sitio</small></div><span class="provider-pending"></span></div>
+          <button class="sidebar-home assistant-info-link" id="open-assistant-info" type="button">ⓘ Información y privacidad</button>
           <a class="sidebar-home" href="index.html">← Volver a AI technologies</a>
         </div>
       </aside>
@@ -119,11 +121,8 @@
             <input class="sr-only" id="whatsapp-input" type="file" accept=".txt,.zip,text/plain,application/zip,application/x-zip-compressed" />
             <div class="attachment-row" id="attachment-row" aria-live="polite"></div>
             <label class="chat-upload-consent" id="chat-upload-consent" hidden><input id="chat-full-consent" type="checkbox" /><span>Autoriza enviar el archivo TXT completo (hasta 25 MB) a la IA compartida. Adjunta el chat exportado de WhatsApp y luego pregunta, por ejemplo: “¿Qué películas le gustan a Ana?”</span></label>
-            <div class="composer-bottom"><span class="composer-note"><i>✳</i> <span id="composer-state">Configura una IA para empezar</span></span><span class="composer-tools"><small id="char-count">0 / 2000</small><button class="attach-button" id="attach-button" type="button" aria-label="Adjuntar archivo" title="Adjuntar imagen, PDF o texto">＋</button><button class="send-button is-live" id="send-button" type="submit" aria-label="Iniciar conversación Live"><span class="send-button-icon">◉</span><span class="send-button-label">Live</span></button></span></div>
+            <div class="composer-bottom"><span class="composer-tools"><small id="char-count">0 / 2000</small><button class="attach-button" id="attach-button" type="button" aria-label="Adjuntar archivo" title="Adjuntar imagen, PDF o texto">＋</button><button class="send-button is-live" id="send-button" type="submit" aria-label="Iniciar conversación Live"><span class="send-button-icon">◉</span><span class="send-button-label">Live</span></button></span></div>
           </form>
-          <p class="assistant-disclaimer" id="privacy-disclaimer">La IA puede equivocarse. La IA compartida envía preguntas y archivos a Google Gemini por Cloudflare; si necesita investigar, puede leer páginas públicas con Browser Run. Gemma solo se procesa localmente cuando eliges Gemma. <a href="privacidad.html" target="_blank" rel="noopener">Lee la política de privacidad.</a></p>
-          <p class="assistant-disclaimer">¿Encontraste una respuesta problemática? <a href="https://github.com/Moika123/ai-technologies/issues/new?title=Informe%20de%20respuesta%20de%20IA" target="_blank" rel="noopener noreferrer">Reporta el problema en GitHub</a>. No se adjunta tu conversación automáticamente.</p>
-          <p class="assistant-attribution">Creado por Moisés · Interfaz realizada con ayuda de ChatGPT · <a href="privacidad.html" target="_blank" rel="noopener">Privacidad</a></p>
         </div>
       </main>
     </div>
@@ -147,6 +146,20 @@
         <div class="settings-actions"><button type="button" class="settings-reset" id="reset-shared-consent">Retirar permiso de IA compartida</button></div>
         <div class="settings-actions"><button type="button" class="settings-reset" id="reset-settings">Desconectar</button><button class="button button-primary" type="submit">Guardar conexión</button></div>
       </form>
+    </dialog>
+    <dialog class="assistant-settings assistant-info-dialog" id="assistant-info-dialog" aria-labelledby="assistant-info-title">
+      <section class="settings-form assistant-info-panel">
+        <button class="settings-close" id="close-assistant-info" type="button" aria-label="Cerrar">×</button>
+        <div class="settings-kicker">INFORMACIÓN DEL ASISTENTE</div>
+        <h2 id="assistant-info-title">Privacidad y ayuda<span>.</span></h2>
+        <p class="settings-intro">Un resumen claro de cómo funciona cada modo y dónde pedir ayuda.</p>
+        <div class="assistant-info-list">
+          <article><h3>Cómo se procesan tus mensajes</h3><p><b>IA compartida:</b> la pregunta y los archivos que adjuntes se envían a Cloudflare y Google Gemini. <b>IA propia:</b> se envían al servicio que configuraste. <b>Gemma local:</b> se procesa en este dispositivo.</p></article>
+          <article><h3>Historial y respuestas</h3><p>Las conversaciones se guardan en este navegador y puedes borrarlas desde la lista de chats. La IA puede equivocarse; comprueba la información importante.</p></article>
+          <article><h3>Reportar un problema</h3><p>Si una respuesta fue problemática, <a href="https://github.com/Moika123/ai-technologies/issues/new?title=Informe%20de%20respuesta%20de%20IA" target="_blank" rel="noopener noreferrer">repórtala en GitHub</a>. Tu conversación no se adjunta automáticamente.</p></article>
+        </div>
+        <p class="assistant-info-footer">Creado por Moisés · Interfaz realizada con ayuda de ChatGPT · <a href="privacidad.html" target="_blank" rel="noopener">Política de privacidad</a></p>
+      </section>
     </dialog>
     <dialog class="assistant-settings disclosure-dialog" id="shared-disclosure-dialog" aria-labelledby="shared-disclosure-title">
       <section class="disclosure-panel">
@@ -177,7 +190,7 @@
       </div>
     </dialog>
     <div class="demo-toast" id="demo-toast" role="status" aria-live="polite"></div>
-    <script src="site-effects.js?v=0.3.8" defer></script>
+    <script src="site-effects.js?v=0.3.9" defer></script>
   </body>
 </html>
 

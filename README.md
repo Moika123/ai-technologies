@@ -44,6 +44,10 @@ El cliente OAuth web está configurado en `assistant.js` con su ID público; los
 
 Puedes abrir `index.html` para revisar las páginas. Para probar las funciones de Cloudflare, usa Wrangler. Publica los cambios en la rama conectada a GitHub Pages.
 
+## Versión 0.3.9
+
+Se despejó el área debajo del cuadro de mensaje. El estado del proveedor sigue visible en la barra superior; privacidad, tratamiento de datos, historial, aviso sobre respuestas de IA, reporte y créditos se agruparon en el panel «Información y privacidad» de la barra lateral.
+
 ## Versión 0.3.8
 
 El botón único de Google ya usa el ID público del cliente web creado en Google Cloud, así que no depende de una variable de Cloudflare para habilitarse. El cliente está limitado al origen `https://moika123.github.io`, y el consentimiento OAuth sigue en modo de pruebas: solo las cuentas añadidas como usuarios de prueba podrán conectarse. Los tokens permanecen en memoria y se envían desde el navegador a las APIs de Google. La app solo expone acciones disponibles como búsquedas, borradores, tareas y eventos. Gmail Compose también permite enviar mensajes a nivel de permiso, aunque la interfaz actual no incluye una acción de envío. Los permisos sensibles o restringidos requieren revisión de Google antes de habilitar el acceso público.
