@@ -1,7 +1,9 @@
 CREATE TABLE IF NOT EXISTS scheduled_tasks (
   id TEXT PRIMARY KEY,
   owner_hash TEXT NOT NULL,
+  title TEXT NOT NULL DEFAULT '',
   prompt TEXT NOT NULL,
+  source TEXT NOT NULL DEFAULT 'manual' CHECK (source IN ('ai', 'manual')),
   run_at INTEGER NOT NULL,
   status TEXT NOT NULL CHECK (status IN ('scheduled', 'running', 'complete', 'failed')),
   result TEXT,

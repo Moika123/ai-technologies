@@ -40,9 +40,9 @@ No pongas el token en JavaScript, HTML, GitHub ni en la configuración pública.
 
 Puedes abrir `index.html` para revisar las páginas. Para probar las funciones de Cloudflare, usa Wrangler. Publica los cambios en la rama conectada a GitHub Pages.
 
-## Versión 0.3.1
+## Versión 0.3.2
 
-La IA compartida puede programar tareas desde el chat: confirma la instrucción y la hora antes de guardar; un Worker con Cron Trigger las procesa después. La función requiere configurar D1 y desplegar el Worker siguiendo los pasos de abajo. La privacidad explica qué se guarda y cuándo se envía la instrucción.
+La IA compartida puede programar tareas desde el chat: confirma el nombre, la descripción y la hora antes de guardar. «Programaciones» muestra solo las que creó la IA y permite borrarlas. Un Worker con Cron Trigger las procesa después. La función requiere configurar D1 y desplegar el Worker siguiendo los pasos de abajo. La privacidad explica qué se guarda y cuándo se envía la instrucción.
 
 ### Tareas programadas con Cloudflare
 
@@ -50,7 +50,7 @@ La función aparece en «Programar para después». Para activarla, configura la
 
 1. Instala Wrangler e inicia sesión en Cloudflare (`npx wrangler login`).
 2. Crea la base: `npx wrangler d1 create ai-technologies-reminders`. Copia el ID que devuelve al campo `database_id` de `scheduled-worker/wrangler.toml`.
-3. Crea las tablas: `npx wrangler d1 execute ai-technologies-reminders --remote --file=scheduled-worker/schema.sql`.
+3. Crea las tablas: `npx wrangler d1 execute ai-technologies-reminders --remote --file=scheduled-worker/schema.sql`. Si la base ya existía, aplica una vez los campos nuevos antes de publicar la API: `npx wrangler d1 execute ai-technologies-reminders --remote --file=scheduled-worker/migrations/0002_ai_task_metadata.sql`.
 4. En Cloudflare Pages → Settings → Functions → D1 database bindings, añade `REMINDERS_DB` y selecciónala.
 5. Configura la clave de Gemini como secreto del Worker: `npx wrangler secret put GEMINI_API_KEY`.
 6. Publica el Worker desde esa carpeta: `npx wrangler deploy`.
@@ -59,4 +59,4 @@ Cada navegador puede tener hasta cinco tareas activas a la vez; al completar o e
 
 ### Regla de versiones
 
-Sube la tercera cifra en cada publicación. Al llegar a 10, aumenta la segunda y reinicia la tercera (0.3.0 → 0.3.1). Si la segunda llega a 10, aumenta la primera y reinicia las otras dos (0.9.9 → 1.0.0).
+Sube la tercera cifra en cada publicación. Al llegar a 10, aumenta la segunda y reinicia la tercera (0.3.1 → 0.3.2). Si la segunda llega a 10, aumenta la primera y reinicia las otras dos (0.9.9 → 1.0.0).

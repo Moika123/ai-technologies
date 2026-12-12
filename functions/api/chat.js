@@ -23,7 +23,7 @@ const googleTools = [{ functionDeclarations: [
   { name: "create_task", description: "Crea una tarea en la primera lista de Google Tasks.", parameters: { type: "OBJECT", properties: { title: { type: "STRING" }, notes: { type: "STRING" }, due: { type: "STRING", description: "Fecha ISO opcional" } }, required: ["title"] } }
 ] }];
 const scheduledTools = [{ functionDeclarations: [
-  { name: "schedule_task", description: "Programa una tarea del asistente AI technologies para una fecha y hora futura, solo cuando el usuario lo haya pedido explícitamente y haya indicado cuándo. Nunca inventes la fecha. La app pedirá confirmación antes de guardarla.", parameters: { type: "OBJECT", properties: { prompt: { type: "STRING", description: "Instrucción concreta que Gemini debe ejecutar más tarde, hasta 1000 caracteres" }, runAt: { type: "STRING", description: "Fecha y hora futura en formato ISO 8601, con zona horaria local explícita" } }, required: ["prompt", "runAt"] } }
+  { name: "schedule_task", description: "Programa una tarea del asistente AI technologies para una fecha y hora futura, solo cuando el usuario lo haya pedido explícitamente y haya indicado cuándo. Nunca inventes la fecha. Asigna también un nombre breve. La app pedirá confirmación antes de guardarla.", parameters: { type: "OBJECT", properties: { title: { type: "STRING", description: "Nombre breve y claro de la programación, máximo 100 caracteres" }, prompt: { type: "STRING", description: "Descripción concreta de lo que Gemini debe hacer más tarde, hasta 1000 caracteres" }, runAt: { type: "STRING", description: "Fecha y hora futura en formato ISO 8601, con zona horaria local explícita" } }, required: ["title", "prompt", "runAt"] } }
 ] }];
 
 function json(data, status, origin) {
