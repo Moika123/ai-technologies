@@ -40,9 +40,9 @@ No pongas el token en JavaScript, HTML, GitHub ni en la configuración pública.
 
 Puedes abrir `index.html` para revisar las páginas. Para probar las funciones de Cloudflare, usa Wrangler. Publica los cambios en la rama conectada a GitHub Pages.
 
-## Versión 0.3.0
+## Versión 0.3.1
 
-Se añadió la base de tareas programadas: el asistente puede guardar una instrucción y pedirle a Gemini que la ejecute más tarde mediante un Worker con Cron Trigger. La función requiere configurar D1 y desplegar el Worker siguiendo los pasos de abajo. La privacidad explica qué se guarda y cuándo se envía la instrucción.
+La IA compartida puede programar tareas desde el chat: confirma la instrucción y la hora antes de guardar; un Worker con Cron Trigger las procesa después. La función requiere configurar D1 y desplegar el Worker siguiendo los pasos de abajo. La privacidad explica qué se guarda y cuándo se envía la instrucción.
 
 ### Tareas programadas con Cloudflare
 
@@ -59,4 +59,4 @@ Cada navegador puede tener hasta cinco tareas activas a la vez; al completar o e
 
 ### Regla de versiones
 
-Sube la tercera cifra en cada publicación. Al llegar a 10, aumenta la segunda y reinicia la tercera (0.2.9 → 0.3.0). Si la segunda llega a 10, aumenta la primera y reinicia las otras dos (0.9.9 → 1.0.0).
+Sube la tercera cifra en cada publicación. Al llegar a 10, aumenta la segunda y reinicia la tercera (0.3.0 → 0.3.1). Si la segunda llega a 10, aumenta la primera y reinicia las otras dos (0.9.9 → 1.0.0).

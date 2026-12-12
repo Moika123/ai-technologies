@@ -1,4 +1,4 @@
-/* 0.3.0 — one consistent dark palette across every page. */
+/* 0.3.1 — one consistent dark palette across every page. */
 :root {
   color-scheme: dark;
   --page-bg: #151611;
@@ -267,7 +267,7 @@ body.privacy-body {
 .assistant-body .model-choice { border-color: var(--line-soft) !important; background: linear-gradient(140deg, #25261f, #1b1c17) !important; color: var(--text-primary) !important; }
 .assistant-body .model-choice:hover, .assistant-body .model-choice[aria-pressed="true"] { border-color: rgba(193, 220, 154, .55) !important; background: rgba(193, 220, 154, .09) !important; }
 
-/* 0.3.0 — readable type, comfortable controls, and safe-area spacing. */
+/* 0.3.1 — readable type, comfortable controls, and safe-area spacing. */
 :where(body.welcome-body, body.apps-body, body.assistant-body, body.privacy-body) {
   font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-synthesis: none;
@@ -306,7 +306,7 @@ body.privacy-body {
   :where(.welcome-body, .apps-body, .assistant-body, .privacy-body) :where(a, button, input, select, textarea):focus-visible { outline: 2px solid CanvasText !important; }
 }
 
-/* 0.3.0 — keep compact headers readable and surfaces consistent. */
+/* 0.3.1 — keep compact headers readable and surfaces consistent. */
 .welcome-body :where(.immersive-button, .profile-trigger, .welcome-manage-button),
 .apps-body :where(.immersive-button, .profile-trigger, .welcome-manage-button),
 .assistant-body :where(.immersive-button, .profile-trigger, .welcome-manage-button) {
@@ -488,7 +488,7 @@ body.privacy-body {
 :where(main[id]):focus { outline: none; }
 @media(prefers-reduced-motion:reduce) { .skip-link { transition: none !important; } }
 
-/* 0.3.0 — Honor system motion preferences across every page and pseudo-element. */
+/* 0.3.1 — Honor system motion preferences across every page and pseudo-element. */
 @media (prefers-reduced-motion: reduce) {
   html,
   body,
@@ -503,7 +503,7 @@ body.privacy-body {
   }
 }
 
-/* 0.3.0 — Calm, consistent system typography and compact controls. */
+/* 0.3.1 — Calm, consistent system typography and compact controls. */
 :where(body.welcome-body,body.apps-body,body.assistant-body,body.privacy-body){font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-synthesis:none;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
 :where(.welcome-body,.apps-body,.assistant-body,.privacy-body) :where(h1,h2,h3,.brand,.card-title){font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-synthesis:none;letter-spacing:-.025em}
 @media(max-width:600px){

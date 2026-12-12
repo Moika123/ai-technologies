@@ -53,7 +53,7 @@ const sharedAiEndpoint = `${location.protocol}//${location.host}/api/chat`;
 const sharedDisclosureKey = "aiTechnologies.sharedDisclosureAccepted.v1";
 const conversationStoreKey = "aiTechnologies.conversations.v1";
 const scheduledOwnerKey = "aiTechnologies.scheduledOwner.v1";
-const scheduledApiUrl = new URL("/api/scheduled", location.origin).toString();
+const scheduledApiUrl = location.hostname === "moika123.github.io" ? "https://ai-technologies.pages.dev/api/scheduled" : new URL("/api/scheduled", location.origin).toString();
 const gemmaDbName = "aiTechnologiesLocalModels";
 const maxAttachmentBytes = 25 * 1024 * 1024;
 const maxAttachments = 4;
@@ -669,17 +669,19 @@ function renderScheduledTasks(tasks) {
 }
 async function loadScheduledTasks() {
   const token = getScheduledOwnerToken();
-  if (!token) { scheduledList.textContent = "Este navegador no permite guardar la clave privada del dispositivo."; return; }
+  if (!token) { scheduledList.textContent = "Este navegador no permite guardar la clave privada del dispositivo."; return false; }
   try {
     const response = await fetch(scheduledApiUrl, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || "El servicio de tareas no está disponible.");
     renderScheduledTasks(data.tasks || []);
+    return true;
   } catch (error) {
     scheduledActiveCount = 0;
     scheduledTaskLimit.textContent = "No disponible";
     scheduledSubmit.disabled = true;
     scheduledList.replaceChildren(); const note = document.createElement("p"); note.className = "scheduled-empty"; note.textContent = `${error.message || "No se pudo conectar."} Si todavía no se configuró Cloudflare, esta función aparecerá disponible cuando el servicio esté listo.`; scheduledList.append(note);
+    return false;
   }
 }
 document.querySelector("#open-scheduled-tasks").addEventListener("click", () => { setScheduledMinimum(); scheduledDialog.showModal(); loadScheduledTasks(); clearInterval(scheduledPollTimer); scheduledPollTimer = setInterval(loadScheduledTasks, 60_000); });
@@ -688,6 +690,24 @@ scheduledDialog.addEventListener("click", (event) => { if (event.target === sche
 document.querySelector("#refresh-scheduled-tasks").addEventListener("click", loadScheduledTasks);
 scheduledDialog.addEventListener("close", () => clearInterval(scheduledPollTimer));
 let scheduledPollTimer;
+async function createScheduledTaskFromAi(args = {}) {
+  const prompt = typeof args.prompt === "string" ? args.prompt.trim().slice(0, 1000) : "";
+  const runAt = Date.parse(args.runAt || "");
+  if (!prompt || !Number.isFinite(runAt)) return { error: "Falta el contenido o una fecha y hora válida. Pregunta al usuario y vuelve a intentarlo." };
+  if (runAt < Date.now() + 60_000 || runAt > Date.now() + 365 * 24 * 60 * 60_000) return { error: "La fecha debe estar al menos un minuto en el futuro y dentro del próximo año." };
+  if (!await loadScheduledTasks()) return { error: "No pude consultar las tareas actuales. Abre Programar para después y comprueba la conexión antes de intentarlo." };
+  if (scheduledActiveCount >= 5) return { error: "Ya hay cinco tareas activas en este navegador. El usuario debe completar o eliminar una antes de añadir otra." };
+  const dateLabel = new Date(runAt).toLocaleString("es", { dateStyle: "full", timeStyle: "short" });
+  if (!window.confirm(`¿Programar esta tarea?\n\n${prompt}\n\nFecha: ${dateLabel}\n\nLa instrucción se enviará a Cloudflare y Google Gemini.`)) return { cancelled: true, message: "El usuario no confirmó. No se guardó ninguna tarea." };
+  const token = getScheduledOwnerToken();
+  if (!token) return { error: "Este navegador no permite crear una clave privada para las tareas." };
+  const response = await fetch(scheduledApiUrl, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ prompt, runAt }) });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) return { error: data.error || "No se pudo guardar la tarea." };
+  await loadScheduledTasks();
+  showToast("La IA programó tu tarea.");
+  return { scheduled: true, runAt, task: prompt };
+}
 scheduledForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   const token = getScheduledOwnerToken();
@@ -1557,7 +1577,7 @@ async function askConfiguredAI(text, attachments = []) {
         headers: { "Content-Type": "application/json", ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}) },
         body: JSON.stringify({
           model: candidate,
-          ...(usesSharedApi ? { task, assistantName, googleTools: googleSessionTokens.size > 0, webTools: true } : {}),
+          ...(usesSharedApi ? { task, assistantName, googleTools: googleSessionTokens.size > 0, scheduledTools: true, scheduledContext: { now: new Date().toISOString(), utcOffsetMinutes: -new Date().getTimezoneOffset() }, webTools: true } : {}),
           messages: requestMessages,
           max_tokens: 512,
           ...(config.endpoint.includes("generativelanguage.googleapis.com") && candidate.startsWith("gemini-2.5") ? { reasoning_effort: "none" } : {})
@@ -1585,6 +1605,9 @@ async function askConfiguredAI(text, attachments = []) {
             if (!usesSharedApi) throw new Error("La navegación web solo está disponible con la IA compartida del sitio.");
             if (browserCallsUsed >= 2) result = { error: "Límite de este turno: ya se leyeron dos páginas. Continúa con la información disponible y responde ahora." };
             else { browserCallsUsed += 1; result = await invokeBrowserAiTool(requestEndpoint, call.args, controller.signal); }
+          } else if (call.name === "schedule_task") {
+            if (!usesSharedApi) throw new Error("Programar tareas desde el chat está disponible con la IA compartida del sitio.");
+            result = await createScheduledTaskFromAi(call.args);
           } else result = await invokeGoogleAiTool(call.name, call.args);
         }
         catch (error) { result = { error: String(error.message || "No se pudo consultar el complemento.").slice(0, 240) }; }
@@ -1594,7 +1617,7 @@ async function askConfiguredAI(text, attachments = []) {
       const followup = await fetch(requestEndpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json", ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}) },
-        body: JSON.stringify({ model: usedModel, task, assistantName, googleTools: usesSharedApi && googleSessionTokens.size > 0, webTools: usesSharedApi, messages: requestMessages, max_tokens: 512 }),
+        body: JSON.stringify({ model: usedModel, task, assistantName, googleTools: usesSharedApi && googleSessionTokens.size > 0, scheduledTools: usesSharedApi, scheduledContext: usesSharedApi ? { now: new Date().toISOString(), utcOffsetMinutes: -new Date().getTimezoneOffset() } : undefined, webTools: usesSharedApi, messages: requestMessages, max_tokens: 512 }),
         signal: controller.signal
       });
       data = await followup.json().catch(() => ({}));
