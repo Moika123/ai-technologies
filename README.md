@@ -38,15 +38,15 @@ No pongas el token en JavaScript, HTML, GitHub ni en la configuración pública.
 
 ### Conexión OAuth de Google
 
-La función `functions/api/google-config.js` entrega únicamente el ID público de cliente OAuth. En Cloudflare Pages, añade `GOOGLE_OAUTH_CLIENT_ID` como variable de texto en el entorno de producción; no es una clave API y no debe contener secretos. En Google Cloud crea un cliente OAuth de tipo aplicación web, añade `https://moika123.github.io` y `https://ai-technologies.pages.dev` como orígenes autorizados y habilita las APIs de los complementos que vayas a usar. Configura la pantalla de consentimiento con `privacidad.html` como política. Google puede limitar usuarios mientras la aplicación está en pruebas y exige revisión para determinados permisos sensibles o restringidos.
+El cliente OAuth web está configurado en `assistant.js` con su ID público; los ID de cliente no son secretos. Nunca pongas el secreto del cliente en el navegador ni en GitHub. El origen autorizado es `https://moika123.github.io`. La pantalla de consentimiento usa `privacidad.html` y permanece en modo de pruebas, así que solo las cuentas agregadas como usuarios de prueba pueden conectarse. Habilita en Google Cloud las APIs que vayas a usar. Google puede exigir verificación para publicar permisos sensibles o restringidos.
 
 ## Desarrollo y publicación
 
 Puedes abrir `index.html` para revisar las páginas. Para probar las funciones de Cloudflare, usa Wrangler. Publica los cambios en la rama conectada a GitHub Pages.
 
-## Versión 0.3.7
+## Versión 0.3.8
 
-Los complementos de Google ahora usan un único botón para iniciar la conexión, seleccionar cuenta y pedir los permisos disponibles en una sola ventana. El ID OAuth se sirve desde una función de Cloudflare, no se pide a cada visitante ni se guarda como secreto en el navegador. Los tokens permanecen en memoria y se envían directamente a las APIs de Google. Para activarlo, configura `GOOGLE_OAUTH_CLIENT_ID` como variable de texto en Cloudflare Pages, habilita las APIs necesarias y autoriza los orígenes `https://moika123.github.io` y `https://ai-technologies.pages.dev` en Google Cloud. Los permisos sensibles o restringidos pueden requerir verificación de Google antes de habilitar la app para todo el público.
+El botón único de Google ya usa el ID público del cliente web creado en Google Cloud, así que no depende de una variable de Cloudflare para habilitarse. El cliente está limitado al origen `https://moika123.github.io`, y el consentimiento OAuth sigue en modo de pruebas: solo las cuentas añadidas como usuarios de prueba podrán conectarse. Los tokens permanecen en memoria y se envían desde el navegador a las APIs de Google. La app solo expone acciones disponibles como búsquedas, borradores, tareas y eventos. Gmail Compose también permite enviar mensajes a nivel de permiso, aunque la interfaz actual no incluye una acción de envío. Los permisos sensibles o restringidos requieren revisión de Google antes de habilitar el acceso público.
 
 ## Versión 0.3.5
 

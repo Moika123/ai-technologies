@@ -752,13 +752,12 @@ const googleAddons = [
   { name: "YouTube", scope: "https://www.googleapis.com/auth/youtube.readonly", api: "YouTube Data API" }
 ];
 const googleServiceMime = { Docs: "application/vnd.google-apps.document", Sheets: "application/vnd.google-apps.spreadsheet", Slides: "application/vnd.google-apps.presentation" };
-let googleClientId = "";
+// OAuth client IDs are public identifiers (the client secret must never be used in this browser app).
+let googleClientId = "953550236307-4vn6h7urn50cd9ft18s1v7sltum2rjkp.apps.googleusercontent.com";
 let googleIdentityPromise = null;
 let googleTokenClient = null;
 const googleSessionTokens = new Map();
 let googleConnectionStarted = false;
-const googleConfigEndpoint = "https://ai-technologies.pages.dev/api/google-config";
-const legacyGoogleClientIdKey = "aiTechnologies.googleOAuthClientId";
 const addonCards = [...document.querySelectorAll(".addons-grid .addon-card")];
 const googleServiceCards = new Map();
 const googleAddonIconFiles = { Gmail: "gmail", Drive: "drive", Calendar: "calendar", Contacts: "contacts", Tasks: "tasks", Docs: "docs", Sheets: "sheets", Slides: "slides", YouTube: "youtube" };
@@ -789,25 +788,13 @@ googleAddons.forEach((service) => {
 async function loadGoogleClientConfig() {
   const status = document.querySelector("#google-setup-status");
   const connectButton = document.querySelector("#google-connect-all");
-  try {
-    const response = await fetch(googleConfigEndpoint, { headers: { Accept: "application/json" }, cache: "no-store" });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok || typeof data.clientId !== "string" || !/^[\w.-]+\.apps\.googleusercontent\.com$/.test(data.clientId)) throw new Error("La conexión de Google todavía no está configurada en el sitio.");
-    googleClientId = data.clientId;
-    if (status) status.textContent = "Listo. Conecta tu cuenta una vez y elige qué permisos aceptar en Google.";
-    if (connectButton) { connectButton.disabled = false; connectButton.textContent = "Conectar cuenta de Google"; }
-  } catch (error) {
-    try {
-      const legacyClientId = localStorage.getItem(legacyGoogleClientIdKey) || "";
-      if (/^[\w.-]+\.apps\.googleusercontent\.com$/.test(legacyClientId)) {
-        googleClientId = legacyClientId;
-        if (status) status.textContent = "Conexión anterior detectada. Puedes conectar Google desde este botón.";
-        if (connectButton) { connectButton.disabled = false; connectButton.textContent = "Conectar cuenta de Google"; }
-        return;
-      }
-    } catch { /* Continue with the site configuration error. */ }
-    if (status) status.textContent = error.message || "No se pudo cargar la conexión de Google.";
-    if (connectButton) { connectButton.disabled = true; connectButton.textContent = "Conexión en preparación"; }
+  const configured = /^[\w.-]+\.apps\.googleusercontent\.com$/.test(googleClientId);
+  if (status) status.textContent = configured
+    ? "Listo. Conecta tu cuenta una vez y elige qué permisos aceptar en Google. La app está en pruebas y solo las cuentas autorizadas pueden conectarse."
+    : "La conexión de Google aún no está configurada.";
+  if (connectButton) {
+    connectButton.disabled = !configured;
+    connectButton.textContent = configured ? "Conectar cuenta de Google" : "Conexión en preparación";
   }
 }
 function addGoogleSetupUi() {
