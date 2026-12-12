@@ -513,7 +513,7 @@ body.privacy-body {
 }
 @media(prefers-reduced-motion:reduce){.disclosure-dialog[open]{animation:none!important}}
 
-/* 0.3.3 — Tablet layout: preserve the desktop canvas without squeezing navigation. */
+/* 0.3.4 — Tablet layout: preserve the desktop canvas without squeezing navigation. */
 @media (min-width: 761px) and (max-width: 1100px) {
   .welcome-body .welcome-topbar,
   .apps-body .apps-topbar {
@@ -657,3 +657,16 @@ body.privacy-body {
 .apps-body .profile-card input:focus { border-color: rgba(193, 220, 154, .7) !important; box-shadow: 0 0 0 4px rgba(193, 220, 154, .12) !important; }
 .welcome-body .profile-trigger:hover,
 .apps-body .profile-trigger:hover { border-color: rgba(193, 220, 154, .55) !important; background: rgba(193, 220, 154, .1) !important; }
+
+/* 0.3.4 — Keep assistant controls and links in the site's warm green palette. */
+.assistant-body .assistant-name-trigger span:last-child { color: var(--accent-sage) !important; }
+.assistant-body .attach-button {
+  border-color: rgba(193, 220, 154, .35) !important;
+  background: rgba(193, 220, 154, .08) !important;
+  color: var(--accent-sage) !important;
+}
+.assistant-body .attach-button:hover { border-color: rgba(193, 220, 154, .68) !important; background: rgba(193, 220, 154, .15) !important; }
+.assistant-body .privacy-disclaimer a,
+.assistant-body .assistant-disclaimer a { color: #e2c98b !important; text-underline-offset: 3px; }
+.assistant-body .privacy-disclaimer a:hover,
+.assistant-body .assistant-disclaimer a:hover { color: var(--accent-sage) !important; }
