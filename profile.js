@@ -64,12 +64,12 @@
     document.querySelector("#profile-name-input").value = name;
     if (assistantNameInput) assistantNameInput.value = assistantName;
     dialog.showModal();
-    requestAnimationFrame(() => (isAssistantPage && !assistantName ? assistantNameInput : dialog.querySelector("#profile-name-input")).focus());
+    requestAnimationFrame(() => dialog.querySelector("#profile-name-input").focus());
   });
   document.querySelector("#assistant-name-trigger")?.addEventListener("click", () => {
     if (assistantNameInput) assistantNameInput.value = assistantName;
     if (!dialog.open) dialog.showModal();
-    assistantNameInput?.focus();
+    dialog.querySelector("#profile-name-input").focus();
   });
   dialog.addEventListener("close", () => trigger.isConnected && trigger.focus());
   dialog.addEventListener("cancel", (event) => { if (!name || (isAssistantPage && !assistantName)) event.preventDefault(); });
@@ -96,7 +96,7 @@
   const showNameDialog = () => {
     if ((name && (!isAssistantPage || assistantName)) || dialog.open) return;
     dialog.showModal();
-    requestAnimationFrame(() => (isAssistantPage && !assistantName ? assistantNameInput : dialog.querySelector("#profile-name-input")).focus());
+    requestAnimationFrame(() => dialog.querySelector("#profile-name-input").focus());
   };
   if (name) updateName(name);
   if (isAssistantPage && assistantName) updateAssistantName(assistantName);

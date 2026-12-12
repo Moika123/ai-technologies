@@ -512,3 +512,148 @@ body.privacy-body {
   .privacy-body .privacy-footer{font-size:13px}
 }
 @media(prefers-reduced-motion:reduce){.disclosure-dialog[open]{animation:none!important}}
+
+/* 0.3.3 — Tablet layout: preserve the desktop canvas without squeezing navigation. */
+@media (min-width: 761px) and (max-width: 1100px) {
+  .welcome-body .welcome-topbar,
+  .apps-body .apps-topbar {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-rows: auto auto;
+    grid-template-areas: "brand controls profile" "navigation navigation action";
+    align-items: center;
+    gap: 8px 12px !important;
+    height: auto !important;
+    min-height: 92px !important;
+    padding-block: 10px !important;
+  }
+  .welcome-body .welcome-topbar > .brand,
+  .apps-body .apps-topbar > .brand { grid-area: brand; min-width: 0; white-space: nowrap; }
+  .welcome-body .welcome-topbar > .immersive-actions,
+  .apps-body .apps-topbar > .immersive-actions {
+    grid-area: controls;
+    justify-self: end;
+    gap: 6px;
+    margin: 0;
+  }
+  .welcome-body .welcome-topbar > .profile-trigger,
+  .apps-body .apps-topbar > .profile-trigger {
+    grid-area: profile;
+    justify-self: end;
+    min-height: 44px;
+    max-width: 150px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .welcome-body .welcome-topbar > .welcome-nav { grid-area: navigation; display: flex; min-width: 0; gap: clamp(12px, 2vw, 24px); margin: 0; white-space: nowrap; }
+  .apps-body .apps-topbar > .apps-nav { grid-area: navigation; display: flex; min-width: 0; gap: clamp(12px, 2vw, 24px); margin: 0; white-space: nowrap; }
+  .welcome-body .welcome-topbar > .welcome-status { display: none; }
+  .welcome-body .welcome-topbar > .top-cta,
+  .apps-body .apps-topbar > .top-cta { grid-area: action; justify-self: end; min-height: 44px; white-space: nowrap; }
+  .welcome-body .welcome-topbar .immersive-button,
+  .apps-body .apps-topbar .immersive-button {
+    width: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    padding-inline: 0;
+    justify-content: center;
+  }
+  .welcome-body .welcome-topbar .immersive-button b,
+  .apps-body .apps-topbar .immersive-button b {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    clip-path: inset(50%);
+  }
+  .assistant-body .assistant-layout { grid-template-columns: minmax(0, 1fr) !important; }
+  .assistant-body .assistant-sidebar {
+    position: fixed;
+    z-index: 8;
+    inset: 0 auto 0 0;
+    width: min(320px, 84vw);
+    transform: translateX(-105%);
+    transition: transform .26s cubic-bezier(.2, .7, .2, 1);
+    box-shadow: 18px 0 46px rgba(0, 0, 0, .42);
+  }
+  .assistant-body .assistant-layout.sidebar-open .assistant-sidebar { transform: translateX(0); }
+  .assistant-body .sidebar-scrim:not([hidden]) {
+    position: fixed;
+    z-index: 7;
+    inset: 0;
+    display: block;
+    background: rgba(3, 4, 2, .68);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+  }
+  .assistant-body .sidebar-toggle { display: flex; width: 44px; height: 44px; flex: 0 0 44px; }
+  .assistant-body .assistant-topbar {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    gap: 8px 12px;
+    height: auto;
+    min-height: 108px;
+    flex: 0 0 auto;
+    padding: 8px 14px 10px;
+  }
+  .assistant-body .sidebar-toggle { grid-column: 1; grid-row: 1; }
+  .assistant-body .topbar-app-title {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .assistant-body .topbar-app-title .assistant-name-trigger { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .assistant-body .topbar-right {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    gap: 8px;
+    margin: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 1px 0 3px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .assistant-body .topbar-right::-webkit-scrollbar { display: none; }
+  .assistant-body .topbar-right > * { flex: 0 0 auto; min-height: 44px; white-space: nowrap; }
+  .assistant-body .assistant-content,
+  .assistant-body .composer-wrap { min-width: 0; }
+  .assistant-body .assistant-content { overscroll-behavior: contain; }
+}
+
+@media (min-width: 761px) and (max-width: 1100px) and (max-height: 760px) {
+  .welcome-body .welcome-hero { min-height: min(670px, calc(100svh - 112px)); }
+  .apps-body .apps-intro { min-height: 280px; }
+  .apps-body .apps-intro-copy { padding-block: 28px; }
+}
+
+@media (min-width: 761px) and (max-width: 1100px) and (prefers-reduced-motion: reduce) {
+  .assistant-body .assistant-sidebar { transition: none; }
+}
+
+@media (max-height: 760px) {
+  :where(.welcome-body, .apps-body, .assistant-body) .profile-dialog {
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - max(12px, env(safe-area-inset-top)) - max(12px, env(safe-area-inset-bottom)));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  :where(.welcome-body, .apps-body, .assistant-body) .profile-card { gap: 10px; padding-block: clamp(18px, 4vh, 28px); }
+}
+
+.welcome-body .profile-card h2 span,
+.apps-body .profile-card h2 span { color: var(--accent-sage) !important; }
+.welcome-body .profile-card input:focus,
+.apps-body .profile-card input:focus { border-color: rgba(193, 220, 154, .7) !important; box-shadow: 0 0 0 4px rgba(193, 220, 154, .12) !important; }
+.welcome-body .profile-trigger:hover,
+.apps-body .profile-trigger:hover { border-color: rgba(193, 220, 154, .55) !important; background: rgba(193, 220, 154, .1) !important; }

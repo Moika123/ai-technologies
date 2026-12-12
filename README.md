@@ -40,6 +40,10 @@ No pongas el token en JavaScript, HTML, GitHub ni en la configuración pública.
 
 Puedes abrir `index.html` para revisar las páginas. Para probar las funciones de Cloudflare, usa Wrangler. Publica los cambios en la rama conectada a GitHub Pages.
 
+## Versión 0.3.3
+
+Se corrigió la distribución en tabletas: los encabezados de portada y catálogo ya no comprimen la navegación, y el asistente abre su historial en un panel lateral con controles cómodos. Se conserva el tema oscuro y el ajuste de movimiento reducido.
+
 ## Versión 0.3.2
 
 La IA compartida puede programar tareas desde el chat: confirma el nombre, la descripción y la hora antes de guardar. «Programaciones» muestra solo las que creó la IA y permite borrarlas. Un Worker con Cron Trigger las procesa después. La función requiere configurar D1 y desplegar el Worker siguiendo los pasos de abajo. La privacidad explica qué se guarda y cuándo se envía la instrucción.
