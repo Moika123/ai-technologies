@@ -1,6 +1,6 @@
 # AI technologies — Soluciones a todo
 
-Sitio web adaptable con portada, catálogo y asistente de IA. Se publica desde GitHub Pages; la IA compartida usa Cloudflare Pages. No requiere un servidor propio.
+Sitio web adaptable con portada, catálogo y asistente de IA. El código público sigue en GitHub Pages; las funciones de servidor y los datos persistentes usan Cloudflare Pages Functions y D1. No requiere mantener un servidor virtual encendido.
 
 Creado por Moisés, con asistencia de ChatGPT en el diseño y desarrollo.
 
@@ -17,8 +17,9 @@ Creado por Moisés, con asistencia de ChatGPT en el diseño y desarrollo.
 - `intro.css`, `intro.js`, `chat-intro.js` y `site-effects.js`: intros y efectos.
 - `app.js`: catálogo y búsqueda.
 - `assistant.js` y `profile.js`: asistente y preferencias del navegador.
-- `functions/api/`: funciones Cloudflare para chat, Gemini Live y lectura web segura con Browser Run.
+- `functions/api/`: funciones Cloudflare para chat, Gemini Live, lectura web y conexión OAuth persistente de Google.
 - `scheduled-worker/`: Worker independiente con Cron Trigger y D1 para ejecutar tareas programadas aunque la página esté cerrada.
+- `scheduled-worker/migrations/0003_google_oauth.sql`: tablas para credenciales OAuth cifradas, sesiones y solicitudes de autorización temporales.
 - `manifest.webmanifest`, `service-worker.js` y `favicon.svg`: instalación web, caché local de recursos estáticos e icono.
 
 ## IA compartida
@@ -38,15 +39,23 @@ No pongas el token en JavaScript, HTML, GitHub ni en la configuración pública.
 
 ### Conexión OAuth de Google
 
-El cliente OAuth web está configurado en `assistant.js` con su ID público; los ID de cliente no son secretos. Nunca pongas el secreto del cliente en el navegador ni en GitHub. El origen autorizado es `https://moika123.github.io`. La pantalla de consentimiento usa `privacidad.html` y permanece en modo de pruebas, así que solo las cuentas agregadas como usuarios de prueba pueden conectarse. Habilita en Google Cloud las APIs que vayas a usar. Google puede exigir verificación para publicar permisos sensibles o restringidos.
+La conexión persistente funciona en `https://ai-technologies.pages.dev`, donde Cloudflare puede emitir una cookie segura y ejecutar la función OAuth. En GitHub Pages, el botón dirige a esa versión para iniciar sesión. El repositorio y la publicación estática de GitHub se mantienen.
+
+En Google Cloud, conserva el ID de cliente web actual y añade esta URI de redirección autorizada exactamente: `https://ai-technologies.pages.dev/api/google-auth/callback`. Configura el secreto del cliente en Cloudflare Pages como `GOOGLE_OAUTH_CLIENT_SECRET`; nunca lo pongas en el navegador ni en GitHub. La pantalla OAuth sigue en modo de pruebas: solo las cuentas agregadas como usuarias de prueba pueden conectarse. Mientras siga en modo de pruebas, Google puede hacer caducar los tokens de renovación a los siete días para estos permisos.
+
+Conecta el D1 existente `ai-technologies-reminders` al proyecto Pages con el binding `REMINDERS_DB` (el mismo binding que usa el planificador). Aplica la migración: `npx wrangler d1 execute ai-technologies-reminders --remote --file=scheduled-worker/migrations/0003_google_oauth.sql`. En **Pages → Settings → Variables and Secrets**, crea `GOOGLE_TOKEN_ENCRYPTION_KEY` como secreto con 32 bytes aleatorios codificados en Base64. Esta clave no debe cambiar después de guardar tokens: si se pierde o reemplaza, los tokens ya guardados no podrán descifrarse y habrá que desconectar y volver a conectar Google.
+
+El servidor guarda solo el token de renovación cifrado con AES-GCM, el conjunto de permisos y hashes seudónimos de cuenta/sesión. La cookie `HttpOnly` vence en 30 días; al usar la conexión, Cloudflare obtiene tokens de acceso temporales. «Desconectar Google» elimina las filas de la cuenta y sus sesiones de D1 y solicita a Google revocar el token. La clave de cifrado y el secreto OAuth deben configurarse en Cloudflare antes de publicar la función; ninguna credencial va en GitHub.
+
+Google puede exigir verificación para publicar permisos sensibles o restringidos. Solicita solo los permisos que la app realmente necesita y revisa `privacidad.html` antes de poner OAuth en producción.
 
 ## Desarrollo y publicación
 
 Puedes abrir `index.html` para revisar las páginas. Para probar las funciones de Cloudflare, usa Wrangler. Publica los cambios en la rama conectada a GitHub Pages.
 
-## Versión 0.3.9
+## Versión 0.4.0
 
-Se despejó el área debajo del cuadro de mensaje. El estado del proveedor sigue visible en la barra superior; privacidad, tratamiento de datos, historial, aviso sobre respuestas de IA, reporte y créditos se agruparon en el panel «Información y privacidad» de la barra lateral.
+La conexión de Google usa el flujo OAuth de código con PKCE y acceso sin conexión. Cloudflare Pages cifra el token de renovación en D1, mantiene una cookie de sesión segura y renueva tokens temporales al usar complementos. «Desconectar Google» borra el token almacenado y solicita su revocación. Se documentaron las variables y la migración requeridas y se amplió la política de privacidad. Para activar el flujo se debe registrar la URI de retorno en Google Cloud y configurar el secreto OAuth, la clave AES y el binding D1 en Cloudflare.
 
 ## Versión 0.3.8
 
