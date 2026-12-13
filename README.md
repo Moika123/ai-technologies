@@ -53,9 +53,9 @@ La autenticación básica se mantiene separada de cualquier autorización futura
 
 Puedes abrir `index.html` para revisar las páginas. Para probar las funciones de Cloudflare, usa Wrangler. Publica los cambios en la rama conectada a GitHub Pages.
 
-## Versión 0.4.7
+## Versión 0.4.8
 
-El inicio básico de Google ahora se completa en el origen de Cloudflare, donde el navegador puede conservar su cookie de sesión sin depender de cookies de terceros desde GitHub Pages. Al volver a autorizar la misma cuenta en ese navegador, la sesión existente se actualiza en lugar de insertar otra fila. También se renovó la cookie con `SameSite=Lax`, se difuminó el fondo decorativo y se corrigió el reflujo y recorte de contenido de la portada de aplicaciones y sus tarjetas.
+El inicio básico de Google ahora se completa en el origen de Cloudflare, donde el navegador puede conservar su cookie de sesión sin depender de cookies de terceros desde GitHub Pages. Se corrigió la lectura de cookies de 64 caracteres; al volver a autorizar la misma cuenta, la sesión existente se actualiza en lugar de insertar otra fila. También se difuminó el fondo decorativo, se corrigió el reflujo de las tarjetas y el service worker renueva su caché al desplegar.
 
 ## Versión 0.4.3
 
