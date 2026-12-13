@@ -610,7 +610,17 @@ document.querySelector("#open-models").addEventListener("click", async () => {
 });
 document.querySelector("#close-model-dialog").addEventListener("click", () => modelDialog.close());
 modelDialog.addEventListener("click", (event) => { if (event.target === modelDialog) modelDialog.close(); });
-document.querySelector("#open-addons").addEventListener("click", () => addonsDialog.showModal());
+document.querySelector("#open-addons").addEventListener("click", () => {
+  if (location.hostname === "moika123.github.io") {
+    location.assign("https://ai-technologies.pages.dev/asistente.html?account=google");
+    return;
+  }
+  addonsDialog.showModal();
+});
+if (location.hostname === "ai-technologies.pages.dev" && new URLSearchParams(location.search).get("account") === "google") {
+  addonsDialog.showModal();
+  history.replaceState(null, "", `${location.pathname}${location.hash}`);
+}
 document.querySelector("#close-addons").addEventListener("click", () => addonsDialog.close());
 addonsDialog.addEventListener("click", (event) => { if (event.target === addonsDialog) addonsDialog.close(); });
 
@@ -1008,8 +1018,7 @@ async function disconnectGoogleAddons() {
     showToast(error.message || "No se pudo desconectar Google.");
   } finally { if (button) button.disabled = false; }
 }
-addGoogleSetupUi();
-restoreGoogleSession();
+/* Google sign-in is handled separately with identity-only scopes. */
 const addonSearch = document.querySelector("#addon-search");
 const addonNoResults = document.querySelector("#addon-search-empty");
 addonSearch?.addEventListener("input", () => {
@@ -1613,7 +1622,10 @@ async function askConfiguredAI(text, attachments = []) {
         : (message.parts || []).map((part) => part.text || (part.inlineData ? "[archivo adjunto de una conversación anterior]" : "")).filter(Boolean).join("\n")
     }));
     const outgoingUserMessage = usesSharedApi ? userMessage : { role: "user", content: text };
-    const requestMessages = [{ role: "system", content: `Te llamas ${assistantName}. Responde en español y de forma breve, clara y útil.` }, ...(usesSharedApi ? apiHistory : openAiHistory), outgoingUserMessage];
+    let profileFirstName = "";
+    try { profileFirstName = String(JSON.parse(localStorage.getItem("ait-google-profile") || "{}").name || "").trim().split(/\s+/)[0].slice(0, 40); } catch {}
+    const personalContext = profileFirstName ? ` El usuario prefiere que lo llames ${profileFirstName}; úsalo con naturalidad y no supongas otros datos personales.` : "";
+    const requestMessages = [{ role: "system", content: `Te llamas ${assistantName}. Responde en español y de forma breve, clara y útil.${personalContext}` }, ...(usesSharedApi ? apiHistory : openAiHistory), outgoingUserMessage];
     const compatibleModels = sharedModels.filter((model) => model.category === selectedInfo?.category && model.id !== selectedModel).sort((a, b) => modelQuality(b) - modelQuality(a));
     const lowerTierModels = compatibleModels.filter((model) => modelQuality(model) < modelQuality(selectedInfo));
     const fallbackModels = activeProvider === "shared" ? (lowerTierModels.length ? lowerTierModels : compatibleModels).slice(0, 4) : [];

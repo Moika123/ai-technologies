@@ -16,8 +16,8 @@ Creado por Moisés, con asistencia de ChatGPT en el diseño y desarrollo.
 - `styles.css`, `assistant.css`, `enhancements.css`, `v2.css`, `v2-fixes.css` y `dark-theme.css`: estilos del sitio.
 - `intro.css`, `intro.js`, `chat-intro.js` y `site-effects.js`: intros y efectos.
 - `app.js`: catálogo y búsqueda.
-- `assistant.js` y `profile.js`: asistente y preferencias del navegador.
-- `functions/api/`: funciones Cloudflare para chat, Gemini Live, lectura web y conexión OAuth persistente de Google.
+- `assistant.js`, `profile.js` y `google-profile.js`: asistente, preferencias e inicio básico de Google.
+- `functions/api/`: funciones Cloudflare para chat, Gemini Live, lectura web e inicio de sesión básico.
 - `scheduled-worker/`: Worker independiente con Cron Trigger y D1 para ejecutar tareas programadas aunque la página esté cerrada.
 - `scheduled-worker/migrations/0003_google_oauth.sql`: tablas para credenciales OAuth cifradas, sesiones y solicitudes de autorización temporales.
 - `manifest.webmanifest`, `service-worker.js` y `favicon.svg`: instalación web, caché local de recursos estáticos e icono.
@@ -37,23 +37,25 @@ Para habilitarlo en Cloudflare Pages, configura estas variables en **Settings �
 
 No pongas el token en JavaScript, HTML, GitHub ni en la configuración pública. Si faltan estos valores, el asistente no ofrece la herramienta web. El uso está sujeto a la cuota diaria de Browser Run de la cuenta y puede responder con error 429 al agotarse.
 
-### Conexión OAuth de Google
+### Inicio de sesión básico con Google
 
-La conexión persistente funciona en `https://ai-technologies.pages.dev`, donde Cloudflare puede emitir una cookie segura y ejecutar la función OAuth. En GitHub Pages, el botón dirige a esa versión para iniciar sesión. El repositorio y la publicación estática de GitHub se mantienen.
+El inicio básico usa Google Identity Services y solo solicita identidad (`openid`, correo y perfil): no pide acceso a Gmail, Drive, Calendar ni otros servicios. La página y la API deben abrirse en `https://ai-technologies.pages.dev` para que la cookie de sesión sea de primera parte y persista de forma fiable; GitHub sigue como repositorio y Pages se despliega desde él.
 
-En Google Cloud, conserva el ID de cliente web actual y añade esta URI de redirección autorizada exactamente: `https://ai-technologies.pages.dev/api/google-auth/callback`. Configura el secreto del cliente en Cloudflare Pages como `GOOGLE_OAUTH_CLIENT_SECRET`; nunca lo pongas en el navegador ni en GitHub. La pantalla OAuth está en producción y es externa, pero Google aún no ha aprobado los permisos sensibles o restringidos. Hasta que la verificación termine, puede aparecer una advertencia y se aplica un límite de 100 usuarios a los permisos no aprobados.
+En Google Cloud configura el origen JavaScript autorizado `https://ai-technologies.pages.dev` para el cliente OAuth web y asegúrate de que el endpoint de configuración de Cloudflare exponga ese ID. El inicio básico no solicita permisos sensibles/restringidos ni usa el flujo de renovación de tokens para servicios. Google puede requerir revisión de marca para mostrar el nombre y logo de la app.
 
-Conecta el D1 existente `ai-technologies-reminders` al proyecto Pages con el binding `REMINDERS_DB` (el mismo binding que usa el planificador). Aplica la migración: `npx wrangler d1 execute ai-technologies-reminders --remote --file=scheduled-worker/migrations/0003_google_oauth.sql`. En **Pages → Settings → Variables and Secrets**, crea `GOOGLE_TOKEN_ENCRYPTION_KEY` como secreto con 32 bytes aleatorios codificados en Base64. Esta clave no debe cambiar después de guardar tokens: si se pierde o reemplaza, los tokens ya guardados no podrán descifrarse y habrá que desconectar y volver a conectar Google.
+Conecta el D1 existente `ai-technologies-reminders` al proyecto Pages con el binding `REMINDERS_DB`. La función crea la tabla de sesiones de perfil al primer uso. No requiere almacenar una clave secreta OAuth ni tokens de acceso a APIs de Google.
 
-El servidor guarda solo el token de renovación cifrado con AES-GCM, el conjunto de permisos y hashes seudónimos de cuenta/sesión. La cookie `HttpOnly` vence en 30 días; al usar la conexión, Cloudflare obtiene tokens de acceso temporales. «Desconectar Google» elimina las filas de la cuenta y sus sesiones de D1 y solicita a Google revocar el token. La clave de cifrado y el secreto OAuth deben configurarse en Cloudflare antes de publicar la función; ninguna credencial va en GitHub.
+Cloudflare verifica la credencial de identidad de Google, guarda nombre/correo/foto y un identificador seudónimo, y emite una cookie de sesión `HttpOnly` y `Secure` de hasta 30 días. El usuario puede cerrar la sesión desde el perfil. No se almacenan contraseñas ni tokens con acceso a servicios de Google.
 
-Google puede exigir verificación para publicar permisos sensibles o restringidos. Solicita solo los permisos que la app realmente necesita y revisa `privacidad.html` antes de poner OAuth en producción.
+La autenticación básica se mantiene separada de cualquier autorización futura a APIs de Google. Revisa `privacidad.html` antes de cambiar los datos recogidos.
 
 ## Desarrollo y publicación
 
 Puedes abrir `index.html` para revisar las páginas. Para probar las funciones de Cloudflare, usa Wrangler. Publica los cambios en la rama conectada a GitHub Pages.
 
-## Versión 0.4.1
+## Versión 0.4.2
+
+El perfil de Google usa solo identidad básica, sin permisos de Gmail, Drive ni otros servicios. Cloudflare valida la credencial y mantiene una sesión segura de AI technologies en D1.
 
 La portada describe el objetivo real del asistente y su política de uso responsable. El modo de imágenes de Gemini activa el filtro de contenido sexual más estricto disponible y el prompt del servidor rechaza solicitudes de imágenes íntimas no consentidas o contenido sexual de menores. La política de privacidad y esta guía reflejan que OAuth está publicado en producción y pendiente de aprobación de sus permisos.
 
