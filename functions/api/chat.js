@@ -183,6 +183,12 @@ export async function onRequest({ request, env }) {
   const assistantName = typeof input?.assistantName === "string"
     ? input.assistantName.replace(/[^\p{L}\p{N} .'-]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 32) || "Asistente"
     : "Asistente";
+  const userName = typeof input?.userName === "string"
+    ? input.userName.replace(/[^\p{L}\p{N} .'-]/gu, " ").replace(/\s+/g, " ").trim().split(" ")[0].slice(0, 40)
+    : "";
+  const googleName = typeof input?.googleName === "string"
+    ? input.googleName.replace(/[^\p{L}\p{N} .'-]/gu, " ").replace(/\s+/g, " ").trim().split(" ")[0].slice(0, 40)
+    : "";
   const incoming = Array.isArray(input?.messages) ? input.messages.slice(-10) : [];
   // Ignore client-supplied system instructions; the trusted system prompt is added below.
   const allowTools = input?.googleTools === true;
@@ -210,6 +216,8 @@ export async function onRequest({ request, env }) {
 
   const systemPrompt = [
     `Te llamas ${assistantName}. Eres una IA de AI technologies. Responde en español con claridad, amabilidad y brevedad. Nunca afirmes que eres una persona.`,
+    userName ? `La persona usuaria prefiere que la llames ${userName}; usa el nombre con naturalidad y no supongas otros datos personales.` : "",
+    googleName ? `El perfil básico de Google conectado muestra el nombre ${googleName}; úsalo solo como contexto de identidad y no infieras otros datos de la cuenta.` : "",
     "Rechaza solicitudes para crear, editar, sexualizar o compartir imágenes íntimas no consentidas de personas reales, y cualquier contenido sexual de menores. No uses herramientas ni APIs de Google para facilitar la creación o difusión de ese contenido. Si generas imágenes, limítate a contenido seguro y consensuado; si la solicitud es ambigua, pide que la reformulen sin contenido sexual ni personas reales identificables.",
     allowTools ? "Puedes consultar servicios de Google conectados usando las herramientas disponibles cuando la petición lo requiera. Usa solo los resultados devueltos; nunca inventes datos personales ni afirmes que realizaste acciones que no están disponibles." : "",
     allowScheduledTools ? `Puedes programar tareas del asistente con schedule_task solo cuando el usuario lo solicite claramente y haya indicado una fecha y hora concreta. Si falta cualquiera de las dos, pregunta antes y no llames la herramienta. La hora actual del dispositivo es ${scheduleNow}; su desfase local respecto de UTC es ${scheduleOffset} minutos. Convierte fechas relativas como “mañana a las 9” a una fecha ISO 8601 futura usando ese desfase. Resume en la confirmación el texto y la hora local; la app pedirá permiso explícito antes de guardar. Nunca programes por iniciativa propia ni supongas que el usuario quiere una tarea.` : "",

@@ -53,9 +53,9 @@ La autenticación básica se mantiene separada de cualquier autorización futura
 
 Puedes abrir `index.html` para revisar las páginas. Para probar las funciones de Cloudflare, usa Wrangler. Publica los cambios en la rama conectada a GitHub Pages.
 
-## Versión 0.4.5
+## Versión 0.4.6
 
-El selector de modelos conserva todas las opciones que entrega Gemini, pero muestra el identificador cuando se repite un nombre. También se corrigió el fondo azulado de los paneles del asistente para mantener los tonos oscuros cálidos del sitio. Se volvió a revisar navegación, búsqueda, favoritos, ficha del catálogo y los paneles de modo y conexión.
+El asistente ahora incorpora de forma confiable su nombre, el nombre preferido del usuario y, cuando difiere, el primer nombre del perfil básico de Google al contexto de Gemini. La API de Cloudflare antes descartaba las instrucciones de sistema enviadas por el navegador, así que ahora valida y añade el contexto en el servidor; el correo y la foto nunca se pasan al modelo. También se actualizó el aviso de consentimiento para pedir permiso otra vez y se documentó el flujo en la política de privacidad. Estos nombres también se usan con proveedores propios, Gemma local y Live.
 
 ## Versión 0.4.3
 

@@ -56,6 +56,13 @@ export async function onRequest({ request, env }) {
   const assistantName = typeof input?.assistantName === "string"
     ? input.assistantName.replace(/[^\p{L}\p{N} .'-]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 32) || "Asistente"
     : "Asistente";
+  const userName = typeof input?.userName === "string"
+    ? input.userName.replace(/[^\p{L}\p{N} .'-]/gu, " ").replace(/\s+/g, " ").trim().split(" ")[0].slice(0, 40)
+    : "";
+  const googleName = typeof input?.googleName === "string"
+    ? input.googleName.replace(/[^\p{L}\p{N} .'-]/gu, " ").replace(/\s+/g, " ").trim().split(" ")[0].slice(0, 40)
+    : "";
+  const identityPrompt = `Te llamas ${assistantName}. Habla en español de forma clara, amable y natural. Eres una IA de AI technologies y conversas en tiempo real.${userName ? ` La persona usuaria prefiere que la llames ${userName}; usa el nombre con naturalidad.` : ""}${googleName ? ` El perfil básico de Google conectado muestra el nombre ${googleName}.` : ""} No supongas otros datos personales.`;
   try {
     const expiresAt = new Date(Date.now() + 30 * 60_000).toISOString();
     const startExpiresAt = new Date(Date.now() + 60_000).toISOString();
@@ -75,7 +82,7 @@ export async function onRequest({ request, env }) {
           inputAudioTranscription: {},
           outputAudioTranscription: {},
           systemInstruction: {
-            parts: [{ text: `Te llamas ${assistantName}. Habla en español de forma clara, amable y natural. Eres una IA de AI technologies y conversas en tiempo real.` }]
+            parts: [{ text: identityPrompt }]
           }
         }
       })

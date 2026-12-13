@@ -50,7 +50,7 @@ const assistantNameKey = "aiTechnologies.assistantName";
 const addonPermissionKey = "aiTechnologies.addonPermissionMode.v1";
 const gemmaModelId = "gemma3-1b-int4-web";
 const sharedAiEndpoint = `${location.protocol}//${location.host}/api/chat`;
-const sharedDisclosureKey = "aiTechnologies.sharedDisclosureAccepted.v1";
+const sharedDisclosureKey = "aiTechnologies.sharedDisclosureAccepted.v2";
 const conversationStoreKey = "aiTechnologies.conversations.v1";
 const scheduledOwnerKey = "aiTechnologies.scheduledOwner.v1";
 const scheduledApiUrl = location.hostname === "moika123.github.io" ? "https://ai-technologies.pages.dev/api/scheduled" : new URL("/api/scheduled", location.origin).toString();
@@ -58,6 +58,29 @@ const gemmaDbName = "aiTechnologiesLocalModels";
 const maxAttachmentBytes = 25 * 1024 * 1024;
 const maxAttachments = 4;
 function normalizeAssistantName(value) { return String(value || "").replace(/[^\p{L}\p{N} .'-]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 32); }
+function getAssistantUserName() {
+  let preferredName = "";
+  try { preferredName = localStorage.getItem("aiTechnologies.displayName") || ""; } catch {}
+  const value = String(preferredName || getGoogleAccountFirstName()).replace(/[^\p{L}\p{N} .'-]/gu, " ").replace(/\s+/g, " ").trim();
+  return value.split(" ")[0].slice(0, 40);
+}
+function getGoogleAccountFirstName() {
+  let googleName = "";
+  try { googleName = JSON.parse(localStorage.getItem("ait-google-profile") || "{}").name || ""; } catch {}
+  return String(googleName).replace(/[^\p{L}\p{N} .'-]/gu, " ").replace(/\s+/g, " ").trim().split(" ")[0].slice(0, 40);
+}
+function getAssistantIdentityPrompt() {
+  const userName = getAssistantUserName();
+  const googleName = getGoogleAccountFirstName();
+  const preferredContext = userName ? `La persona prefiere que la llames ${userName}.` : "";
+  const googleContext = googleName ? `El perfil básico de Google conectado muestra el nombre ${googleName}.` : "";
+  return `Te llamas ${assistantName}. Eres una IA de AI technologies. Responde en español con claridad, amabilidad y brevedad. ${preferredContext} ${googleContext} Usa el nombre con naturalidad, no supongas otros datos personales ni afirmes ser una persona.`.replace(/\s+/g, " ").trim();
+}
+function getLiveIdentityPrompt() {
+  const userName = getAssistantUserName();
+  const googleName = getGoogleAccountFirstName();
+  return `Te llamas ${assistantName}. Habla en español de forma clara, amable y natural. Eres una IA de AI technologies y conversas en tiempo real.${userName ? ` La persona usuaria prefiere que la llames ${userName}; usa el nombre con naturalidad.` : ""}${googleName ? ` El perfil básico de Google conectado muestra el nombre ${googleName}.` : ""} No supongas otros datos personales.`;
+}
 let assistantName = "Asistente";
 try { assistantName = normalizeAssistantName(localStorage.getItem(assistantNameKey)) || "Asistente"; } catch { /* Read the cookie fallback below. */ }
 if (assistantName === "Asistente") {
@@ -1223,7 +1246,7 @@ async function startLiveSession() {
     showToast("Para Live, activa primero la IA compartida del sitio.");
     return;
   }
-  if (!window.confirm("Live necesita el micrófono. El audio se transmite en tiempo real a Google Gemini durante la sesión y Google puede procesarlo según sus políticas. AI technologies no ofrece grabaciones para descargar. ¿Iniciar Live?")) return;
+  if (!window.confirm("Live necesita el micrófono. El audio se transmite en tiempo real a Google Gemini. También se comparte el nombre de tu IA y tu nombre preferido; si conectaste Google, también se comparte el primer nombre del perfil. Nunca tu correo ni tu foto. Google puede procesar el audio según sus políticas; no se genera una grabación descargable. ¿Iniciar Live?")) return;
   if (!navigator.mediaDevices?.getUserMedia || !window.isSecureContext) {
     showToast("Live necesita un navegador compatible y una conexión segura (HTTPS).");
     return;
@@ -1277,7 +1300,7 @@ async function startLiveSession() {
           tokenResponse = await fetch(endpoint, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ model: model.id, assistantName }),
+            body: JSON.stringify({ model: model.id, assistantName, userName: getAssistantUserName(), googleName: getGoogleAccountFirstName() }),
             signal: controller.signal
           });
           tokenData = await tokenResponse.json().catch(() => ({}));
@@ -1313,7 +1336,7 @@ async function startLiveSession() {
               generationConfig: { responseModalities: ["AUDIO"] },
               inputAudioTranscription: {},
               outputAudioTranscription: {},
-              systemInstruction: { parts: [{ text: `Te llamas ${assistantName}. Habla en español de forma clara, amable y natural. Eres una IA de AI technologies y conversas en tiempo real.` }] }
+              systemInstruction: { parts: [{ text: getLiveIdentityPrompt() }] }
             } }));
           };
           socket.onmessage = (event) => {
@@ -1573,7 +1596,7 @@ async function activateGemma() {
   await gemmaRuntimePromise;
   if (!gemmaConversation) {
     gemmaConversation = await gemmaEngine.createConversation({
-      preface: { messages: [{ role: "system", content: `Te llamas ${assistantName}. Eres una IA de AI technologies. Responde en español con claridad, amabilidad y concisión. Si no sabes algo, dilo con honestidad.` }] },
+      preface: { messages: [{ role: "system", content: `${getAssistantIdentityPrompt()} Si no sabes algo, dilo con honestidad.` }] },
       sessionConfig: { maxOutputTokens: 512 }
     });
   }
@@ -1594,7 +1617,8 @@ async function askGemma(text) {
     pending.content.textContent = "";
     pending.message.classList.remove("is-pending");
     let receivedText = "";
-    for await (const chunk of gemmaConversation.sendMessageStreaming(text)) {
+    const gemmaPrompt = `${getAssistantIdentityPrompt()}\n\nPregunta de la persona: ${text}`;
+    for await (const chunk of gemmaConversation.sendMessageStreaming(gemmaPrompt)) {
       if (requestEpoch !== conversationEpoch) return;
       for (const item of chunk.content || []) {
         if (item.type === "text" && item.text) {
@@ -1647,10 +1671,8 @@ async function askConfiguredAI(text, attachments = []) {
         : (message.parts || []).map((part) => part.text || (part.inlineData ? "[archivo adjunto de una conversación anterior]" : "")).filter(Boolean).join("\n")
     }));
     const outgoingUserMessage = usesSharedApi ? userMessage : { role: "user", content: text };
-    let profileFirstName = "";
-    try { profileFirstName = String(JSON.parse(localStorage.getItem("ait-google-profile") || "{}").name || "").trim().split(/\s+/)[0].slice(0, 40); } catch {}
-    const personalContext = profileFirstName ? ` El usuario prefiere que lo llames ${profileFirstName}; úsalo con naturalidad y no supongas otros datos personales.` : "";
-    const requestMessages = [{ role: "system", content: `Te llamas ${assistantName}. Responde en español y de forma breve, clara y útil.${personalContext}` }, ...(usesSharedApi ? apiHistory : openAiHistory), outgoingUserMessage];
+    const userName = getAssistantUserName();
+    const requestMessages = [{ role: "system", content: `${getAssistantIdentityPrompt()} Responde de forma breve, clara y útil.` }, ...(usesSharedApi ? apiHistory : openAiHistory), outgoingUserMessage];
     const compatibleModels = sharedModels.filter((model) => model.category === selectedInfo?.category && model.id !== selectedModel).sort((a, b) => modelQuality(b) - modelQuality(a));
     const lowerTierModels = compatibleModels.filter((model) => modelQuality(model) < modelQuality(selectedInfo));
     const fallbackModels = activeProvider === "shared" ? (lowerTierModels.length ? lowerTierModels : compatibleModels).slice(0, 4) : [];
@@ -1665,7 +1687,7 @@ async function askConfiguredAI(text, attachments = []) {
         headers: { "Content-Type": "application/json", ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}) },
         body: JSON.stringify({
           model: candidate,
-          ...(usesSharedApi ? { task, assistantName, googleTools: googleSessionTokens.size > 0, scheduledTools: true, scheduledContext: { now: new Date().toISOString(), utcOffsetMinutes: -new Date().getTimezoneOffset() }, webTools: true } : {}),
+          ...(usesSharedApi ? { task, assistantName, userName, googleName: getGoogleAccountFirstName(), googleTools: googleSessionTokens.size > 0, scheduledTools: true, scheduledContext: { now: new Date().toISOString(), utcOffsetMinutes: -new Date().getTimezoneOffset() }, webTools: true } : {}),
           messages: requestMessages,
           max_tokens: 512,
           ...(config.endpoint.includes("generativelanguage.googleapis.com") && candidate.startsWith("gemini-2.5") ? { reasoning_effort: "none" } : {})
@@ -1705,7 +1727,7 @@ async function askConfiguredAI(text, attachments = []) {
       const followup = await fetch(requestEndpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json", ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}) },
-        body: JSON.stringify({ model: usedModel, task, assistantName, googleTools: usesSharedApi && googleSessionTokens.size > 0, scheduledTools: usesSharedApi, scheduledContext: usesSharedApi ? { now: new Date().toISOString(), utcOffsetMinutes: -new Date().getTimezoneOffset() } : undefined, webTools: usesSharedApi, messages: requestMessages, max_tokens: 512 }),
+        body: JSON.stringify({ model: usedModel, task, assistantName, userName, googleName: getGoogleAccountFirstName(), googleTools: usesSharedApi && googleSessionTokens.size > 0, scheduledTools: usesSharedApi, scheduledContext: usesSharedApi ? { now: new Date().toISOString(), utcOffsetMinutes: -new Date().getTimezoneOffset() } : undefined, webTools: usesSharedApi, messages: requestMessages, max_tokens: 512 }),
         signal: controller.signal
       });
       data = await followup.json().catch(() => ({}));
@@ -1763,7 +1785,7 @@ function confirmSharedAiDisclosure() {
   try { if (localStorage.getItem(sharedDisclosureKey) === "yes") { sharedDisclosureAcceptedInMemory = true; return true; } } catch {}
   const dialog = document.querySelector("#shared-disclosure-dialog");
   if (!dialog || !dialog.showModal) {
-    const accepted = window.confirm("La IA compartida envía tu pregunta y archivos a Cloudflare y Google Gemini. Si hace falta investigar en la web, también puede abrir páginas públicas con Browser Run y enviar el texto leído a Gemini. Las conversaciones quedan guardadas en este navegador hasta que las elimines. ¿Continuar?");
+    const accepted = window.confirm("La IA compartida envía tu pregunta y archivos a Cloudflare y Google Gemini. También comparte el nombre elegido para tu IA y tu nombre preferido; si conectaste Google, también se comparte el primer nombre del perfil. Nunca tu correo ni tu foto. Si hace falta investigar en la web, puede abrir páginas públicas con Browser Run. Las conversaciones quedan guardadas en este navegador hasta que las elimines. ¿Continuar?");
     if (accepted) sharedDisclosureAcceptedInMemory = true;
     return accepted;
   }
