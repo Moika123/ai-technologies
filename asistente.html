@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#151611" />
-    <meta name="description" content="Asistente IA web · versión 0.5.2. Asistente web con inicio básico de Google y una sesión segura en Cloudflare." />
+    <meta name="description" content="Asistente IA web · versión 0.5.3. Asistente web con inicio básico de Google y una sesión segura en Cloudflare." />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="AI technologies" />
     <meta property="og:title" content="Asistente IA — AI technologies" />
@@ -14,30 +14,30 @@
     <meta property="og:image" content="https://moika123.github.io/ai-technologies/social-card.svg" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Asistente IA — AI technologies" />
-    <meta name="twitter:description" content="Asistente IA web · versión 0.5.2. Asistente web con inicio básico de Google y tareas programadas." />
+    <meta name="twitter:description" content="Asistente IA web · versión 0.5.3. Asistente web con inicio básico de Google y tareas programadas." />
     <meta name="twitter:image" content="https://moika123.github.io/ai-technologies/social-card.svg" />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <link rel="manifest" href="manifest.webmanifest" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <title>Asistente IA 0.5.2 — AI technologies</title>
+    <title>Asistente IA 0.5.3 — AI technologies</title>
     <link rel="stylesheet" href="styles.css" />
-    <link rel="stylesheet" href="assistant.css?v=0.5.2" />
-    <link rel="stylesheet" href="scheduled.css?v=0.5.2" />
+    <link rel="stylesheet" href="assistant.css?v=0.5.3" />
+    <link rel="stylesheet" href="scheduled.css?v=0.5.3" />
     <link rel="stylesheet" href="enhancements.css" />
     <link rel="stylesheet" href="intro.css" />
     <link rel="stylesheet" href="v2.css" />
-    <link rel="stylesheet" href="v2-fixes.css?v=0.5.2" />
-    <link rel="stylesheet" href="dark-theme.css?v=0.5.2" />
-    <link rel="stylesheet" href="layout-safety.css?v=0.5.2" />
-    <link rel="stylesheet" href="public-friendly.css?v=0.5.2" />
-    <link rel="stylesheet" href="assistant-info.css?v=0.5.2" />
+    <link rel="stylesheet" href="v2-fixes.css?v=0.5.3" />
+    <link rel="stylesheet" href="dark-theme.css?v=0.5.3" />
+    <link rel="stylesheet" href="layout-safety.css?v=0.5.3" />
+    <link rel="stylesheet" href="public-friendly.css?v=0.5.3" />
+    <link rel="stylesheet" href="assistant-info.css?v=0.5.3" />
     <script src="intro.js" defer></script>
-    <script src="profile.js?v=0.5.2" defer></script>
-    <script src="assistant.js?v=0.5.2" defer></script>
-    <script src="google-profile.js?v=0.5.2" defer></script>
-      <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Asistente IA — AI technologies","softwareVersion":"0.5.2","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","url":"https://moika123.github.io/ai-technologies/asistente.html","description":"Asistente web para conversar con distintos proveedores de IA y consultar archivos exportados."}</script>
+    <script src="profile.js?v=0.5.3" defer></script>
+    <script src="assistant.js?v=0.5.3" defer></script>
+    <script src="google-profile.js?v=0.5.3" defer></script>
+      <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Asistente IA — AI technologies","softwareVersion":"0.5.3","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","url":"https://moika123.github.io/ai-technologies/asistente.html","description":"Asistente web para conversar con distintos proveedores de IA y consultar archivos exportados."}</script>
   </head>
   <body class="assistant-body">
     <section class="intro-screen" id="intro-screen" data-intro="assistant" aria-label="Preparando el asistente de inteligencia artificial">
@@ -49,7 +49,7 @@
       <div class="sidebar-scrim" id="sidebar-scrim" hidden></div>
       <aside class="assistant-sidebar" id="assistant-sidebar" aria-label="Navegación del asistente">
         <a class="assistant-brand" href="index.html"><span class="brand-mark"><span></span><span></span><span></span></span><span>AI <i>technologies</i></span></a>
-        <button class="new-chat-button" id="new-chat" type="button"><span aria-hidden="true">＋</span> Nuevo chat</button>
+        <button class="new-chat-button" id="new-chat" type="button"><span aria-hidden="true">+</span> Nuevo chat</button>
         <div class="sidebar-section-label">MENÚ</div>
         <a class="sidebar-link active" href="asistente.html"><span class="sidebar-link-icon assistant-nav-mark" aria-hidden="true">AI</span> Asistente <span class="sidebar-active-dot"></span></a>
         <a class="sidebar-link" href="apps.html"><span class="sidebar-link-icon apps-nav-mark" aria-hidden="true"></span> Aplicaciones</a>
@@ -70,7 +70,7 @@
         <header class="assistant-topbar">
           <button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-label="Abrir menú" aria-expanded="false"><span></span><span></span></button>
           <div class="topbar-app-title"><span class="title-spark-mini" aria-hidden="true">AI</span><button class="assistant-name-trigger" id="assistant-name-trigger" type="button" aria-label="Cambiar el nombre de la IA"><span id="assistant-name-label" data-assistant-name>Asistente</span><span aria-hidden="true">✎</span></button><span class="prototype-tag" id="assistant-mode-tag">INCLUIDA</span></div>
-          <div class="topbar-right"><button class="model-launcher" id="open-models" type="button"><span id="active-model-label">Cambiar modo</span></button><button class="assistant-config-button" id="open-settings" type="button">Ajustes</button><a class="topbar-brand-link" href="apps.html">Apps</a></div>
+          <div class="topbar-right"><button class="model-launcher" id="open-models" type="button"><span id="active-model-label">Cambiar modo</span></button><button class="assistant-config-button" id="open-settings" type="button">Ajustes</button></div>
         </header>
 
         <div class="assistant-content">
@@ -144,10 +144,29 @@
           <label class="settings-field">Clave API<input id="api-key-input" type="password" placeholder="Solo se guarda mientras esta pestaña esté abierta" autocomplete="off" /></label>
           <p class="settings-hint">Estos datos solo hacen falta para conectar una IA propia. <a href="privacidad.html" target="_blank" rel="noopener">Más información sobre privacidad</a>.</p>
         </details>
+        <section class="personal-memory-settings" aria-labelledby="personal-memory-title">
+          <h3 id="personal-memory-title">Lo que la IA recuerda de ti</h3>
+          <p>El resumen se guarda solo en este navegador. Si activas el recuerdo automático, la IA anotará datos personales importantes que compartas claramente, como tus gustos o edad. Revísalos, cámbialos o bórralos cuando quieras.</p>
+          <label class="memory-auto-setting"><input id="personal-memory-auto" type="checkbox" /><span>Recordar datos importantes automáticamente</span></label>
+          <label class="settings-field" for="personal-memory-input">Resumen personal<textarea id="personal-memory-input" rows="4" maxlength="1600" placeholder="Aún no hay datos guardados. La IA añadirá solo información personal útil que compartas claramente."></textarea></label>
+          <div class="personal-memory-actions"><span id="personal-memory-status" role="status" aria-live="polite">No se ha guardado información personal.</span><button class="settings-reset" id="clear-personal-memory" type="button">Borrar recuerdos</button></div>
+        </section>
+        <label class="schedule-confirmation-setting"><input id="schedule-confirmation-setting" type="checkbox" checked /><span><b>Preguntar antes de guardar recordatorios</b><small>Recomendado. Puedes cambiar esta opción cuando quieras.</small></span></label>
         <div class="settings-note"><span aria-hidden="true">ⓘ</span><p>La IA del sitio usa Google para responder. Puedes ver o retirar tu permiso aquí. <a href="privacidad.html" target="_blank" rel="noopener">Lee la política de privacidad</a>.</p></div>
         <div class="settings-actions"><button type="button" class="settings-reset" id="reset-shared-consent">Retirar permiso</button></div>
         <div class="settings-actions"><button type="button" class="settings-reset" id="reset-settings">Desconectar</button><button class="button button-primary" type="submit">Guardar conexión</button></div>
       </form>
+    </dialog>
+    <dialog class="assistant-settings schedule-confirm-dialog" id="schedule-confirm-dialog" aria-labelledby="schedule-confirm-title">
+      <section class="schedule-confirm-panel">
+        <p class="settings-kicker">CONFIRMA EL RECORDATORIO</p>
+        <h2 id="schedule-confirm-title">¿Lo guardo?<span>.</span></h2>
+        <p class="schedule-confirm-name" id="schedule-confirm-name"></p>
+        <p class="schedule-confirm-time"><span>Hora</span><b id="schedule-confirm-time"></b></p>
+        <p class="schedule-confirm-prompt" id="schedule-confirm-prompt"></p>
+        <p class="schedule-confirm-note">La instrucción se guardará en Cloudflare y se enviará a Google Gemini a la hora elegida.</p>
+        <div class="settings-actions"><button class="settings-reset" id="confirm-scheduled-cancel" type="button">Cancelar</button><button class="button button-primary" id="confirm-scheduled-save" type="button">Guardar recordatorio</button></div>
+      </section>
     </dialog>
     <dialog class="assistant-settings assistant-info-dialog" id="assistant-info-dialog" aria-labelledby="assistant-info-title">
       <section class="settings-form assistant-info-panel">
@@ -167,7 +186,7 @@
       <section class="disclosure-panel">
         <p class="settings-kicker">ANTES DE ENVIAR</p>
         <h2 id="shared-disclosure-title">Tu mensaje saldrá de este dispositivo<span>.</span></h2>
-        <p>Para responder, la IA del sitio envía tu pregunta y los archivos adjuntos a Google mediante Cloudflare. También envía el nombre de tu IA, tu nombre preferido y la fecha, hora y zona horaria de este dispositivo. Cloudflare puede indicar el país aproximado de tu conexión; si escribes una región en Ajustes, esa tiene prioridad. La red o una VPN pueden hacer que el país estimado no coincida con tu ubicación. Si conectaste Google, se incluye el nombre de perfil, pero no tu correo ni tu foto. Tus chats quedan guardados en este navegador hasta que los borres. Un chat exportado puede contener datos de otras personas; compártelo solo si tienes permiso.</p>
+        <p>Para responder, la IA del sitio envía tu pregunta y los archivos adjuntos a Google mediante Cloudflare. También envía el nombre de tu IA, tu nombre preferido y la fecha, hora y zona horaria de este dispositivo. Cloudflare puede indicar el país aproximado de tu conexión; si escribes una región en Ajustes, esa tiene prioridad. La red o una VPN pueden hacer que el país estimado no coincida con tu ubicación. Si conectaste Google, se incluye el nombre de perfil, pero no tu correo ni tu foto. El resumen personal que la IA guarda en este navegador también se envía como contexto; puedes revisarlo o borrarlo en Ajustes. Tus chats quedan guardados en este navegador hasta que los borres. Un chat exportado puede contener datos de otras personas; compártelo solo si tienes permiso.</p>
         <p><a href="privacidad.html" target="_blank" rel="noopener noreferrer">Leer la política de privacidad</a></p>
         <div class="settings-actions"><button class="settings-reset" id="decline-shared-disclosure" type="button">Ahora no</button><button class="button button-primary" id="accept-shared-disclosure" type="button">Aceptar y continuar</button></div>
       </section>
@@ -192,7 +211,7 @@
       </div>
     </dialog>
     <div class="demo-toast" id="demo-toast" role="status" aria-live="polite"></div>
-    <script src="site-effects.js?v=0.5.2" defer></script>
+    <script src="site-effects.js?v=0.5.3" defer></script>
   </body>
 </html>
 

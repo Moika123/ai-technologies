@@ -65,6 +65,10 @@ Compacta la barra del asistente para móviles en dos filas, manteniendo visibles
 
 Añade el metadato estándar de instalación móvil para acompañar la etiqueta específica de Apple y evitar el aviso de compatibilidad en Chrome. Es una corrección de metadatos; no cambia la interfaz.
 
+## Versión 0.5.3
+
+Corrige la ruta de Cloudflare Browser Rendering y conserva las firmas de pensamiento de Gemini en las llamadas a complementos para evitar errores al completar una acción programada. La confirmación de recordatorios aparece dentro del sitio; por defecto pregunta antes de guardar y se puede cambiar en Ajustes. Se puede contraer el menú lateral en escritorio y se uniformaron los botones y accesos. El asistente puede guardar en el navegador un resumen de datos personales explícitos (edad, gustos, lugar, estudios o proyecto), usarlo como contexto y permitir editarlo o borrarlo; se informa de cuándo se transmite al proveedor de IA seleccionado. La versión web y caché local se actualizan como 0.5.3.
+
 ## Versión 0.5.2
 
 Acorta los textos de bienvenida, el catálogo y los ajustes del asistente. Las opciones avanzadas y los modelos específicos quedan dentro de desplegables, sin borrar modelos. Suaviza los fondos oscuros y usa tonos crema, dorado, rojo y verde claro para la temporada. El asistente recibe fecha, hora y zona horaria locales; la IA del sitio puede usar el país aproximado que Cloudflare estima por la conexión, salvo que la persona elija una región en Ajustes. La estimación puede no coincidir con la ubicación real.

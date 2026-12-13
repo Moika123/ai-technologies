@@ -61,20 +61,23 @@
   font-weight: 650 !important;
   box-shadow: 0 8px 20px #d8bd7f19 !important;
 }
-.assistant-body .new-chat-button > span { color: #9f372f !important; }
+.assistant-body .new-chat-button > span { display: inline !important; width: auto !important; height: auto !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; outline: 0 !important; box-shadow: none !important; background: transparent !important; color: #9f372f !important; line-height: 1 !important; }
 .assistant-body .new-chat-button:hover { background: linear-gradient(115deg, #fff2d9, #e6ca8c) !important; }
 .assistant-body .sidebar-section-label { color: #c9bfae !important; font-size: 10px !important; letter-spacing: 1px !important; }
 .assistant-body .sidebar-link { min-height: 44px; height: auto; color: #eee6d8 !important; font-size: 13px !important; }
 .assistant-body .sidebar-link.active { background: #d8bd7f18 !important; }
 .assistant-body .sidebar-link-icon { color: #e3c77e !important; }
 .assistant-body .scheduled-launch {
-  border: 1px solid #c9483f55 !important;
-  background: linear-gradient(100deg, #a9352e30, #d8bd7f14) !important;
-  color: #f2d9b4 !important;
+  width: 100%;
+  min-height: 44px;
+  border: 0 !important;
+  background: transparent !important;
+  color: #eee6d8 !important;
+  font: inherit;
   cursor: pointer;
   text-align: left;
 }
-.assistant-body .scheduled-launch:hover { background: linear-gradient(100deg, #b83d343d, #d8bd7f22) !important; }
+.assistant-body .scheduled-launch:hover { background: #ffffff0b !important; }
 .assistant-body .history-empty p { color: #cbc3b6 !important; font-size: 12px !important; }
 .assistant-body .provider-card { background: #2a2621 !important; border-color: #d8bd7f38 !important; }
 .assistant-body .provider-card b { color: #fff1d7 !important; font-size: 12px !important; }
@@ -374,4 +377,59 @@
   .welcome-body .step-card,
   .welcome-body .creator-section,
   .apps-body .catalog-guide { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* Assistant interaction polish and in-app scheduling controls. */
+.assistant-body .sidebar-toggle { display: flex !important; flex: 0 0 44px; width: 44px; height: 44px; }
+.assistant-body .sidebar-toggle:focus:not(:focus-visible),
+.assistant-body #google-profile-button:focus,
+.assistant-body #google-profile-button:focus-within { outline: none; box-shadow: none; }
+.assistant-body #google-profile-button { display: flex; justify-content: center; align-items: center; min-height: 0; margin: 18px 0; padding: 0; border: 0; border-radius: 0; background: transparent; outline: 0; box-shadow: none; }
+.assistant-body #google-profile-button iframe { border: 0; box-shadow: none; background: transparent; }
+.assistant-body .sidebar-link.scheduled-launch,
+.assistant-body .sidebar-link.addons-link { border: 0 !important; box-shadow: none !important; border-radius: 7px; }
+.assistant-body .sidebar-link.scheduled-launch:hover,
+.assistant-body .sidebar-link.addons-link:hover { background: #ffffff0b !important; }
+.assistant-layout { transition: grid-template-columns .24s ease; }
+.assistant-layout.sidebar-collapsed { grid-template-columns: 0 minmax(0, 1fr); }
+.assistant-layout.sidebar-collapsed .assistant-sidebar { min-width: 0; width: 0; overflow: hidden; padding-inline: 0; border: 0; opacity: 0; pointer-events: none; }
+.assistant-sidebar { transition: opacity .18s ease, padding .24s ease; }
+.personal-memory-settings { display: grid; gap: 10px; margin-top: 20px; padding: 16px; border: 1px solid #d8bd7f38; border-radius: 14px; background: #d8bd7f0b; }
+.personal-memory-settings h3 { margin: 0; color: #fff1dc; font-size: 16px; }
+.personal-memory-settings > p { margin: 0; color: #d5cbbb; font-size: 13px; line-height: 1.6; }
+.memory-auto-setting { display: flex; align-items: center; gap: 10px; color: #eee6d8; font-size: 13px; cursor: pointer; }
+.memory-auto-setting input { width: 19px; height: 19px; min-height: 19px; accent-color: #d8bd7f; }
+.personal-memory-settings textarea { box-sizing: border-box; width: 100%; min-height: 96px; resize: vertical; padding: 11px 12px; border: 1px solid #d8bd7f44; border-radius: 10px; background: #171611; color: #f5ecdb; font: inherit; line-height: 1.55; }
+.personal-memory-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.personal-memory-actions > span { color: #d5cbbb; font-size: 12px; line-height: 1.5; }
+.schedule-confirmation-setting { display: flex; align-items: flex-start; gap: 12px; margin-top: 16px; padding: 14px; border: 1px solid #d8bd7f38; border-radius: 12px; background: #d8bd7f0b; cursor: pointer; }
+.schedule-confirmation-setting input { flex: 0 0 20px; width: 20px; height: 20px; min-height: 20px; accent-color: #d8bd7f; }
+.schedule-confirmation-setting span { display: grid; gap: 5px; }
+.schedule-confirmation-setting b { color: #fff1dc; font-size: 14px; }
+.schedule-confirmation-setting small { color: #d5cbbb; font-size: 12px; line-height: 1.5; }
+.schedule-confirm-dialog { width: min(520px, calc(100% - 28px)); padding: 0; border: 1px solid #d8bd7f65; border-radius: 20px; background: transparent; color: #f5ecdb; }
+.schedule-confirm-dialog::backdrop { background: #080805c9; backdrop-filter: blur(9px); }
+.schedule-confirm-panel { display: grid; gap: 14px; padding: clamp(22px, 5vw, 34px); border-radius: inherit; background: radial-gradient(ellipse at 95% 0%, #c9483f20, transparent 44%), linear-gradient(145deg, #292621, #211f1b); }
+.schedule-confirm-panel h2 { margin: 0; color: #fff1dc; font: 600 clamp(25px, 6vw, 34px)/1.15 var(--font-display); }
+.schedule-confirm-panel h2 span { color: #e3cb92; }
+.schedule-confirm-name { margin: 0; color: #f0d9b4; font-size: 17px; font-weight: 650; overflow-wrap: anywhere; }
+.schedule-confirm-time { display: grid; gap: 4px; margin: 0; color: #d5cbbb; font-size: 13px; }
+.schedule-confirm-time b { color: #fff1dc; font-size: 15px; }
+.schedule-confirm-prompt { max-height: 180px; overflow: auto; margin: 0; padding: 12px; border: 1px solid #ffffff18; border-radius: 12px; background: #08080550; color: #eee6d8; font-size: 14px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+.schedule-confirm-note { margin: 0; color: #d5cbbb; font-size: 12px; line-height: 1.55; }
+@media (max-width: 760px) {
+  .assistant-layout { transition: none; }
+  .assistant-layout.sidebar-collapsed { grid-template-columns: minmax(0, 1fr); }
+  .assistant-layout.sidebar-collapsed .assistant-sidebar { width: 270px; padding: 18px 13px 14px; border-right: 1px solid var(--assistant-border); opacity: 1; pointer-events: auto; }
+  .assistant-body .sidebar-toggle { width: 44px; height: 44px; }
+}
+@media (max-width: 520px) {
+  .personal-memory-settings { padding: 13px; }
+  .personal-memory-actions { align-items: stretch; flex-direction: column; }
+  .schedule-confirm-panel .settings-actions { flex-direction: column-reverse; }
+  .schedule-confirm-panel .settings-actions > * { width: 100%; min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .assistant-layout, .assistant-sidebar { transition: none !important; }
+  .schedule-confirm-dialog[open] { animation: none !important; }
 }
