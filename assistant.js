@@ -588,9 +588,34 @@ function liveModelPriority(model) {
 }
 function renderModelPicker() {
   const models = sharedModels.filter((model) => model.category === activeModelCategory);
+  const modelNameCounts = new Map();
+  models.forEach((model) => {
+    const name = String(model.name || model.id);
+    modelNameCounts.set(name, (modelNameCounts.get(name) || 0) + 1);
+  });
   modelCategoryTabs.querySelectorAll("button").forEach((button) => button.setAttribute("aria-pressed", String(button.textContent === activeModelCategory)));
   modelChoiceGrid.replaceChildren();
-  models.forEach((model) => { const button = document.createElement("button"); button.type = "button"; button.className = "model-choice"; button.textContent = model.name; button.setAttribute("aria-pressed", String(model.id === config.model)); button.addEventListener("click", () => { config.model = model.id; persistConfig(); activeModelCategory = model.category; activeModelLabel.textContent = model.name; modelDialog.close(); showToast(`Modo ${model.category}: ${model.name}`); }); modelChoiceGrid.append(button); });
+  models.forEach((model) => {
+    const name = String(model.name || model.id);
+    const duplicatedName = modelNameCounts.get(name) > 1;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "model-choice";
+    button.setAttribute("aria-label", duplicatedName ? `${name}, ${model.id}` : name);
+    button.setAttribute("aria-pressed", String(model.id === config.model));
+    const title = document.createElement("span");
+    title.className = "model-choice-name";
+    title.textContent = name;
+    button.append(title);
+    if (duplicatedName) {
+      const identifier = document.createElement("small");
+      identifier.className = "model-choice-id";
+      identifier.textContent = model.id;
+      button.append(identifier);
+    }
+    button.addEventListener("click", () => { config.model = model.id; persistConfig(); activeModelCategory = model.category; activeModelLabel.textContent = name; modelDialog.close(); showToast(`Modo ${model.category}: ${name}`); });
+    modelChoiceGrid.append(button);
+  });
   activeModelLabel.textContent = sharedModels.find((model) => model.id === config.model)?.name || "Elegir modo";
   if (!models.length) {
     const note = document.createElement("p");
