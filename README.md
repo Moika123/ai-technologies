@@ -57,6 +57,10 @@ Puedes abrir `index.html` para revisar las páginas. Para probar las funciones d
 
 Mejora el ajuste de textos largos, botones, tarjetas y controles en ventanas medianas y pantallas móviles. Se reservaron márgenes seguros para las etiquetas inferiores de la portada y del catálogo, y los controles del asistente ahora se acomodan en varias filas cuando hace falta.
 
+## Versión 0.5.0
+
+Compacta la barra del asistente para móviles en dos filas, manteniendo visibles los controles principales y sus nombres accesibles. Se conservan los ajustes de texto y márgenes seguros introducidos en 0.4.9.
+
 ## Versión 0.4.3
 
 Se corrigió un error de JavaScript causado por controles antiguos de complementos que ya no están en la interfaz. Ahora el asistente puede terminar de cargar y abrir el panel de perfil de Google. Se revisaron las cuatro páginas principales en tamaños de móvil, tableta y escritorio, y se confirmó la respuesta de configuración y sesión de Google en Cloudflare.

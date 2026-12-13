@@ -1,4 +1,4 @@
-/* 0.4.9 — shared layout safeguards for narrow screens and long content. */
+/* 0.5.0 — shared layout safeguards for narrow screens and long content. */
 :where(.welcome-body, .apps-body, .assistant-body, .privacy-body) {
   overflow-x: clip;
 }
@@ -263,6 +263,26 @@
   .assistant-body .composer-wrap { width: calc(100% - 24px); }
 }
 
+/* 0.5.0 — keep assistant actions in a compact, readable two-row mobile bar. */
+@media (max-width: 520px) {
+  .assistant-body .assistant-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: center;
+    gap: 6px;
+    padding-inline: 10px;
+  }
+
+  .assistant-body .assistant-topbar .topbar-right { display: contents; }
+  .assistant-body .assistant-topbar .sidebar-toggle { order: 0; flex: 0 0 44px; }
+  .assistant-body .assistant-topbar .topbar-app-title { order: 1; flex: 1 1 auto; }
+  .assistant-body .assistant-topbar .immersive-actions { order: 2; flex: 0 0 auto; margin-left: auto; }
+  .assistant-body .assistant-topbar .profile-trigger { order: 3; flex: 0 1 auto; }
+  .assistant-body .assistant-topbar .model-launcher { order: 4; flex: 0 1 auto; }
+  .assistant-body .assistant-topbar .assistant-config-button { order: 5; flex: 0 1 auto; }
+  .assistant-body .assistant-topbar .topbar-brand-link { display: none; }
+}
+
 @media (max-height: 520px) and (max-width: 760px) {
   .assistant-layout { height: 100dvh; min-height: 0; }
   .assistant-body .assistant-welcome { padding-block: 12px; }
@@ -270,6 +290,13 @@
   .assistant-body .welcome-orb-core { width: 36px; height: 36px; }
   .assistant-body .assistant-welcome h1 { font-size: 27px; margin-block: 5px; }
   .assistant-body .assistant-intro { font-size: 12px; }
+}
+
+@media (max-width: 380px) {
+  .assistant-body .assistant-topbar .prototype-tag { display: none; }
+  .assistant-body .assistant-topbar .profile-trigger { max-width: 88px; padding-inline: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .assistant-body .assistant-topbar .model-launcher { max-width: 105px; padding-inline: 8px; }
+  .assistant-body .assistant-topbar .assistant-config-button { max-width: 78px; padding-inline: 8px; font-size: 11px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
