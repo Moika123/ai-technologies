@@ -61,6 +61,10 @@ Mejora el ajuste de textos largos, botones, tarjetas y controles en ventanas med
 
 Compacta la barra del asistente para móviles en dos filas, manteniendo visibles los controles principales y sus nombres accesibles. Se conservan los ajustes de texto y márgenes seguros introducidos en 0.4.9.
 
+## Versión 0.5.1
+
+Añade el metadato estándar de instalación móvil para acompañar la etiqueta específica de Apple y evitar el aviso de compatibilidad en Chrome. Es una corrección de metadatos; no cambia la interfaz.
+
 ## Versión 0.4.3
 
 Se corrigió un error de JavaScript causado por controles antiguos de complementos que ya no están en la interfaz. Ahora el asistente puede terminar de cargar y abrir el panel de perfil de Google. Se revisaron las cuatro páginas principales en tamaños de móvil, tableta y escritorio, y se confirmó la respuesta de configuración y sesión de Google en Cloudflare.
