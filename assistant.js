@@ -47,6 +47,7 @@ const toast = document.querySelector("#demo-toast");
 const configKey = "aiTechnologies.assistantConfig";
 const providerKey = "aiTechnologies.assistantProvider";
 const assistantNameKey = "aiTechnologies.assistantName";
+const countryRegionKey = "aiTechnologies.countryRegion";
 const addonPermissionKey = "aiTechnologies.addonPermissionMode.v1";
 const gemmaModelId = "gemma3-1b-int4-web";
 const sharedAiEndpoint = `${location.protocol}//${location.host}/api/chat`;
@@ -69,23 +70,67 @@ function getGoogleAccountFirstName() {
   try { googleName = JSON.parse(localStorage.getItem("ait-google-profile") || "{}").name || ""; } catch {}
   return String(googleName).replace(/[^\p{L}\p{N} .'-]/gu, " ").replace(/\s+/g, " ").trim().split(" ")[0].slice(0, 40);
 }
+function getLocalDateContext() {
+  const now = new Date();
+  const locale = String(navigator.languages?.[0] || navigator.language || "es").slice(0, 40);
+  let timeZone = "UTC";
+  let region = "";
+  let regionSource = "";
+  try { timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || timeZone; } catch {}
+  try {
+    const regionCode = new Intl.Locale(locale).region;
+    if (regionCode) { region = new Intl.DisplayNames([locale], { type: "region" }).of(regionCode) || regionCode; regionSource = "browser"; }
+  } catch {}
+  try {
+    const chosenRegion = localStorage.getItem(countryRegionKey) || "";
+    if (chosenRegion.trim()) { region = chosenRegion.replace(/[^\p{L}\p{M} .'-]/gu, "").trim().slice(0, 60); regionSource = "user"; }
+  } catch {}
+  let localDateTime = now.toISOString();
+  try { localDateTime = new Intl.DateTimeFormat(locale, { dateStyle: "full", timeStyle: "short", timeZone }).format(now); } catch {}
+  return { now: now.toISOString(), localDateTime, utcOffsetMinutes: -now.getTimezoneOffset(), timeZone, locale, region, regionSource };
+}
+function getSchedulingContext() {
+  const context = getLocalDateContext();
+  return {
+    now: context.now,
+    localDateTime: context.localDateTime,
+    utcOffsetMinutes: context.utcOffsetMinutes,
+    timeZone: context.timeZone,
+    locale: context.locale,
+    region: context.region,
+    regionSource: context.regionSource
+  };
+}
 function getAssistantIdentityPrompt() {
   const userName = getAssistantUserName();
   const googleName = getGoogleAccountFirstName();
+  const localContext = getLocalDateContext();
   const preferredContext = userName ? `La persona prefiere que la llames ${userName}.` : "";
   const googleContext = googleName ? `El perfil básico de Google conectado muestra el nombre ${googleName}.` : "";
-  return `Te llamas ${assistantName}. Eres una IA de AI technologies. Responde en español con claridad, amabilidad y brevedad. ${preferredContext} ${googleContext} Usa el nombre con naturalidad, no supongas otros datos personales ni afirmes ser una persona.`.replace(/\s+/g, " ").trim();
+  const timeContext = `La fecha y hora local son ${localContext.localDateTime}; la zona horaria es ${localContext.timeZone}.`;
+  const regionContext = localContext.region ? `La región ${localContext.region} se indicó en Ajustes o viene del idioma del navegador; podría no ser el país actual.` : "No hay un país indicado en los ajustes.";
+  return `Te llamas ${assistantName}. Eres una IA de AI technologies. Responde en español con claridad, amabilidad y brevedad. ${preferredContext} ${googleContext} ${timeContext} ${regionContext} Usa la fecha local para interpretar fechas relativas. Usa el nombre con naturalidad, no supongas otros datos personales ni afirmes ser una persona.`.replace(/\s+/g, " ").trim();
 }
 function getLiveIdentityPrompt() {
   const userName = getAssistantUserName();
   const googleName = getGoogleAccountFirstName();
-  return `Te llamas ${assistantName}. Habla en español de forma clara, amable y natural. Eres una IA de AI technologies y conversas en tiempo real.${userName ? ` La persona usuaria prefiere que la llames ${userName}; usa el nombre con naturalidad.` : ""}${googleName ? ` El perfil básico de Google conectado muestra el nombre ${googleName}.` : ""} No supongas otros datos personales.`;
+  const localContext = getLocalDateContext();
+  return `Te llamas ${assistantName}. Habla en español de forma clara, amable y natural. Eres una IA de AI technologies y conversas en tiempo real. La fecha y hora local son ${localContext.localDateTime} en la zona ${localContext.timeZone}.${localContext.region ? ` La región elegida o indicada por el navegador es ${localContext.region}; podría no ser el país actual.` : ""}${userName ? ` La persona usuaria prefiere que la llames ${userName}; usa el nombre con naturalidad.` : ""}${googleName ? ` El perfil básico de Google conectado muestra el nombre ${googleName}.` : ""} No supongas otros datos personales.`;
 }
 let assistantName = "Asistente";
 try { assistantName = normalizeAssistantName(localStorage.getItem(assistantNameKey)) || "Asistente"; } catch { /* Read the cookie fallback below. */ }
 if (assistantName === "Asistente") {
   const savedNameCookie = document.cookie.split("; ").find((part) => part.startsWith("ai_technologies_assistant="));
   try { assistantName = normalizeAssistantName(savedNameCookie ? decodeURIComponent(savedNameCookie.slice("ai_technologies_assistant=".length)) : "") || assistantName; } catch { /* Keep the default display name. */ }
+}
+const countryRegionInput = document.querySelector("#country-region-input");
+if (countryRegionInput) {
+  try { countryRegionInput.value = localStorage.getItem(countryRegionKey) || ""; } catch {}
+  countryRegionInput.addEventListener("change", () => {
+    const value = countryRegionInput.value.replace(/[^\p{L}\p{M} .'-]/gu, "").trim().slice(0, 60);
+    countryRegionInput.value = value;
+    try { if (value) localStorage.setItem(countryRegionKey, value); else localStorage.removeItem(countryRegionKey); } catch {}
+  });
 }
 let toastTimer;
 let apiKey = "";
@@ -214,7 +259,7 @@ function renderConversationHistory() {
   });
   updateCurrentChatTitle();
 }
-function updateCurrentChatTitle() { const label = document.querySelector("#current-chat-title"); if (!label) return; label.textContent = savedConversations.find((item) => item.id === currentConversationId)?.title || "Nueva conversación"; }
+function updateCurrentChatTitle() { const label = document.querySelector("#current-chat-title"); if (!label) return; label.textContent = savedConversations.find((item) => item.id === currentConversationId)?.title || "Nuevo chat"; }
 
 document.querySelector("#configure-current-chat").addEventListener("click", openSettings);
 document.querySelector("#rename-current-chat").addEventListener("click", () => { const item = savedConversations.find((entry) => entry.id === currentConversationId); if (!item) return; const title = window.prompt("Escribe el nombre de esta conversación:", item.title); if (!title?.trim()) return; item.title = title.trim().slice(0, 54); item.titleEdited = true; try { localStorage.setItem(conversationStoreKey, JSON.stringify(savedConversations)); } catch {} renderConversationHistory(); });
@@ -264,13 +309,13 @@ function updateConnectionState() {
     connected = true;
     if (modeTag) modeTag.textContent = "GEMMA LOCAL";
   } else if (activeProvider === "shared") {
-    if (stateLabel) stateLabel.textContent = sharedApiAvailable ? `${assistantName} · IA compartida` : sharedApiChecked ? "IA compartida no disponible" : "Conectando IA compartida…";
-    providerSmall.textContent = sharedApiAvailable ? `Compartida · ${assistantName}` : sharedApiChecked ? "Conexión no disponible" : "Comprobando conexión…";
+    if (stateLabel) stateLabel.textContent = sharedApiAvailable ? `${assistantName} · IA del sitio` : sharedApiChecked ? "IA del sitio no disponible" : "Conectando…";
+    providerSmall.textContent = sharedApiAvailable ? "Lista para usar" : sharedApiChecked ? "Sin conexión por ahora" : "Conectando…";
     if (gemmaButtonLabel) gemmaButtonLabel.textContent = localReady ? "Cambiar a Gemma" : "Instalar Gemma";
     connected = sharedApiAvailable;
-    if (modeTag) modeTag.textContent = "IA COMPARTIDA";
-    if (welcomeStatus) welcomeStatus.textContent = sharedApiAvailable ? `${assistantName} está lista para conversar` : sharedApiChecked ? "No pudimos conectar ahora" : "Comprobando la IA compartida…";
-    if (welcomeDetail) welcomeDetail.textContent = sharedApiAvailable ? `${assistantName} ya está disponible para tus preguntas.` : sharedApiChecked ? "Puedes reintentar desde Opciones de IA o usar Gemma." : "La conexión se verifica automáticamente.";
+    if (modeTag) modeTag.textContent = "INCLUIDA";
+    if (welcomeStatus) welcomeStatus.textContent = sharedApiAvailable ? "Lista para ayudarte" : sharedApiChecked ? "Sin conexión por ahora" : "Conectando…";
+    if (welcomeDetail) welcomeDetail.textContent = sharedApiAvailable ? "Escribe tu pregunta para empezar." : sharedApiChecked ? "Revisa tu conexión o prueba otra opción en Ajustes." : "Un momento.";
     if (welcomePill) welcomePill.textContent = sharedApiAvailable ? "EN LÍNEA" : sharedApiChecked ? "SIN CONEXIÓN" : "INICIANDO";
     if (welcomeCard) welcomeCard.classList.toggle("is-unavailable", sharedApiChecked && !sharedApiAvailable);
   } else if (activeProvider === "custom" && customReady) {
@@ -278,7 +323,7 @@ function updateConnectionState() {
     providerSmall.textContent = config.model;
     if (gemmaButtonLabel) gemmaButtonLabel.textContent = localReady ? "Cambiar a Gemma" : "Instalar Gemma";
     connected = true;
-    if (modeTag) modeTag.textContent = customGemini ? "GEMINI PERSONAL" : "API PERSONAL";
+    if (modeTag) modeTag.textContent = "IA PROPIA";
   } else if (activeProvider === "custom" && customGemini && !apiKey) {
     if (stateLabel) stateLabel.textContent = `${assistantName} · falta clave de Gemini`;
     providerSmall.textContent = `${config.model || "Gemini"} · falta clave`;
@@ -286,9 +331,9 @@ function updateConnectionState() {
     if (modeTag) modeTag.textContent = "FALTA CLAVE";
   } else {
     if (stateLabel) stateLabel.textContent = localReady ? "Gemma instalada · lista para usar" : "Elige cómo conectar la IA";
-    providerSmall.textContent = localReady ? "Gemma lista para activar" : "IA compartida como predeterminada";
+    providerSmall.textContent = localReady ? "Opción local disponible" : "La IA del sitio está incluida";
     if (gemmaButtonLabel) gemmaButtonLabel.textContent = localReady ? "Usar Gemma" : "Instalar Gemma";
-    if (modeTag) modeTag.textContent = "IA COMPARTIDA";
+    if (modeTag) modeTag.textContent = "INCLUIDA";
   }
   modelState?.classList.toggle("is-configured", connected);
   providerIndicator?.classList.toggle("is-online", connected);
@@ -571,11 +616,11 @@ async function loadSharedModels() {
       else if (!categories.includes(activeModelCategory)) activeModelCategory = categories[0] || "General";
       modelCategoryTabs.replaceChildren();
       categories.forEach((category) => {
-        const tab = document.createElement("button"); tab.type = "button"; tab.className = "model-category-tab"; tab.textContent = category; tab.setAttribute("aria-pressed", String(category === activeModelCategory));
+        const tab = document.createElement("button"); tab.type = "button"; tab.className = "model-category-tab"; tab.dataset.category = category; tab.textContent = ({ General: "Preguntar", Imágenes: "Crear imágenes" })[category] || category; tab.setAttribute("aria-pressed", String(category === activeModelCategory));
         tab.addEventListener("click", () => {
           activeModelCategory = category;
           const best = [...sharedModels.filter((model) => model.category === category)].sort((a, b) => modelQuality(b) - modelQuality(a))[0];
-          if (best) { config.model = best.id; persistConfig(); activeModelLabel.textContent = best.name; }
+          if (best) { config.model = best.id; persistConfig(); activeModelLabel.textContent = modelCategoryLabel(best.category); }
           renderModelPicker();
         }); modelCategoryTabs.append(tab);
       });
@@ -597,7 +642,7 @@ function modelQuality(model) {
   const version = id.match(/(?:gemini-)?(\d+)\.(\d+)/i);
   const versionScore = version ? Number(version[1]) * 100 + Number(version[2]) * 10 : 0;
   const tierScore = /\bpro\b/i.test(id) ? 30 : /\bflash\b/i.test(id) ? 20 : /\blite\b/i.test(id) ? 5 : 10;
-  const specialization = model?.category === "Imágenes" && /image|banana/i.test(id) ? 50 : 0;
+  const specialization = model?.category === "Imágenes" ? 50 : 0;
   const livePreference = model?.category === "Live" ? (/extended.?thinking/i.test(id) ? 15 : /translate/i.test(id) ? 5 : 25) : 0;
   return versionScore + tierScore + specialization + livePreference;
 }
@@ -609,6 +654,7 @@ function liveModelPriority(model) {
   if (id.includes("native-audio")) return 1000;
   return 0;
 }
+function modelCategoryLabel(category) { return ({ General: "Preguntar", Imágenes: "Crear imágenes", Live: "Hablar" })[category] || "Cambiar modo"; }
 function renderModelPicker() {
   const models = sharedModels.filter((model) => model.category === activeModelCategory);
   const modelNameCounts = new Map();
@@ -616,7 +662,7 @@ function renderModelPicker() {
     const name = String(model.name || model.id);
     modelNameCounts.set(name, (modelNameCounts.get(name) || 0) + 1);
   });
-  modelCategoryTabs.querySelectorAll("button").forEach((button) => button.setAttribute("aria-pressed", String(button.textContent === activeModelCategory)));
+  modelCategoryTabs.querySelectorAll("button").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.category === activeModelCategory)));
   modelChoiceGrid.replaceChildren();
   models.forEach((model) => {
     const name = String(model.name || model.id);
@@ -636,15 +682,16 @@ function renderModelPicker() {
       identifier.textContent = model.id;
       button.append(identifier);
     }
-    button.addEventListener("click", () => { config.model = model.id; persistConfig(); activeModelCategory = model.category; activeModelLabel.textContent = name; modelDialog.close(); showToast(`Modo ${model.category}: ${name}`); });
+    button.addEventListener("click", () => { config.model = model.id; persistConfig(); activeModelCategory = model.category; activeModelLabel.textContent = modelCategoryLabel(model.category); modelDialog.close(); showToast(`Elegiste ${modelCategoryLabel(model.category).toLocaleLowerCase("es")}.`); });
     modelChoiceGrid.append(button);
   });
-  activeModelLabel.textContent = sharedModels.find((model) => model.id === config.model)?.name || "Elegir modo";
+  activeModelLabel.textContent = modelCategoryLabel(sharedModels.find((model) => model.id === config.model)?.category || activeModelCategory);
   if (!models.length) {
     const note = document.createElement("p");
-    note.textContent = sharedModelsError ? `No pudimos cargar los modelos: ${sharedModelsError}` : sharedModelsLoaded ? "No hay modelos de este tipo disponibles para esta clave." : "Cargando modelos disponibles…";
+    note.textContent = sharedModelsError ? "No pudimos cargar las opciones. Comprueba internet e inténtalo de nuevo." : sharedModelsLoaded ? "Esta opción no está disponible ahora." : "Cargando opciones…";
     modelChoiceGrid.append(note);
     if (sharedModelsError) {
+      if (modelChoiceGrid.closest("details")) modelChoiceGrid.closest("details").open = true;
       const retry = document.createElement("button"); retry.type = "button"; retry.className = "model-choice-retry"; retry.textContent = "Reintentar";
       retry.addEventListener("click", async () => { sharedModelsLoaded = false; await loadSharedModels(); });
       modelChoiceGrid.append(retry);
@@ -693,21 +740,21 @@ function renderScheduledTasks(tasks) {
   scheduledActiveCount = tasks.filter((task) => ["scheduled", "running"].includes(task.status)).length;
   scheduledTaskLimit.textContent = `${scheduledActiveCount} de 5 activas`;
   if (!tasks.length) {
-    const empty = document.createElement("p"); empty.className = "scheduled-empty"; empty.textContent = "La IA todavía no ha programado nada. Pídele algo como: “Recuérdame mañana a las 9 revisar mis pendientes”."; scheduledList.append(empty); return;
+    const empty = document.createElement("p"); empty.className = "scheduled-empty"; empty.textContent = "Aún no tienes recordatorios. Pídele algo como: «Recuérdame mañana a las 9 revisar mis pendientes»."; scheduledList.append(empty); return;
   }
   const labels = { scheduled: "Pendiente", running: "En curso", complete: "Resultado listo", failed: "No se pudo completar" };
   for (const task of tasks) {
     const card = document.createElement("article"); card.className = `scheduled-task-card status-${task.status}`;
     const header = document.createElement("div"); header.className = "scheduled-task-header";
-    const status = document.createElement("span"); status.className = "scheduled-task-status"; status.textContent = labels[task.status] || "Programación";
+    const status = document.createElement("span"); status.className = "scheduled-task-status"; status.textContent = labels[task.status] || "Recordatorio";
     const date = document.createElement("time"); date.dateTime = new Date(task.run_at).toISOString(); date.textContent = new Date(task.run_at).toLocaleString("es", { dateStyle: "medium", timeStyle: "short" });
     header.append(status, date);
-    const title = document.createElement("h4"); title.className = "scheduled-task-title"; title.textContent = task.title || "Tarea de la IA";
+    const title = document.createElement("h4"); title.className = "scheduled-task-title"; title.textContent = task.title || "Recordatorio";
     const prompt = document.createElement("p"); prompt.className = "scheduled-task-prompt"; prompt.textContent = task.prompt;
     card.append(header, title, prompt);
     if (task.result) { const result = document.createElement("p"); result.className = "scheduled-task-result"; result.textContent = task.result; card.append(result); }
     if (["scheduled", "complete", "failed"].includes(task.status)) {
-      const remove = document.createElement("button"); remove.type = "button"; remove.className = "scheduled-task-delete"; remove.textContent = "Borrar programación";
+      const remove = document.createElement("button"); remove.type = "button"; remove.className = "scheduled-task-delete"; remove.textContent = "Borrar recordatorio";
       remove.addEventListener("click", async () => {
         try { const response = await fetch(`${scheduledApiUrl}?id=${encodeURIComponent(task.id)}`, { method: "DELETE", headers: { Authorization: `Bearer ${getScheduledOwnerToken()}` } }); const data = await response.json(); if (!response.ok) throw new Error(data.error || "No se pudo eliminar."); await loadScheduledTasks(); }
         catch (error) { showToast(error.message || "No se pudo eliminar la tarea."); }
@@ -1093,7 +1140,7 @@ function addMessage(text, role = "user", options = {}) {
   avatar.setAttribute("aria-hidden", "true");
   let displayName = "T";
   try { displayName = localStorage.getItem("aiTechnologies.displayName") || "T"; } catch { /* Name is decorative only. */ }
-  avatar.textContent = role === "user" ? displayName.trim().charAt(0).toLocaleUpperCase("es") : "✳";
+  avatar.textContent = role === "user" ? displayName.trim().charAt(0).toLocaleUpperCase("es") : assistantName.trim().charAt(0).toLocaleUpperCase("es") || "A";
   const content = document.createElement("div");
   content.className = "message-content";
   let messageBody = content;
@@ -1143,7 +1190,7 @@ function addNotice(title, text, isError = false) {
   const icon = document.createElement("span");
   icon.className = "demo-response-icon";
   icon.setAttribute("aria-hidden", "true");
-  icon.textContent = isError ? "!" : "✳";
+  icon.textContent = isError ? "!" : assistantName.trim().charAt(0).toLocaleUpperCase("es") || "A";
   const copy = document.createElement("p");
   const heading = document.createElement("b");
   heading.textContent = title;
@@ -1243,7 +1290,7 @@ function stopLiveSession(closeDialog = false) {
 async function startLiveSession() {
   if (busy || liveSocket || liveStarting) return;
   if (activeProvider !== "shared" || !sharedApiAvailable) {
-    showToast("Para Live, activa primero la IA compartida del sitio.");
+    showToast("Para usar Live, primero elige la IA del sitio en Ajustes.");
     return;
   }
   if (!window.confirm("Live necesita el micrófono. El audio se transmite en tiempo real a Google Gemini. También se comparte el nombre de tu IA y tu nombre preferido; si conectaste Google, también se comparte el primer nombre del perfil. Nunca tu correo ni tu foto. Google puede procesar el audio según sus políticas; no se genera una grabación descargable. ¿Iniciar Live?")) return;
@@ -1458,9 +1505,9 @@ document.querySelector("#shared-ai-preset").addEventListener("click", async (eve
     try { localStorage.setItem(configKey, JSON.stringify(config)); } catch { /* Connection remains active for this page session. */ }
     settings.close();
     saveProvider("shared");
-    showToast("IA compartida lista para usar");
+    showToast("La IA del sitio está lista.");
   } catch {
-    showToast("La IA compartida no respondió. Comprueba internet y vuelve a intentarlo.");
+    showToast("La IA del sitio no respondió. Comprueba internet e inténtalo otra vez.");
   } finally { button.disabled = false; }
 });
 document.querySelector("#close-settings").addEventListener("click", () => settings.close());
@@ -1687,7 +1734,7 @@ async function askConfiguredAI(text, attachments = []) {
         headers: { "Content-Type": "application/json", ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}) },
         body: JSON.stringify({
           model: candidate,
-          ...(usesSharedApi ? { task, assistantName, userName, googleName: getGoogleAccountFirstName(), googleTools: googleSessionTokens.size > 0, scheduledTools: true, scheduledContext: { now: new Date().toISOString(), utcOffsetMinutes: -new Date().getTimezoneOffset() }, webTools: true } : {}),
+          ...(usesSharedApi ? { task, assistantName, userName, googleName: getGoogleAccountFirstName(), googleTools: googleSessionTokens.size > 0, scheduledTools: true, scheduledContext: getSchedulingContext(), webTools: true } : {}),
           messages: requestMessages,
           max_tokens: 512,
           ...(config.endpoint.includes("generativelanguage.googleapis.com") && candidate.startsWith("gemini-2.5") ? { reasoning_effort: "none" } : {})
@@ -1712,11 +1759,11 @@ async function askConfiguredAI(text, attachments = []) {
         let result;
         try {
           if (call.name === "browse_web") {
-            if (!usesSharedApi) throw new Error("La navegación web solo está disponible con la IA compartida del sitio.");
+            if (!usesSharedApi) throw new Error("La búsqueda web solo está disponible con la IA del sitio.");
             if (browserCallsUsed >= 2) result = { error: "Límite de este turno: ya se leyeron dos páginas. Continúa con la información disponible y responde ahora." };
             else { browserCallsUsed += 1; result = await invokeBrowserAiTool(requestEndpoint, call.args, controller.signal); }
           } else if (call.name === "schedule_task") {
-            if (!usesSharedApi) throw new Error("Programar tareas desde el chat está disponible con la IA compartida del sitio.");
+            if (!usesSharedApi) throw new Error("Los recordatorios desde el chat requieren la IA del sitio.");
             result = await createScheduledTaskFromAi(call.args);
           } else result = await invokeGoogleAiTool(call.name, call.args);
         }
@@ -1727,7 +1774,7 @@ async function askConfiguredAI(text, attachments = []) {
       const followup = await fetch(requestEndpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json", ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}) },
-        body: JSON.stringify({ model: usedModel, task, assistantName, userName, googleName: getGoogleAccountFirstName(), googleTools: usesSharedApi && googleSessionTokens.size > 0, scheduledTools: usesSharedApi, scheduledContext: usesSharedApi ? { now: new Date().toISOString(), utcOffsetMinutes: -new Date().getTimezoneOffset() } : undefined, webTools: usesSharedApi, messages: requestMessages, max_tokens: 512 }),
+        body: JSON.stringify({ model: usedModel, task, assistantName, userName, googleName: getGoogleAccountFirstName(), googleTools: usesSharedApi && googleSessionTokens.size > 0, scheduledTools: usesSharedApi, scheduledContext: usesSharedApi ? getSchedulingContext() : undefined, webTools: usesSharedApi, messages: requestMessages, max_tokens: 512 }),
         signal: controller.signal
       });
       data = await followup.json().catch(() => ({}));
@@ -1736,8 +1783,8 @@ async function askConfiguredAI(text, attachments = []) {
     if (usedModel !== selectedModel) {
       config.model = usedModel;
       persistConfig();
-      activeModelLabel.textContent = sharedModels.find((model) => model.id === usedModel)?.name || usedModel;
-      showToast(`Usando respaldo: ${activeModelLabel.textContent}`);
+      activeModelLabel.textContent = modelCategoryLabel(sharedModels.find((model) => model.id === usedModel)?.category || activeModelCategory);
+      showToast("Usaremos otra opción disponible.");
     }
     const answer = data?.choices?.[0]?.message?.content;
     const images = Array.isArray(data?.images) ? data.images : [];
@@ -1785,7 +1832,8 @@ function confirmSharedAiDisclosure() {
   try { if (localStorage.getItem(sharedDisclosureKey) === "yes") { sharedDisclosureAcceptedInMemory = true; return true; } } catch {}
   const dialog = document.querySelector("#shared-disclosure-dialog");
   if (!dialog || !dialog.showModal) {
-    const accepted = window.confirm("La IA compartida envía tu pregunta y archivos a Cloudflare y Google Gemini. También comparte el nombre elegido para tu IA y tu nombre preferido; si conectaste Google, también se comparte el primer nombre del perfil. Nunca tu correo ni tu foto. Si hace falta investigar en la web, puede abrir páginas públicas con Browser Run. Las conversaciones quedan guardadas en este navegador hasta que las elimines. ¿Continuar?");
+    const localContext = getLocalDateContext();
+    const accepted = window.confirm(`La IA del sitio envía tu pregunta y archivos a Google mediante Cloudflare. También usa la fecha y hora local (${localContext.localDateTime}), la zona horaria (${localContext.timeZone}) y el país aproximado de tu conexión que Cloudflare puede indicar. La región escrita en Ajustes tiene prioridad; también puede usarse la región del idioma del navegador. Estos datos pueden no reflejar tu ubicación actual. Si conectaste Google, envía tu nombre de perfil, no tu correo ni tu foto. Los chats quedan guardados en este navegador hasta que los borres. ¿Continuar?`);
     if (accepted) sharedDisclosureAcceptedInMemory = true;
     return accepted;
   }
@@ -1834,9 +1882,9 @@ composer.addEventListener("submit", async (event) => {
     return;
   }
   if (!text && !attachments.length) { await startLiveSession(); return; }
-  if (attachments.length && activeProvider !== "shared") { showToast("Cambia a la IA compartida para enviar archivos. Tus adjuntos siguen aquí."); return; }
-  if (activeProvider === "shared" && !sharedApiChecked) { showToast("La IA compartida todavía se está conectando. Tu pregunta sigue escrita; inténtalo de nuevo en un momento."); return; }
-  if (activeProvider === "shared" && !sharedApiAvailable) { showToast(`La IA compartida no está disponible ahora. ${attachments.length ? "Tus adjuntos y la pregunta" : "Tu pregunta"} siguen aquí para reintentar.`); return; }
+  if (attachments.length && activeProvider !== "shared") { showToast("Para enviar archivos, elige la IA del sitio en Ajustes. Tus archivos siguen aquí."); return; }
+  if (activeProvider === "shared" && !sharedApiChecked) { showToast("La IA del sitio se está conectando. Tu pregunta sigue escrita; inténtalo en un momento."); return; }
+  if (activeProvider === "shared" && !sharedApiAvailable) { showToast(`La IA del sitio no está disponible ahora. ${attachments.length ? "Tus archivos y la pregunta" : "Tu pregunta"} siguen aquí para reintentar.`); return; }
   if (activeProvider === "shared" && !confirmSharedAiDisclosure()) return;
   const chatFile = attachments.find((file) => /\.txt$/i.test(file.name));
   if (chatFile && !chatFullConsent.checked) { showToast("Autoriza el envío del chat completo para continuar."); return; }
@@ -1852,7 +1900,7 @@ composer.addEventListener("submit", async (event) => {
   if (activeProvider === "gemma" && gemmaInstalled) await askGemma(prompt);
   else if (activeProvider === "shared" && config.endpoint === sharedAiEndpoint) {
     if (sharedApiAvailable) await askConfiguredAI(prompt, attachments);
-    else addNotice("La IA compartida no está disponible ahora.", "Comprueba tu conexión o abre Opciones de IA para reintentar, usar Gemma o conectar tu propia API.", true);
+    else addNotice("La IA del sitio no está disponible ahora.", "Comprueba internet o abre Ajustes para probar otra opción.", true);
   }
   else if (activeProvider === "custom" && config.endpoint && config.model) await askConfiguredAI(prompt);
   else addNotice("Elige cómo conectar la IA.", "Instala Gemma para usarla en este dispositivo o abre “Configurar API” para conectar un proveedor propio.");

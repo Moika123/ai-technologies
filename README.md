@@ -13,7 +13,7 @@ Creado por Moisés, con asistencia de ChatGPT en el diseño y desarrollo.
 
 ## Estructura
 
-- `styles.css`, `assistant.css`, `enhancements.css`, `v2.css`, `v2-fixes.css` y `dark-theme.css`: estilos del sitio.
+- `styles.css`, `assistant.css`, `enhancements.css`, `v2.css`, `v2-fixes.css`, `dark-theme.css` y `public-friendly.css`: estilos del sitio.
 - `intro.css`, `intro.js`, `chat-intro.js` y `site-effects.js`: intros y efectos.
 - `app.js`: catálogo y búsqueda.
 - `assistant.js`, `profile.js` y `google-profile.js`: asistente, preferencias e inicio básico de Google.
@@ -64,6 +64,10 @@ Compacta la barra del asistente para móviles en dos filas, manteniendo visibles
 ## Versión 0.5.1
 
 Añade el metadato estándar de instalación móvil para acompañar la etiqueta específica de Apple y evitar el aviso de compatibilidad en Chrome. Es una corrección de metadatos; no cambia la interfaz.
+
+## Versión 0.5.2
+
+Acorta los textos de bienvenida, el catálogo y los ajustes del asistente. Las opciones avanzadas y los modelos específicos quedan dentro de desplegables, sin borrar modelos. Suaviza los fondos oscuros y usa tonos crema, dorado, rojo y verde claro para la temporada. El asistente recibe fecha, hora y zona horaria locales; la IA del sitio puede usar el país aproximado que Cloudflare estima por la conexión, salvo que la persona elija una región en Ajustes. La estimación puede no coincidir con la ubicación real.
 
 ## Versión 0.4.3
 

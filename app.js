@@ -1,7 +1,7 @@
 // Edit this list when the app names, descriptions, platforms, or download links are ready.
 // Keep downloadUrl empty until a real, trusted download destination is available.
 const apps = [
-  { id: "assistant", name: "Asistente IA", category: "Utilidades", description: "Pide ayuda, ordena ideas, analiza exportaciones de WhatsApp y programa tareas para más tarde.", symbol: "✳", theme: "purple", platforms: "Web · Cloudflare", status: "Disponible", appUrl: "asistente.html", downloadUrl: "" }
+  { id: "assistant", name: "Asistente IA", category: "Ayuda", description: "Resuelve dudas, escribe y busca información en chats de WhatsApp.", symbol: "AI", theme: "purple", platforms: "En tu navegador", status: "Disponible", appUrl: "asistente.html", downloadUrl: "" }
 ];
 
 const grid = document.querySelector("#app-grid");
@@ -142,37 +142,21 @@ grid.addEventListener("click", (event) => {
   status.className = `detail-status ${app.appUrl || app.downloadUrl ? "is-ready" : ""}`;
   const statusDot = document.createElement("i");
   const statusText = document.createElement("span");
-  statusText.textContent = app.appUrl ? "Lista para abrir en el sitio" : app.downloadUrl ? "Descarga disponible" : app.status;
+  statusText.textContent = app.appUrl ? "Disponible para abrir" : app.downloadUrl ? "Descarga disponible" : app.status;
   status.append(statusDot, statusText);
-  const metaGrid = document.createElement("div");
-  metaGrid.className = "detail-meta-grid";
-  [
-    ["Categoría", app.category],
-    ["Plataformas", app.platforms],
-    ["Disponibilidad", app.appUrl ? "Disponible en el sitio" : app.downloadUrl ? "Lista para descargar" : "En preparación"]
-  ].forEach(([label, value]) => {
-    const item = document.createElement("div");
-    item.className = "detail-meta-item";
-    const itemLabel = document.createElement("span");
-    itemLabel.textContent = label;
-    const itemValue = document.createElement("b");
-    itemValue.textContent = value;
-    item.append(itemLabel, itemValue);
-    metaGrid.append(item);
-  });
   const detailTitle = document.createElement("h3");
   detailTitle.className = "detail-section-title";
-  detailTitle.textContent = "Detalles de la aplicación";
+  detailTitle.textContent = "Qué puedes hacer";
   const detailCopy = document.createElement("p");
   detailCopy.className = "detail-copy";
   detailCopy.textContent = app.id === "assistant"
-    ? "Abre el asistente y elige el modo disponible: IA compartida del sitio, proveedor propio o Gemma local si tu dispositivo es compatible."
+    ? "Escribe una pregunta o sube un archivo o un chat exportado de WhatsApp. Empieza sin cambiar ningún ajuste."
     : app.appUrl
     ? "Abre esta aplicación desde el sitio para conocer sus funciones y empezar a usarla."
     : app.downloadUrl
     ? "Consulta la información de esta app y accede a su descarga."
     : "La ficha está en preparación. Aquí añadiremos sus funciones, requisitos y enlace de descarga cuando esté lista.";
-  detail.append(status, metaGrid, detailTitle, detailCopy);
+  detail.append(status, detailTitle, detailCopy);
   if (app.appUrl) {
     const link = document.createElement("a");
     link.className = "button button-primary";
