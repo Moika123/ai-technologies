@@ -720,7 +720,7 @@ try {
 } catch { /* Use the safe default for this tab when storage is unavailable. */ }
 function renderAddonPermissionMode() {
   addonPermissionChoices.forEach((input) => { input.checked = input.value === addonPermissionMode; });
-  addonPermissionStatus.textContent = `Modo ${addonPermissionNames[addonPermissionMode]} activo en este navegador.`;
+  if (addonPermissionStatus) addonPermissionStatus.textContent = `Modo ${addonPermissionNames[addonPermissionMode]} activo en este navegador.`;
 }
 addonPermissionChoices.forEach((input) => input.addEventListener("change", () => {
   if (!input.checked || !Object.hasOwn(addonPermissionNames, input.value)) return;

@@ -53,6 +53,10 @@ La autenticación básica se mantiene separada de cualquier autorización futura
 
 Puedes abrir `index.html` para revisar las páginas. Para probar las funciones de Cloudflare, usa Wrangler. Publica los cambios en la rama conectada a GitHub Pages.
 
+## Versión 0.4.3
+
+Se corrigió un error de JavaScript causado por controles antiguos de complementos que ya no están en la interfaz. Ahora el asistente puede terminar de cargar y abrir el panel de perfil de Google. Se revisaron las cuatro páginas principales en tamaños de móvil, tableta y escritorio, y se confirmó la respuesta de configuración y sesión de Google en Cloudflare.
+
 ## Versión 0.4.2
 
 El perfil de Google usa solo identidad básica, sin permisos de Gmail, Drive ni otros servicios. Cloudflare valida la credencial y mantiene una sesión segura de AI technologies en D1.
