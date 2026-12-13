@@ -762,6 +762,20 @@ body.privacy-body {
 .assistant-body footer a:not(.brand) { color: var(--accent-sage) !important; }
 :where(.welcome-body, .apps-body, .assistant-body) { --assistant-blue: var(--accent-sage); --assistant-purple: var(--accent-clay); --violet: var(--accent-clay); }
 
+/* Keep the assistant sheets on the warm dark palette; legacy rules in v2-fixes.css set them blue. */
+.assistant-body .assistant-settings,
+.assistant-body .profile-dialog {
+  border-color: rgba(232, 221, 190, .2) !important;
+  background: radial-gradient(ellipse at 100% 0%, rgba(193, 220, 154, .08), transparent 44%), linear-gradient(145deg, #26271f, #191a16) !important;
+  color: var(--text-primary) !important;
+}
+.assistant-body .model-dialog .settings-form,
+.assistant-body #assistant-settings.assistant-settings .settings-form {
+  border: 1px solid rgba(232, 221, 190, .18) !important;
+  background: radial-gradient(ellipse at 100% 0%, rgba(193, 220, 154, .1), transparent 44%), radial-gradient(ellipse at 0% 100%, rgba(227, 155, 121, .07), transparent 48%), linear-gradient(145deg, #292a22, #1c1d18) !important;
+  box-shadow: 0 32px 100px rgba(0, 0, 0, .72), inset 0 1px rgba(255, 255, 255, .06) !important;
+}
+
 @media (max-width: 620px) {
   .assistant-body .assistant-topbar {
     grid-template-columns: 44px minmax(0, 1fr);

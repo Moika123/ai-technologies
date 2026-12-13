@@ -53,9 +53,9 @@ La autenticación básica se mantiene separada de cualquier autorización futura
 
 Puedes abrir `index.html` para revisar las páginas. Para probar las funciones de Cloudflare, usa Wrangler. Publica los cambios en la rama conectada a GitHub Pages.
 
-## Versión 0.4.4
+## Versión 0.4.5
 
-El selector de modelos conserva todas las opciones que entrega Gemini, pero ahora muestra el identificador junto al nombre cuando varias opciones tienen el mismo nombre visible. Esto permite distinguir modelos diferentes sin ocultar ninguno. Se revisaron navegación, búsqueda y ficha del catálogo, además de los paneles de modo y conexión del asistente.
+El selector de modelos conserva todas las opciones que entrega Gemini, pero muestra el identificador cuando se repite un nombre. También se corrigió el fondo azulado de los paneles del asistente para mantener los tonos oscuros cálidos del sitio. Se volvió a revisar navegación, búsqueda, favoritos, ficha del catálogo y los paneles de modo y conexión.
 
 ## Versión 0.4.3
 
