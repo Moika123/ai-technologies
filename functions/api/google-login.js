@@ -7,12 +7,13 @@ function json(data, status = 200, headers = {}) {
   return new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Vary": "Origin", ...headers } });
 }
 function cookie(value, age = SESSION_SECONDS) {
-  return `${COOKIE}=${value}; Path=/; Max-Age=${age}; Secure; HttpOnly; SameSite=None`;
+  return `${COOKIE}=${value}; Path=/; Max-Age=${age}; Secure; HttpOnly; SameSite=Lax`;
 }
 function readCookie(request) {
   const raw = request.headers.get("Cookie") || "";
   const value = raw.split(";").map((part) => part.trim()).find((part) => part.startsWith(`${COOKIE}=`))?.slice(COOKIE.length + 1) || "";
-  return /^[A-Za-z0-9_-]{40,60}$/.test(value) ? value : "";
+  // randomId() produces 32 bytes as 64 hexadecimal characters.
+  return /^[A-Za-z0-9_-]{40,64}$/.test(value) ? value : "";
 }
 function randomId() { return [...crypto.getRandomValues(new Uint8Array(32))].map((byte) => byte.toString(16).padStart(2, "0")).join(""); }
 async function hash(value) {
@@ -46,10 +47,22 @@ export async function onRequest({ request, env }) {
       const identity = await response.json().catch(() => ({}));
       const validIssuer = identity.iss === "https://accounts.google.com" || identity.iss === "accounts.google.com";
       if (!response.ok || identity.aud !== CLIENT_ID || !identity.sub || !validIssuer || Number(identity.exp) * 1000 <= Date.now() || !(identity.email_verified === true || identity.email_verified === "true")) return json({ error: "No se pudo verificar el inicio de sesión con Google." }, 401, headers);
-      const sid = randomId();
       const now = Date.now();
       await db.prepare("DELETE FROM google_profile_sessions WHERE expires_at <= ?").bind(now).run();
-      await db.prepare("INSERT INTO google_profile_sessions (session_hash, google_sub, email, display_name, picture_url, expires_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)").bind(await hash(sid), identity.sub, String(identity.email || "").slice(0, 320), String(identity.name || "").slice(0, 160), String(identity.picture || "").slice(0, 2048), now + SESSION_SECONDS * 1000, now).run();
+      const oldSid = readCookie(request);
+      const oldHash = oldSid ? await hash(oldSid) : "";
+      const current = oldHash
+        ? await db.prepare("SELECT google_sub FROM google_profile_sessions WHERE session_hash = ?").bind(oldHash).first()
+        : null;
+      const sid = current?.google_sub === identity.sub ? oldSid : randomId();
+      const sidHash = current?.google_sub === identity.sub ? oldHash : await hash(sid);
+      if (current?.google_sub === identity.sub) {
+        await db.prepare("UPDATE google_profile_sessions SET email = ?, display_name = ?, picture_url = ?, expires_at = ? WHERE session_hash = ?")
+          .bind(String(identity.email || "").slice(0, 320), String(identity.name || "").slice(0, 160), String(identity.picture || "").slice(0, 2048), now + SESSION_SECONDS * 1000, sidHash).run();
+      } else {
+        await db.prepare("INSERT INTO google_profile_sessions (session_hash, google_sub, email, display_name, picture_url, expires_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)")
+          .bind(sidHash, identity.sub, String(identity.email || "").slice(0, 320), String(identity.name || "").slice(0, 160), String(identity.picture || "").slice(0, 2048), now + SESSION_SECONDS * 1000, now).run();
+      }
       return json({ signedIn: true, profile: { name: String(identity.name || "").slice(0, 160), email: String(identity.email || "").slice(0, 320), picture: String(identity.picture || "").slice(0, 2048) } }, 200, { ...headers, "Set-Cookie": cookie(sid) });
     }
     if (request.method === "GET" && action === "session") {

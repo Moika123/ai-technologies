@@ -1,10 +1,26 @@
 (() => {
-  const endpoint = "https://ai-technologies.pages.dev/api/google-login";
+  const authOrigin = "https://ai-technologies.pages.dev";
+  const endpoint = `${authOrigin}/api/google-login`;
   const mount = document.querySelector("#google-profile-button");
   const status = document.querySelector("#google-profile-status");
   const details = document.querySelector("#google-profile-details");
   const logout = document.querySelector("#google-profile-logout");
   if (!mount || !status) return;
+
+  // GitHub Pages is a different site from the Cloudflare API. Browsers can
+  // block its session cookie as a third-party cookie, so start and keep the
+  // profile session on the Cloudflare Pages origin instead.
+  if (location.origin !== authOrigin) {
+    const link = document.createElement("a");
+    link.className = "google-profile-cloudflare-link";
+    link.href = `${authOrigin}/asistente.html?open-addons=google`;
+    link.textContent = "Continuar en AI technologies";
+    mount.replaceWith(link);
+    status.textContent = "Google solo mantiene la sesión si el sitio y su conexión segura usan el mismo origen. Se abrirá la versión segura de AI technologies.";
+    if (details) details.hidden = true;
+    if (logout) logout.hidden = true;
+    return;
+  }
 
   function showProfile(profile) {
     if (profile) {
@@ -63,7 +79,7 @@
       const session = await request();
       showProfile(session.signedIn ? session.profile : null);
     } catch (error) {
-      status.textContent = `${error.message} Abre la versión de Cloudflare si las cookies entre sitios están bloqueadas.`;
+      status.textContent = error.message;
     }
   }
   logout?.addEventListener("click", async () => {

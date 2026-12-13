@@ -42,6 +42,9 @@
 }
 
 .assistant-info-list article {
+  min-width: 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
   padding: 14px 16px;
   border: 1px solid #ffffff16;
   border-radius: 15px;
@@ -60,6 +63,7 @@
   color: #cbc9bd;
   font-size: 14px;
   line-height: 1.65;
+  overflow-wrap: anywhere;
 }
 
 .assistant-info-list a,

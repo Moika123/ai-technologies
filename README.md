@@ -53,9 +53,9 @@ La autenticación básica se mantiene separada de cualquier autorización futura
 
 Puedes abrir `index.html` para revisar las páginas. Para probar las funciones de Cloudflare, usa Wrangler. Publica los cambios en la rama conectada a GitHub Pages.
 
-## Versión 0.4.6
+## Versión 0.4.7
 
-El asistente ahora incorpora de forma confiable su nombre, el nombre preferido del usuario y, cuando difiere, el primer nombre del perfil básico de Google al contexto de Gemini. La API de Cloudflare antes descartaba las instrucciones de sistema enviadas por el navegador, así que ahora valida y añade el contexto en el servidor; el correo y la foto nunca se pasan al modelo. También se actualizó el aviso de consentimiento para pedir permiso otra vez y se documentó el flujo en la política de privacidad. Estos nombres también se usan con proveedores propios, Gemma local y Live.
+El inicio básico de Google ahora se completa en el origen de Cloudflare, donde el navegador puede conservar su cookie de sesión sin depender de cookies de terceros desde GitHub Pages. Al volver a autorizar la misma cuenta en ese navegador, la sesión existente se actualiza en lugar de insertar otra fila. También se renovó la cookie con `SameSite=Lax`, se difuminó el fondo decorativo y se corrigió el reflujo y recorte de contenido de la portada de aplicaciones y sus tarjetas.
 
 ## Versión 0.4.3
 
