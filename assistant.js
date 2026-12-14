@@ -870,7 +870,7 @@ document.querySelector("#close-model-dialog").addEventListener("click", () => mo
 modelDialog.addEventListener("click", (event) => { if (event.target === modelDialog) modelDialog.close(); });
 document.querySelector("#open-addons").addEventListener("click", () => {
   if (location.hostname === "moika123.github.io") {
-    location.assign("https://ai-technologies.pages.dev/asistente.html?account=google");
+    location.assign("https://ai-technologies.pages.dev/asistente.html?open-addons=google");
     return;
   }
   addonsDialog.showModal();
@@ -1108,12 +1108,13 @@ async function restoreGoogleSession() {
   const status = document.querySelector("#google-setup-status");
   const query = new URLSearchParams(location.search);
   const result = query.get("google");
-  const shouldOpenAddons = query.get("open-addons") === "google";
+  const shouldOpenAddons = query.get("open-addons") === "google" || query.get("account") === "google";
   const shouldDisconnect = query.get("disconnect") === "1";
   if (result) {
     query.delete("google");
   }
   query.delete("open-addons");
+  query.delete("account");
   query.delete("disconnect");
   if (result || shouldOpenAddons || shouldDisconnect) history.replaceState(null, "", `${location.pathname}${query.size ? `?${query}` : ""}${location.hash}`);
   if (shouldOpenAddons && !addonsDialog.open) addonsDialog.showModal();

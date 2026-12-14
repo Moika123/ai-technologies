@@ -3,6 +3,7 @@
   const endpoint = `${authOrigin}/api/google-login`;
   const mount = document.querySelector("#google-profile-button");
   const status = document.querySelector("#google-profile-status");
+  const retry = document.querySelector("#google-profile-retry");
   const details = document.querySelector("#google-profile-details");
   const logout = document.querySelector("#google-profile-logout");
   if (!mount || !status) return;
@@ -59,7 +60,12 @@
     if (!response.ok) throw new Error(data.error || "No se pudo completar la solicitud.");
     return data;
   }
+  let googleLoadInProgress = false;
+  let loginInProgress = false;
   async function loadGoogle() {
+    if (googleLoadInProgress) return;
+    googleLoadInProgress = true;
+    if (retry) retry.hidden = true;
     status.textContent = "Preparando el inicio seguro de Google…";
     try {
       const configController = new AbortController();
@@ -83,22 +89,29 @@
         script.onerror = () => { window.clearTimeout(scriptTimeout); reject(new Error("No se pudo cargar el inicio de Google.")); };
         document.head.append(script);
       });
-      google.accounts.id.initialize({ client_id: config.clientId, callback: async ({ credential }) => {
-        mount.disabled = true;
+      mount.replaceChildren();
+      google.accounts.id.initialize({ client_id: config.clientId, callback: async ({ credential } = {}) => {
+        if (loginInProgress || !credential) return;
+        loginInProgress = true;
+        mount.setAttribute("aria-busy", "true");
         status.textContent = "Verificando tu cuenta y guardando una sesión segura…";
         try {
           const data = await request("login", { method: "POST", headers: { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest" }, body: JSON.stringify({ credential }) });
           showProfile(data.profile);
         } catch (error) { status.textContent = error.message; }
-        finally { mount.disabled = false; }
+        finally { loginInProgress = false; mount.removeAttribute("aria-busy"); }
       } });
       google.accounts.id.renderButton(mount, { type: "standard", theme: "filled_black", size: "large", text: "signin_with", shape: "pill", logo_alignment: "left", locale: "es" });
       const session = await request();
       showProfile(session.signedIn ? session.profile : null);
     } catch (error) {
       status.textContent = error.message;
+      if (retry) retry.hidden = false;
+    } finally {
+      googleLoadInProgress = false;
     }
   }
+  retry?.addEventListener("click", loadGoogle);
   logout?.addEventListener("click", async () => {
     logout.disabled = true;
     try { await request("logout", { method: "DELETE", headers: { "X-Requested-With": "XMLHttpRequest" } }); showProfile(null); }

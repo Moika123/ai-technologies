@@ -65,6 +65,14 @@ Compacta la barra del asistente para móviles en dos filas, manteniendo visibles
 
 Añade el metadato estándar de instalación móvil para acompañar la etiqueta específica de Apple y evitar el aviso de compatibilidad en Chrome. Es una corrección de metadatos; no cambia la interfaz.
 
+## Versión 0.5.8
+
+Repara el acceso a la cuenta de Google desde páginas de GitHub y agrega reintento cuando la configuración o conexión inicial falla. Evita solicitudes de inicio de sesión duplicadas si se activa varias veces el botón.
+
+## Versión 0.5.7
+
+Corrige el acceso a «Mi cuenta» desde GitHub Pages: ahora abre el panel de Google en Cloudflare Pages usando la misma ruta que reconoce el asistente. También admite el parámetro anterior para que enlaces guardados sigan funcionando.
+
 ## Versión 0.5.6
 
 Restaura las animaciones de entrada y los movimientos decorativos en dispositivos táctiles. La optimización ahora pausa animaciones fuera de pantalla, sin desactivar el movimiento del sitio ni alterar la duración de las intros.

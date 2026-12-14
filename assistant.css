@@ -221,6 +221,8 @@
 
 .google-profile-details{display:flex;align-items:center;gap:12px;margin:16px 0;padding:12px;border:1px solid #c1dc9a35;border-radius:14px;background:#c1dc9a0c;color:#f2f2eb}.google-profile-details img{width:42px;height:42px;border-radius:50%;object-fit:cover}.google-profile-details span{display:grid;gap:3px;font-size:13px}.google-profile-details small{color:#b5b8ab;font-size:11px}.addons-panel #google-profile-button{margin:18px 0}.addons-panel #google-profile-status{min-height:24px;color:#c8ceb9;font-size:12px;line-height:1.5}.addons-panel #google-profile-logout[hidden]{display:none}
 .google-profile-details[hidden]{display:none!important}
+.addons-panel #google-profile-button[aria-busy="true"]{pointer-events:none;opacity:.65}
+.addons-panel #google-profile-retry[hidden]{display:none!important}
 .google-profile-cloudflare-link{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;border:1px solid #c1dc9a66;border-radius:999px;background:linear-gradient(135deg,#c1dc9a,#e5c477);color:#202319;font:650 14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;text-decoration:none;box-shadow:0 8px 24px #0003;transition:transform .18s ease,filter .18s ease,box-shadow .18s ease}
 .google-profile-cloudflare-link:hover{transform:translateY(-1px);filter:brightness(1.06);box-shadow:0 12px 28px #0004}
 .google-profile-cloudflare-link:focus-visible{outline:3px solid #f0ce7d;outline-offset:3px}
