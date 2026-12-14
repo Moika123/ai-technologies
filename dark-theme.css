@@ -453,15 +453,6 @@ body.privacy-body {
   }
   .assistant-body .welcome-orb-glow { filter: blur(4px) !important; animation: none !important; }
   .assistant-body .message { animation-duration: .18s !important; }
-  .welcome-body main > section:not(.welcome-hero), .apps-body main > section:not(.apps-intro) { content-visibility: auto; }
-  .welcome-body .release-notes { contain-intrinsic-size: auto 180px; }
-  .welcome-body .featured-app { contain-intrinsic-size: auto 300px; }
-  .welcome-body .feature-section { contain-intrinsic-size: auto 620px; }
-  .welcome-body .use-section, .welcome-body .how-section { contain-intrinsic-size: auto 400px; }
-  .welcome-body .creator-section { contain-intrinsic-size: auto 320px; }
-  .apps-body .apps-catalog { contain-intrinsic-size: auto 900px; }
-  .apps-body .catalog-guide { contain-intrinsic-size: auto 340px; }
-  .assistant-body .assistant-welcome { content-visibility: auto; contain-intrinsic-size: auto 680px; }
 }
 
 /* Cross-device rendering budget: keep purposeful transitions, stop decorative loops that repaint forever. */

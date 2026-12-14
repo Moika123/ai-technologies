@@ -2,6 +2,7 @@ const CLIENT_ID = "953550236307-4vn6h7urn50cd9ft18s1v7sltum2rjkp.apps.googleuser
 const COOKIE = "ait_google_profile_session";
 const SESSION_SECONDS = 30 * 24 * 60 * 60;
 const ALLOWED_ORIGINS = new Set(["https://moika123.github.io", "https://ai-technologies.pages.dev"]);
+let tablesReady;
 
 function json(data, status = 200, headers = {}) {
   return new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Vary": "Origin", ...headers } });
@@ -21,8 +22,16 @@ async function hash(value) {
   return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 async function ensureTable(db) {
-  await db.prepare("CREATE TABLE IF NOT EXISTS google_profile_sessions (session_hash TEXT PRIMARY KEY, google_sub TEXT NOT NULL, email TEXT NOT NULL, display_name TEXT NOT NULL, picture_url TEXT NOT NULL DEFAULT '', expires_at INTEGER NOT NULL, created_at INTEGER NOT NULL)").run();
-  await db.prepare("CREATE TABLE IF NOT EXISTS google_profile_memory (google_sub_hash TEXT PRIMARY KEY, preferred_name TEXT NOT NULL DEFAULT '', assistant_name TEXT NOT NULL DEFAULT '', personal_memory TEXT NOT NULL DEFAULT '', updated_at INTEGER NOT NULL)").run();
+  if (!tablesReady) {
+    tablesReady = Promise.all([
+      db.prepare("CREATE TABLE IF NOT EXISTS google_profile_sessions (session_hash TEXT PRIMARY KEY, google_sub TEXT NOT NULL, email TEXT NOT NULL, display_name TEXT NOT NULL, picture_url TEXT NOT NULL DEFAULT '', expires_at INTEGER NOT NULL, created_at INTEGER NOT NULL)").run(),
+      db.prepare("CREATE TABLE IF NOT EXISTS google_profile_memory (google_sub_hash TEXT PRIMARY KEY, preferred_name TEXT NOT NULL DEFAULT '', assistant_name TEXT NOT NULL DEFAULT '', personal_memory TEXT NOT NULL DEFAULT '', updated_at INTEGER NOT NULL)").run()
+    ]).catch((error) => {
+      tablesReady = undefined;
+      throw error;
+    });
+  }
+  await tablesReady;
 }
 function cors(origin) {
   return origin && ALLOWED_ORIGINS.has(origin) ? { "Access-Control-Allow-Origin": origin, "Access-Control-Allow-Credentials": "true", "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, X-Requested-With" } : {};

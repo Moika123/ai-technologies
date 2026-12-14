@@ -65,6 +65,10 @@ Compacta la barra del asistente para móviles en dos filas, manteniendo visibles
 
 Añade el metadato estándar de instalación móvil para acompañar la etiqueta específica de Apple y evitar el aviso de compatibilidad en Chrome. Es una corrección de metadatos; no cambia la interfaz.
 
+## Versión 0.5.5
+
+Reduce trabajo repetido en la API de Google: las tablas D1 se preparan una vez por instancia y las solicitudes simultáneas comparten esa preparación. El asistente deja de consultar dos veces la misma sesión al entrar. Las operaciones del perfil de Google ahora muestran un error recuperable si la conexión tarda más de 10 segundos. Se corrigieron tamaños de reserva duplicados para el contenido fuera de pantalla, evitando saltos de distribución sin cambiar el diseño.
+
 ## Versión 0.5.4
 
 Añade un perfil opcional asociado a la cuenta básica de Google. Con autorización explícita, cada persona puede guardar nombre preferido, nombre de su IA y resumen personal en D1 de Cloudflare, cargarlo en otro dispositivo o borrar la copia. La clave de cuenta se deriva en el servidor del identificador de Google; el cliente no puede elegir ni consultar perfiles ajenos. No se sincronizan chats, archivos ni claves API. Cerrar sesión conserva la copia; el control de Ajustes permite borrarla. Se mantiene la sincronización desactivada hasta aceptar y pulsar «Guardar en mi cuenta».

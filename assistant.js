@@ -65,6 +65,7 @@ const cloudProfileConsent = document.querySelector("#cloud-profile-consent");
 const cloudProfileStatus = document.querySelector("#cloud-profile-status");
 const cloudProfileButtons = ["#cloud-profile-load", "#cloud-profile-save", "#cloud-profile-delete"].map((selector) => document.querySelector(selector));
 const cloudProfileEndpoint = "https://ai-technologies.pages.dev/api/google-login?action=memory";
+const CLOUD_PROFILE_TIMEOUT_MS = 10_000;
 let googleProfileSignedIn = false;
 let cloudProfileBusy = false;
 let cloudProfileConsentGiven = false;
@@ -142,19 +143,18 @@ function updateCloudProfileControls(message) {
 }
 async function cloudProfileRequest(method = "GET", body) {
   if (location.origin !== "https://ai-technologies.pages.dev") throw new Error("Abre la versión segura del sitio para usar tu perfil en la nube.");
-  const response = await fetch(cloudProfileEndpoint, { method, credentials: "same-origin", cache: "no-store", headers: method === "GET" ? {} : { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest" }, ...(body ? { body: JSON.stringify(body) } : {}) });
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), CLOUD_PROFILE_TIMEOUT_MS);
+  let response;
+  try {
+    response = await fetch(cloudProfileEndpoint, { method, credentials: "same-origin", cache: "no-store", signal: controller.signal, headers: method === "GET" ? {} : { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest" }, ...(body ? { body: JSON.stringify(body) } : {}) });
+  } catch (error) {
+    if (error.name === "AbortError") throw new Error("La conexión tardó demasiado. Comprueba internet e inténtalo de nuevo.");
+    throw error;
+  } finally { window.clearTimeout(timeout); }
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(data.error || "No se pudo acceder a tu perfil en la nube.");
   return data;
-}
-async function checkCloudProfileSession() {
-  if (location.origin !== "https://ai-technologies.pages.dev") { updateCloudProfileControls(); return; }
-  try {
-    const response = await fetch("/api/google-login?action=session", { credentials: "same-origin", cache: "no-store" });
-    const data = await response.json().catch(() => ({}));
-    googleProfileSignedIn = Boolean(response.ok && data.signedIn);
-    updateCloudProfileControls();
-  } catch { googleProfileSignedIn = false; updateCloudProfileControls("No se pudo comprobar la sesión de Google. Inténtalo de nuevo."); }
 }
 function collectCloudProfile() {
   return { preferredName: localStorage.getItem("aiTechnologies.displayName") || "", assistantName: localStorage.getItem(assistantNameKey) || assistantName, personalMemory: getPersonalMemory() };
@@ -188,7 +188,7 @@ document.querySelector("#cloud-profile-delete")?.addEventListener("click", async
   finally { cloudProfileBusy = false; updateCloudProfileControls(cloudProfileStatus.textContent); }
 });
 document.addEventListener("ai:google-profile-changed", (event) => { googleProfileSignedIn = event.detail?.signedIn === true; updateCloudProfileControls(); });
-void checkCloudProfileSession();
+updateCloudProfileControls();
 const scheduledOwnerKey = "aiTechnologies.scheduledOwner.v1";
 const scheduledApiUrl = location.hostname === "moika123.github.io" ? "https://ai-technologies.pages.dev/api/scheduled" : new URL("/api/scheduled", location.origin).toString();
 const gemmaDbName = "aiTechnologiesLocalModels";

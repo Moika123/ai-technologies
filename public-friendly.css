@@ -238,14 +238,6 @@
 .apps-body .app-dialog .button-primary { color: #271f19 !important; background: linear-gradient(115deg, #f0d994, #d8bd7f 58%, #ce806c) !important; }
 .welcome-body .welcome-hero,
 .apps-body .apps-intro { -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
-.welcome-body .welcome-values,
-.welcome-body .release-notes,
-.welcome-body .featured-app,
-.welcome-body .feature-card,
-.welcome-body .use-card,
-.welcome-body .step-card,
-.apps-body .catalog-guide { content-visibility: auto; contain-intrinsic-size: auto 360px; }
-
 @media (max-width: 700px) {
   .assistant-body .assistant-welcome { width: min(740px, calc(100% - 30px)); padding-top: 24px; }
   .assistant-body .welcome-shell { padding: 22px 16px !important; }

@@ -46,7 +46,15 @@
   function escapeAttr(value) { return escapeHtml(value).replace(/"/g, "&quot;"); }
 
   async function request(action = "session", options = {}) {
-    const response = await fetch(`${endpoint}?action=${action}`, { credentials: "include", cache: "no-store", ...options });
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 10_000);
+    let response;
+    try {
+      response = await fetch(`${endpoint}?action=${action}`, { credentials: "include", cache: "no-store", signal: controller.signal, ...options });
+    } catch (error) {
+      if (error.name === "AbortError") throw new Error("La conexión con Google tardó demasiado. Comprueba internet e inténtalo de nuevo.");
+      throw error;
+    } finally { window.clearTimeout(timeout); }
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || "No se pudo completar la solicitud.");
     return data;
@@ -54,7 +62,14 @@
   async function loadGoogle() {
     status.textContent = "Preparando el inicio seguro de Google…";
     try {
-      const configResponse = await fetch("https://ai-technologies.pages.dev/api/google-config", { cache: "no-store" });
+      const configController = new AbortController();
+      const configTimeout = window.setTimeout(() => configController.abort(), 10_000);
+      let configResponse;
+      try { configResponse = await fetch("https://ai-technologies.pages.dev/api/google-config", { cache: "no-store", signal: configController.signal }); }
+      catch (error) {
+        if (error.name === "AbortError") throw new Error("La configuración de Google tardó demasiado. Inténtalo de nuevo.");
+        throw error;
+      } finally { window.clearTimeout(configTimeout); }
       const config = await configResponse.json();
       if (!configResponse.ok || !config.clientId) throw new Error(config.error || "Falta configurar el cliente de Google en Cloudflare.");
       await new Promise((resolve, reject) => {
@@ -63,8 +78,9 @@
         script.src = "https://accounts.google.com/gsi/client";
         script.async = true;
         script.defer = true;
-        script.onload = resolve;
-        script.onerror = () => reject(new Error("No se pudo cargar el inicio de Google."));
+        const scriptTimeout = window.setTimeout(() => { script.remove(); reject(new Error("Google tardó demasiado en cargar. Comprueba la conexión e inténtalo de nuevo.")); }, 12_000);
+        script.onload = () => { window.clearTimeout(scriptTimeout); resolve(); };
+        script.onerror = () => { window.clearTimeout(scriptTimeout); reject(new Error("No se pudo cargar el inicio de Google.")); };
         document.head.append(script);
       });
       google.accounts.id.initialize({ client_id: config.clientId, callback: async ({ credential }) => {
