@@ -437,11 +437,8 @@ body.privacy-body {
 
 /* Mobile performance: retain the full look while avoiding costly continuous effects on touch GPUs. */
 @media (hover: none) and (pointer: coarse) {
-  .intro-screen { background-size: 100% 100% !important; animation: none !important; }
-  .intro-screen::after { opacity: .2 !important; filter: blur(12px) !important; animation: none !important; }
-  .intro-screen .intro-mark { animation: intro-mark-bloom .85s cubic-bezier(.16,1,.3,1) both !important; }
-  .intro-screen .intro-ring { animation-duration: 16s !important; }
-  .intro-screen .intro-particle, .intro-screen .intro-progress span::after { animation: none !important; }
+  .intro-screen { background-size: 140% 140% !important; }
+  .intro-screen .intro-particle { animation-duration: 7s !important; }
   .welcome-body .visual-aura, .apps-body .apps-intro::before,
   .welcome-body .glass-panel, .apps-body .apps-stack,
   .welcome-body .float-chip, .apps-body .apps-orbit-dot,
@@ -455,14 +452,7 @@ body.privacy-body {
   .assistant-body .message { animation-duration: .18s !important; }
 }
 
-/* Cross-device rendering budget: keep purposeful transitions, stop decorative loops that repaint forever. */
-.welcome-body .visual-aura,
-.apps-body .apps-intro::before,
-.welcome-body .glass-panel,
-.apps-body .apps-stack,
-.welcome-body .float-chip,
-.apps-body .apps-orbit-dot,
-.assistant-body .welcome-orb-core { animation: none !important; }
+/* Let the page's designed motion run; off-screen animations are paused by the visibility observer below. */
 :where(.topbar, .assistant-topbar, .chat-topbar) {
   -webkit-backdrop-filter: blur(10px) !important;
   backdrop-filter: blur(10px) !important;

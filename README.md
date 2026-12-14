@@ -65,6 +65,10 @@ Compacta la barra del asistente para móviles en dos filas, manteniendo visibles
 
 Añade el metadato estándar de instalación móvil para acompañar la etiqueta específica de Apple y evitar el aviso de compatibilidad en Chrome. Es una corrección de metadatos; no cambia la interfaz.
 
+## Versión 0.5.6
+
+Restaura las animaciones de entrada y los movimientos decorativos en dispositivos táctiles. La optimización ahora pausa animaciones fuera de pantalla, sin desactivar el movimiento del sitio ni alterar la duración de las intros.
+
 ## Versión 0.5.5
 
 Reduce trabajo repetido en la API de Google: las tablas D1 se preparan una vez por instancia y las solicitudes simultáneas comparten esa preparación. El asistente deja de consultar dos veces la misma sesión al entrar. Las operaciones del perfil de Google ahora muestran un error recuperable si la conexión tarda más de 10 segundos. Se corrigieron tamaños de reserva duplicados para el contenido fuera de pantalla, evitando saltos de distribución sin cambiar el diseño.
