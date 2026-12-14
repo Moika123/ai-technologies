@@ -61,6 +61,15 @@ const personalMemoryAutoKey = "aiTechnologies.personalMemoryAuto.v1";
 const personalMemoryInput = document.querySelector("#personal-memory-input");
 const personalMemoryStatus = document.querySelector("#personal-memory-status");
 const personalMemoryAutoInput = document.querySelector("#personal-memory-auto");
+const cloudProfileConsent = document.querySelector("#cloud-profile-consent");
+const cloudProfileStatus = document.querySelector("#cloud-profile-status");
+const cloudProfileButtons = ["#cloud-profile-load", "#cloud-profile-save", "#cloud-profile-delete"].map((selector) => document.querySelector(selector));
+const cloudProfileEndpoint = "https://ai-technologies.pages.dev/api/google-login?action=memory";
+let googleProfileSignedIn = false;
+let cloudProfileBusy = false;
+let cloudProfileConsentGiven = false;
+try { cloudProfileConsentGiven = localStorage.getItem("aiTechnologies.cloudProfileConsent.v1") === "yes"; } catch { /* Consent remains off. */ }
+if (cloudProfileConsent) cloudProfileConsent.checked = cloudProfileConsentGiven;
 let personalMemoryAutoEnabled = false;
 try { personalMemoryAutoEnabled = localStorage.getItem(personalMemoryAutoKey) === "on"; } catch { /* Keep automatic memory off by default. */ }
 if (personalMemoryAutoInput) personalMemoryAutoInput.checked = personalMemoryAutoEnabled;
@@ -121,6 +130,65 @@ personalMemoryAutoInput?.addEventListener("change", () => {
   if (personalMemoryAutoEnabled) scanSavedPersonalMemory();
   showToast(personalMemoryAutoEnabled ? "El recuerdo automático está activado. Puedes revisar cada dato en este panel." : "El recuerdo automático está desactivado. El resumen guardado se conserva hasta que lo borres.");
 });
+function updateCloudProfileControls(message) {
+  const sameOriginSession = location.origin === "https://ai-technologies.pages.dev" && googleProfileSignedIn && !cloudProfileBusy;
+  if (cloudProfileButtons[0]) cloudProfileButtons[0].disabled = !sameOriginSession || !cloudProfileConsentGiven;
+  if (cloudProfileButtons[1]) cloudProfileButtons[1].disabled = !sameOriginSession || !cloudProfileConsentGiven;
+  if (cloudProfileButtons[2]) cloudProfileButtons[2].disabled = !sameOriginSession;
+  if (cloudProfileStatus && message) cloudProfileStatus.textContent = message;
+  else if (cloudProfileStatus && location.origin !== "https://ai-technologies.pages.dev") cloudProfileStatus.textContent = "Para guardar en la nube, inicia sesión desde la versión segura de AI technologies y vuelve a Ajustes.";
+  else if (cloudProfileStatus && !googleProfileSignedIn) cloudProfileStatus.textContent = "Inicia sesión con Google y acepta para activar el guardado.";
+  else if (cloudProfileStatus && !cloudProfileConsentGiven) cloudProfileStatus.textContent = "La copia en la nube está apagada hasta que la autorices.";
+}
+async function cloudProfileRequest(method = "GET", body) {
+  if (location.origin !== "https://ai-technologies.pages.dev") throw new Error("Abre la versión segura del sitio para usar tu perfil en la nube.");
+  const response = await fetch(cloudProfileEndpoint, { method, credentials: "same-origin", cache: "no-store", headers: method === "GET" ? {} : { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest" }, ...(body ? { body: JSON.stringify(body) } : {}) });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || "No se pudo acceder a tu perfil en la nube.");
+  return data;
+}
+async function checkCloudProfileSession() {
+  if (location.origin !== "https://ai-technologies.pages.dev") { updateCloudProfileControls(); return; }
+  try {
+    const response = await fetch("/api/google-login?action=session", { credentials: "same-origin", cache: "no-store" });
+    const data = await response.json().catch(() => ({}));
+    googleProfileSignedIn = Boolean(response.ok && data.signedIn);
+    updateCloudProfileControls();
+  } catch { googleProfileSignedIn = false; updateCloudProfileControls("No se pudo comprobar la sesión de Google. Inténtalo de nuevo."); }
+}
+function collectCloudProfile() {
+  return { preferredName: localStorage.getItem("aiTechnologies.displayName") || "", assistantName: localStorage.getItem(assistantNameKey) || assistantName, personalMemory: getPersonalMemory() };
+}
+cloudProfileConsent?.addEventListener("change", () => {
+  cloudProfileConsentGiven = cloudProfileConsent.checked;
+  try { localStorage.setItem("aiTechnologies.cloudProfileConsent.v1", cloudProfileConsentGiven ? "yes" : "no"); } catch { cloudProfileConsentGiven = false; cloudProfileConsent.checked = false; }
+  updateCloudProfileControls(cloudProfileConsentGiven ? "Autorización guardada. Pulsa «Guardar en mi cuenta» para enviar tu perfil." : "La autorización se retiró. No se sincronizará hasta que la vuelvas a activar.");
+});
+document.querySelector("#cloud-profile-save")?.addEventListener("click", async () => {
+  cloudProfileBusy = true; updateCloudProfileControls("Guardando tu perfil en Cloudflare…");
+  try { await cloudProfileRequest("POST", collectCloudProfile()); updateCloudProfileControls("Perfil guardado en tu cuenta de Google. Puedes cargarlo en otros dispositivos."); }
+  catch (error) { updateCloudProfileControls(error.message); }
+  finally { cloudProfileBusy = false; updateCloudProfileControls(cloudProfileStatus.textContent); }
+});
+document.querySelector("#cloud-profile-load")?.addEventListener("click", async () => {
+  cloudProfileBusy = true; updateCloudProfileControls("Cargando el perfil de tu cuenta…");
+  try {
+    const data = await cloudProfileRequest();
+    if (!data.profile) { updateCloudProfileControls("Tu cuenta aún no tiene un perfil guardado en la nube."); return; }
+    setPersonalMemory(data.profile.personalMemory || "", "Resumen cargado desde tu cuenta de Google.");
+    document.dispatchEvent(new CustomEvent("ai:profile-imported", { detail: { preferredName: data.profile.preferredName || "", assistantName: data.profile.assistantName || "" } }));
+    updateCloudProfileControls("Perfil cargado. Se aplicaron el nombre, el nombre de la IA y el resumen personal.");
+  } catch (error) { updateCloudProfileControls(error.message); }
+  finally { cloudProfileBusy = false; updateCloudProfileControls(cloudProfileStatus.textContent); }
+});
+document.querySelector("#cloud-profile-delete")?.addEventListener("click", async () => {
+  cloudProfileBusy = true; updateCloudProfileControls("Borrando la copia de tu perfil en Cloudflare…");
+  try { await cloudProfileRequest("DELETE"); updateCloudProfileControls("La copia en la nube se borró. Los datos de este dispositivo siguen aquí."); }
+  catch (error) { updateCloudProfileControls(error.message); }
+  finally { cloudProfileBusy = false; updateCloudProfileControls(cloudProfileStatus.textContent); }
+});
+document.addEventListener("ai:google-profile-changed", (event) => { googleProfileSignedIn = event.detail?.signedIn === true; updateCloudProfileControls(); });
+void checkCloudProfileSession();
 const scheduledOwnerKey = "aiTechnologies.scheduledOwner.v1";
 const scheduledApiUrl = location.hostname === "moika123.github.io" ? "https://ai-technologies.pages.dev/api/scheduled" : new URL("/api/scheduled", location.origin).toString();
 const gemmaDbName = "aiTechnologiesLocalModels";

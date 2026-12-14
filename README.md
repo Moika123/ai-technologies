@@ -65,6 +65,10 @@ Compacta la barra del asistente para móviles en dos filas, manteniendo visibles
 
 Añade el metadato estándar de instalación móvil para acompañar la etiqueta específica de Apple y evitar el aviso de compatibilidad en Chrome. Es una corrección de metadatos; no cambia la interfaz.
 
+## Versión 0.5.4
+
+Añade un perfil opcional asociado a la cuenta básica de Google. Con autorización explícita, cada persona puede guardar nombre preferido, nombre de su IA y resumen personal en D1 de Cloudflare, cargarlo en otro dispositivo o borrar la copia. La clave de cuenta se deriva en el servidor del identificador de Google; el cliente no puede elegir ni consultar perfiles ajenos. No se sincronizan chats, archivos ni claves API. Cerrar sesión conserva la copia; el control de Ajustes permite borrarla. Se mantiene la sincronización desactivada hasta aceptar y pulsar «Guardar en mi cuenta».
+
 ## Versión 0.5.3
 
 Corrige la ruta de Cloudflare Browser Rendering y conserva las firmas de pensamiento de Gemini en las llamadas a complementos para evitar errores al completar una acción programada. La confirmación de recordatorios aparece dentro del sitio; por defecto pregunta antes de guardar y se puede cambiar en Ajustes. Se puede contraer el menú lateral en escritorio y se uniformaron los botones y accesos. El asistente puede guardar en el navegador un resumen de datos personales explícitos (edad, gustos, lugar, estudios o proyecto), usarlo como contexto y permitir editarlo o borrarlo; se informa de cuándo se transmite al proveedor de IA seleccionado. La versión web y caché local se actualizan como 0.5.3.

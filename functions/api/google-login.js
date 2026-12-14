@@ -22,6 +22,7 @@ async function hash(value) {
 }
 async function ensureTable(db) {
   await db.prepare("CREATE TABLE IF NOT EXISTS google_profile_sessions (session_hash TEXT PRIMARY KEY, google_sub TEXT NOT NULL, email TEXT NOT NULL, display_name TEXT NOT NULL, picture_url TEXT NOT NULL DEFAULT '', expires_at INTEGER NOT NULL, created_at INTEGER NOT NULL)").run();
+  await db.prepare("CREATE TABLE IF NOT EXISTS google_profile_memory (google_sub_hash TEXT PRIMARY KEY, preferred_name TEXT NOT NULL DEFAULT '', assistant_name TEXT NOT NULL DEFAULT '', personal_memory TEXT NOT NULL DEFAULT '', updated_at INTEGER NOT NULL)").run();
 }
 function cors(origin) {
   return origin && ALLOWED_ORIGINS.has(origin) ? { "Access-Control-Allow-Origin": origin, "Access-Control-Allow-Credentials": "true", "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, X-Requested-With" } : {};
@@ -38,6 +39,36 @@ export async function onRequest({ request, env }) {
   try {
     await ensureTable(db);
     const action = url.searchParams.get("action") || "session";
+    if (action === "memory") {
+      if (origin && origin !== "https://ai-technologies.pages.dev") return json({ error: "La copia en la nube solo está disponible desde la versión segura del sitio." }, 403, headers);
+      const sid = readCookie(request);
+      if (!sid) return json({ error: "Inicia sesión con Google para acceder a tu perfil en la nube." }, 401, headers);
+      const session = await db.prepare("SELECT google_sub, expires_at FROM google_profile_sessions WHERE session_hash = ?").bind(await hash(sid)).first();
+      if (!session || Number(session.expires_at) <= Date.now()) return json({ error: "La sesión venció. Vuelve a iniciar sesión con Google." }, 401, headers);
+      const owner = await hash(session.google_sub);
+      if (request.method === "GET") {
+        const saved = await db.prepare("SELECT preferred_name, assistant_name, personal_memory, updated_at FROM google_profile_memory WHERE google_sub_hash = ?").bind(owner).first();
+        return json({ saved: Boolean(saved), profile: saved ? { preferredName: saved.preferred_name, assistantName: saved.assistant_name, personalMemory: saved.personal_memory, updatedAt: Number(saved.updated_at) } : null }, 200, headers);
+      }
+      if (!["POST", "DELETE"].includes(request.method) || request.headers.get("X-Requested-With")?.toLowerCase() !== "xmlhttprequest") return json({ error: "Solicitud de perfil no válida." }, 403, headers);
+      if (request.method === "POST" && !request.headers.get("Content-Type")?.toLowerCase().startsWith("application/json")) return json({ error: "El perfil debe enviarse como JSON." }, 415, headers);
+      if (request.method === "DELETE") {
+        await db.prepare("DELETE FROM google_profile_memory WHERE google_sub_hash = ?").bind(owner).run();
+        return json({ deleted: true }, 200, headers);
+      }
+      const bodyText = await request.text();
+      if (bodyText.length > 8_000) return json({ error: "El perfil supera el tamaño permitido." }, 413, headers);
+      let body;
+      try { body = JSON.parse(bodyText); } catch { return json({ error: "El perfil no tiene un formato válido." }, 400, headers); }
+      const clean = (value, limit) => typeof value === "string" ? value.replace(/[\u0000-\u001F\u007F]/g, " ").replace(/\s+/g, " ").trim().slice(0, limit) : "";
+      const preferredName = clean(body.preferredName, 40);
+      const assistantName = clean(body.assistantName, 32);
+      const personalMemory = clean(body.personalMemory, 1_600);
+      const updatedAt = Date.now();
+      await db.prepare("INSERT INTO google_profile_memory (google_sub_hash, preferred_name, assistant_name, personal_memory, updated_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT(google_sub_hash) DO UPDATE SET preferred_name = excluded.preferred_name, assistant_name = excluded.assistant_name, personal_memory = excluded.personal_memory, updated_at = excluded.updated_at")
+        .bind(owner, preferredName, assistantName, personalMemory, updatedAt).run();
+      return json({ saved: true, updatedAt }, 200, headers);
+    }
     if (request.method === "POST" && action === "login") {
       if (request.headers.get("X-Requested-With")?.toLowerCase() !== "xmlhttprequest") return json({ error: "Solicitud de inicio no válida." }, 403, headers);
       const body = await request.json().catch(() => ({}));

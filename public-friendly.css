@@ -395,6 +395,13 @@
 .assistant-layout.sidebar-collapsed .assistant-sidebar { min-width: 0; width: 0; overflow: hidden; padding-inline: 0; border: 0; opacity: 0; pointer-events: none; }
 .assistant-sidebar { transition: opacity .18s ease, padding .24s ease; }
 .personal-memory-settings { display: grid; gap: 10px; margin-top: 20px; padding: 16px; border: 1px solid #d8bd7f38; border-radius: 14px; background: #d8bd7f0b; }
+.cloud-profile-box { display: grid; gap: 10px; margin-top: 6px; padding: 15px; border: 1px solid #c1dc9a3b; border-radius: 13px; background: #c1dc9a09; }
+.cloud-profile-box h4 { margin: 0; color: #f3e8d4; font-size: 15px; }
+.cloud-profile-box > p { margin: 0; color: #d5cbbb; font-size: 13px; line-height: 1.6; }
+.cloud-profile-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
+.cloud-profile-actions button { min-height: 44px; }
+.cloud-profile-actions button:disabled { opacity: .48; cursor: not-allowed; transform: none; }
+.cloud-profile-box #cloud-profile-status { min-height: 20px; color: #d9cea9; font-size: 12px; line-height: 1.5; }
 .personal-memory-settings h3 { margin: 0; color: #fff1dc; font-size: 16px; }
 .personal-memory-settings > p { margin: 0; color: #d5cbbb; font-size: 13px; line-height: 1.6; }
 .memory-auto-setting { display: flex; align-items: center; gap: 10px; color: #eee6d8; font-size: 13px; cursor: pointer; }
@@ -426,6 +433,8 @@
 @media (max-width: 520px) {
   .personal-memory-settings { padding: 13px; }
   .personal-memory-actions { align-items: stretch; flex-direction: column; }
+  .cloud-profile-actions { align-items: stretch; flex-direction: column; }
+  .cloud-profile-actions > button { width: 100%; }
   .schedule-confirm-panel .settings-actions { flex-direction: column-reverse; }
   .schedule-confirm-panel .settings-actions > * { width: 100%; min-height: 44px; }
 }

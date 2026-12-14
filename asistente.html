@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#151611" />
-    <meta name="description" content="Asistente IA web · versión 0.5.3. Asistente web con inicio básico de Google y una sesión segura en Cloudflare." />
+    <meta name="description" content="Asistente IA web · versión 0.5.4. Asistente web con inicio básico de Google y una sesión segura en Cloudflare." />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="AI technologies" />
     <meta property="og:title" content="Asistente IA — AI technologies" />
@@ -14,30 +14,30 @@
     <meta property="og:image" content="https://moika123.github.io/ai-technologies/social-card.svg" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Asistente IA — AI technologies" />
-    <meta name="twitter:description" content="Asistente IA web · versión 0.5.3. Asistente web con inicio básico de Google y tareas programadas." />
+    <meta name="twitter:description" content="Asistente IA web · versión 0.5.4. Asistente web con inicio básico de Google y tareas programadas." />
     <meta name="twitter:image" content="https://moika123.github.io/ai-technologies/social-card.svg" />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <link rel="manifest" href="manifest.webmanifest" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <title>Asistente IA 0.5.3 — AI technologies</title>
+    <title>Asistente IA 0.5.4 — AI technologies</title>
     <link rel="stylesheet" href="styles.css" />
-    <link rel="stylesheet" href="assistant.css?v=0.5.3" />
-    <link rel="stylesheet" href="scheduled.css?v=0.5.3" />
+    <link rel="stylesheet" href="assistant.css?v=0.5.4" />
+    <link rel="stylesheet" href="scheduled.css?v=0.5.4" />
     <link rel="stylesheet" href="enhancements.css" />
     <link rel="stylesheet" href="intro.css" />
     <link rel="stylesheet" href="v2.css" />
-    <link rel="stylesheet" href="v2-fixes.css?v=0.5.3" />
-    <link rel="stylesheet" href="dark-theme.css?v=0.5.3" />
-    <link rel="stylesheet" href="layout-safety.css?v=0.5.3" />
-    <link rel="stylesheet" href="public-friendly.css?v=0.5.3" />
-    <link rel="stylesheet" href="assistant-info.css?v=0.5.3" />
+    <link rel="stylesheet" href="v2-fixes.css?v=0.5.4" />
+    <link rel="stylesheet" href="dark-theme.css?v=0.5.4" />
+    <link rel="stylesheet" href="layout-safety.css?v=0.5.4" />
+    <link rel="stylesheet" href="public-friendly.css?v=0.5.4" />
+    <link rel="stylesheet" href="assistant-info.css?v=0.5.4" />
     <script src="intro.js" defer></script>
-    <script src="profile.js?v=0.5.3" defer></script>
-    <script src="assistant.js?v=0.5.3" defer></script>
-    <script src="google-profile.js?v=0.5.3" defer></script>
-      <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Asistente IA — AI technologies","softwareVersion":"0.5.3","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","url":"https://moika123.github.io/ai-technologies/asistente.html","description":"Asistente web para conversar con distintos proveedores de IA y consultar archivos exportados."}</script>
+    <script src="profile.js?v=0.5.4" defer></script>
+    <script src="assistant.js?v=0.5.4" defer></script>
+    <script src="google-profile.js?v=0.5.4" defer></script>
+      <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Asistente IA — AI technologies","softwareVersion":"0.5.4","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","url":"https://moika123.github.io/ai-technologies/asistente.html","description":"Asistente web para conversar con distintos proveedores de IA y consultar archivos exportados."}</script>
   </head>
   <body class="assistant-body">
     <section class="intro-screen" id="intro-screen" data-intro="assistant" aria-label="Preparando el asistente de inteligencia artificial">
@@ -146,10 +146,17 @@
         </details>
         <section class="personal-memory-settings" aria-labelledby="personal-memory-title">
           <h3 id="personal-memory-title">Lo que la IA recuerda de ti</h3>
-          <p>El resumen se guarda solo en este navegador. Si activas el recuerdo automático, la IA anotará datos personales importantes que compartas claramente, como tus gustos o edad. Revísalos, cámbialos o bórralos cuando quieras.</p>
+          <p>Por defecto, el resumen se guarda en este navegador. Si activas el recuerdo automático, la IA puede anotar datos que compartas claramente. Puedes autorizar una copia opcional en Cloudflare para recuperarla con Google en otros dispositivos.</p>
           <label class="memory-auto-setting"><input id="personal-memory-auto" type="checkbox" /><span>Recordar datos importantes automáticamente</span></label>
           <label class="settings-field" for="personal-memory-input">Resumen personal<textarea id="personal-memory-input" rows="4" maxlength="1600" placeholder="Aún no hay datos guardados. La IA añadirá solo información personal útil que compartas claramente."></textarea></label>
           <div class="personal-memory-actions"><span id="personal-memory-status" role="status" aria-live="polite">No se ha guardado información personal.</span><button class="settings-reset" id="clear-personal-memory" type="button">Borrar recuerdos</button></div>
+          <div class="cloud-profile-box">
+            <h4>Tu perfil en la nube</h4>
+            <p>Guarda tu nombre, el nombre de tu IA y este resumen en tu cuenta. No se guardan chats, claves ni archivos. Solo tú podrás recuperarlos al iniciar sesión con la misma cuenta de Google. La copia segura se gestiona desde <a href="https://ai-technologies.pages.dev/asistente.html">la versión de Cloudflare Pages</a>.</p>
+            <label class="memory-auto-setting"><input id="cloud-profile-consent" type="checkbox" /><span>Entiendo y autorizo guardar estos datos en Cloudflare</span></label>
+            <div class="cloud-profile-actions"><button class="settings-reset" id="cloud-profile-load" type="button" disabled>Cargar de mi cuenta</button><button class="button button-primary" id="cloud-profile-save" type="button" disabled>Guardar en mi cuenta</button><button class="settings-reset" id="cloud-profile-delete" type="button" disabled>Borrar copia en la nube</button></div>
+            <p id="cloud-profile-status" role="status" aria-live="polite">Inicia sesión con Google y acepta para activar el guardado.</p>
+          </div>
         </section>
         <label class="schedule-confirmation-setting"><input id="schedule-confirmation-setting" type="checkbox" checked /><span><b>Preguntar antes de guardar recordatorios</b><small>Recomendado. Puedes cambiar esta opción cuando quieras.</small></span></label>
         <div class="settings-note"><span aria-hidden="true">ⓘ</span><p>La IA del sitio usa Google para responder. Puedes ver o retirar tu permiso aquí. <a href="privacidad.html" target="_blank" rel="noopener">Lee la política de privacidad</a>.</p></div>
@@ -211,7 +218,7 @@
       </div>
     </dialog>
     <div class="demo-toast" id="demo-toast" role="status" aria-live="polite"></div>
-    <script src="site-effects.js?v=0.5.3" defer></script>
+    <script src="site-effects.js?v=0.5.4" defer></script>
   </body>
 </html>
 

@@ -54,6 +54,25 @@
     }
     document.dispatchEvent(new CustomEvent("ai:assistant-name-changed", { detail: { name: value } }));
   };
+  document.addEventListener("ai:profile-imported", (event) => {
+    const importedName = String(event.detail?.preferredName || "").replace(/\s+/g, " ").trim().slice(0, 40);
+    const importedAssistant = String(event.detail?.assistantName || "").replace(/[^\p{L}\p{N} .'-]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 32);
+    if (importedName) {
+      name = importedName;
+      try { localStorage.setItem(storageKey, name); } catch {}
+      document.cookie = `${cookieKey}=${encodeURIComponent(name)}; Max-Age=15552000; Path=/; SameSite=Lax; Secure`;
+      updateName(name);
+      const nameInput = dialog.querySelector("#profile-name-input");
+      if (nameInput) nameInput.value = name;
+    }
+    if (importedAssistant) {
+      assistantName = importedAssistant;
+      try { localStorage.setItem(assistantNameKey, assistantName); } catch {}
+      document.cookie = `${assistantCookieKey}=${encodeURIComponent(assistantName)}; Max-Age=15552000; Path=/; SameSite=Lax; Secure`;
+      updateAssistantName(assistantName);
+      if (assistantNameInput) assistantNameInput.value = assistantName;
+    }
+  });
   const header = document.querySelector(".assistant-topbar, .topbar");
   if (header) {
     const group = header.querySelector(".topbar-right");

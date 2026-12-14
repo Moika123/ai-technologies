@@ -40,6 +40,7 @@
       try { localStorage.removeItem("ait-google-profile"); } catch {}
       status.textContent = "Al iniciar sesión, el sitio recibe únicamente tu nombre, correo y foto. No accede a Gmail, Drive ni otros servicios.";
     }
+    document.dispatchEvent(new CustomEvent("ai:google-profile-changed", { detail: { signedIn: Boolean(profile), profile: profile ? { name: profile.name || "" } : null } }));
   }
   function escapeHtml(value) { const node = document.createElement("span"); node.textContent = value; return node.innerHTML; }
   function escapeAttr(value) { return escapeHtml(value).replace(/"/g, "&quot;"); }
