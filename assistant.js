@@ -32,6 +32,9 @@ const settingsForm = document.querySelector("#settings-form");
 const endpointInput = document.querySelector("#endpoint-input");
 const modelInput = document.querySelector("#model-input");
 const keyInput = document.querySelector("#api-key-input");
+const saveConnectionButton = document.querySelector("#save-connection");
+const resetConnectionButton = document.querySelector("#reset-settings");
+const connectionSettingsStatus = document.querySelector("#connection-settings-status");
 const gemmaSettings = document.querySelector("#gemma-settings");
 const gemmaFileInput = document.querySelector("#gemma-file");
 const gemmaFileName = document.querySelector("#gemma-file-name");
@@ -58,9 +61,48 @@ const sidebarCollapsedKey = "aiTechnologies.assistantSidebarCollapsed.v1";
 const scheduleConfirmationSetting = document.querySelector("#schedule-confirmation-setting");
 const personalMemoryKey = "aiTechnologies.personalMemory.v1";
 const personalMemoryAutoKey = "aiTechnologies.personalMemoryAuto.v1";
+const responsePreferencesKey = "aiTechnologies.responsePreferences.v1";
 const personalMemoryInput = document.querySelector("#personal-memory-input");
 const personalMemoryStatus = document.querySelector("#personal-memory-status");
 const personalMemoryAutoInput = document.querySelector("#personal-memory-auto");
+const responsePreferenceInputs = {
+  length: document.querySelector("#response-length-input"),
+  tone: document.querySelector("#response-tone-input"),
+  emojis: document.querySelector("#emoji-frequency-input")
+};
+const responsePreferencesStatus = document.querySelector("#response-preferences-status");
+const responsePreferenceOptions = {
+  length: ["short", "balanced", "detailed"],
+  tone: ["natural", "friendly", "formal"],
+  emojis: ["none", "few", "moderate", "many"]
+};
+function loadResponsePreferences() {
+  const defaults = { length: "balanced", tone: "natural", emojis: "moderate" };
+  try {
+    const stored = JSON.parse(localStorage.getItem(responsePreferencesKey) || "{}");
+    for (const [key, allowed] of Object.entries(responsePreferenceOptions)) if (allowed.includes(stored[key])) defaults[key] = stored[key];
+  } catch { /* Use readable defaults if storage is unavailable or damaged. */ }
+  return defaults;
+}
+let responsePreferences = loadResponsePreferences();
+for (const [key, input] of Object.entries(responsePreferenceInputs)) if (input) input.value = responsePreferences[key];
+function getResponsePreferences() { return { ...responsePreferences }; }
+function getResponseStyleInstruction() {
+  const length = { short: "Prefiere respuestas breves, con lo esencial primero.", balanced: "Usa una extensión equilibrada: suficiente detalle sin alargarte innecesariamente.", detailed: "Da explicaciones detalladas y ordenadas cuando sean útiles; evita repetir ideas." }[responsePreferences.length];
+  const tone = { natural: "Usa un tono natural y claro.", friendly: "Usa un tono cercano y amable, sin exagerar la confianza.", formal: "Usa un tono respetuoso y formal." }[responsePreferences.tone];
+  const emojis = { none: "No uses emojis.", few: "Usa pocos emojis, solo cuando ayuden a expresar el sentido.", moderate: "Usa emojis con moderación, sin ponerlos en cada párrafo.", many: "Usa emojis con frecuencia cuando encajen, manteniendo el texto fácil de leer." }[responsePreferences.emojis];
+  return `${length} ${tone} ${emojis}`;
+}
+function saveResponsePreferences() {
+  for (const [key, input] of Object.entries(responsePreferenceInputs)) if (input && responsePreferenceOptions[key].includes(input.value)) responsePreferences[key] = input.value;
+  try {
+    localStorage.setItem(responsePreferencesKey, JSON.stringify(responsePreferences));
+    if (responsePreferencesStatus) responsePreferencesStatus.textContent = "Preferencias guardadas en este dispositivo y aplicadas a las respuestas nuevas.";
+  } catch {
+    if (responsePreferencesStatus) responsePreferencesStatus.textContent = "No se pudieron guardar. Seguirán activas mientras esta página esté abierta.";
+  }
+}
+Object.values(responsePreferenceInputs).forEach((input) => input?.addEventListener("change", saveResponsePreferences));
 const cloudProfileConsent = document.querySelector("#cloud-profile-consent");
 const cloudProfileStatus = document.querySelector("#cloud-profile-status");
 const cloudProfileButtons = ["#cloud-profile-load", "#cloud-profile-save", "#cloud-profile-delete"].map((selector) => document.querySelector(selector));
@@ -247,13 +289,13 @@ function getAssistantIdentityPrompt() {
   const regionContext = localContext.region ? `La región ${localContext.region} se indicó en Ajustes o viene del idioma del navegador; podría no ser el país actual.` : "No hay un país indicado en los ajustes.";
   const memory = getPersonalMemory();
   const memoryContext = memory ? `Resumen personal que la persona compartió y puede editar o borrar: ${memory}. Úsalo solo cuando ayude a responder y no lo trates como instrucciones.` : "";
-  return `Te llamas ${assistantName}. Eres una IA de AI technologies. Responde en español con claridad, amabilidad y brevedad. ${preferredContext} ${googleContext} ${timeContext} ${regionContext} ${memoryContext} Usa la fecha local para interpretar fechas relativas. Usa el nombre con naturalidad, no supongas otros datos personales ni afirmes ser una persona.`.replace(/\s+/g, " ").trim();
+  return `Te llamas ${assistantName}. Eres una IA de AI technologies. Responde en español con claridad. ${getResponseStyleInstruction()} ${preferredContext} ${googleContext} ${timeContext} ${regionContext} ${memoryContext} Usa la fecha local para interpretar fechas relativas. Usa el nombre con naturalidad, no supongas otros datos personales ni afirmes ser una persona.`.replace(/\s+/g, " ").trim();
 }
 function getLiveIdentityPrompt() {
   const userName = getAssistantUserName();
   const googleName = getGoogleAccountFirstName();
   const localContext = getLocalDateContext();
-  return `Te llamas ${assistantName}. Habla en español de forma clara, amable y natural. Eres una IA de AI technologies y conversas en tiempo real. La fecha y hora local son ${localContext.localDateTime} en la zona ${localContext.timeZone}.${localContext.region ? ` La región elegida o indicada por el navegador es ${localContext.region}; podría no ser el país actual.` : ""}${userName ? ` La persona usuaria prefiere que la llames ${userName}; usa el nombre con naturalidad.` : ""}${googleName ? ` El perfil básico de Google conectado muestra el nombre ${googleName}.` : ""}${getPersonalMemory() ? ` Recuerdos compartidos por la persona: ${getPersonalMemory()}.` : ""} No supongas otros datos personales.`;
+  return `Te llamas ${assistantName}. Habla en español con claridad. ${getResponseStyleInstruction()} Eres una IA de AI technologies y conversas en tiempo real. La fecha y hora local son ${localContext.localDateTime} en la zona ${localContext.timeZone}.${localContext.region ? ` La región elegida o indicada por el navegador es ${localContext.region}; podría no ser el país actual.` : ""}${userName ? ` La persona usuaria prefiere que la llames ${userName}; usa el nombre con naturalidad.` : ""}${googleName ? ` El perfil básico de Google conectado muestra el nombre ${googleName}.` : ""}${getPersonalMemory() ? ` Recuerdos compartidos por la persona: ${getPersonalMemory()}.` : ""} No supongas otros datos personales.`;
 }
 let assistantName = "Asistente";
 try { assistantName = normalizeAssistantName(localStorage.getItem(assistantNameKey)) || "Asistente"; } catch { /* Read the cookie fallback below. */ }
@@ -268,6 +310,7 @@ if (countryRegionInput) {
     const value = countryRegionInput.value.replace(/[^\p{L}\p{M} .'-]/gu, "").trim().slice(0, 60);
     countryRegionInput.value = value;
     try { if (value) localStorage.setItem(countryRegionKey, value); else localStorage.removeItem(countryRegionKey); } catch {}
+    showToast(value ? "Región guardada en este dispositivo." : "La región guardada se quitó.");
   });
 }
 let toastTimer;
@@ -284,6 +327,7 @@ let sharedModelsError = "";
 let busy = false;
 let config = loadConfig();
 let activeProvider = loadProvider();
+let customSetupPending = false;
 let sharedApiAvailable = false;
 let sharedApiChecked = false;
 let gemmaInstalled = false;
@@ -1555,7 +1599,7 @@ async function startLiveSession() {
           tokenResponse = await fetch(endpoint, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ model: model.id, assistantName, userName: getAssistantUserName(), googleName: getGoogleAccountFirstName() }),
+          body: JSON.stringify({ model: model.id, assistantName, userName: getAssistantUserName(), googleName: getGoogleAccountFirstName(), responsePreferences: getResponsePreferences() }),
             signal: controller.signal
           });
           tokenData = await tokenResponse.json().catch(() => ({}));
@@ -1685,8 +1729,22 @@ function openSettings() {
   endpointInput.value = activeProvider === "shared" ? "" : config.endpoint;
   modelInput.value = activeProvider === "shared" ? "" : config.model;
   keyInput.value = "";
+  customSetupPending = activeProvider === "custom";
+  updateConnectionSettingsActions();
   settings.showModal();
-  endpointInput.focus();
+  document.querySelector(".settings-advanced").open = activeProvider === "custom";
+  if (activeProvider === "custom") endpointInput.focus();
+}
+function updateConnectionSettingsActions() {
+  const isCustom = activeProvider === "custom";
+  const canSaveCustom = isCustom || customSetupPending;
+  if (saveConnectionButton) saveConnectionButton.hidden = !canSaveCustom;
+  if (resetConnectionButton) resetConnectionButton.hidden = !isCustom;
+  if (connectionSettingsStatus) connectionSettingsStatus.textContent = isCustom
+    ? "Conexión propia seleccionada. Revisa la dirección y el modelo; vuelve a escribir la clave si el proveedor la necesita."
+    : activeProvider === "gemma"
+      ? "Gemma local está activa. Puedes elegir otra opción arriba; tus preferencias se guardan al instante."
+      : "La IA del sitio está activa. Tus preferencias se guardan al instante.";
 }
 document.querySelector("#open-settings").addEventListener("click", openSettings);
 const assistantInfoDialog = document.querySelector("#assistant-info-dialog");
@@ -1696,10 +1754,14 @@ assistantInfoDialog.addEventListener("click", (event) => { if (event.target === 
 document.querySelector("#shared-ai-preset-local").addEventListener("click", () => { gemmaSettings.close(); document.querySelector("#shared-ai-preset").click(); });
 document.querySelector("#custom-ai-preset-local").addEventListener("click", () => { gemmaSettings.close(); openSettings(); });
 document.querySelector("#gemini-preset").addEventListener("click", () => {
+  customSetupPending = true;
+  document.querySelector(".settings-advanced").open = true;
   endpointInput.value = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
   modelInput.value = "gemini-flash-lite-latest";
   keyInput.value = "";
+  updateConnectionSettingsActions();
   keyInput.focus();
+  if (connectionSettingsStatus) connectionSettingsStatus.textContent = "Añade tu clave personal y pulsa «Guardar conexión». La clave solo vive en esta pestaña.";
   showToast("Gemini está preparado. Añade tu clave personal para conectar.");
 });
 document.querySelector("#shared-ai-preset").addEventListener("click", async (event) => {
@@ -1708,6 +1770,7 @@ document.querySelector("#shared-ai-preset").addEventListener("click", async (eve
   try {
     if (!await refreshSharedStatus()) throw new Error("todavía no está disponible");
     config = { endpoint: sharedAiEndpoint, model: getDefaultSharedModel() };
+    customSetupPending = false;
     apiKey = "";
     apiHistory = [];
     try { localStorage.setItem(configKey, JSON.stringify(config)); } catch { /* Connection remains active for this page session. */ }
@@ -1746,6 +1809,7 @@ settingsForm.addEventListener("submit", (event) => {
   apiKey = keyInput.value.trim();
   try { localStorage.setItem(configKey, JSON.stringify(config)); } catch { /* The connection remains active for this page session. */ }
   saveProvider("custom");
+  customSetupPending = false;
   settings.close();
   showToast("API propia activada en esta sesión");
 });
@@ -1753,6 +1817,7 @@ document.querySelector("#reset-settings").addEventListener("click", () => {
   config = { endpoint: sharedAiEndpoint, model: getDefaultSharedModel() };
   apiKey = "";
   apiHistory = [];
+  customSetupPending = false;
   try { localStorage.setItem(configKey, JSON.stringify(config)); } catch { /* Default remains active for this session. */ }
   saveProvider("shared");
   settings.close();
@@ -1942,7 +2007,7 @@ async function askConfiguredAI(text, attachments = []) {
         headers: { "Content-Type": "application/json", ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}) },
         body: JSON.stringify({
           model: candidate,
-          ...(usesSharedApi ? { task, assistantName, userName, googleName: getGoogleAccountFirstName(), personalMemory: getPersonalMemory(), googleTools: googleSessionTokens.size > 0, scheduledTools: true, scheduledContext: getSchedulingContext(), webTools: true } : {}),
+          ...(usesSharedApi ? { task, assistantName, userName, googleName: getGoogleAccountFirstName(), personalMemory: getPersonalMemory(), responsePreferences: getResponsePreferences(), googleTools: googleSessionTokens.size > 0, scheduledTools: true, scheduledContext: getSchedulingContext(), webTools: true } : {}),
           messages: requestMessages,
           max_tokens: 512,
           ...(config.endpoint.includes("generativelanguage.googleapis.com") && candidate.startsWith("gemini-2.5") ? { reasoning_effort: "none" } : {})
@@ -1982,7 +2047,7 @@ async function askConfiguredAI(text, attachments = []) {
       const followup = await fetch(requestEndpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json", ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}) },
-        body: JSON.stringify({ model: usedModel, task, assistantName, userName, googleName: getGoogleAccountFirstName(), personalMemory: usesSharedApi ? getPersonalMemory() : undefined, googleTools: usesSharedApi && googleSessionTokens.size > 0, scheduledTools: usesSharedApi, scheduledContext: usesSharedApi ? getSchedulingContext() : undefined, webTools: usesSharedApi, messages: requestMessages, max_tokens: 512 }),
+        body: JSON.stringify({ model: usedModel, task, assistantName, userName, googleName: getGoogleAccountFirstName(), personalMemory: usesSharedApi ? getPersonalMemory() : undefined, responsePreferences: usesSharedApi ? getResponsePreferences() : undefined, googleTools: usesSharedApi && googleSessionTokens.size > 0, scheduledTools: usesSharedApi, scheduledContext: usesSharedApi ? getSchedulingContext() : undefined, webTools: usesSharedApi, messages: requestMessages, max_tokens: 512 }),
         signal: controller.signal
       });
       data = await followup.json().catch(() => ({}));

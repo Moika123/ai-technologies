@@ -227,3 +227,15 @@
 .google-profile-cloudflare-link:hover{transform:translateY(-1px);filter:brightness(1.06);box-shadow:0 12px 28px #0004}
 .google-profile-cloudflare-link:focus-visible{outline:3px solid #f0ce7d;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){.google-profile-cloudflare-link{transition:none}}
+
+.response-preferences{display:grid;gap:10px;padding:15px;border:1px solid #ffffff17;border-radius:15px;background:linear-gradient(145deg,#c9f36a09,#a999ff08,#ffffff03)}
+.response-preferences h3{margin:0;color:#eef0e9;font-size:16px}
+.response-preferences>p{margin:0;color:#aeb4bd;font-size:12px;line-height:1.6}
+.response-preference-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.response-preference-grid .settings-field{min-width:0;gap:6px;color:#cdd1d6;font-size:12px}
+.response-preference-grid select{width:100%;min-width:0;min-height:43px;padding:8px 34px 8px 11px;border:1px solid #ffffff20;border-radius:10px;background:#12161d;color:#f1f2ed;font:500 14px var(--font-body);color-scheme:dark}
+.response-preference-grid select:focus-visible{outline:2px solid #c9f36a;outline-offset:2px}
+.response-preferences .response-preferences-status{min-height:18px;color:#c9f36a;font-size:11px}
+.connection-settings-status{margin:0;color:#abb2bd;font-size:12px;line-height:1.6}
+#save-connection[hidden],#reset-settings[hidden]{display:none!important}
+@media(max-width:520px){.response-preferences{padding:13px}.response-preference-grid{grid-template-columns:1fr}.response-preference-grid select{min-height:45px}}

@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#151611" />
-    <meta name="description" content="Asistente IA web · versión 0.6.2. Asistente web con inicio básico de Google y una sesión segura en Cloudflare." />
+    <meta name="description" content="Asistente IA web · versión 0.6.3. Asistente web con inicio básico de Google y una sesión segura en Cloudflare." />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="AI technologies" />
     <meta property="og:title" content="Asistente IA — AI technologies" />
@@ -14,30 +14,30 @@
     <meta property="og:image" content="https://moika123.github.io/ai-technologies/social-card.svg" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Asistente IA — AI technologies" />
-    <meta name="twitter:description" content="Asistente IA web · versión 0.6.2. Asistente web con inicio básico de Google y tareas programadas." />
+    <meta name="twitter:description" content="Asistente IA web · versión 0.6.3. Asistente web con inicio básico de Google y tareas programadas." />
     <meta name="twitter:image" content="https://moika123.github.io/ai-technologies/social-card.svg" />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <link rel="manifest" href="manifest.webmanifest" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <title>Asistente IA 0.6.2 — AI technologies</title>
+    <title>Asistente IA 0.6.3 — AI technologies</title>
     <link rel="stylesheet" href="styles.css" />
-    <link rel="stylesheet" href="assistant.css?v=0.6.2" />
-    <link rel="stylesheet" href="scheduled.css?v=0.6.2" />
+    <link rel="stylesheet" href="assistant.css?v=0.6.3" />
+    <link rel="stylesheet" href="scheduled.css?v=0.6.3" />
     <link rel="stylesheet" href="enhancements.css" />
     <link rel="stylesheet" href="intro.css" />
     <link rel="stylesheet" href="v2.css" />
-    <link rel="stylesheet" href="v2-fixes.css?v=0.6.2" />
-    <link rel="stylesheet" href="dark-theme.css?v=0.6.2" />
-    <link rel="stylesheet" href="layout-safety.css?v=0.6.2" />
-    <link rel="stylesheet" href="public-friendly.css?v=0.6.2" />
-    <link rel="stylesheet" href="assistant-info.css?v=0.6.2" />
+    <link rel="stylesheet" href="v2-fixes.css?v=0.6.3" />
+    <link rel="stylesheet" href="dark-theme.css?v=0.6.3" />
+    <link rel="stylesheet" href="layout-safety.css?v=0.6.3" />
+    <link rel="stylesheet" href="public-friendly.css?v=0.6.3" />
+    <link rel="stylesheet" href="assistant-info.css?v=0.6.3" />
     <script src="intro.js" defer></script>
-    <script src="profile.js?v=0.6.2" defer></script>
-    <script src="assistant.js?v=0.6.2" defer></script>
-    <script src="google-profile.js?v=0.6.2" defer></script>
-      <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Asistente IA — AI technologies","softwareVersion":"0.6.2","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","url":"https://moika123.github.io/ai-technologies/asistente.html","description":"Asistente web para conversar con distintos proveedores de IA y consultar archivos exportados."}</script>
+    <script src="profile.js?v=0.6.3" defer></script>
+    <script src="assistant.js?v=0.6.3" defer></script>
+    <script src="google-profile.js?v=0.6.3" defer></script>
+      <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Asistente IA — AI technologies","softwareVersion":"0.6.3","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","url":"https://moika123.github.io/ai-technologies/asistente.html","description":"Asistente web para conversar con distintos proveedores de IA y consultar archivos exportados."}</script>
   </head>
   <body class="assistant-body">
     <section class="intro-screen" id="intro-screen" data-intro="assistant" aria-label="Preparando el asistente de inteligencia artificial">
@@ -130,13 +130,23 @@
     <dialog class="assistant-settings scheduled-dialog" id="scheduled-dialog" aria-labelledby="scheduled-title"><section class="scheduled-panel"><button class="settings-close" id="close-scheduled-tasks" type="button" aria-label="Cerrar">×</button><div class="settings-kicker">PARA MÁS TARDE</div><h2 id="scheduled-title">Recordatorios<span>.</span></h2><p class="settings-intro">Dile al asistente cuándo quieres que te recuerde algo. Revisa aquí lo que haya guardado.</p><p class="scheduled-privacy">Los recordatorios se procesan a la hora elegida. Si cierras esta página, no recibirás un aviso.</p><div class="scheduled-list-heading"><h3>Tus recordatorios</h3><span id="scheduled-task-limit">0 de 5</span><button id="refresh-scheduled-tasks" type="button">Actualizar</button></div><div id="scheduled-task-list" class="scheduled-task-list" aria-live="polite"><p class="scheduled-empty">Cargando recordatorios…</p></div></section></dialog>
     <dialog class="assistant-settings live-dialog" id="live-dialog" aria-labelledby="live-title"><section class="live-panel"><button class="settings-close" id="live-close" type="button" aria-label="Cerrar">×</button><div class="live-orb" aria-hidden="true"><span></span><i></i><b>AI</b></div><p class="settings-kicker">VOZ EN TIEMPO REAL</p><h2 id="live-title"><span id="live-assistant-name" data-assistant-name>Asistente</span> <span class="live-mode">Live.</span></h2><p class="live-intro">Habla con el asistente. Necesitas internet y permitir el micrófono; puedes seguir usando el chat por texto.</p><p class="live-status" id="live-status" role="status">Live está inactivo. Pulsa el botón Live para empezar.</p><div class="live-captions" aria-live="polite"><p><b>Tú</b><span id="live-user-caption">El micrófono se activará al empezar.</span></p><p><b data-assistant-name>Asistente</b><span id="live-ai-caption">La IA puede equivocarse. Comprueba los datos importantes.</span></p></div><button class="live-end-button" id="live-end" type="button" disabled><span aria-hidden="true">■</span> Terminar</button><small class="live-privacy-note">Google procesa el audio según sus <a href="privacidad.html" target="_blank" rel="noopener">políticas de privacidad</a>.</small></section></dialog>
     <dialog class="assistant-settings" id="assistant-settings" aria-labelledby="settings-title">
-      <form id="settings-form" class="settings-form">
+      <form id="settings-form" class="settings-form" novalidate>
         <button class="settings-close" type="button" id="close-settings" aria-label="Cerrar">×</button>
         <div class="settings-kicker">AJUSTES</div>
         <h2 id="settings-title">Elige cómo usar la IA<span>.</span></h2>
         <p class="settings-intro">Puedes empezar con la opción incluida y cambiarla cuando quieras.</p>
         <button class="provider-preset shared-provider-preset" id="shared-ai-preset" type="button"><span class="provider-preset-icon" aria-hidden="true">AI</span><span><b>IA del sitio · Recomendada</b><small>Lista para usar. Tus preguntas se envían a Google.</small></span><span class="provider-preset-arrow">✓</span></button>
         <button class="provider-preset" id="gemini-preset" type="button"><span class="provider-preset-icon" aria-hidden="true">+</span><span><b>Conectar mi propia IA</b><small>Para quien ya tiene una dirección y una clave.</small></span><span class="provider-preset-arrow">↗</span></button>
+        <section class="response-preferences" aria-labelledby="response-preferences-title">
+          <h3 id="response-preferences-title">Cómo responde la IA</h3>
+          <p>Elige el estilo que prefieres. Se guarda en este dispositivo y se aplica a tus respuestas.</p>
+          <div class="response-preference-grid">
+            <label class="settings-field">Extensión de las respuestas<select id="response-length-input"><option value="short">Cortas</option><option value="balanced">Equilibradas</option><option value="detailed">Detalladas</option></select></label>
+            <label class="settings-field">Tono<select id="response-tone-input"><option value="natural">Natural</option><option value="friendly">Amigable</option><option value="formal">Formal</option></select></label>
+            <label class="settings-field">Uso de emojis<select id="emoji-frequency-input"><option value="none">Sin emojis</option><option value="few">Pocos</option><option value="moderate">Moderados</option><option value="many">Muchos</option></select></label>
+          </div>
+          <p class="response-preferences-status" id="response-preferences-status" role="status" aria-live="polite">Preferencias guardadas en este dispositivo.</p>
+        </section>
         <details class="settings-advanced"><summary>Opciones avanzadas</summary>
           <label class="settings-field">País o región (opcional)<input id="country-region-input" type="text" maxlength="60" placeholder="Ej.: México" autocomplete="country-name" /></label>
           <label class="settings-field">Dirección del servicio<input id="endpoint-input" type="url" placeholder="https://…" autocomplete="url" /></label>
@@ -162,7 +172,8 @@
         <label class="schedule-confirmation-setting"><input id="schedule-confirmation-setting" type="checkbox" checked /><span><b>Preguntar antes de guardar recordatorios</b><small>Recomendado. Puedes cambiar esta opción cuando quieras.</small></span></label>
         <div class="settings-note"><span aria-hidden="true">ⓘ</span><p>La IA del sitio usa Google para responder. Puedes ver o retirar tu permiso aquí. <a href="privacidad.html" target="_blank" rel="noopener">Lee la política de privacidad</a>.</p></div>
         <div class="settings-actions"><button type="button" class="settings-reset" id="reset-shared-consent">Retirar permiso</button></div>
-        <div class="settings-actions"><button type="button" class="settings-reset" id="reset-settings">Desconectar</button><button class="button button-primary" type="submit">Guardar conexión</button></div>
+        <div class="settings-actions" id="connection-settings-actions"><button type="button" class="settings-reset" id="reset-settings">Desconectar IA propia</button><button class="button button-primary" id="save-connection" type="submit">Guardar conexión</button></div>
+        <p class="connection-settings-status" id="connection-settings-status" role="status" aria-live="polite"></p>
       </form>
     </dialog>
     <dialog class="assistant-settings schedule-confirm-dialog" id="schedule-confirm-dialog" aria-labelledby="schedule-confirm-title">
@@ -194,7 +205,7 @@
       <section class="disclosure-panel">
         <p class="settings-kicker">ANTES DE ENVIAR</p>
         <h2 id="shared-disclosure-title">Tu mensaje saldrá de este dispositivo<span>.</span></h2>
-        <p>Para responder, la IA del sitio envía tu pregunta y los archivos adjuntos a Google mediante Cloudflare. También envía el nombre de tu IA, tu nombre preferido y la fecha, hora y zona horaria de este dispositivo. Cloudflare puede indicar el país aproximado de tu conexión; si escribes una región en Ajustes, esa tiene prioridad. La red o una VPN pueden hacer que el país estimado no coincida con tu ubicación. Si conectaste Google, se incluye el nombre de perfil, pero no tu correo ni tu foto. El resumen personal que la IA guarda en este navegador también se envía como contexto; puedes revisarlo o borrarlo en Ajustes. Tus chats quedan guardados en este navegador hasta que los borres. Un chat exportado puede contener datos de otras personas; compártelo solo si tienes permiso.</p>
+        <p>Para responder, la IA del sitio envía tu pregunta y los archivos adjuntos a Google mediante Cloudflare. También envía el nombre de tu IA, tu nombre preferido y el estilo de respuesta elegido en Ajustes, además de la fecha, hora y zona horaria de este dispositivo. Cloudflare puede indicar el país aproximado de tu conexión; si escribes una región en Ajustes, esa tiene prioridad. La red o una VPN pueden hacer que el país estimado no coincida con tu ubicación. Si conectaste Google, se incluye el nombre de perfil, pero no tu correo ni tu foto. El resumen personal que la IA guarda en este navegador también se envía como contexto; puedes revisarlo o borrarlo en Ajustes. Tus chats quedan guardados en este navegador hasta que los borres. Un chat exportado puede contener datos de otras personas; compártelo solo si tienes permiso.</p>
         <p><a href="privacidad.html" target="_blank" rel="noopener noreferrer">Leer la política de privacidad</a></p>
         <div class="settings-actions"><button class="settings-reset" id="decline-shared-disclosure" type="button">Ahora no</button><button class="button button-primary" id="accept-shared-disclosure" type="button">Aceptar y continuar</button></div>
       </section>
@@ -219,7 +230,7 @@
       </div>
     </dialog>
     <div class="demo-toast" id="demo-toast" role="status" aria-live="polite"></div>
-    <script src="site-effects.js?v=0.6.2" defer></script>
+    <script src="site-effects.js?v=0.6.3" defer></script>
   </body>
 </html>
 

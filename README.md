@@ -65,6 +65,10 @@ Compacta la barra del asistente para móviles en dos filas, manteniendo visibles
 
 Añade el metadato estándar de instalación móvil para acompañar la etiqueta específica de Apple y evitar el aviso de compatibilidad en Chrome. Es una corrección de metadatos; no cambia la interfaz.
 
+## Versión 0.6.3
+
+Repara el flujo de guardado de la IA propia: las validaciones ahora muestran mensajes dentro del sitio y los botones de guardar/desconectar solo aparecen cuando corresponden. Añade preferencias persistentes de extensión, tono y frecuencia de emojis; se aplican a la IA compartida, proveedores propios, Gemma y Live. Las opciones se guardan localmente y no requieren iniciar sesión.
+
 ## Versión 0.6.2
 
 Corrige los enlaces directos a la cuenta: `?open-addons=google` y el parámetro anterior `?account=google` abren la ventana de Google en Cloudflare Pages y limpian la URL. Probado que la sesión básica se recupera después de recargar y que la memoria local persiste y puede borrarse. No se guardó información personal en la nube durante las pruebas.

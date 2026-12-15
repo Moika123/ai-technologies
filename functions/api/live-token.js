@@ -62,7 +62,16 @@ export async function onRequest({ request, env }) {
   const googleName = typeof input?.googleName === "string"
     ? input.googleName.replace(/[^\p{L}\p{N} .'-]/gu, " ").replace(/\s+/g, " ").trim().split(" ")[0].slice(0, 40)
     : "";
-  const identityPrompt = `Te llamas ${assistantName}. Habla en español de forma clara, amable y natural. Eres una IA de AI technologies y conversas en tiempo real.${userName ? ` La persona usuaria prefiere que la llames ${userName}; usa el nombre con naturalidad.` : ""}${googleName ? ` El perfil básico de Google conectado muestra el nombre ${googleName}.` : ""} No supongas otros datos personales.`;
+  const preferences = input?.responsePreferences && typeof input.responsePreferences === "object" ? input.responsePreferences : {};
+  const responseLength = ["short", "balanced", "detailed"].includes(preferences.length) ? preferences.length : "balanced";
+  const responseTone = ["natural", "friendly", "formal"].includes(preferences.tone) ? preferences.tone : "natural";
+  const emojiFrequency = ["none", "few", "moderate", "many"].includes(preferences.emojis) ? preferences.emojis : "moderate";
+  const responseStyle = [
+    { short: "Prefiere respuestas breves, con lo esencial primero.", balanced: "Usa una extensión equilibrada.", detailed: "Explica con detalle cuando sea útil, sin repetir ideas." }[responseLength],
+    { natural: "Usa un tono natural y claro.", friendly: "Usa un tono cercano y amable.", formal: "Usa un tono respetuoso y formal." }[responseTone],
+    { none: "No uses emojis.", few: "Usa pocos emojis.", moderate: "Usa emojis con moderación.", many: "Usa emojis con frecuencia cuando encajen." }[emojiFrequency]
+  ].join(" ");
+  const identityPrompt = `Te llamas ${assistantName}. Habla en español con claridad. ${responseStyle} Eres una IA de AI technologies y conversas en tiempo real.${userName ? ` La persona usuaria prefiere que la llames ${userName}; usa el nombre con naturalidad.` : ""}${googleName ? ` El perfil básico de Google conectado muestra el nombre ${googleName}.` : ""} No supongas otros datos personales.`;
   try {
     const expiresAt = new Date(Date.now() + 30 * 60_000).toISOString();
     const startExpiresAt = new Date(Date.now() + 60_000).toISOString();
