@@ -65,6 +65,10 @@ Compacta la barra del asistente para móviles en dos filas, manteniendo visibles
 
 Añade el metadato estándar de instalación móvil para acompañar la etiqueta específica de Apple y evitar el aviso de compatibilidad en Chrome. Es una corrección de metadatos; no cambia la interfaz.
 
+## Versión 0.6.7
+
+Guarda cada mensaje del usuario antes de esperar a Gemini para que no se pierda el chat al cerrar la pestaña durante una respuesta. El resumen personal queda indicado como contexto en las solicitudes y el asistente recibe instrucciones más claras para usarlo cuando sea pertinente. La interfaz aclara que chats y memoria local pertenecen al navegador y a la dirección web actuales.
+
 ## Versión 0.6.6
 
 Corrige la interpretación de recordatorios: Gemini entrega fecha y hora de pared local, y la app las convierte usando la zona IANA del dispositivo, valida horas inexistentes o ambiguas y enseña la hora local al confirmar y en la lista.

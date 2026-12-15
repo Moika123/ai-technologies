@@ -386,6 +386,7 @@
 .assistant-layout.sidebar-collapsed { grid-template-columns: 0 minmax(0, 1fr); }
 .assistant-layout.sidebar-collapsed .assistant-sidebar { min-width: 0; width: 0; overflow: hidden; padding-inline: 0; border: 0; opacity: 0; pointer-events: none; }
 .assistant-sidebar { transition: opacity .18s ease, padding .24s ease; }
+.history-storage-note { margin: -4px 0 10px; padding: 0 14px; color: #a9a08f; font-size: 11px; line-height: 1.45; }
 .personal-memory-settings { display: grid; gap: 10px; margin-top: 20px; padding: 16px; border: 1px solid #d8bd7f38; border-radius: 14px; background: #d8bd7f0b; }
 .cloud-profile-box { display: grid; gap: 10px; margin-top: 6px; padding: 15px; border: 1px solid #c1dc9a3b; border-radius: 13px; background: #c1dc9a09; }
 .cloud-profile-box h4 { margin: 0; color: #f3e8d4; font-size: 15px; }
