@@ -65,6 +65,7 @@ const responsePreferencesKey = "aiTechnologies.responsePreferences.v1";
 const personalMemoryInput = document.querySelector("#personal-memory-input");
 const personalMemoryStatus = document.querySelector("#personal-memory-status");
 const personalMemoryAutoInput = document.querySelector("#personal-memory-auto");
+const personalMemoryAutoStatus = document.querySelector("#personal-memory-auto-status");
 const responsePreferenceInputs = {
   length: document.querySelector("#response-length-input"),
   tone: document.querySelector("#response-tone-input"),
@@ -116,6 +117,13 @@ if (cloudProfileConsent) cloudProfileConsent.checked = cloudProfileConsentGiven;
 let personalMemoryAutoEnabled = false;
 try { personalMemoryAutoEnabled = localStorage.getItem(personalMemoryAutoKey) === "on"; } catch { /* Keep automatic memory off by default. */ }
 if (personalMemoryAutoInput) personalMemoryAutoInput.checked = personalMemoryAutoEnabled;
+function updatePersonalMemoryAutoStatus() {
+  if (!personalMemoryAutoStatus) return;
+  personalMemoryAutoStatus.textContent = personalMemoryAutoEnabled
+    ? getPersonalMemory() ? "Activado. Los datos que coincidan aparecerán en el resumen para que los revises."
+      : "Activado. Aún no hay datos importantes guardados; puedes revisar el resumen aquí."
+    : "Desactivado. Tus mensajes no se guardan como recuerdos.";
+}
 let askBeforeScheduling = true;
 try { askBeforeScheduling = localStorage.getItem(scheduleConfirmationKey) !== "off"; } catch { /* Ask by default. */ }
 if (scheduleConfirmationSetting) scheduleConfirmationSetting.checked = askBeforeScheduling;
@@ -127,6 +135,7 @@ function setPersonalMemory(value, message = "Guardado en este navegador.") {
   if (personalMemoryInput && personalMemoryInput.value !== clean) personalMemoryInput.value = clean;
   try { if (clean) localStorage.setItem(personalMemoryKey, clean); else localStorage.removeItem(personalMemoryKey); } catch { message = "No se pudo guardar; revisa el espacio del navegador."; }
   if (personalMemoryStatus) personalMemoryStatus.textContent = clean ? message : "No se ha guardado información personal.";
+  updatePersonalMemoryAutoStatus();
 }
 function rememberImportantUserFacts(text) {
   if (!personalMemoryAutoEnabled) return;
@@ -137,8 +146,9 @@ function rememberImportantUserFacts(text) {
   if (age && Number(age[1]) >= 1 && Number(age[1]) <= 120) facts.push(`Edad indicada: ${age[1]} años.`);
   const patterns = [
     [/\b(?:vivo en|resido en|soy de)\s+([^.!?\n,]{2,70})/gi, "Lugar: "],
-    [/\b(?:me gusta|me encantan?|prefiero|me interesa)\s+([^.!?\n]{3,100})/gi, "Gustos y preferencias: "],
-    [/\b(?:estudio|trabajo como|trabajo en|mi proyecto es|mi proyecto se llama)\s+([^.!?\n]{3,100})/gi, "Estudios, trabajo o proyecto: "]
+    [/\b(?:me gusta(?:n)?|me encanta(?:n)?|prefiero|me interesa(?:n)?)\s+([^.!?\n]{3,100})/gi, "Gustos y preferencias: "],
+    [/\b(?:estudio|trabajo como|trabajo en|mi proyecto es|mi proyecto se llama)\s+([^.!?\n]{3,100})/gi, "Estudios, trabajo o proyecto: "],
+    [/\b(?:tengo|convivo con)\s+(?:un|una|dos|tres|cuatro|cinco)\s+(perro|perra|gato|gata|mascota)s?\b/gi, "Mascota: "]
   ];
   for (const [pattern, label] of patterns) {
     for (const match of source.matchAll(pattern)) {
@@ -154,6 +164,7 @@ function rememberImportantUserFacts(text) {
   while (kept.join("\n").length > 1500) kept.shift();
   if (kept.join("\n") !== current.join("\n")) setPersonalMemory(kept.join("\n"), "La IA guardó un dato personal importante en este navegador. Puedes editarlo o borrarlo aquí.");
 }
+updatePersonalMemoryAutoStatus();
 if (personalMemoryInput) {
   personalMemoryInput.value = getPersonalMemory();
   if (personalMemoryStatus && personalMemoryInput.value) personalMemoryStatus.textContent = "Resumen guardado en este navegador. Puedes editarlo o borrarlo.";
@@ -169,8 +180,10 @@ function scanSavedPersonalMemory() {
 }
 personalMemoryAutoInput?.addEventListener("change", () => {
   personalMemoryAutoEnabled = personalMemoryAutoInput.checked;
-  try { localStorage.setItem(personalMemoryAutoKey, personalMemoryAutoEnabled ? "on" : "off"); } catch { /* Keep the selection in this tab. */ }
+  try { localStorage.setItem(personalMemoryAutoKey, personalMemoryAutoEnabled ? "on" : "off"); }
+  catch { personalMemoryAutoEnabled = false; personalMemoryAutoInput.checked = false; }
   if (personalMemoryAutoEnabled) scanSavedPersonalMemory();
+  updatePersonalMemoryAutoStatus();
   showToast(personalMemoryAutoEnabled ? "El recuerdo automático está activado. Puedes revisar cada dato en este panel." : "El recuerdo automático está desactivado. El resumen guardado se conserva hasta que lo borres.");
 });
 function updateCloudProfileControls(message) {

@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#151611" />
-    <meta name="description" content="Asistente IA web · versión 0.6.4. Asistente web con inicio básico de Google y una sesión segura en Cloudflare." />
+    <meta name="description" content="Asistente IA web · versión 0.6.5. Asistente web con inicio básico de Google y una sesión segura en Cloudflare." />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="AI technologies" />
     <meta property="og:title" content="Asistente IA — AI technologies" />
@@ -14,30 +14,30 @@
     <meta property="og:image" content="https://moika123.github.io/ai-technologies/social-card.svg" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Asistente IA — AI technologies" />
-    <meta name="twitter:description" content="Asistente IA web · versión 0.6.4. Asistente web con inicio básico de Google y tareas programadas." />
+    <meta name="twitter:description" content="Asistente IA web · versión 0.6.5. Asistente web con inicio básico de Google y tareas programadas." />
     <meta name="twitter:image" content="https://moika123.github.io/ai-technologies/social-card.svg" />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <link rel="manifest" href="manifest.webmanifest" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <title>Asistente IA 0.6.4 — AI technologies</title>
+    <title>Asistente IA 0.6.5 — AI technologies</title>
     <link rel="stylesheet" href="styles.css" />
-    <link rel="stylesheet" href="assistant.css?v=0.6.4" />
-    <link rel="stylesheet" href="scheduled.css?v=0.6.4" />
+    <link rel="stylesheet" href="assistant.css?v=0.6.5" />
+    <link rel="stylesheet" href="scheduled.css?v=0.6.5" />
     <link rel="stylesheet" href="enhancements.css" />
     <link rel="stylesheet" href="intro.css" />
     <link rel="stylesheet" href="v2.css" />
-    <link rel="stylesheet" href="v2-fixes.css?v=0.6.4" />
-    <link rel="stylesheet" href="dark-theme.css?v=0.6.4" />
-    <link rel="stylesheet" href="layout-safety.css?v=0.6.4" />
-    <link rel="stylesheet" href="public-friendly.css?v=0.6.4" />
-    <link rel="stylesheet" href="assistant-info.css?v=0.6.4" />
+    <link rel="stylesheet" href="v2-fixes.css?v=0.6.5" />
+    <link rel="stylesheet" href="dark-theme.css?v=0.6.5" />
+    <link rel="stylesheet" href="layout-safety.css?v=0.6.5" />
+    <link rel="stylesheet" href="public-friendly.css?v=0.6.5" />
+    <link rel="stylesheet" href="assistant-info.css?v=0.6.5" />
     <script src="intro.js" defer></script>
-    <script src="profile.js?v=0.6.4" defer></script>
-    <script src="assistant.js?v=0.6.4" defer></script>
-    <script src="google-profile.js?v=0.6.4" defer></script>
-      <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Asistente IA — AI technologies","softwareVersion":"0.6.4","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","url":"https://moika123.github.io/ai-technologies/asistente.html","description":"Asistente web para conversar con distintos proveedores de IA y consultar archivos exportados."}</script>
+    <script src="profile.js?v=0.6.5" defer></script>
+    <script src="assistant.js?v=0.6.5" defer></script>
+    <script src="google-profile.js?v=0.6.5" defer></script>
+      <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Asistente IA — AI technologies","softwareVersion":"0.6.5","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","url":"https://moika123.github.io/ai-technologies/asistente.html","description":"Asistente web para conversar con distintos proveedores de IA y consultar archivos exportados."}</script>
   </head>
   <body class="assistant-body">
     <section class="intro-screen" id="intro-screen" data-intro="assistant" aria-label="Preparando el asistente de inteligencia artificial">
@@ -156,9 +156,10 @@
         </details>
         <section class="personal-memory-settings" aria-labelledby="personal-memory-title">
           <h3 id="personal-memory-title">Lo que la IA recuerda de ti</h3>
-          <p>Este resumen se añade al contexto de tus conversaciones nuevas. Se guarda en este navegador; si activas el recuerdo automático, la IA puede anotar datos importantes que compartas claramente. La copia en la nube es opcional y necesita tu autorización.</p>
+          <p>Este resumen acompaña tus chats nuevos y se guarda en este navegador. Si activas el recuerdo automático, se anotan solo datos personales expresados claramente, como gustos, edad, lugar o trabajo; puedes revisarlos y borrarlos aquí. La copia en la nube es opcional y necesita tu autorización.</p>
           <button class="settings-reset profile-settings-link" id="open-account-from-settings" type="button">Administrar cuenta de Google</button>
           <label class="memory-auto-setting"><input id="personal-memory-auto" type="checkbox" /><span>Recordar datos importantes automáticamente</span></label>
+          <p id="personal-memory-auto-status" class="personal-memory-auto-status" role="status" aria-live="polite">Desactivado. Tus mensajes no se guardan como recuerdos.</p>
           <label class="settings-field" for="personal-memory-input">Resumen personal<textarea id="personal-memory-input" rows="4" maxlength="1600" placeholder="Aún no hay datos guardados. La IA añadirá solo información personal útil que compartas claramente."></textarea></label>
           <div class="personal-memory-actions"><span id="personal-memory-status" role="status" aria-live="polite">No se ha guardado información personal.</span><button class="settings-reset" id="clear-personal-memory" type="button">Borrar recuerdos</button></div>
           <div class="cloud-profile-box">
@@ -230,7 +231,7 @@
       </div>
     </dialog>
     <div class="demo-toast" id="demo-toast" role="status" aria-live="polite"></div>
-    <script src="site-effects.js?v=0.6.4" defer></script>
+    <script src="site-effects.js?v=0.6.5" defer></script>
   </body>
 </html>
 

@@ -65,6 +65,10 @@ Compacta la barra del asistente para móviles en dos filas, manteniendo visibles
 
 Añade el metadato estándar de instalación móvil para acompañar la etiqueta específica de Apple y evitar el aviso de compatibilidad en Chrome. Es una corrección de metadatos; no cambia la interfaz.
 
+## Versión 0.6.5
+
+Hace visible si el recuerdo automático está activado y amplía el reconocimiento de frases comunes sobre gustos y preferencias. La memoria sigue siendo local, editable y borrable desde Ajustes.
+
 ## Versión 0.6.4
 
 Corrige el paso de resultados de Cloudflare Browser Run al modelo: las llamadas y respuestas de navegación se conservan en el historial de herramientas que recibe Gemini. Se mantiene el límite de dos páginas públicas por turno.

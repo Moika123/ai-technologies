@@ -398,6 +398,7 @@
 .personal-memory-settings > p { margin: 0; color: #d5cbbb; font-size: 13px; line-height: 1.6; }
 .memory-auto-setting { display: flex; align-items: center; gap: 10px; color: #eee6d8; font-size: 13px; cursor: pointer; }
 .memory-auto-setting input { width: 19px; height: 19px; min-height: 19px; accent-color: #d8bd7f; }
+.personal-memory-auto-status { margin: -5px 0 0 29px !important; color: #d5cbbb; font-size: 12px; line-height: 1.5; }
 .personal-memory-settings textarea { box-sizing: border-box; width: 100%; min-height: 96px; resize: vertical; padding: 11px 12px; border: 1px solid #d8bd7f44; border-radius: 10px; background: #171611; color: #f5ecdb; font: inherit; line-height: 1.55; }
 .personal-memory-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .personal-memory-actions > span { color: #d5cbbb; font-size: 12px; line-height: 1.5; }
