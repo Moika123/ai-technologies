@@ -770,6 +770,7 @@ async function loadSharedModels() {
       sharedModels = data.models;
       sharedModels = sharedModels.filter((model) => ["General", "Imágenes", "Live"].includes(model.category));
       const categories = [...new Set(sharedModels.map((model) => model.category).filter((category) => category !== "Live"))];
+      if (!categories.length) throw new Error("El servicio no devolvió modelos para conversar o crear imágenes.");
       const configuredModel = sharedModels.find((model) => model.id === config.model);
       if (!configuredModel || configuredModel.category === "Live") {
         config.model = getDefaultSharedModel();

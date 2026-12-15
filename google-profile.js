@@ -4,6 +4,7 @@
   const mount = document.querySelector("#google-profile-button");
   const status = document.querySelector("#google-profile-status");
   const retry = document.querySelector("#google-profile-retry");
+  const addonsDialog = document.querySelector("#addons-dialog");
   const details = document.querySelector("#google-profile-details");
   const logout = document.querySelector("#google-profile-logout");
   if (!mount || !status) return;
@@ -112,11 +113,13 @@
     }
   }
   retry?.addEventListener("click", loadGoogle);
+  document.querySelector("#open-addons")?.addEventListener("click", loadGoogle, { once: true });
+  addonsDialog?.addEventListener("toggle", () => { if (addonsDialog.open) loadGoogle(); });
   logout?.addEventListener("click", async () => {
     logout.disabled = true;
     try { await request("logout", { method: "DELETE", headers: { "X-Requested-With": "XMLHttpRequest" } }); showProfile(null); }
     catch (error) { status.textContent = error.message; }
     finally { logout.disabled = false; }
   });
-  loadGoogle();
+  if (addonsDialog?.open) loadGoogle();
 })();

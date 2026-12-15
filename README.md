@@ -65,6 +65,10 @@ Compacta la barra del asistente para móviles en dos filas, manteniendo visibles
 
 Añade el metadato estándar de instalación móvil para acompañar la etiqueta específica de Apple y evitar el aviso de compatibilidad en Chrome. Es una corrección de metadatos; no cambia la interfaz.
 
+## Versión 0.6.0
+
+Mejora la estabilidad del asistente: «Mi cuenta» abre el acceso de Google de forma correcta, ofrece reintento y evita inicios duplicados; los botones de Ajustes abren la configuración correcta; el botón de Google se crea al abrir su panel; y una lista de modelos incompatible muestra un error recuperable en vez de dejar el selector vacío.
+
 ## Versión 0.5.9
 
 Repara los accesos a la cuenta de Google, agrega reintento si la conexión inicial falla y evita inicios duplicados. Los botones «Ajustes» ahora abren la configuración general del asistente, no la de Gemma.
