@@ -876,6 +876,14 @@ document.querySelector("#open-addons").addEventListener("click", () => {
   }
   addonsDialog.showModal();
 });
+document.querySelector("#open-account-from-settings")?.addEventListener("click", () => {
+  if (location.hostname === "moika123.github.io") {
+    location.assign("https://ai-technologies.pages.dev/asistente.html?open-addons=google");
+    return;
+  }
+  settings.close();
+  if (!addonsDialog.open) window.setTimeout(() => addonsDialog.showModal(), 0);
+});
 if (location.hostname === "ai-technologies.pages.dev" && new URLSearchParams(location.search).get("account") === "google") {
   addonsDialog.showModal();
   history.replaceState(null, "", `${location.pathname}${location.hash}`);

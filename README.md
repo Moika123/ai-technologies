@@ -65,6 +65,10 @@ Compacta la barra del asistente para móviles en dos filas, manteniendo visibles
 
 Añade el metadato estándar de instalación móvil para acompañar la etiqueta específica de Apple y evitar el aviso de compatibilidad en Chrome. Es una corrección de metadatos; no cambia la interfaz.
 
+## Versión 0.6.1
+
+Ordena los controles del perfil dentro de Ajustes: explica que el resumen local acompaña conversaciones nuevas y agrega un acceso directo a la cuenta de Google. La copia de nube se mantiene opcional con autorización.
+
 ## Versión 0.6.0
 
 Mejora la estabilidad del asistente: «Mi cuenta» abre el acceso de Google de forma correcta, ofrece reintento y evita inicios duplicados; los botones de Ajustes abren la configuración correcta; el botón de Google se crea al abrir su panel; y una lista de modelos incompatible muestra un error recuperable en vez de dejar el selector vacío.
