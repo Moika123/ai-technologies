@@ -45,7 +45,7 @@ export async function onRequest({ request, env }) {
     const now = Date.now();
     if (!prompt || prompt.length > maxPromptLength) return response({ error: "Escribe una tarea de hasta 1000 caracteres." }, 400, origin);
     if (!title) return response({ error: "La IA debe asignar un nombre a la programación." }, 400, origin);
-    if (!Number.isSafeInteger(runAt) || runAt < now + 60_000 || runAt > now + 365 * 24 * 60 * 60_000) return response({ error: "Elige una fecha de al menos un minuto en el futuro y dentro del próximo año." }, 400, origin);
+    if (!Number.isSafeInteger(runAt) || runAt < now + 5_000 || runAt > now + 365 * 24 * 60 * 60_000) return response({ error: "Elige una fecha que todavía esté en el futuro y dentro del próximo año." }, 400, origin);
     const active = await env.REMINDERS_DB.prepare("SELECT COUNT(*) AS count FROM scheduled_tasks WHERE owner_hash = ? AND source = 'ai' AND status IN ('scheduled','running')").bind(owner).first();
     if ((active?.count || 0) >= maxActiveTasks) return response({ error: `Puedes tener hasta ${maxActiveTasks} tareas activas en este dispositivo.` }, 429, origin);
     const id = crypto.randomUUID();

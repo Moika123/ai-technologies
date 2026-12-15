@@ -261,6 +261,18 @@ function getGoogleAccountFirstName() {
   try { googleName = JSON.parse(localStorage.getItem("ait-google-profile") || "{}").name || ""; } catch {}
   return String(googleName).replace(/[^\p{L}\p{N} .'-]/gu, " ").replace(/\s+/g, " ").trim().split(" ")[0].slice(0, 40);
 }
+function getZonedClockParts(date, timeZone) {
+  const parts = new Intl.DateTimeFormat("en-CA-u-ca-gregory-nu-latn", {
+    timeZone, year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23"
+  }).formatToParts(date);
+  return Object.fromEntries(parts.filter((part) => part.type !== "literal").map(({ type, value }) => [type, value]));
+}
+function getUtcOffsetLabel(minutes) {
+  const sign = minutes >= 0 ? "+" : "−";
+  const absolute = Math.abs(minutes);
+  return `UTC${sign}${String(Math.floor(absolute / 60)).padStart(2, "0")}:${String(absolute % 60).padStart(2, "0")}`;
+}
 function getLocalDateContext() {
   const now = new Date();
   const locale = String(navigator.languages?.[0] || navigator.language || "es").slice(0, 40);
@@ -276,16 +288,26 @@ function getLocalDateContext() {
     const chosenRegion = localStorage.getItem(countryRegionKey) || "";
     if (chosenRegion.trim()) { region = chosenRegion.replace(/[^\p{L}\p{M} .'-]/gu, "").trim().slice(0, 60); regionSource = "user"; }
   } catch {}
-  let localDateTime = now.toISOString();
-  try { localDateTime = new Intl.DateTimeFormat(locale, { dateStyle: "full", timeStyle: "short", timeZone }).format(now); } catch {}
-  return { now: now.toISOString(), localDateTime, utcOffsetMinutes: -now.getTimezoneOffset(), timeZone, locale, region, regionSource };
+  let localDateTime = now.toISOString(), localDate = "", localTime = "", utcOffsetMinutes = -now.getTimezoneOffset();
+  try {
+    const parts = getZonedClockParts(now, timeZone);
+    localDate = `${parts.year}-${parts.month}-${parts.day}`;
+    localTime = `${parts.hour}:${parts.minute}:${parts.second}`;
+    localDateTime = `${localDate} ${localTime}`;
+    const localAsUtc = Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day), Number(parts.hour), Number(parts.minute), Number(parts.second));
+    utcOffsetMinutes = Math.round((localAsUtc - Math.floor(now.getTime() / 1000) * 1000) / 60_000);
+  } catch {}
+  return { now: now.toISOString(), localDateTime, localDate, localTime, utcOffsetMinutes, utcOffset: getUtcOffsetLabel(utcOffsetMinutes), timeZone, locale, region, regionSource };
 }
 function getSchedulingContext() {
   const context = getLocalDateContext();
   return {
     now: context.now,
     localDateTime: context.localDateTime,
+    localDate: context.localDate,
+    localTime: context.localTime,
     utcOffsetMinutes: context.utcOffsetMinutes,
+    utcOffset: context.utcOffset,
     timeZone: context.timeZone,
     locale: context.locale,
     region: context.region,
@@ -982,7 +1004,14 @@ function renderScheduledTasks(tasks) {
     const card = document.createElement("article"); card.className = `scheduled-task-card status-${task.status}`;
     const header = document.createElement("div"); header.className = "scheduled-task-header";
     const status = document.createElement("span"); status.className = "scheduled-task-status"; status.textContent = labels[task.status] || "Recordatorio";
-    const date = document.createElement("time"); date.dateTime = new Date(task.run_at).toISOString(); date.textContent = new Date(task.run_at).toLocaleString("es", { dateStyle: "medium", timeStyle: "short" });
+    const date = document.createElement("time");
+    const runAt = Number(task.run_at);
+    const dateContext = getLocalDateContext();
+    if (Number.isFinite(runAt)) {
+      date.dateTime = new Date(runAt).toISOString();
+      try { date.textContent = new Intl.DateTimeFormat(dateContext.locale || "es", { dateStyle: "medium", timeStyle: "short", timeZone: dateContext.timeZone }).format(new Date(runAt)); }
+      catch { date.textContent = new Date(runAt).toLocaleString("es", { dateStyle: "medium", timeStyle: "short" }); }
+    } else date.textContent = "Fecha no válida";
     header.append(status, date);
     const title = document.createElement("h4"); title.className = "scheduled-task-title"; title.textContent = task.title || "Recordatorio";
     const prompt = document.createElement("p"); prompt.className = "scheduled-task-prompt"; prompt.textContent = task.prompt;
@@ -1024,12 +1053,18 @@ let scheduledPollTimer;
 async function createScheduledTaskFromAi(args = {}) {
   const prompt = typeof args.prompt === "string" ? args.prompt.trim().slice(0, 1000) : "";
   const title = typeof args.title === "string" ? args.title.trim().slice(0, 100) : "";
-  const runAt = Date.parse(args.runAt || "");
-  if (!title || !prompt || !Number.isFinite(runAt)) return { error: "Falta el nombre, la descripción o una fecha y hora válida. Pregunta al usuario y vuelve a intentarlo." };
-  if (runAt < Date.now() + 60_000 || runAt > Date.now() + 365 * 24 * 60 * 60_000) return { error: "La fecha debe estar al menos un minuto en el futuro y dentro del próximo año." };
+  const localDateTime = typeof args.localDateTime === "string" ? args.localDateTime.trim() : "";
+  const context = getSchedulingContext();
+  const resolved = resolveLocalScheduleDateTime(localDateTime, context.timeZone);
+  if (!title || !prompt || !resolved.timestamp) return { error: !title || !prompt ? "Falta el nombre o la descripción. Completa esos datos antes de programar." : resolved.error || "No pude interpretar la fecha y hora local. Pregunta al usuario y vuelve a intentarlo." };
+  const runAt = resolved.timestamp;
+  if (runAt < Date.now() + 5_000) return { error: `La hora indicada (${localDateTime.replace("T", " ")}) ya pasó o está demasiado cerca para guardarse con seguridad en la zona ${context.timeZone} (${context.utcOffset}). No digas que pasó si aún es futura; pide una nueva hora con margen. Ahora son ${context.localDateTime}.` };
+  if (runAt > Date.now() + 365 * 24 * 60 * 60_000) return { error: "La fecha debe estar dentro del próximo año. Pide al usuario una fecha más cercana." };
   if (!await loadScheduledTasks()) return { error: "No pude consultar las tareas actuales. Abre Programar para después y comprueba la conexión antes de intentarlo." };
   if (scheduledActiveCount >= 5) return { error: "Ya hay cinco tareas activas en este navegador. El usuario debe completar o eliminar una antes de añadir otra." };
-  const dateLabel = new Date(runAt).toLocaleString("es", { dateStyle: "full", timeStyle: "short" });
+  let dateLabel;
+  try { dateLabel = new Intl.DateTimeFormat(context.locale || "es", { dateStyle: "full", timeStyle: "short", timeZone: context.timeZone }).format(new Date(runAt)); }
+  catch { dateLabel = new Date(runAt).toLocaleString("es", { dateStyle: "full", timeStyle: "short" }); }
   if (askBeforeScheduling && !await confirmScheduledTask({ title, prompt, dateLabel })) return { cancelled: true, message: "El usuario canceló. No se guardó la programación." };
   const token = getScheduledOwnerToken();
   if (!token) return { error: "Este navegador no permite crear una clave privada para las tareas." };
@@ -1039,6 +1074,35 @@ async function createScheduledTaskFromAi(args = {}) {
   await loadScheduledTasks();
   showToast("La IA programó tu tarea.");
   return { scheduled: true, title, runAt, task: prompt };
+}
+function resolveLocalScheduleDateTime(value, timeZone) {
+  const match = String(value || "").match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/);
+  if (!match) return { error: "La fecha debe venir como YYYY-MM-DDTHH:mm en la hora local, sin Z ni desfase." };
+  const [, yearText, monthText, dayText, hourText, minuteText] = match;
+  const targetParts = { year: Number(yearText), month: Number(monthText), day: Number(dayText), hour: Number(hourText), minute: Number(minuteText), second: 0 };
+  const targetUtc = Date.UTC(targetParts.year, targetParts.month - 1, targetParts.day, targetParts.hour, targetParts.minute, 0);
+  const checkDate = new Date(targetUtc);
+  if (checkDate.getUTCFullYear() !== targetParts.year || checkDate.getUTCMonth() + 1 !== targetParts.month || checkDate.getUTCDate() !== targetParts.day || targetParts.hour > 23 || targetParts.minute > 59) return { error: "La fecha del recordatorio no existe. Pide al usuario que revise el día y la hora." };
+  let formatter;
+  try { formatter = new Intl.DateTimeFormat("en-CA-u-ca-gregory-nu-latn", { timeZone, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" }); }
+  catch { return { error: "No pude comprobar la zona horaria de este dispositivo." }; }
+  const readTarget = (date) => {
+    const parts = Object.fromEntries(formatter.formatToParts(date).filter((part) => part.type !== "literal").map(({ type, value }) => [type, Number(value)]));
+    return parts.year === targetParts.year && parts.month === targetParts.month && parts.day === targetParts.day && parts.hour === targetParts.hour && parts.minute === targetParts.minute && parts.second === 0;
+  };
+  let timestamp = targetUtc;
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    const parts = Object.fromEntries(formatter.formatToParts(new Date(timestamp)).filter((part) => part.type !== "literal").map(({ type, value }) => [type, Number(value)]));
+    const localAsUtc = Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute, parts.second);
+    const correction = targetUtc - localAsUtc;
+    timestamp += correction;
+    if (!correction) break;
+  }
+  if (!readTarget(new Date(timestamp))) return { error: `Esa hora local no existe en ${timeZone}, posiblemente por el cambio de horario. Pide otra hora.` };
+  for (let minutes = 15; minutes <= 180; minutes += 15) {
+    if (readTarget(new Date(timestamp - minutes * 60_000)) || readTarget(new Date(timestamp + minutes * 60_000))) return { error: `Esa hora local aparece dos veces en ${timeZone} por el cambio de horario. Pregunta al usuario qué hora equivalente prefiere.` };
+  }
+  return { timestamp };
 }
 let scheduledConfirmationResolver = null;
 function confirmScheduledTask({ title, prompt, dateLabel }) {

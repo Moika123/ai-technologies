@@ -65,6 +65,10 @@ Compacta la barra del asistente para móviles en dos filas, manteniendo visibles
 
 Añade el metadato estándar de instalación móvil para acompañar la etiqueta específica de Apple y evitar el aviso de compatibilidad en Chrome. Es una corrección de metadatos; no cambia la interfaz.
 
+## Versión 0.6.6
+
+Corrige la interpretación de recordatorios: Gemini entrega fecha y hora de pared local, y la app las convierte usando la zona IANA del dispositivo, valida horas inexistentes o ambiguas y enseña la hora local al confirmar y en la lista.
+
 ## Versión 0.6.5
 
 Hace visible si el recuerdo automático está activado y amplía el reconocimiento de frases comunes sobre gustos y preferencias. La memoria sigue siendo local, editable y borrable desde Ajustes.
