@@ -884,9 +884,15 @@ document.querySelector("#open-account-from-settings")?.addEventListener("click",
   settings.close();
   if (!addonsDialog.open) window.setTimeout(() => addonsDialog.showModal(), 0);
 });
-if (location.hostname === "ai-technologies.pages.dev" && new URLSearchParams(location.search).get("account") === "google") {
-  addonsDialog.showModal();
-  history.replaceState(null, "", `${location.pathname}${location.hash}`);
+if (location.hostname === "ai-technologies.pages.dev") {
+  const accountQuery = new URLSearchParams(location.search);
+  const shouldOpenGoogleAccount = accountQuery.get("open-addons") === "google" || accountQuery.get("account") === "google";
+  if (shouldOpenGoogleAccount) {
+    accountQuery.delete("open-addons");
+    accountQuery.delete("account");
+    history.replaceState(null, "", `${location.pathname}${accountQuery.size ? `?${accountQuery}` : ""}${location.hash}`);
+    if (!addonsDialog.open) addonsDialog.showModal();
+  }
 }
 document.querySelector("#close-addons").addEventListener("click", () => addonsDialog.close());
 addonsDialog.addEventListener("click", (event) => { if (event.target === addonsDialog) addonsDialog.close(); });
