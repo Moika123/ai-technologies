@@ -1673,7 +1673,7 @@ function openSettings() {
   settings.showModal();
   endpointInput.focus();
 }
-document.querySelector("#open-settings").addEventListener("click", () => gemmaSettings.showModal());
+document.querySelector("#open-settings").addEventListener("click", openSettings);
 const assistantInfoDialog = document.querySelector("#assistant-info-dialog");
 document.querySelector("#open-assistant-info").addEventListener("click", () => assistantInfoDialog.showModal());
 document.querySelector("#close-assistant-info").addEventListener("click", () => assistantInfoDialog.close());
@@ -1745,7 +1745,7 @@ document.querySelector("#reset-settings").addEventListener("click", () => {
   showToast("API propia desconectada");
 });
 
-document.querySelector("#open-settings-from-hero").addEventListener("click", () => gemmaSettings.showModal());
+document.querySelector("#open-settings-from-hero").addEventListener("click", openSettings);
 document.querySelector("#open-gemma-settings")?.addEventListener("click", async () => {
   gemmaFileInput.value = "";
   selectedGemmaFile = null;
