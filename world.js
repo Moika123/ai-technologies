@@ -86,6 +86,10 @@
     }
   }
   function christmasTree(x,y){
+    // A single snow-covered base conceals the terrain seam behind the tree.
+    rect(x-25,y-4,51,7,"#655044");
+    rect(x-27,y-5,55,3,"#dfc9aa");
+    rect(x-21,y-7,43,3,"#ead7b9");
     rect(x-3,y-12,6,12,"#765142");
     for(let row=0;row<69;row++){
       const tier=Math.floor(row/11),w=Math.max(1,Math.round(row*.37)-(row%11<3?2:0));
@@ -237,8 +241,11 @@
     if(v.inside)return;
     const x=Math.round(v.x),y=216,walk=v.action==="walk"||v.action==="play"||v.action.startsWith("travel");
     const stride=walk?Math.floor(t*12+v.phase)%2:0;
+    // Mirror the face and accessories around the character's center.
+    target.save();
+    target.translate(x,0);target.scale(v.dir<0?-1:1,1);target.translate(-x,0);
     rect(x-1,y-7,3,3,"#d5a17e");rect(x-2,y-8,4,2,v.coat);
-    rect(x-2,y-6,1,1,"#f3d5a1");rect(x+1,y-6,1,1,"#493432");
+    rect(x+2,y-6,1,1,"#d5a17e");rect(x+1,y-6,1,1,"#493432");
     rect(x-1,y-4,3,3,v.coat);rect(x-2,y-4,1,3,v.coat);rect(x+2,y-4,1,3,v.coat);
     rect(x-1,y-4,3,1,"#e6bd74");
     rect(x-1-stride,y-1,1,2,"#302d40");rect(x+stride,y-1,1,2,"#302d40");
@@ -256,6 +263,7 @@
     }
     if(v.action==="sing")rect(x+3,y-9+Math.floor(t*3)%2,2,2,"#f0c679");
     if(v.action==="dance")rect(x-3,y-5+Math.floor(t*6)%2*3,1,2,v.coat);
+    target.restore();
   }
   let previous=0;
   function glow(x,y,radius,strength){
