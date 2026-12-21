@@ -133,14 +133,64 @@
   const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
   let name="";
   try{name=(localStorage.getItem("aiTechnologies.displayName")||"").trim().slice(0,24);}catch{}
-  const speech=document.createElement("div");
-  speech.className="village-speech";speech.setAttribute("role","status");
-  const toggle=document.createElement("button");toggle.type="button";toggle.className="village-toggle";toggle.textContent="Voces: sí";
-  document.querySelector(".lobby-heading")?.append(toggle);
-  let voices=true;
-  toggle.addEventListener("click",()=>{voices=!voices;toggle.textContent=voices?"Voces: sí":"Voces: no";speech.hidden=!voices;});
-  document.body.append(speech);
-  let lastMessage=-1;
+  // Local agents choose actions from timers and nearby neighbours.
+  const zones=homes.map(h=>({left:h.x-34,right:h.x+34,y:h.y-5}));
+  const actions=["walk","walk","walk","eat","build","chat","play","rest","spar"];
+  const coats=["#b76554","#688ac0","#c29a55","#789967","#a77bb1","#d0ad83"];
+  const villagers=Array.from({length:30},(_,i)=>{
+    const zone=zones[i%zones.length];
+    return {zone,x:zone.left+Math.floor(hash(i,42)*68),dir:i%2?1:-1,
+      speed:18+Math.floor(hash(i,43)*12),coat:coats[i%coats.length],
+      action:"walk",until:0,nextTalk:2+i*.57,phase:hash(i,44)*8,id:i};
+  });
+  const bubbles=Array.from({length:5},()=>{
+    const el=document.createElement("div");el.className="village-speech";el.hidden=true;
+    el.setAttribute("aria-hidden","true");document.body.append(el);return {el,until:0,person:null};
+  });
+  function decide(v,t){
+    const step=Math.floor(t*3);
+    v.action=actions[Math.floor(hash(v.id+step,45)*actions.length)];
+    v.until=t+1.5+hash(v.id,step)*3;
+    if(v.action==="chat")v.nextTalk=t;
+    if(v.action==="play")v.dir*=-1;
+    if(v.action==="spar"){
+      const partner=villagers.find(p=>p!==v&&p.zone===v.zone&&Math.abs(p.x-v.x)<12);
+      if(partner){partner.action="spar";partner.until=v.until;}else v.action="play";
+    }
+  }
+  function updateVillager(v,t,dt){
+    if(t>=v.until)decide(v,t);
+    if(v.action==="walk"||v.action==="play"){
+      v.x+=v.dir*v.speed*dt*(v.action==="play"?1.5:1);
+      if(v.x<=v.zone.left||v.x>=v.zone.right){
+        v.x=Math.max(v.zone.left,Math.min(v.zone.right,v.x));v.dir*=-1;
+      }
+    }
+    if(t>=v.nextTalk){
+      const slot=bubbles.find(b=>b.until<=t);
+      if(slot){
+        const lines=["¡Hola"+(name?", "+name:"")+"!","¡Qué buen día!","¡Feliz Navidad!","¡Vamos a construir!","Tengo hambre.","¡Qué frío!","¡Hola, vecino!"];
+        const line=v.action==="eat"?"¡Qué rico!":v.action==="build"?"Estoy construyendo.":lines[Math.floor(hash(v.id,Math.floor(t))*lines.length)];
+        slot.el.textContent=line;slot.person=v;slot.until=t+2.8;slot.el.hidden=false;
+      }
+      v.nextTalk=t+4+hash(v.id,Math.floor(t))*7;
+    }
+  }
+  function person(v,t){
+    const x=Math.round(v.x),y=v.zone.y,walk=v.action==="walk"||v.action==="play";
+    const stride=walk?Math.floor(t*12+v.phase)%2:0;
+    rect(x-1,y-5,3,2,"#d5a17e");rect(x-2,y-6,4,2,"#59403b");
+    rect(x-1,y-3,3,2,v.coat);rect(x-2,y-3,1,2,v.coat);rect(x+2,y-3,1,2,v.coat);
+    rect(x-1-stride,y-1,1,2,"#302d40");rect(x+stride,y-1,1,2,"#302d40");
+    if(v.action==="eat")rect(x+2,y-4+Math.floor(t*3)%2,1,2,"#e4ad63");
+    if(v.action==="spar")rect(x+v.dir*(2+Math.floor(t*7)%2),y-4,2,2,"#d5a17e");
+    if(v.action==="build"){
+      rect(x+3,y-6+Math.floor(t*5)%3,3,2,"#a77c59");
+      rect(x+5,y-2,4,2,"#886146");
+    }
+    if(v.action==="rest")rect(x-3,y+1,7,1,"#7b8299");
+  }
+  let previous=0;
   function draw(t){
     target=ctx;ctx.drawImage(base,0,0);
     const hour=new Date().getHours(),day=hour>=6&&hour<19;
@@ -166,26 +216,20 @@
           if(d<220)rect(lx+dx,h.y-16+dy,2,2,"rgba(255,180,75,"+(strength*(1-d/240)).toFixed(2)+")");
         }
       }
-      // Villager walks along the flat doorstep.
-      const px=h.x+Math.round(Math.sin(t*.32+h.x)*24),py=h.y-5;
-      rect(px-2,py-11,5,5,"#dfad86");rect(px-3,py-12,7,3,"#73483b");
-      rect(px-3,py-6,7,5,"#bd7355");rect(px-2,py-1,2,3,"#3a3546");rect(px+1,py-1,2,3,"#3a3546");
     }
+    const dt=Math.max(0,Math.min(.25,t-previous));previous=t;
+    villagers.forEach(v=>{if(!reduced)updateVillager(v,t,dt);person(v,t);});
     for(let i=0;i<110;i++){
       const x=(Math.floor(hash(i,31)*W+t*(2+hash(i,32)*4)))%W;
       const y=(Math.floor(hash(i,33)*H+t*(3+hash(i,34)*4)))%H;
       rect(x,y,i%4===0?2:1,i%4===0?2:1,"#d0dcef");
     }
-    const message=Math.floor(t/9);
-    if(message!==lastMessage){
-      lastMessage=message;
-      const lines=["¡Qué buen día!","¡Feliz Navidad!","¡Hola"+(name?", "+name:"")+"!","La nieve está preciosa."];
-      speech.textContent=lines[message%lines.length];speech.hidden=!voices;
-      const h=homes[message%homes.length];
-      const bounds=canvas.getBoundingClientRect();
-      const scale=bounds.width/W;
-      speech.style.left=Math.max(70,Math.min(innerWidth-70,bounds.left+h.x*scale))+"px";
-      speech.style.top=Math.max(70,Math.min(innerHeight-45,bounds.top+(h.y-62)*scale))+"px";
+    const bounds=canvas.getBoundingClientRect(),scale=bounds.width/W;
+    for(const bubble of bubbles){
+      if(!bubble.person||bubble.until<=t){bubble.el.hidden=true;continue;}
+      const v=bubble.person;
+      bubble.el.style.left=Math.max(65,Math.min(innerWidth-65,bounds.left+v.x*scale))+"px";
+      bubble.el.style.top=Math.max(65,Math.min(innerHeight-40,bounds.top+(v.zone.y-14)*scale))+"px";
     }
   }
   let last=-1;
