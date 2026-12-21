@@ -1,62 +1,31 @@
-/* Pixel world */
-:root{font-family:Consolas,"Courier New",monospace!important;color:#fff3d2;background:#263b30}
-body{background:linear-gradient(#223d3177,#18291fe8),url(overworld.svg) center top/cover fixed!important;image-rendering:pixelated}
-.arc-header,.arc-hero,.game-card,.game-hud,.stage,button,.overlay button{border-radius:0!important;border:3px solid #263326!important;box-shadow:inset 0 3px #ffffff26,0 4px #172519!important}
-.arc-header{background:#354a32!important}.arc-brand img{border-radius:0}.arc-hero{background:linear-gradient(90deg,#233b2bea 0%,#233b2bb0 45%,#233b2b22),url(overworld.svg) center 49%/cover!important;min-height:230px;color:#fff8df}
-.arc-hero h1,.lobby-heading h2,.player-heading h1,.overlay h2{font-family:Consolas,"Courier New",monospace;letter-spacing:-.045em;text-shadow:3px 3px #243623}
-.arc-hero p:not(.arc-kicker),.arc-kicker,.lobby-heading span,.game-copy small,.game-copy em,.instructions,.arc-footer{color:#f4e5b7!important;text-shadow:1px 2px #263526}
-.hero-art{border-radius:0!important;transform:rotate(-6deg);background:linear-gradient(135deg,#8ca84f,#49653c)!important;box-shadow:5px 6px #263526!important}
-.hero-art i,.hero-art span,.hero-art b{border-radius:0!important}
-.game-card{background:#46573a!important;transition:transform .15s steps(3),box-shadow .15s!important}
-.game-card:hover{transform:translateY(-4px)!important;box-shadow:inset 0 3px #ffffff26,0 8px #172519!important}
-.game-art{background:repeating-conic-gradient(#ffffff0a 0 25%,transparent 0 50%) 0 0/16px 16px,linear-gradient(135deg,var(--tone),#283b2c)!important;border-bottom:3px solid #263326}
-.game-art svg{shape-rendering:crispEdges;image-rendering:pixelated}
-.game-copy b{color:#fff4cf!important}.game-copy em{color:#ffe18b!important}
-button{background:#506441!important;color:#fff3d2!important}button:hover{background:#647b4d!important}
-.overlay{background:#273526e8!important;backdrop-filter:none!important}.overlay button{background:#b5c66a!important;color:#263321!important}
-canvas{image-rendering:pixelated}.game-hud{background:#43543a!important}
-.pixel-intro{position:fixed;inset:0;z-index:99;pointer-events:none;overflow:hidden;background:#344b34;animation:pixel-fade .9s steps(6,end) forwards}
-.pixel-intro i{position:absolute;width:12.6%;height:12.6%;background:var(--pixel);left:var(--x);top:var(--y);animation:pixel-build .8s steps(5,end) forwards;animation-delay:var(--delay)}
-@keyframes pixel-build{0%{transform:translate(0,0) scale(1)}65%{transform:translate(var(--dx),var(--dy)) scale(.7)}100%{transform:translate(var(--dx),var(--dy)) scale(0)}}
-@keyframes pixel-fade{0%,80%{opacity:1}100%{opacity:0}}
-@media(prefers-reduced-motion:reduce){.pixel-intro{display:none}*{transition:none!important}}
-
-/* Snowfall and illuminated village */
-body{background:#10182e url("snow-village.webp") center top/cover fixed!important}
-.arc-hero{background:linear-gradient(90deg,#11182be8,#17244070 55%,transparent),url("snow-village.webp") center 46%/cover!important;min-height:280px;border-color:#66759a!important}
-.arc-header{background:#20283e!important;border-color:#536486!important}
-.game-card{background:#252d43!important;border-color:#53617e!important}
-.game-art{background:repeating-conic-gradient(#ffffff0b 0 25%,transparent 0 50%) 0 0/12px 12px,linear-gradient(145deg,var(--tone),#20283d)!important}
-button,.game-hud{background:#303b55!important;border-color:#596987!important}
-.game-copy b,.arc-hero h1{color:#fff0d3!important}
-.game-copy small,.game-copy em,.instructions,.arc-footer{color:#ddd7c8!important}
-.overlay{background:#1b243bea!important}.overlay button{background:#e9b775!important;color:#272238!important}
-.snowfall{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:2}
-.snowfall i{position:absolute;top:-12px;width:var(--size);height:var(--size);background:#e0edff;opacity:.65;animation:fall var(--speed) linear infinite;animation-delay:var(--delay)}
-@keyframes fall{to{transform:translate(var(--drift),110vh)}}
-@media(prefers-reduced-motion:reduce){.snowfall{display:none}}
-
 @font-face{font-family:ArcPixel;src:url("pixel-font.ttf") format("truetype");font-display:swap}
-:root,button,input,canvas{font-family:ArcPixel,Consolas,monospace!important}
-:root{font-size:13px}
-.arc-header,.arc-hero,.game-card,.game-hud,.stage,button{border:3px solid #141a30!important;box-shadow:inset 0 3px #8794b466,4px 5px #101627!important}
-.arc-hero h1,.lobby-heading h2,.player-heading h1,.overlay h2{font-size:clamp(18px,3vw,34px);line-height:1.65;letter-spacing:0;text-shadow:3px 3px #12192d!important}
-.arc-hero p,.game-copy small,.game-copy em,.instructions,.arc-footer,.arc-header nav,.game-hud,button{font-size:clamp(9px,1.1vw,12px);line-height:1.85}
-.game-copy b{font-size:clamp(11px,1.4vw,16px);line-height:1.8}
-.game-card{position:relative;transition:transform .18s steps(3)!important}
-.game-card:before,.game-card:after{content:"";position:absolute;width:6px;height:6px;background:#929bb6;z-index:1;top:3px}
-.game-card:before{left:3px}.game-card:after{right:3px}
-.game-art canvas{width:100%;height:100%;image-rendering:pixelated}
-.hero-art{display:none!important}
-.village-effects{position:fixed;inset:0;pointer-events:none;z-index:1;background:transparent}
-.village-light,.chimney{position:absolute}
-.village-light{width:10px;height:10px;background:#ffd18355;box-shadow:0 0 14px 8px #ffad4c44;animation:lamp 3.7s steps(4,end) infinite alternate}
-@keyframes lamp{0%,70%{opacity:.12}30%,100%{opacity:.65}}
-.chimney i{position:absolute;width:12px;height:12px;background:#bac7dc;opacity:0;animation:smoke 5.6s steps(8,end) infinite}
-@keyframes smoke{0%{transform:translate(0,0) scale(.5);opacity:0}15%{opacity:.48}70%{transform:translate(35px,-60px) scale(1.8);opacity:.18}100%{transform:translate(56px,-92px) scale(2);opacity:0}}
-.arc-header,.arc-main,.arc-footer{position:relative;z-index:3}
-.pixel-reveal{opacity:0;transform:translateY(20px);transition:transform .35s steps(4),opacity .35s steps(4)!important}
-.pixel-reveal.pixel-visible{opacity:1;transform:translateY(0)}
-.pixel-reveal.pixel-visible:hover{transform:translateY(-4px)}
-@media(prefers-reduced-motion:reduce){.pixel-reveal{opacity:1;transform:none}.village-effects{display:none}}
-@media(max-width:480px){.arc-header{padding:10px}.arc-brand{font-size:10px}.game-copy{padding:8px}.game-copy small,.game-copy em{font-size:8px}.arc-hero{min-height:210px}}
+*{box-sizing:border-box}
+:root{font-family:ArcPixel,monospace;color:#f5e8ce;background:#17213a;font-size:13px;color-scheme:dark}
+body{margin:0;min-height:100vh;isolation:isolate}
+.world-canvas{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated;z-index:-2;pointer-events:none}
+body:after{content:"";position:fixed;inset:0;background:linear-gradient(180deg,transparent 22%,#11192a77 55%,#11192acc);z-index:-1;pointer-events:none}
+a{color:inherit;text-decoration:none}a:hover{color:#ffd28b}a:focus-visible,button:focus-visible{outline:3px solid #ffd28b;outline-offset:4px}
+.arc-header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:18px max(16px,calc((100vw - 1080px)/2));background:#222b43;border-bottom:4px solid #10182b;box-shadow:0 4px #465474}
+.arc-header nav{display:flex;gap:16px;flex-wrap:wrap;font-size:10px;line-height:1.8}
+.arc-brand{display:flex;align-items:center;gap:10px;font-size:12px;line-height:1.6}
+.arc-brand img{width:28px;height:28px;image-rendering:pixelated}
+.arc-main{width:min(1080px,calc(100% - 32px));margin:32px auto;min-height:65vh}
+.arc-hero,.pixel-panel{background:#242d43;border:4px solid #151b30;box-shadow:inset 0 4px #556582,5px 6px #101728;padding:clamp(18px,4vw,40px)}
+.arc-hero{max-width:650px;background:#222a40ee}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(20px,4vw,42px);line-height:1.5;text-shadow:3px 3px #101728}
+h2{font-size:clamp(14px,2.2vw,23px);line-height:1.6}
+p,.pixel-panel a{font-size:11px;line-height:2;color:#e0d8ca}
+.arc-kicker{font-size:9px;color:#f1bd79;margin-bottom:12px}
+.arc-hero h1{color:#fff0ce;margin-bottom:12px}
+.lobby-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:32px 0 16px;text-shadow:2px 2px #101728}
+.lobby-heading span{font-size:9px;color:#f3ce91}
+.pixel-panel{max-width:620px;margin-top:16px}
+.pixel-panel p{margin-top:12px}
+.arc-footer{padding:18px 16px;background:#20283ddd;text-align:center;font-size:9px;line-height:2}
+button{font:inherit;border:3px solid #151b30;background:#354363;color:#fff0ce;padding:10px 14px;cursor:pointer;box-shadow:inset 0 3px #65799b,3px 4px #101728}
+[hidden]{display:none!important}
+@media(max-width:480px){.arc-header{padding:12px}.arc-header nav{gap:10px;font-size:8px}.arc-brand{font-size:10px}.arc-main{width:calc(100% - 24px);margin:20px auto}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.pixel-enter{animation:pixel-enter .35s steps(4) both}
+@keyframes pixel-enter{from{transform:translateY(12px);opacity:.4}to{transform:translateY(0);opacity:1}}

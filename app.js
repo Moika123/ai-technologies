@@ -2,7 +2,7 @@
 // Keep downloadUrl empty until a real, trusted download destination is available.
 const apps = [
   { id: "assistant", name: "Asistente IA", category: "Ayuda", description: "Resuelve dudas, escribe y busca información en chats de WhatsApp.", symbol: "AI", theme: "purple", platforms: "En tu navegador", status: "Disponible", appUrl: "asistente.html", downloadUrl: "" },
-  { id: "arcade", name: "Zona de juegos", category: "Videojuegos", description: "Juega a Serpiente, Rompe bloques, Defensa espacial, Memoria, 2048 y Pong. Guarda tus récords en este navegador.", symbol: "+", theme: "orange", platforms: "En tu navegador", status: "Disponible", appUrl: "arcade.html", downloadUrl: "" }
+  { id: "arcade", name: "Zona de juegos", category: "Videojuegos", description: "Explora la Zona de juegos. Estamos preparando nuevos juegos.", symbol: "+", theme: "orange", platforms: "En tu navegador", status: "En preparación", appUrl: "arcade.html", downloadUrl: "" }
 ];
 
 const grid = document.querySelector("#app-grid");
