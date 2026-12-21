@@ -1,0 +1,20 @@
+/* Keep the composer in view on the empty chat screen. */
+.assistant-body .assistant-layout { height: 100vh; height: 100dvh; min-height: 0; }
+.assistant-body .assistant-main, .assistant-body .assistant-content { min-height: 0; }
+.assistant-body .assistant-welcome { width: min(680px, calc(100% - 28px)); padding: clamp(12px, 3vh, 28px) 0 12px; content-visibility: visible; contain-intrinsic-size: none; }
+.assistant-body .assistant-welcome .welcome-shell { display: block; min-height: 0 !important; padding: 14px 18px !important; }
+.assistant-body .assistant-welcome [hidden] { display: none !important; }
+.assistant-body .assistant-welcome h1 { margin: 0 !important; font-size: clamp(24px, 4vw, 36px) !important; line-height: 1.18 !important; }
+.assistant-body .assistant-welcome .assistant-intro { margin: 4px 0 0 !important; font-size: 14px !important; line-height: 1.4 !important; }
+.assistant-body .welcome-lower { margin: 10px 0 0 !important; padding: 0 !important; text-align: left; }
+.assistant-body .welcome-lower > summary { width: fit-content; padding: 8px 12px; border-radius: 10px; color: #e7d5b4; cursor: pointer; font-size: 14px; }
+.assistant-body .welcome-lower > summary:focus-visible { outline: 2px solid #d8bd7f; outline-offset: 2px; }
+.assistant-body .welcome-lower:not([open]) .suggestion-grid { display: none !important; }
+.assistant-body .welcome-lower .suggestion-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; margin: 6px 0 0 !important; }
+.assistant-body .welcome-lower .suggestion-card { min-height: 44px !important; padding: 8px !important; border-radius: 12px !important; grid-template-columns: minmax(0, 1fr) !important; }
+.assistant-body .welcome-lower .suggestion-card small, .assistant-body .welcome-lower .suggestion-card i, .assistant-body .welcome-lower .suggestion-icon { display: none !important; }
+.assistant-body .welcome-lower .suggestion-card b { font-size: 13px !important; overflow-wrap: anywhere; }
+.assistant-body .composer-wrap { flex-shrink: 0; padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+@media (max-width: 360px) { .assistant-body .welcome-lower .suggestion-grid { grid-template-columns: minmax(0, 1fr) !important; } }
+@media (max-height: 540px) { .assistant-body .assistant-welcome { padding-block: 6px; } }
+.assistant-body .assistant-welcome[hidden], .assistant-body .welcome-status-card[hidden] { display: none !important; }

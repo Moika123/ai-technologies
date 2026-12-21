@@ -540,7 +540,10 @@ function updateConnectionState() {
     if (welcomeStatus) welcomeStatus.textContent = sharedApiAvailable ? "Lista para ayudarte" : sharedApiChecked ? "Sin conexión por ahora" : "Conectando…";
     if (welcomeDetail) welcomeDetail.textContent = sharedApiAvailable ? "Escribe tu pregunta para empezar." : sharedApiChecked ? "Revisa tu conexión o prueba otra opción en Ajustes." : "Un momento.";
     if (welcomePill) welcomePill.textContent = sharedApiAvailable ? "EN LÍNEA" : sharedApiChecked ? "SIN CONEXIÓN" : "INICIANDO";
-    if (welcomeCard) welcomeCard.classList.toggle("is-unavailable", sharedApiChecked && !sharedApiAvailable);
+    if (welcomeCard) {
+      welcomeCard.classList.toggle("is-unavailable", sharedApiChecked && !sharedApiAvailable);
+      welcomeCard.hidden = !(sharedApiChecked && !sharedApiAvailable);
+    }
   } else if (activeProvider === "custom" && customReady) {
     if (stateLabel) stateLabel.textContent = customGemini ? `${assistantName} · Gemini personal` : `${assistantName} · IA propia`;
     providerSmall.textContent = config.model;
@@ -2280,7 +2283,10 @@ newChatButton.addEventListener("click", () => {
   messageInput.value = "";
   updateComposer();
   closeSidebar();
-  welcome.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  assistantContent.scrollTop = 0;
+  const ideas = welcome.querySelector("details");
+  if (ideas) ideas.open = false;
+  messageInput.focus({ preventScroll: true });
   showToast("Nueva conversación lista");
 });
 document.addEventListener("keydown", (event) => { if (event.key === "Escape") closeSidebar(); });

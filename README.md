@@ -65,6 +65,10 @@ Compacta la barra del asistente para móviles en dos filas, manteniendo visibles
 
 Añade el metadato estándar de instalación móvil para acompañar la etiqueta específica de Apple y evitar el aviso de compatibilidad en Chrome. Es una corrección de metadatos; no cambia la interfaz.
 
+## Versión 0.6.8
+
+Compacta la bienvenida del asistente: saludo breve, ideas plegadas y acceso inmediato al cuadro de mensaje. Nuevo chat vuelve al inicio sin desplazamiento animado.
+
 ## Versión 0.6.7
 
 Guarda cada mensaje del usuario antes de esperar a Gemini para que no se pierda el chat al cerrar la pestaña durante una respuesta. El resumen personal queda indicado como contexto en las solicitudes y el asistente recibe instrucciones más claras para usarlo cuando sea pertinente. La interfaz aclara que chats y memoria local pertenecen al navegador y a la dirección web actuales.

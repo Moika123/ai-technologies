@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#151611" />
-    <meta name="description" content="Asistente IA web · versión 0.6.7. Asistente web con inicio básico de Google y una sesión segura en Cloudflare." />
+    <meta name="description" content="Asistente IA web · versión 0.6.8. Asistente web con inicio básico de Google y una sesión segura en Cloudflare." />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="AI technologies" />
     <meta property="og:title" content="Asistente IA — AI technologies" />
@@ -14,30 +14,31 @@
     <meta property="og:image" content="https://moika123.github.io/ai-technologies/social-card.svg" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Asistente IA — AI technologies" />
-    <meta name="twitter:description" content="Asistente IA web · versión 0.6.7. Asistente web con inicio básico de Google y tareas programadas." />
+    <meta name="twitter:description" content="Asistente IA web · versión 0.6.8. Asistente web con inicio básico de Google y tareas programadas." />
     <meta name="twitter:image" content="https://moika123.github.io/ai-technologies/social-card.svg" />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <link rel="manifest" href="manifest.webmanifest" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <title>Asistente IA 0.6.7 — AI technologies</title>
+    <title>Asistente IA 0.6.8 — AI technologies</title>
     <link rel="stylesheet" href="styles.css" />
-    <link rel="stylesheet" href="assistant.css?v=0.6.7" />
-    <link rel="stylesheet" href="scheduled.css?v=0.6.7" />
+    <link rel="stylesheet" href="assistant.css?v=0.6.8" />
+    <link rel="stylesheet" href="scheduled.css?v=0.6.8" />
     <link rel="stylesheet" href="enhancements.css" />
     <link rel="stylesheet" href="intro.css" />
     <link rel="stylesheet" href="v2.css" />
-    <link rel="stylesheet" href="v2-fixes.css?v=0.6.7" />
-    <link rel="stylesheet" href="dark-theme.css?v=0.6.7" />
-    <link rel="stylesheet" href="layout-safety.css?v=0.6.7" />
-    <link rel="stylesheet" href="public-friendly.css?v=0.6.7" />
-    <link rel="stylesheet" href="assistant-info.css?v=0.6.7" />
+    <link rel="stylesheet" href="v2-fixes.css?v=0.6.8" />
+    <link rel="stylesheet" href="dark-theme.css?v=0.6.8" />
+    <link rel="stylesheet" href="layout-safety.css?v=0.6.8" />
+    <link rel="stylesheet" href="public-friendly.css?v=0.6.8" />
+    <link rel="stylesheet" href="assistant-info.css?v=0.6.8" />
+    <link rel="stylesheet" href="assistant-compact.css?v=0.6.8" />
     <script src="intro.js" defer></script>
-    <script src="profile.js?v=0.6.7" defer></script>
-    <script src="assistant.js?v=0.6.7" defer></script>
-    <script src="google-profile.js?v=0.6.7" defer></script>
-      <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Asistente IA — AI technologies","softwareVersion":"0.6.7","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","url":"https://moika123.github.io/ai-technologies/asistente.html","description":"Asistente web para conversar con distintos proveedores de IA y consultar archivos exportados."}</script>
+    <script src="profile.js?v=0.6.8" defer></script>
+    <script src="assistant.js?v=0.6.8" defer></script>
+    <script src="google-profile.js?v=0.6.8" defer></script>
+      <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Asistente IA — AI technologies","softwareVersion":"0.6.8","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","url":"https://moika123.github.io/ai-technologies/asistente.html","description":"Asistente web para conversar con distintos proveedores de IA y consultar archivos exportados."}</script>
   </head>
   <body class="assistant-body">
     <section class="intro-screen" id="intro-screen" data-intro="assistant" aria-label="Preparando el asistente de inteligencia artificial">
@@ -78,24 +79,23 @@
           <section class="assistant-welcome" id="assistant-welcome" aria-labelledby="assistant-heading">
             <div class="welcome-shell">
               <div class="welcome-copy">
-                <div class="assistant-eyebrow"><span></span> ASISTENTE DE AI TECHNOLOGIES</div>
-                <h1 id="assistant-heading">Hola, <span data-profile-name>amigo</span><span>.</span><br /><em>¿En qué te ayudo?</em></h1>
-                <p class="assistant-intro">Escribe una pregunta o elige una idea para empezar.</p>
+                <h1 id="assistant-heading">Hola, <span data-profile-name>amigo</span><span>.</span></h1>
+                <p class="assistant-intro">Escribe lo que necesitas.</p>
               </div>
-              <div class="welcome-visual" aria-hidden="true">
+              <div class="welcome-visual" aria-hidden="true" hidden>
                 <div class="welcome-orb-wrap"><div class="welcome-orb-glow"></div><div class="welcome-orb-core">AI</div><span class="orb-ring ring-one"></span><span class="orb-ring ring-two"></span><span class="orb-particle particle-one"></span><span class="orb-particle particle-two"></span></div>
                 <div class="welcome-orb-caption"><span>AI TECHNOLOGIES</span><b>Listo para ayudarte</b></div>
                 <span class="visual-orbit orbit-a"></span><span class="visual-orbit orbit-b"></span>
               </div>
             </div>
-            <div class="welcome-status-card" id="welcome-status-card" aria-live="polite">
+            <div class="welcome-status-card" id="welcome-status-card" aria-live="polite" hidden>
               <span class="welcome-status-icon" id="welcome-status-icon">AI</span>
               <span class="welcome-status-copy"><b id="welcome-shared-status">Conectando…</b><small id="welcome-shared-detail">Un momento.</small></span>
               <span class="welcome-status-pill" id="welcome-status-pill">INICIANDO</span>
               <button class="welcome-manage-button" id="open-settings-from-hero" type="button">Ajustes</button>
             </div>
-            <div class="welcome-lower">
-              <div class="welcome-section-heading"><span>EMPIEZA POR AQUÍ</span><h2>¿Qué te gustaría hacer?</h2><p>Elige una sugerencia o escribe lo que necesites.</p></div>
+            <details class="welcome-lower">
+              <summary>Ideas para empezar</summary>
               <div class="suggestion-grid" aria-label="Ideas para empezar">
                 <button class="suggestion-card whatsapp-assistant-entry" id="open-whatsapp-assistant" type="button"><span class="suggestion-icon suggestion-green" aria-hidden="true">⌕</span><span><b>Buscar en un chat</b><small>Sube el archivo exportado de WhatsApp</small></span><i aria-hidden="true">↗</i></button>
                 <button class="suggestion-card" type="button" data-prompt="Ayúdame a organizar mis ideas para un proyecto"><span class="suggestion-icon suggestion-violet" aria-hidden="true">1</span><span><b>Ordenar mis ideas</b><small>Haz un plan sencillo</small></span><i aria-hidden="true">↗</i></button>
@@ -103,7 +103,7 @@
                 <button class="suggestion-card" type="button" data-prompt="Explícame un tema paso a paso"><span class="suggestion-icon suggestion-blue" aria-hidden="true">?</span><span><b>Aprender algo</b><small>Te lo explico paso a paso</small></span><i aria-hidden="true">↗</i></button>
                 <button class="suggestion-card" type="button" data-prompt="Dame ideas para hacer más sencillo mi día"><span class="suggestion-icon suggestion-orange">☼</span><span><b>Buscar inspiración</b><small>Descubre nuevas posibilidades</small></span><i>↗</i></button>
               </div>
-            </div>
+            </details>
           </section>
 
           <section class="conversation" id="conversation" aria-live="polite" aria-label="Conversación" hidden>
@@ -232,7 +232,7 @@
       </div>
     </dialog>
     <div class="demo-toast" id="demo-toast" role="status" aria-live="polite"></div>
-    <script src="site-effects.js?v=0.6.7" defer></script>
+    <script src="site-effects.js?v=0.6.8" defer></script>
   </body>
 </html>
 
