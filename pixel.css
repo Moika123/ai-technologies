@@ -29,3 +29,8 @@ button{font:inherit;border:3px solid #151b30;background:#354363;color:#fff0ce;pa
 
 .pixel-enter{animation:pixel-enter .35s steps(4) both}
 @keyframes pixel-enter{from{transform:translateY(12px);opacity:.4}to{transform:translateY(0);opacity:1}}
+
+.village-speech,.village-toggle{font-family:ArcPixel,monospace;font-size:10px;line-height:1.7;color:#fff0ce;background:#28324c;border:3px solid #141b30;box-shadow:inset 0 3px #596b90,3px 4px #11182c}
+.village-speech{position:fixed;z-index:5;transform:translateX(-50%);padding:8px 12px;pointer-events:none;max-width:90vw;text-align:center}
+.village-toggle{cursor:pointer;padding:8px 12px}
+.world-canvas{object-fit:fill!important;max-width:none!important;max-height:none!important}
