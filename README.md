@@ -65,7 +65,7 @@ Compacta la barra del asistente para móviles en dos filas, manteniendo visibles
 
 Añade el metadato estándar de instalación móvil para acompañar la etiqueta específica de Apple y evitar el aviso de compatibilidad en Chrome. Es una corrección de metadatos; no cambia la interfaz.
 
-## Versión 0.6.8
+## Versión 0.6.9
 
 Compacta la bienvenida del asistente: saludo breve, ideas plegadas y acceso inmediato al cuadro de mensaje. Nuevo chat vuelve al inicio sin desplazamiento animado.
 

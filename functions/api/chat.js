@@ -1,4 +1,4 @@
-const defaultModel = "gemini-flash-lite-latest";
+const defaultModel = "gemini-helium";
 const maxRequestsPerMinute = 12;
 const requestWindowMs = 60_000;
 const recentRequests = new Map();
@@ -264,7 +264,7 @@ export async function onRequest({ request, env }) {
         contents: messages.map((message) => ({ role: message.role === "assistant" ? "model" : "user", parts: message.parts })),
         ...((allowTools || allowWebTools || allowScheduledTools) ? { tools: [...(allowTools ? googleTools : []), ...(allowWebTools ? [browserTool] : []), ...(allowScheduledTools ? scheduledTools : [])], toolConfig: { functionCallingConfig: { mode: "AUTO" } } } : {}),
         generationConfig: imageMode
-          ? { maxOutputTokens: 384, responseModalities: ["TEXT", "IMAGE"] }
+          ? { responseModalities: ["TEXT", "IMAGE"] }
           : { maxOutputTokens: 384 }
       })
     });

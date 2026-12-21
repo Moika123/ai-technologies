@@ -412,9 +412,10 @@ function cancelConversationWork() {
   updateComposer();
 }
 function getDefaultSharedModel() {
-  return sharedModels.find((model) => model.category === "General" && model.id === "gemini-flash-lite-latest")?.id
+  return sharedModels.find((model) => model.category === "General" && model.id === "gemini-helium")?.id
+    || sharedModels.find((model) => model.category === "General" && model.id === "gemini-flash-lite-latest")?.id
     || [...sharedModels.filter((model) => model.category === "General")].sort((a, b) => modelQuality(b) - modelQuality(a))[0]?.id
-    || "gemini-flash-lite-latest";
+    || "gemini-helium";
 }
 
 function loadConversations() {
@@ -527,13 +528,13 @@ function updateConnectionState() {
   let connected = false;
   if (activeProvider === "gemma" && localReady) {
     if (stateLabel) stateLabel.textContent = `${assistantName} · IA local en este dispositivo`;
-    providerSmall.textContent = "Gemma local instalada";
+    if (providerSmall) providerSmall.textContent = "Gemma local instalada";
     if (gemmaButtonLabel) gemmaButtonLabel.textContent = "Gemma instalada";
     connected = true;
     if (modeTag) modeTag.textContent = "GEMMA LOCAL";
   } else if (activeProvider === "shared") {
     if (stateLabel) stateLabel.textContent = sharedApiAvailable ? `${assistantName} · IA del sitio` : sharedApiChecked ? "IA del sitio no disponible" : "Conectando…";
-    providerSmall.textContent = sharedApiAvailable ? "Lista para usar" : sharedApiChecked ? "Sin conexión por ahora" : "Conectando…";
+    if (providerSmall) providerSmall.textContent = sharedApiAvailable ? "Lista para usar" : sharedApiChecked ? "Sin conexión por ahora" : "Conectando…";
     if (gemmaButtonLabel) gemmaButtonLabel.textContent = localReady ? "Cambiar a Gemma" : "Instalar Gemma";
     connected = sharedApiAvailable;
     if (modeTag) modeTag.textContent = "INCLUIDA";
@@ -546,18 +547,18 @@ function updateConnectionState() {
     }
   } else if (activeProvider === "custom" && customReady) {
     if (stateLabel) stateLabel.textContent = customGemini ? `${assistantName} · Gemini personal` : `${assistantName} · IA propia`;
-    providerSmall.textContent = config.model;
+    if (providerSmall) providerSmall.textContent = config.model;
     if (gemmaButtonLabel) gemmaButtonLabel.textContent = localReady ? "Cambiar a Gemma" : "Instalar Gemma";
     connected = true;
     if (modeTag) modeTag.textContent = "IA PROPIA";
   } else if (activeProvider === "custom" && customGemini && !apiKey) {
     if (stateLabel) stateLabel.textContent = `${assistantName} · falta clave de Gemini`;
-    providerSmall.textContent = `${config.model || "Gemini"} · falta clave`;
+    if (providerSmall) providerSmall.textContent = `${config.model || "Gemini"} · falta clave`;
     if (gemmaButtonLabel) gemmaButtonLabel.textContent = localReady ? "Cambiar a Gemma" : "Instalar Gemma";
     if (modeTag) modeTag.textContent = "FALTA CLAVE";
   } else {
     if (stateLabel) stateLabel.textContent = localReady ? "Gemma instalada · lista para usar" : "Elige cómo conectar la IA";
-    providerSmall.textContent = localReady ? "Opción local disponible" : "La IA del sitio está incluida";
+    if (providerSmall) providerSmall.textContent = localReady ? "Opción local disponible" : "La IA del sitio está incluida";
     if (gemmaButtonLabel) gemmaButtonLabel.textContent = localReady ? "Usar Gemma" : "Instalar Gemma";
     if (modeTag) modeTag.textContent = "INCLUIDA";
   }
@@ -856,6 +857,16 @@ async function loadSharedModels() {
       sharedModels = sharedModels.filter((model) => ["General", "Imágenes", "Live"].includes(model.category));
       const categories = [...new Set(sharedModels.map((model) => model.category).filter((category) => category !== "Live"))];
       if (!categories.length) throw new Error("El servicio no devolvió modelos para conversar o crear imágenes.");
+      // Migrate the former default once, while preserving later manual choices.
+      try {
+        const migrationKey = "aiTechnologies.heliumDefault.v1";
+        if (!localStorage.getItem(migrationKey) && config.model === "gemini-flash-lite-latest" &&
+            sharedModels.some((model) => model.id === "gemini-helium" && model.category === "General")) {
+          config.model = "gemini-helium";
+          persistConfig();
+          localStorage.setItem(migrationKey, "done");
+        }
+      } catch { /* Keep the current selection if storage is unavailable. */ }
       const configuredModel = sharedModels.find((model) => model.id === config.model);
       if (!configuredModel || configuredModel.category === "Live") {
         config.model = getDefaultSharedModel();
@@ -897,6 +908,7 @@ function modelQuality(model) {
 }
 function liveModelPriority(model) {
   const id = String(model?.id || "").toLowerCase();
+  if (id.startsWith("gemini-live-1")) return 5000;
   if (id.startsWith("gemini-4-live")) return 4000;
   if (id.startsWith("gemini-3.8-live")) return 3000;
   if (id.includes("3.1-flash-live")) return 2000;
@@ -1117,6 +1129,12 @@ function confirmScheduledTask({ title, prompt, dateLabel }) {
   document.querySelector("#schedule-confirm-name").textContent = title;
   document.querySelector("#schedule-confirm-time").textContent = dateLabel;
   document.querySelector("#schedule-confirm-prompt").textContent = prompt;
+  const consent = document.querySelector("#schedule-confirm-consent");
+  const save = document.querySelector("#confirm-scheduled-save");
+  if (consent) {
+    consent.checked = false;
+    if (save) save.disabled = true;
+  }
   dialog.showModal();
   return new Promise((resolve) => { scheduledConfirmationResolver = resolve; });
 }
@@ -1127,7 +1145,14 @@ function finishScheduledConfirmation(accepted) {
   scheduledConfirmationResolver = null;
   resolve?.(accepted);
 }
-document.querySelector("#confirm-scheduled-save").addEventListener("click", () => finishScheduledConfirmation(true));
+document.querySelector("#schedule-confirm-consent")?.addEventListener("change", (event) => {
+  const save = document.querySelector("#confirm-scheduled-save");
+  if (save) save.disabled = !event.currentTarget.checked;
+});
+document.querySelector("#confirm-scheduled-save").addEventListener("click", () => {
+  const consent = document.querySelector("#schedule-confirm-consent");
+  if (!consent || consent.checked) finishScheduledConfirmation(true);
+});
 document.querySelector("#confirm-scheduled-cancel").addEventListener("click", () => finishScheduledConfirmation(false));
 document.querySelector("#schedule-confirm-dialog").addEventListener("close", () => {
   const resolve = scheduledConfirmationResolver;
@@ -2064,7 +2089,10 @@ async function askConfiguredAI(text, attachments = []) {
     if (requestEpoch !== conversationEpoch) return;
     const userMessage = { role: "user", parts: [{ text }, ...attachmentParts] };
     const requestEndpoint = activeProvider === "shared" && !location.hostname.endsWith("pages.dev") ? "https://ai-technologies.pages.dev/api/chat" : config.endpoint;
-    const selectedModel = config.model;
+    const requestedImage = activeProvider === "shared" && /^\s*(?:por favor[,:]?\s*)?(?:genera|crea|dibuja|diseña|generar|crear)\s+(?:(?:una?|la|me\s+una?)\s+)?(?:imagen|ilustraci[oó]n|dibujo|foto|fotograf[ií]a)\b/i.test(text);
+    const imageModel = requestedImage ? [...sharedModels].filter((model) => model.category === "Imágenes").sort((a, b) => modelQuality(b) - modelQuality(a))[0] : null;
+    if (requestedImage && !imageModel) throw new Error("No hay un modelo de imágenes disponible ahora. Inténtalo más tarde.");
+    const selectedModel = imageModel?.id || config.model;
     const selectedInfo = sharedModels.find((model) => model.id === selectedModel);
     const task = selectedInfo?.category === "Imágenes" ? "image" : "chat";
     const usesSharedApi = activeProvider === "shared";

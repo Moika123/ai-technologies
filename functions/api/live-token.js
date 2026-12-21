@@ -84,15 +84,11 @@ export async function onRequest({ request, env }) {
         expireTime: expiresAt,
         newSessionExpireTime: startExpiresAt,
         bidiGenerateContentSetup: {
-          model: `models/${model}`,
-          generationConfig: {
-            responseModalities: ["AUDIO"]
-          },
+          model: "models/" + model,
+          generationConfig: { responseModalities: ["AUDIO"] },
           inputAudioTranscription: {},
           outputAudioTranscription: {},
-          systemInstruction: {
-            parts: [{ text: identityPrompt }]
-          }
+          systemInstruction: { parts: [{ text: identityPrompt }] }
         }
       })
     });
