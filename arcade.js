@@ -1,5 +1,26 @@
 (() => {
   "use strict";
+  let introSeen = false;
+  try { introSeen = sessionStorage.getItem("arcadePixelIntro") === "1"; } catch {}
+  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && !introSeen) {
+    const intro = document.createElement("div");
+    intro.className = "pixel-intro";
+    intro.setAttribute("aria-hidden", "true");
+    const palette = ["#496c42","#76964e","#92ad62","#ad8a55","#354e35","#8db9a0"];
+    for (let y=0;y<8;y++) for(let x=0;x<8;x++){
+      const tile=document.createElement("i");
+      tile.style.setProperty("--x",x*12.5+"%");
+      tile.style.setProperty("--y",y*12.5+"%");
+      tile.style.setProperty("--pixel",palette[(x*7+y*3)%palette.length]);
+      tile.style.setProperty("--dx",(x-3.5)*22+"px");
+      tile.style.setProperty("--dy",(y-3.5)*18+"px");
+      tile.style.setProperty("--delay",((x+y)%5)*.035+"s");
+      intro.append(tile);
+    }
+    document.body.append(intro);
+    window.setTimeout(()=>intro.remove(),1200);
+    try { sessionStorage.setItem("arcadePixelIntro","1"); } catch {}
+  }
   const $ = id => document.getElementById(id);
   const canvas = $("screen"), ctx = canvas.getContext("2d"), W = 640, H = 480;
   const games = [
@@ -12,7 +33,14 @@
   ];
   const colors = ["#efbd70","#de785e","#9dbb73","#b296d7","#69b6a3","#e49aaf","#f2d793","#a6aa83"];
   const rect = (x,y,w,h,c) => {ctx.fillStyle=c;ctx.fillRect(x,y,w,h);};
-  const circle = (x,y,r,c) => {ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();};
+  const circle = (x,y,r,c) => {
+    ctx.fillStyle=c;
+    const unit=3;
+    for(let dy=-r;dy<r;dy+=unit){
+      const half=Math.floor(Math.sqrt(Math.max(0,r*r-dy*dy))/unit)*unit;
+      if(half)ctx.fillRect(Math.round(x-half),Math.round(y+dy),half*2,unit);
+    }
+  };
   const label = (s,x,y,size=22,c="#f4e8cd") => {ctx.fillStyle=c;ctx.font="600 "+size+"px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(s,x,y);};
   const shuffle = a => {for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
   const rand = n => Math.floor(Math.random()*n);

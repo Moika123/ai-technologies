@@ -1,0 +1,22 @@
+/* Pixel world */
+:root{font-family:Consolas,"Courier New",monospace!important;color:#fff3d2;background:#263b30}
+body{background:linear-gradient(#223d3177,#18291fe8),url(overworld.svg) center top/cover fixed!important;image-rendering:pixelated}
+.arc-header,.arc-hero,.game-card,.game-hud,.stage,button,.overlay button{border-radius:0!important;border:3px solid #263326!important;box-shadow:inset 0 3px #ffffff26,0 4px #172519!important}
+.arc-header{background:#354a32!important}.arc-brand img{border-radius:0}.arc-hero{background:linear-gradient(90deg,#233b2bea 0%,#233b2bb0 45%,#233b2b22),url(overworld.svg) center 49%/cover!important;min-height:230px;color:#fff8df}
+.arc-hero h1,.lobby-heading h2,.player-heading h1,.overlay h2{font-family:Consolas,"Courier New",monospace;letter-spacing:-.045em;text-shadow:3px 3px #243623}
+.arc-hero p:not(.arc-kicker),.arc-kicker,.lobby-heading span,.game-copy small,.game-copy em,.instructions,.arc-footer{color:#f4e5b7!important;text-shadow:1px 2px #263526}
+.hero-art{border-radius:0!important;transform:rotate(-6deg);background:linear-gradient(135deg,#8ca84f,#49653c)!important;box-shadow:5px 6px #263526!important}
+.hero-art i,.hero-art span,.hero-art b{border-radius:0!important}
+.game-card{background:#46573a!important;transition:transform .15s steps(3),box-shadow .15s!important}
+.game-card:hover{transform:translateY(-4px)!important;box-shadow:inset 0 3px #ffffff26,0 8px #172519!important}
+.game-art{background:repeating-conic-gradient(#ffffff0a 0 25%,transparent 0 50%) 0 0/16px 16px,linear-gradient(135deg,var(--tone),#283b2c)!important;border-bottom:3px solid #263326}
+.game-art svg{shape-rendering:crispEdges;image-rendering:pixelated}
+.game-copy b{color:#fff4cf!important}.game-copy em{color:#ffe18b!important}
+button{background:#506441!important;color:#fff3d2!important}button:hover{background:#647b4d!important}
+.overlay{background:#273526e8!important;backdrop-filter:none!important}.overlay button{background:#b5c66a!important;color:#263321!important}
+canvas{image-rendering:pixelated}.game-hud{background:#43543a!important}
+.pixel-intro{position:fixed;inset:0;z-index:99;pointer-events:none;overflow:hidden;background:#344b34;animation:pixel-fade .9s steps(6,end) forwards}
+.pixel-intro i{position:absolute;width:12.6%;height:12.6%;background:var(--pixel);left:var(--x);top:var(--y);animation:pixel-build .8s steps(5,end) forwards;animation-delay:var(--delay)}
+@keyframes pixel-build{0%{transform:translate(0,0) scale(1)}65%{transform:translate(var(--dx),var(--dy)) scale(.7)}100%{transform:translate(var(--dx),var(--dy)) scale(0)}}
+@keyframes pixel-fade{0%,80%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.pixel-intro{display:none}*{transition:none!important}}
