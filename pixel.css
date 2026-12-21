@@ -20,3 +20,18 @@ canvas{image-rendering:pixelated}.game-hud{background:#43543a!important}
 @keyframes pixel-build{0%{transform:translate(0,0) scale(1)}65%{transform:translate(var(--dx),var(--dy)) scale(.7)}100%{transform:translate(var(--dx),var(--dy)) scale(0)}}
 @keyframes pixel-fade{0%,80%{opacity:1}100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){.pixel-intro{display:none}*{transition:none!important}}
+
+/* Snowfall and illuminated village */
+body{background:#10182e url("snow-village.webp") center top/cover fixed!important}
+.arc-hero{background:linear-gradient(90deg,#11182be8,#17244070 55%,transparent),url("snow-village.webp") center 46%/cover!important;min-height:280px;border-color:#66759a!important}
+.arc-header{background:#20283e!important;border-color:#536486!important}
+.game-card{background:#252d43!important;border-color:#53617e!important}
+.game-art{background:repeating-conic-gradient(#ffffff0b 0 25%,transparent 0 50%) 0 0/12px 12px,linear-gradient(145deg,var(--tone),#20283d)!important}
+button,.game-hud{background:#303b55!important;border-color:#596987!important}
+.game-copy b,.arc-hero h1{color:#fff0d3!important}
+.game-copy small,.game-copy em,.instructions,.arc-footer{color:#ddd7c8!important}
+.overlay{background:#1b243bea!important}.overlay button{background:#e9b775!important;color:#272238!important}
+.snowfall{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:2}
+.snowfall i{position:absolute;top:-12px;width:var(--size);height:var(--size);background:#e0edff;opacity:.65;animation:fall var(--speed) linear infinite;animation-delay:var(--delay)}
+@keyframes fall{to{transform:translate(var(--drift),110vh)}}
+@media(prefers-reduced-motion:reduce){.snowfall{display:none}}

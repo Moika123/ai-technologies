@@ -1,5 +1,20 @@
 (() => {
   "use strict";
+  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const snow = document.createElement("div");
+    snow.className = "snowfall";
+    snow.setAttribute("aria-hidden","true");
+    for(let i=0;i<36;i++){
+      const flake=document.createElement("i");
+      flake.style.left=((i*37)%100)+"%";
+      flake.style.setProperty("--size",(2+i%3)*2+"px");
+      flake.style.setProperty("--speed",(9+i%8)+"s");
+      flake.style.setProperty("--delay",-(i%13)+"s");
+      flake.style.setProperty("--drift",(i%2?35:-35)+"px");
+      snow.append(flake);
+    }
+    document.body.append(snow);
+  }
   let introSeen = false;
   try { introSeen = sessionStorage.getItem("arcadePixelIntro") === "1"; } catch {}
   if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && !introSeen) {
@@ -55,6 +70,16 @@
   games.forEach(g => {
     const b=document.createElement("button");b.className="game-card";b.type="button";
     b.innerHTML='<div class="game-art" style="--tone:'+g.tone+';--glow:'+g.glow+'"><svg viewBox="0 0 192 110" aria-hidden="true">'+art[g.art]+'</svg></div><span class="game-copy"><b>'+g.name+'</b><small>'+g.desc+'</small><em>'+g.tag+' · Jugar →</em></span>';
+    const svg=b.querySelector("svg");
+    svg.setAttribute("xmlns","http://www.w3.org/2000/svg");
+    const bitmap=new Image();
+    bitmap.onload=()=>{
+      const pixel=document.createElement("canvas");pixel.width=64;pixel.height=37;
+      pixel.setAttribute("aria-hidden","true");
+      const brush=pixel.getContext("2d");brush.imageSmoothingEnabled=false;
+      brush.drawImage(bitmap,0,0,64,37);svg.replaceWith(pixel);
+    };
+    bitmap.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(new XMLSerializer().serializeToString(svg));
     b.addEventListener("click",()=>open(g));$("game-grid").append(b);
   });
   let game=null,s={},running=false,frame=0,last=0,score=0,best=0,keys=new Set(),pointer=null;
