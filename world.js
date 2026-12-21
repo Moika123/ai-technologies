@@ -63,7 +63,7 @@
     rect(x-2,y-18,4,4,"#f4b45d");rect(x-1,y-18,2,3,"#ffe4a0");
     rect(x-4,y-20,8,2,"#65718b");
   }
-  const homes=[{x:85,y:207},{x:300,y:190},{x:525,y:218}];
+  const homes=[55,120,185,250,390,455,520,585].map(x=>({x,y:215}));
   function house(x,y){
     // Every building rests on a level terrace.
     rect(x-36,y-5,73,7,"#52536a");
@@ -83,6 +83,23 @@
     for(const dx of [-23,13]){
       rect(x+dx,y-23,10,10,"#443743");rect(x+dx+1,y-22,8,8,"#eab56a");
       rect(x+dx+4,y-22,2,8,"#825640");rect(x+dx+1,y-19,8,2,"#825640");
+    }
+  }
+  function christmasTree(x,y){
+    rect(x-3,y-13,6,13,"#765142");
+    for(let tier=0;tier<7;tier++){
+      const top=y-77+tier*8,half=4+tier*3;
+      for(let row=0;row<16;row++){
+        const w=Math.max(1,Math.round(half*row/15));
+        rect(x-w,top+row,w*2+1,1,row%3===0?"#467866":"#285744");
+        if(row%4===0)rect(x-w,top+row,Math.max(1,w),1,"#83a99b");
+      }
+    }
+    rect(x-2,y-82,4,6,"#ffda79");rect(x-5,y-80,10,2,"#ffda79");
+    for(let i=0;i<45;i++){
+      const depth=12+Math.floor(hash(i,82)*61),span=Math.max(1,Math.floor(depth*.31));
+      const dx=Math.floor(hash(i,83)*(span*2+1))-span;
+      rect(x+dx,y-77+depth,2,2,["#ffbe61","#e66c5e","#a9dbba","#e9dcef"][i%4]);
     }
   }
   // Static terrain and buildings are rendered once at the same resolution.
@@ -122,26 +139,32 @@
     const trees=[];
     for(let i=0;i<60;i++){
       const x=Math.floor(hash(i,22)*W),y=ground(x);
-      if(homes.some(h=>Math.abs(x-h.x)<46))continue;
+      if(homes.some(h=>Math.abs(x-h.x)<36)||Math.abs(x-320)<45)continue;
       trees.push({x,y,h:19+Math.floor(hash(i,23)*20)});
     }
     const objects=[...trees.map(v=>({...v,type:"tree"})),...homes.map(v=>({...v,type:"home"}))].sort((a,b)=>a.y-b.y);
-    for(const o of objects)if(o.type==="tree")pine(o.x,o.y,o.h);else house(o.x,o.y);
-    for(const h of homes){lamp(h.x-39,h.y);lamp(h.x+39,h.y);}
+    for(const o of objects)if(o.type==="tree")pine(o.x,o.y,o.h);else{
+      // Cottages share the same small pixel scale.
+      const small=document.createElement("canvas");small.width=90;small.height=60;
+      const saved=target;target=small.getContext("2d");house(45,54);target=saved;
+      target.imageSmoothingEnabled=false;target.drawImage(small,o.x-27,o.y-36,54,36);
+    }
+    christmasTree(320,215);
+    for(const h of homes){lamp(h.x-29,h.y);lamp(h.x+29,h.y);}
   }
   terrain();
   const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
   let name="";
   try{name=(localStorage.getItem("aiTechnologies.displayName")||"").trim().slice(0,24);}catch{}
   // Local agents choose actions from timers and nearby neighbours.
-  const zones=homes.map(h=>({left:h.x-34,right:h.x+34,y:h.y-5}));
-  const actions=["walk","walk","walk","eat","build","chat","play","rest","spar"];
+  const zones=homes.map(h=>({left:h.x-30,right:h.x+30,y:h.y+1}));
+  const actions=["walk","walk","eat","build","chat","play","rest","decorate","dance","visit","home"];
   const coats=["#b76554","#688ac0","#c29a55","#789967","#a77bb1","#d0ad83"];
-  const villagers=Array.from({length:30},(_,i)=>{
+  const villagers=Array.from({length:50},(_,i)=>{
     const zone=zones[i%zones.length];
-    return {zone,x:zone.left+Math.floor(hash(i,42)*68),dir:i%2?1:-1,
+    return {zone,x:zone.left+Math.floor(hash(i,42)*60),dir:i%2?1:-1,
       speed:18+Math.floor(hash(i,43)*12),coat:coats[i%coats.length],
-      action:"walk",until:0,nextTalk:2+i*.57,phase:hash(i,44)*8,id:i};
+      home:homes[i%homes.length],inside:0,goal:null,action:"walk",until:0,nextTalk:2+i*.57,phase:hash(i,44)*8,id:i};
   });
   const bubbles=Array.from({length:5},()=>{
     const el=document.createElement("div");el.className="village-speech";el.hidden=true;
@@ -153,14 +176,35 @@
     v.until=t+1.5+hash(v.id,step)*3;
     if(v.action==="chat")v.nextTalk=t;
     if(v.action==="play")v.dir*=-1;
+    if(v.action==="home"){v.goal=v.home.x;v.action="travel-home";}
+    if(v.action==="decorate"||v.action==="dance"||v.action==="visit"){
+      v.goal=320+Math.floor(hash(v.id,step)*40)-20;
+      v.arrival=v.action;v.action="travel";
+    }else if(v.action!=="travel-home"){
+      v.goal=null;
+    }
     if(v.action==="spar"){
       const partner=villagers.find(p=>p!==v&&p.zone===v.zone&&Math.abs(p.x-v.x)<12);
       if(partner){partner.action="spar";partner.until=v.until;}else v.action="play";
     }
   }
   function updateVillager(v,t,dt){
-    if(t>=v.until)decide(v,t);
-    if(v.action==="walk"||v.action==="play"){
+    if(v.inside){
+      if(t<v.inside)return;
+      v.inside=0;v.zone=zones[v.id%zones.length];v.x=v.home.x;v.action="walk";v.until=t+2;
+    }
+    if(v.action==="travel"||v.action==="travel-home"){
+      const delta=v.goal-v.x;
+      v.dir=Math.sign(delta)||1;
+      if(Math.abs(delta)<=v.speed*dt){
+        v.x=v.goal;v.zone={left:20,right:620,y:216};
+        if(v.action==="travel-home"){v.inside=t+3+hash(v.id,71)*5;v.action="home";}
+        else v.action=v.arrival;
+        v.until=t+2+hash(v.id,72)*3;v.goal=null;
+      }else v.x+=v.dir*v.speed*dt;
+    }
+    if(t>=v.until&&!v.action.startsWith("travel"))decide(v,t);
+    if(v.action==="walk"||v.action==="play"||v.action==="visit"||v.action==="dance"){
       v.x+=v.dir*v.speed*dt*(v.action==="play"?1.5:1);
       if(v.x<=v.zone.left||v.x>=v.zone.right){
         v.x=Math.max(v.zone.left,Math.min(v.zone.right,v.x));v.dir*=-1;
@@ -169,7 +213,7 @@
     if(t>=v.nextTalk){
       const slot=bubbles.find(b=>b.until<=t);
       if(slot){
-        const lines=["¡Hola"+(name?", "+name:"")+"!","¡Qué buen día!","¡Feliz Navidad!","¡Vamos a construir!","Tengo hambre.","¡Qué frío!","¡Hola, vecino!"];
+      const lines=["¡Hola"+(name?", "+name:"")+"!","¡Qué buen día!","¡Feliz Navidad!","¡Vamos a construir!","Tengo hambre.","¡Qué frío!","¡Hola, vecino!","¡Decoremos el árbol!","¡Bailemos!","¡Qué bonitas luces!"];
         const line=v.action==="eat"?"¡Qué rico!":v.action==="build"?"Estoy construyendo.":lines[Math.floor(hash(v.id,Math.floor(t))*lines.length)];
         slot.el.textContent=line;slot.person=v;slot.until=t+2.8;slot.el.hidden=false;
       }
@@ -177,7 +221,8 @@
     }
   }
   function person(v,t){
-    const x=Math.round(v.x),y=v.zone.y,walk=v.action==="walk"||v.action==="play";
+    if(v.inside)return;
+    const x=Math.round(v.x),y=216,walk=v.action==="walk"||v.action==="play"||v.action.startsWith("travel");
     const stride=walk?Math.floor(t*12+v.phase)%2:0;
     rect(x-1,y-5,3,2,"#d5a17e");rect(x-2,y-6,4,2,"#59403b");
     rect(x-1,y-3,3,2,v.coat);rect(x-2,y-3,1,2,v.coat);rect(x+2,y-3,1,2,v.coat);
@@ -189,6 +234,8 @@
       rect(x+5,y-2,4,2,"#886146");
     }
     if(v.action==="rest")rect(x-3,y+1,7,1,"#7b8299");
+    if(v.action==="decorate")rect(x+2,y-5+Math.floor(t*4)%2,2,2,"#ffcf69");
+    if(v.action==="dance")rect(x-3,y-5+Math.floor(t*6)%2*3,1,2,v.coat);
   }
   let previous=0;
   function draw(t){
@@ -229,7 +276,7 @@
       if(!bubble.person||bubble.until<=t){bubble.el.hidden=true;continue;}
       const v=bubble.person;
       bubble.el.style.left=Math.max(65,Math.min(innerWidth-65,bounds.left+v.x*scale))+"px";
-      bubble.el.style.top=Math.max(65,Math.min(innerHeight-40,bounds.top+(v.zone.y-14)*scale))+"px";
+      bubble.el.style.top=Math.max(65,Math.min(innerHeight-40,bounds.top+202*scale))+"px";
     }
   }
   let last=-1;
