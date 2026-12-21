@@ -34,3 +34,21 @@ button{font:inherit;border:3px solid #151b30;background:#354363;color:#fff0ce;pa
 .village-speech{position:fixed;z-index:5;transform:translateX(-50%);padding:8px 12px;pointer-events:none;max-width:90vw;text-align:center}
 .village-toggle{cursor:pointer;padding:8px 12px}
 .world-canvas{object-fit:fill!important;max-width:none!important;max-height:none!important}
+
+/* Warm festive colors */
+:root{background:#33251f;color:#fff0cf}
+body:after{background:linear-gradient(180deg,transparent 28%,#33231b33 65%,#291c18aa)}
+.arc-header,.arc-footer{background:#382820dc;border-color:#694a35;box-shadow:0 3px #231912}
+.arc-hero{background:#392b2040;border:2px solid #e9c68a55;box-shadow:inset 0 2px #eac89433;max-width:490px}
+.arc-hero h1,.arc-hero p,.arc-kicker,.lobby-heading{text-shadow:2px 2px #342318}
+.village-speech{background:#493326;border-color:#6b4930;box-shadow:2px 3px #251b14;color:#fff0cf}
+.village-intro{position:fixed;inset:0;z-index:20;pointer-events:none;overflow:hidden}
+.village-intro i{position:absolute;width:12.6%;height:16.8%;background:#493324;animation:unfold .65s steps(5,end) var(--delay) both;transform-origin:center}
+.village-intro i:nth-child(3n){background:#765238}
+.village-intro i:nth-child(4n){background:#43513a}
+@keyframes unfold{0%{transform:scale(1);opacity:1}45%{transform:scale(.9);opacity:1}100%{transform:scale(0);opacity:0}}
+@media(prefers-reduced-motion:reduce){.village-intro{display:none}}
+
+/* Festive contrast and crisp catalog artwork */
+.arc-hero{background:linear-gradient(100deg,#35271e77,#35271e18);border-color:#dfb47a44}
+.apps-body .arcade-visual{background-size:100% 100%!important}

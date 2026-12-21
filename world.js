@@ -28,9 +28,9 @@
   }
   const pick=(a,x,y)=>a[Math.floor(hash(x,y)*a.length)];
   const mountains=[
-    {points:[0,103,75,63,126,91,205,34,270,87,335,47,402,92,485,40,565,79,640,52],rock:["#424778","#4b5084","#535990","#62689d"],snow:["#a5afd8","#8799c9","#7589ba"]},
-    {points:[0,128,60,101,110,118,178,77,238,119,302,82,360,115,439,76,510,116,580,85,640,112],rock:["#303e69","#384975","#40527e","#485d88"],snow:["#819ac0","#6887af","#58739e"]},
-    {points:[0,151,70,122,142,148,215,112,288,145,360,115,430,148,500,119,570,143,640,120],rock:["#263652","#2a3d5b","#324665","#3b5070"],snow:["#627e9f","#526f93","#496488"]}
+    {points:[0,103,75,63,126,91,205,34,270,87,335,47,402,92,485,40,565,79,640,52],rock:["#684b55","#75535c","#805c61","#90676a"],snow:["#e0c9ae","#c4aa9e","#ae928b"]},
+    {points:[0,128,60,101,110,118,178,77,238,119,302,82,360,115,439,76,510,116,580,85,640,112],rock:["#493b43","#54424b","#604b51","#70555a"],snow:["#c8b2a2","#ab9488","#937c73"]},
+    {points:[0,151,70,122,142,148,215,112,288,145,360,115,430,148,500,119,570,143,640,120],rock:["#3b363b","#463c40","#514347","#605052"],snow:["#627e9f","#526f93","#496488"]}
   ];
   function ridge(points,x){
     for(let i=0;i<points.length-2;i+=2){
@@ -63,7 +63,7 @@
     rect(x-2,y-18,4,4,"#f4b45d");rect(x-1,y-18,2,3,"#ffe4a0");
     rect(x-4,y-20,8,2,"#65718b");
   }
-  const homes=[55,120,185,250,390,455,520,585].map(x=>({x,y:215}));
+  const homes=[35,82,129,176,223,268,372,417,464,511,558,605].map(x=>({x,y:215}));
   function house(x,y){
     // Every building rests on a level terrace.
     rect(x-36,y-5,73,7,"#52536a");
@@ -86,26 +86,29 @@
     }
   }
   function christmasTree(x,y){
-    rect(x-3,y-13,6,13,"#765142");
-    for(let tier=0;tier<7;tier++){
-      const top=y-77+tier*8,half=4+tier*3;
-      for(let row=0;row<16;row++){
-        const w=Math.max(1,Math.round(half*row/15));
-        rect(x-w,top+row,w*2+1,1,row%3===0?"#467866":"#285744");
-        if(row%4===0)rect(x-w,top+row,Math.max(1,w),1,"#83a99b");
+    rect(x-3,y-12,6,12,"#765142");
+    for(let row=0;row<69;row++){
+      const tier=Math.floor(row/11),w=Math.max(1,Math.round(row*.37)-(row%11<3?2:0));
+      rect(x-w,y-78+row,w*2+1,1,"#254b37");
+      for(let dx=-w+1;dx<w;dx+=2){
+        const color=pick(["#386446","#487850","#527f53","#315b40","#6b9061"],dx+row*3,row);
+        rect(x+dx,y-78+row,2,1,color);
       }
+      if(row%11===9)rect(x-w,y-78+row,Math.max(1,w),1,"#a2af7c");
     }
-    rect(x-2,y-82,4,6,"#ffda79");rect(x-5,y-80,10,2,"#ffda79");
+    // Five point star, drawn on the same pixel grid.
+    const star=["000010000","000111000","000111000","111111111","011111110","001111100","001101100","011000110","010000010"];
+    star.forEach((row,sy)=>[...row].forEach((p,sx)=>{if(p==="1")rect(x+sx-4,y-87+sy,1,1,sy<4?"#ffe698":"#df9e42");}));
     for(let i=0;i<45;i++){
-      const depth=12+Math.floor(hash(i,82)*61),span=Math.max(1,Math.floor(depth*.31));
+      const depth=12+Math.floor(hash(i,82)*58),span=Math.max(1,Math.floor(depth*.32));
       const dx=Math.floor(hash(i,83)*(span*2+1))-span;
-      rect(x+dx,y-77+depth,2,2,["#ffbe61","#e66c5e","#a9dbba","#e9dcef"][i%4]);
+      rect(x+dx,y-78+depth,2,2,["#ffbe61","#e66c5e","#a9dbba","#e9dcef"][i%4]);
     }
   }
   // Static terrain and buildings are rendered once at the same resolution.
   function terrain(){
     for(let y=0;y<H;y+=2){
-      const sky=["#101735","#171e40","#22294e","#303b60","#405174","#516586"];
+      const sky=["#211923","#30212c","#422d36","#533b40","#70524d","#89665a"];
       rect(0,y,W,2,sky[Math.min(5,Math.floor(y/25))]);
     }
     for(let i=0;i<450;i++){
@@ -133,7 +136,7 @@
       let y=ground(x);
       for(const home of homes)if(Math.abs(x-home.x)<=42)y=home.y;
       rect(x,y,1,H-y,"#47435a");
-      rect(x,y,1,5,"#bacbe0");rect(x,y+5,1,3,"#829ab7");
+      rect(x,y,1,5,"#e5d2b7");rect(x,y+5,1,3,"#aa9180");
       for(let yy=y+8;yy<H;yy+=2)rect(x,yy,1,2,pick(["#48455d","#514d65","#5b576e","#37394f","#69647b"],Math.floor(x/3),Math.floor(yy/3)));
     }
     const trees=[];
@@ -154,13 +157,23 @@
   }
   terrain();
   const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(!reduced){
+    const intro=document.createElement("div");intro.className="village-intro";intro.setAttribute("aria-hidden","true");
+    for(let i=0;i<48;i++){
+      const tile=document.createElement("i");
+      tile.style.left=(i%8)*12.5+"%";tile.style.top=Math.floor(i/8)*100/6+"%";
+      tile.style.setProperty("--delay",(Math.floor(i/8)*.035+hash(i,91)*.18)+"s");
+      intro.append(tile);
+    }
+    document.body.append(intro);setTimeout(()=>intro.remove(),1100);
+  }
   let name="";
   try{name=(localStorage.getItem("aiTechnologies.displayName")||"").trim().slice(0,24);}catch{}
   // Local agents choose actions from timers and nearby neighbours.
   const zones=homes.map(h=>({left:h.x-30,right:h.x+30,y:h.y+1}));
-  const actions=["walk","walk","eat","build","chat","play","rest","decorate","dance","visit","home"];
-  const coats=["#b76554","#688ac0","#c29a55","#789967","#a77bb1","#d0ad83"];
-  const villagers=Array.from({length:50},(_,i)=>{
+  const actions=["walk","walk","eat","build","chat","play","rest","decorate","dance","visit","home","gift","receive","hang","sing"];
+  const coats=["#b76554","#a95043","#c29a55","#658051","#a77b91","#d0ad83"];
+  const villagers=Array.from({length:30},(_,i)=>{
     const zone=zones[i%zones.length];
     return {zone,x:zone.left+Math.floor(hash(i,42)*60),dir:i%2?1:-1,
       speed:18+Math.floor(hash(i,43)*12),coat:coats[i%coats.length],
@@ -177,7 +190,7 @@
     if(v.action==="chat")v.nextTalk=t;
     if(v.action==="play")v.dir*=-1;
     if(v.action==="home"){v.goal=v.home.x;v.action="travel-home";}
-    if(v.action==="decorate"||v.action==="dance"||v.action==="visit"){
+    if(["decorate","dance","visit","gift","receive","hang","sing"].includes(v.action)){
       v.goal=320+Math.floor(hash(v.id,step)*40)-20;
       v.arrival=v.action;v.action="travel";
     }else if(v.action!=="travel-home"){
@@ -224,8 +237,10 @@
     if(v.inside)return;
     const x=Math.round(v.x),y=216,walk=v.action==="walk"||v.action==="play"||v.action.startsWith("travel");
     const stride=walk?Math.floor(t*12+v.phase)%2:0;
-    rect(x-1,y-5,3,2,"#d5a17e");rect(x-2,y-6,4,2,"#59403b");
-    rect(x-1,y-3,3,2,v.coat);rect(x-2,y-3,1,2,v.coat);rect(x+2,y-3,1,2,v.coat);
+    rect(x-1,y-7,3,3,"#d5a17e");rect(x-2,y-8,4,2,v.coat);
+    rect(x-2,y-6,1,1,"#f3d5a1");rect(x+1,y-6,1,1,"#493432");
+    rect(x-1,y-4,3,3,v.coat);rect(x-2,y-4,1,3,v.coat);rect(x+2,y-4,1,3,v.coat);
+    rect(x-1,y-4,3,1,"#e6bd74");
     rect(x-1-stride,y-1,1,2,"#302d40");rect(x+stride,y-1,1,2,"#302d40");
     if(v.action==="eat")rect(x+2,y-4+Math.floor(t*3)%2,1,2,"#e4ad63");
     if(v.action==="spar")rect(x+v.dir*(2+Math.floor(t*7)%2),y-4,2,2,"#d5a17e");
@@ -235,9 +250,20 @@
     }
     if(v.action==="rest")rect(x-3,y+1,7,1,"#7b8299");
     if(v.action==="decorate")rect(x+2,y-5+Math.floor(t*4)%2,2,2,"#ffcf69");
+    if(v.action==="hang")rect(x+2,y-8+Math.floor(t*4)%2,2,2,"#ec8b65");
+    if(v.action==="gift"||v.action==="receive"){
+      rect(x+2,y-5,4,3,"#b95545");rect(x+3,y-5,1,3,"#f3ce79");
+    }
+    if(v.action==="sing")rect(x+3,y-9+Math.floor(t*3)%2,2,2,"#f0c679");
     if(v.action==="dance")rect(x-3,y-5+Math.floor(t*6)%2*3,1,2,v.coat);
   }
   let previous=0;
+  function glow(x,y,radius,strength){
+    for(let dy=-radius;dy<=radius;dy+=2)for(let dx=-radius;dx<=radius;dx+=2){
+      const d=Math.sqrt(dx*dx+dy*dy)/radius;
+      if(d<1)rect(x+dx,y+dy,2,2,"rgba(255,179,75,"+(strength*(1-d)**2).toFixed(3)+")");
+    }
+  }
   function draw(t){
     target=ctx;ctx.drawImage(base,0,0);
     const hour=new Date().getHours(),day=hour>=6&&hour<19;
@@ -263,6 +289,18 @@
           if(d<220)rect(lx+dx,h.y-16+dy,2,2,"rgba(255,180,75,"+(strength*(1-d/240)).toFixed(2)+")");
         }
       }
+      glow(h.x-14,h.y-17,19,.48+.07*Math.sin(t*1.4+h.x));
+      glow(h.x+10,h.y-17,16,.42+.06*Math.sin(t*1.1+h.x));
+    }
+    glow(320,140,23,.42+.12*Math.sin(t*2));
+    glow(320,206,46,.45+.06*Math.sin(t));
+    for(const x of [285,355]){
+      // Pixel beams from small spotlights aimed at the tree.
+      for(let row=0;row<30;row++){
+        const center=x+(320-x)*row/40,width=1+Math.floor(row/5);
+        rect(center-width,210-row,width*2,1,"rgba(255,207,111,"+(.12*(1-row/40)).toFixed(3)+")");
+      }
+      rect(x-3,209,6,4,"#735239");rect(x-2,208,4,2,"#ffd17a");
     }
     const dt=Math.max(0,Math.min(.25,t-previous));previous=t;
     villagers.forEach(v=>{if(!reduced)updateVillager(v,t,dt);person(v,t);});

@@ -24,7 +24,9 @@ let favorites = new Set();
 try { favorites = new Set(JSON.parse(localStorage.getItem(favoriteKey) || "[]")); } catch { favorites = new Set(); }
 favorites = new Set([...favorites].filter((id) => apps.some((app) => app.id === id)));
 
-const iconFor = (app) => `<span class="visual-icon" aria-hidden="true">${app.symbol}</span>`;
+const iconFor = (app) => app.id === "arcade"
+  ? '<img class="arcade-card-art" src="assets/arcade-card.svg" alt="" aria-hidden="true">'
+  : `<span class="visual-icon" aria-hidden="true">${app.symbol}</span>`;
 const normalizeSearch = (value) => value.toLocaleLowerCase("es").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 const initialQuery = new URLSearchParams(window.location.search).get("q");
 if (initialQuery) searchInput.value = initialQuery.slice(0, 100);
@@ -41,7 +43,7 @@ function renderApps() {
 
   grid.innerHTML = visibleApps.map((app, index) => `
     <article class="app-card" style="animation-delay:${index * 70}ms" data-app-id="${app.id}">
-      <div class="card-visual visual-${app.theme}">
+      <div class="card-visual visual-${app.theme}${app.id === "arcade" ? " arcade-visual" : ""}">
         <span class="visual-label">AI TECHNOLOGIES / ${String(index + 1).padStart(2, "0")}</span>
         <button class="favorite-toggle${favorites.has(app.id) ? " is-favorite" : ""}" type="button" data-favorite="${app.id}" aria-label="${favorites.has(app.id) ? "Quitar de" : "Añadir a"} favoritas: ${app.name}" aria-pressed="${favorites.has(app.id)}">${favorites.has(app.id) ? "★" : "☆"}</button>
         <span class="visual-orbit" aria-hidden="true"></span>${iconFor(app)}
