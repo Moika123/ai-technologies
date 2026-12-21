@@ -177,19 +177,36 @@
   const zones=homes.map(h=>({left:h.x-30,right:h.x+30,y:h.y+1}));
   const actions=["walk","walk","eat","build","chat","play","rest","decorate","dance","visit","home","gift","receive","hang","sing"];
   const coats=["#b76554","#a95043","#c29a55","#658051","#a77b91","#d0ad83"];
-  const villagers=Array.from({length:30},(_,i)=>{
+  const villagers=Array.from({length:50},(_,i)=>{
     const zone=zones[i%zones.length];
     return {zone,x:zone.left+Math.floor(hash(i,42)*60),dir:i%2?1:-1,
       speed:18+Math.floor(hash(i,43)*12),coat:coats[i%coats.length],
-      home:homes[i%homes.length],inside:0,goal:null,action:"walk",until:0,nextTalk:2+i*.57,phase:hash(i,44)*8,id:i};
+      home:homes[i%homes.length],inside:0,goal:null,action:"walk",until:0,nextTalk:2+i*.57,phase:hash(i,44)*8,id:i,
+      needs:{eat:hash(i,51),rest:hash(i,52),chat:hash(i,53),decorate:hash(i,54)},recent:[],lastNeed:0};
   });
+  const reactions={
+    walk:["♪","¡Vamos!"],eat:["🍪","¡Rico!"],build:["🔨","¡Listo!"],
+    chat:["💬","¡Hola!"],play:["❄️","¡Jaja!"],rest:["💤","Ufff"],
+    decorate:["🎄","¡Brilla!"],hang:["✨","¡Una luz!"],dance:["🎵","¡Vamos!"],
+    gift:["🎁","¡Para ti!"],receive:["❤️","¡Gracias!"],sing:["♫","La la la"],
+    visit:["👋","¡Hola!"],home:["🏠","Hasta luego"]
+  };
   const bubbles=Array.from({length:5},()=>{
     const el=document.createElement("div");el.className="village-speech";el.hidden=true;
     el.setAttribute("aria-hidden","true");document.body.append(el);return {el,until:0,person:null};
   });
   function decide(v,t){
     const step=Math.floor(t*3);
-    v.action=actions[Math.floor(hash(v.id+step,45)*actions.length)];
+    const elapsed=Math.max(0,t-v.lastNeed);v.lastNeed=t;
+    for(const key of Object.keys(v.needs))v.needs[key]=Math.min(1,v.needs[key]+elapsed*.012);
+    if(v.needs[v.action]!==undefined)v.needs[v.action]*=.35;
+    let best=-Infinity;
+    for(const action of actions){
+      let score=hash(v.id+step,actions.indexOf(action)+45)*.65+(v.needs[action]||0);
+      if(v.recent.includes(action))score-=.28;
+      if(score>best){best=score;v.action=action;}
+    }
+    v.recent.push(v.action);if(v.recent.length>3)v.recent.shift();
     v.until=t+1.5+hash(v.id,step)*3;
     if(v.action==="chat")v.nextTalk=t;
     if(v.action==="play")v.dir*=-1;
@@ -231,7 +248,11 @@
       const slot=bubbles.find(b=>b.until<=t);
       if(slot){
       const lines=["¡Hola"+(name?", "+name:"")+"!","¡Qué buen día!","¡Feliz Navidad!","¡Vamos a construir!","Tengo hambre.","¡Qué frío!","¡Hola, vecino!","¡Decoremos el árbol!","¡Bailemos!","¡Qué bonitas luces!"];
-        const line=v.action==="eat"?"¡Qué rico!":v.action==="build"?"Estoy construyendo.":lines[Math.floor(hash(v.id,Math.floor(t))*lines.length)];
+        const action=v.action==="travel"?v.arrival:v.action;
+        const options=reactions[action];
+        const line=options&&hash(v.id,Math.floor(t)+9)>.25
+          ? options[Math.floor(hash(v.id,Math.floor(t)+11)*options.length)]
+          : lines[Math.floor(hash(v.id,Math.floor(t))*lines.length)];
         slot.el.textContent=line;slot.person=v;slot.until=t+2.8;slot.el.hidden=false;
       }
       v.nextTalk=t+4+hash(v.id,Math.floor(t))*7;
