@@ -52,3 +52,9 @@ body:after{background:linear-gradient(180deg,transparent 28%,#33231b33 65%,#291c
 /* Festive contrast and crisp catalog artwork */
 .arc-hero{background:linear-gradient(100deg,#35271e77,#35271e18);border-color:#dfb47a44}
 .apps-body .arcade-visual{background-size:100% 100%!important}
+
+.village-speech{background:transparent!important;border:0!important;box-shadow:none!important;padding:2px 4px!important;text-shadow:2px 2px #26180e,-1px -1px #26180e;font-size:10px!important;white-space:nowrap}
+.sandbox-tools{position:fixed;right:12px;bottom:12px;z-index:8;display:flex;gap:5px;flex-wrap:wrap}
+.sandbox-tools button{font-family:ArcPixel,monospace;font-size:9px;padding:8px;background:#493324;color:#ffe3a6;border:2px solid #805638;cursor:pointer}
+.sandbox-tools button[aria-pressed=true]{background:#79542e;border-color:#ffd487}
+.world-canvas{touch-action:none;pointer-events:auto}

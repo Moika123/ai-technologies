@@ -284,8 +284,58 @@
     }
     if(v.action==="sing")rect(x+3,y-9+Math.floor(t*3)%2,2,2,"#f0c679");
     if(v.action==="dance")rect(x-3,y-5+Math.floor(t*6)%2*3,1,2,v.coat);
+    // Larger animated props make activities readable at the village scale.
+    const bob=Math.floor(t*4+v.phase)%2;
+    if(v.action==="build"){rect(x+4,y-7+bob*2,2,5,"#9f7047");rect(x+3,y-8+bob*2,5,2,"#c3b5a0");}
+    if(v.action==="eat"){rect(x+3,y-5+bob,3,2,"#e6ae60");}
+    if(v.action==="decorate"||v.action==="hang"){rect(x+3,y-8+bob,3,3,"#e7a64d");rect(x+4,y-9+bob,1,1,"#fff0ad");}
+    if(v.bump>t){rect(x-4,y-10,2,2,"#ffce6e");rect(x+3,y-11,2,2,"#ffce6e");}
     target.restore();
   }
+  // Sandbox tools operate on the same coordinates used by the simulation.
+  let tool="move",held=null,hover=null;
+  const tools=document.createElement("div");tools.className="sandbox-tools";
+  tools.setAttribute("aria-label","Herramientas de la aldea");
+  const toolList=[["move","Mover"],["gift","Regalo"],["tap","Toque"]];
+  for(const [id,label] of toolList){
+    const button=document.createElement("button");button.type="button";button.textContent=label;
+    button.setAttribute("aria-pressed",String(id===tool));
+    button.addEventListener("click",()=>{
+      tool=id;tools.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b===button)));
+    });tools.append(button);
+  }
+  document.body.append(tools);
+  function point(e){
+    const r=canvas.getBoundingClientRect();
+    return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};
+  }
+  function nearest(p){
+    let found=null,dist=14;
+    for(const v of villagers){
+      if(v.inside)continue;
+      const d=Math.hypot(v.x-p.x,212-p.y);
+      if(d<dist){found=v;dist=d;}
+    }
+    return found;
+  }
+  function react(v,action,t){
+    v.action=action;v.until=t+3;v.nextTalk=t;
+    v.goal=null;v.arrival=null;
+  }
+  window.addEventListener("pointerdown",e=>{
+    if(e.target.closest("a,button,header,footer,.sandbox-tools,.arc-hero,.lobby-heading,main p"))return;
+    const p=point(e),v=nearest(p);if(!v)return;
+    const now=previous;
+    if(tool==="move"){held=v;v.dragged=true;react(v,"rest",now);e.preventDefault();}
+    else if(tool==="gift"){react(v,"receive",now);v.bump=now+1.5;}
+    else{v.bump=now+1;react(v,"play",now);v.dir*=-1;}
+  });
+  window.addEventListener("pointermove",e=>{
+    hover=point(e);
+    if(held){held.x=Math.max(5,Math.min(W-5,hover.x));e.preventDefault();}
+  },{passive:false});
+  function release(){if(held){held.dragged=false;held=null;}}
+  window.addEventListener("pointerup",release);window.addEventListener("pointercancel",release);
   let previous=0;
   function glow(x,y,radius,strength){
     for(let dy=-radius;dy<=radius;dy+=2)for(let dx=-radius;dx<=radius;dx+=2){
@@ -332,7 +382,7 @@
       rect(x-3,209,6,4,"#735239");rect(x-2,208,4,2,"#ffd17a");
     }
     const dt=Math.max(0,Math.min(.25,t-previous));previous=t;
-    villagers.forEach(v=>{if(!reduced)updateVillager(v,t,dt);person(v,t);});
+    villagers.forEach(v=>{if(!reduced&&!v.dragged)updateVillager(v,t,dt);person(v,t);});
     for(let i=0;i<110;i++){
       const x=(Math.floor(hash(i,31)*W+t*(2+hash(i,32)*4)))%W;
       const y=(Math.floor(hash(i,33)*H+t*(3+hash(i,34)*4)))%H;
