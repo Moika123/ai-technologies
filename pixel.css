@@ -35,3 +35,28 @@ button,.game-hud{background:#303b55!important;border-color:#596987!important}
 .snowfall i{position:absolute;top:-12px;width:var(--size);height:var(--size);background:#e0edff;opacity:.65;animation:fall var(--speed) linear infinite;animation-delay:var(--delay)}
 @keyframes fall{to{transform:translate(var(--drift),110vh)}}
 @media(prefers-reduced-motion:reduce){.snowfall{display:none}}
+
+@font-face{font-family:ArcPixel;src:url("pixel-font.ttf") format("truetype");font-display:swap}
+:root,button,input,canvas{font-family:ArcPixel,Consolas,monospace!important}
+:root{font-size:13px}
+.arc-header,.arc-hero,.game-card,.game-hud,.stage,button{border:3px solid #141a30!important;box-shadow:inset 0 3px #8794b466,4px 5px #101627!important}
+.arc-hero h1,.lobby-heading h2,.player-heading h1,.overlay h2{font-size:clamp(18px,3vw,34px);line-height:1.65;letter-spacing:0;text-shadow:3px 3px #12192d!important}
+.arc-hero p,.game-copy small,.game-copy em,.instructions,.arc-footer,.arc-header nav,.game-hud,button{font-size:clamp(9px,1.1vw,12px);line-height:1.85}
+.game-copy b{font-size:clamp(11px,1.4vw,16px);line-height:1.8}
+.game-card{position:relative;transition:transform .18s steps(3)!important}
+.game-card:before,.game-card:after{content:"";position:absolute;width:6px;height:6px;background:#929bb6;z-index:1;top:3px}
+.game-card:before{left:3px}.game-card:after{right:3px}
+.game-art canvas{width:100%;height:100%;image-rendering:pixelated}
+.hero-art{display:none!important}
+.village-effects{position:fixed;inset:0;pointer-events:none;z-index:1;background:transparent}
+.village-light,.chimney{position:absolute}
+.village-light{width:10px;height:10px;background:#ffd18355;box-shadow:0 0 14px 8px #ffad4c44;animation:lamp 3.7s steps(4,end) infinite alternate}
+@keyframes lamp{0%,70%{opacity:.12}30%,100%{opacity:.65}}
+.chimney i{position:absolute;width:12px;height:12px;background:#bac7dc;opacity:0;animation:smoke 5.6s steps(8,end) infinite}
+@keyframes smoke{0%{transform:translate(0,0) scale(.5);opacity:0}15%{opacity:.48}70%{transform:translate(35px,-60px) scale(1.8);opacity:.18}100%{transform:translate(56px,-92px) scale(2);opacity:0}}
+.arc-header,.arc-main,.arc-footer{position:relative;z-index:3}
+.pixel-reveal{opacity:0;transform:translateY(20px);transition:transform .35s steps(4),opacity .35s steps(4)!important}
+.pixel-reveal.pixel-visible{opacity:1;transform:translateY(0)}
+.pixel-reveal.pixel-visible:hover{transform:translateY(-4px)}
+@media(prefers-reduced-motion:reduce){.pixel-reveal{opacity:1;transform:none}.village-effects{display:none}}
+@media(max-width:480px){.arc-header{padding:10px}.arc-brand{font-size:10px}.game-copy{padding:8px}.game-copy small,.game-copy em{font-size:8px}.arc-hero{min-height:210px}}

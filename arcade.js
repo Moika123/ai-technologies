@@ -1,5 +1,46 @@
 (() => {
   "use strict";
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!reducedMotion) {
+    const scenery = document.createElement("div");
+    scenery.className = "village-effects";
+    scenery.setAttribute("aria-hidden","true");
+    // Positions follow the village artwork.
+    for (const [x,y] of [[19,30],[27,43],[36,41],[47,57],[56,59],[71,43],[83,38],[91,53],[95,30]]) {
+      const light=document.createElement("i");light.className="village-light";
+      light.style.left=x+"%";light.style.top=y+"%";
+      light.style.animationDelay=(-x%7)+"s";scenery.append(light);
+    }
+    for(const [x,y] of [[18,20],[74,34],[90,22]]){
+      const chimney=document.createElement("span");chimney.className="chimney";
+      chimney.style.left=x+"%";chimney.style.top=y+"%";
+      for(let n=0;n<7;n++){
+        const puff=document.createElement("i");
+        puff.style.animationDelay=(-n*.8)+"s";chimney.append(puff);
+      }
+      scenery.append(chimney);
+    }
+    document.body.prepend(scenery);
+    let queued=false;
+    const updateScroll=()=>{
+      const offset=Math.min(window.scrollY,500);
+      scenery.style.transform="translateY("+(-Math.round(offset*.12/4)*4)+"px)";
+      queued=false;
+    };
+    window.addEventListener("scroll",()=>{
+      if(!queued){queued=true;requestAnimationFrame(updateScroll);}
+    },{passive:true});
+    updateScroll();
+    const observer=new IntersectionObserver(entries=>{
+      entries.forEach(entry=>{
+        if(entry.isIntersecting){entry.target.classList.add("pixel-visible");observer.unobserve(entry.target);}
+      });
+    },{threshold:.08});
+    document.addEventListener("DOMContentLoaded",()=>{});
+    window.addEventListener("load",()=>{
+      document.querySelectorAll(".game-card,.lobby-heading,#player").forEach(el=>{el.classList.add("pixel-reveal");observer.observe(el);});
+    },{once:true});
+  }
   if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     const snow = document.createElement("div");
     snow.className = "snowfall";

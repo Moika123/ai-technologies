@@ -38,7 +38,8 @@ try {
   await send("Runtime.enable");await send("Page.enable");
   for(const width of [390,1024]){
     await send("Emulation.setDeviceMetricsOverride",{width,height:800,deviceScaleFactor:1,mobile:width<500});
-    await send("Page.navigate",{url:base+"/arcade.html"});await wait();
+    await send("Page.navigate",{url:base+"/arcade.html"});
+    for(let n=0;n<30;n++){await wait();if(await evaluate("document.querySelectorAll('.game-card').length === 6"))break;}
     assert.equal(await evaluate("document.querySelectorAll('.game-card').length"),6);
     assert.equal(await evaluate("document.documentElement.scrollWidth <= innerWidth"),true);
     for(let i=0;i<6;i++){
