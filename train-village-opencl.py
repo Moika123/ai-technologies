@@ -9,9 +9,13 @@ parser.add_argument("--batch",type=int,default=256)
 parser.add_argument("--benchmark",action="store_true")
 parser.add_argument("--epochs",type=int,default=1)
 parser.add_argument("--resume",default=None,help="Existing model to refine; omit to train from scratch")
+parser.add_argument("--sequential",action="store_true",help="Prepare examples after GPU initialization for comparison")
 args=parser.parse_args()
 if args.examples<32 or args.batch not in (32,64,128,256): raise SystemExit("Use at least 32 examples and a supported batch size")
 if args.epochs<1: raise SystemExit("At least one epoch required")
+wall_start=time.perf_counter()
+# Prepare examples on the CPU while OpenCL compiles and allocates GPU buffers.
+producer=None if args.sequential else subprocess.Popen(["node","village-examples.cjs",str(args.examples)],stdout=subprocess.PIPE)
 import pyopencl as cl
 devices=[d for p in cl.get_platforms() for d in p.get_devices() if d.type & cl.device_type.GPU]
 if not devices: raise SystemExit("No OpenCL GPU found; use node train-village.cjs for CPU.")
@@ -65,7 +69,11 @@ def buf(a):return cl.Buffer(ctx,mf.READ_WRITE|mf.COPY_HOST_PTR,hostbuf=a)
 a,w,c,d=map(buf,(A,W,C,D))
 x=cl.Buffer(ctx,mf.READ_ONLY,B*I*4);t=cl.Buffer(ctx,mf.READ_ONLY,B*O*4)
 h=cl.Buffer(ctx,mf.READ_WRITE,B*H*4);e=cl.Buffer(ctx,mf.READ_WRITE,B*O*4);g=cl.Buffer(ctx,mf.READ_WRITE,B*H*4)
-raw=subprocess.check_output(["node","village-examples.cjs",str(args.examples)])
+if producer is None:
+ raw=subprocess.check_output(["node","village-examples.cjs",str(args.examples)])
+else:
+ raw,_=producer.communicate()
+ if producer.returncode: raise RuntimeError("Example generation failed")
 samples=np.frombuffer(raw,dtype="<f4").reshape(args.examples,I+O)
 # Upload all examples once. Device-side offsets avoid per-batch host transfers.
 if len(samples)%B:
@@ -99,5 +107,5 @@ probe=samples[-min(256,len(samples)):]
 pred=np.tanh(probe[:,:I]@A+C)@W+D
 mse=float(np.mean((pred-probe[:,I:])**2))
 if not args.benchmark: Path(args.output).write_text("globalThis.VillageBrain="+json.dumps(data,separators=(",",":"))+";\n",encoding="utf-8")
-print(f"GPU {dev.name.strip()}: {steps*args.epochs} batches, {elapsed:.2f} seconds, batch {B}, sample MSE {mse:.6f}")
+print(f"GPU {dev.name.strip()}: {steps*args.epochs} batches, {elapsed:.2f} seconds, batch {B}, sample MSE {mse:.6f}, wall {time.perf_counter()-wall_start:.2f} seconds")
 

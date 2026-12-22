@@ -202,3 +202,9 @@ El valor predeterminado es 32.768 ejemplos. Para entrenar desde cero usa
 En la Radeon R5, el refinamiento corto tardó 7,41 s de cálculo GPU. En una
 validación sintética independiente el error cuadrático medio bajó de 0,02558
 a 0,02069. Estos tiempos excluyen preparación y guardado.
+
+La preparación paralela de ejemplos está activada por defecto. En dos pruebas
+completas de 120.000 ejemplos, el tiempo total fue 46,64 y 35,24 segundos en
+paralelo, frente a 37,37 y 38,75 segundos en secuencia. La variación es considerable.
+Usa `--sequential` para desactivar la preparación paralela. La GPU realiza los
+cálculos de la red en ambos casos.
