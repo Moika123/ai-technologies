@@ -5,6 +5,19 @@
   const W=640,H=360;
   canvas.width=W;canvas.height=H;
   const stage=canvas.parentElement;
+  const fullscreen=document.getElementById("game-fullscreen");
+  if(fullscreen){
+    fullscreen.addEventListener("click",async()=>{
+      try{
+        if(document.fullscreenElement)await document.exitFullscreen();
+        else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();
+        else fullscreen.textContent="Pantalla completa no disponible";
+      }catch{fullscreen.textContent="Pantalla completa no disponible";}
+    });
+    document.addEventListener("fullscreenchange",()=>{
+      fullscreen.textContent=document.fullscreenElement?"Salir de pantalla completa":"Pantalla completa";
+    });
+  }
   const ctx=canvas.getContext("2d",{alpha:false});
   ctx.imageSmoothingEnabled=false;
   function fitCanvas(){
@@ -694,14 +707,14 @@
       const y=(Math.floor(hash(i,33)*H+t*(3+hash(i,34)*4)))%H;
       rect(x,y,i%4===0?2:1,i%4===0?2:1,"#d0dcef");
     }
-    const bounds=canvas.getBoundingClientRect(),scale=bounds.width/W;
+    const bounds=canvas.getBoundingClientRect(),scale=bounds.width/W,scaleY=bounds.height/H;
     for(const bubble of bubbles){
       if(!bubble.person||bubble.until<=t){bubble.el.hidden=true;continue;}
       const v=bubble.person;
       const half=Math.min(bounds.width/2-4,bubble.el.offsetWidth/2||65);
       bubble.el.style.left=Math.max(half+4,Math.min(bounds.width-half-4,v.x*scale))+"px";
       const height=bubble.el.offsetHeight||24;
-      bubble.el.style.top=Math.max(height/2+4,Math.min(bounds.height-height/2-4,202*scale))+"px";
+      bubble.el.style.top=Math.max(height/2+4,Math.min(bounds.height-height/2-4,202*scaleY))+"px";
     }
   }
   let last=-1;

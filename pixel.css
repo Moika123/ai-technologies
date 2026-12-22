@@ -153,3 +153,35 @@ body:before{content:"";position:fixed;inset:0;z-index:-3;pointer-events:none;
   .village-page .arc-hero{padding:10px 12px}
   .village-page .village-stage{border-radius:8px}
 }
+
+/* The playfield fills the viewport; controls float independently. */
+.village-page{overflow:hidden;height:100dvh;min-height:0}
+.village-page .village-stage{position:fixed;inset:0;width:100%;height:100%;
+  aspect-ratio:auto;border:0;border-radius:0;z-index:0}
+.village-page .arc-header{position:fixed;top:0;left:0;right:0;z-index:3;
+  padding:8px 14px;background:#382820b8}
+.village-page .arc-main{position:relative;z-index:2;pointer-events:none;
+  width:auto;margin:0;min-height:0}
+.village-page .village-title,.village-page .lobby-heading,.village-page #lobby>p,
+.village-page .arc-footer{display:none}
+.village-page .village-guide{position:fixed;top:52px;right:12px;left:auto;
+  width:min(290px,calc(100vw - 24px));padding:8px 10px;margin:0;
+  pointer-events:auto;background:#3b2a20e8;z-index:4}
+.village-guide summary{font:600 14px/1.5 system-ui,sans-serif}
+.village-page .village-guide .village-director-panel{width:100%;margin:6px 0 0}
+.village-guide .guide-hint,.village-guide .director-entry label{display:none}
+.village-guide .director-entry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px}
+.village-guide .director-entry input{font-size:14px;padding:6px}
+.village-guide .director-entry button{width:auto;min-height:34px;padding:5px 8px}
+.village-guide .director-log{max-height:100px}
+.village-guide:not([open]){width:auto}
+.village-guide summary{cursor:pointer;display:list-item}
+@media(max-width:600px){
+  .village-page .arc-header{padding:6px 10px}
+  .village-page .village-guide{top:58px;right:8px;max-width:calc(100vw - 16px)}
+  .village-page .sandbox-tools{left:8px;bottom:max(8px,env(safe-area-inset-bottom))}
+}
+.village-page .sandbox-tools{position:fixed;bottom:12px;left:12px;right:auto;
+  width:auto;max-width:calc(100vw - 24px);pointer-events:auto;z-index:4;
+  background:#382820bd;padding:4px;border-radius:8px}
+.village-page .sandbox-tools button{padding:6px;font-size:10px}
