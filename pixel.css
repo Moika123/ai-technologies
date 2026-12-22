@@ -58,3 +58,20 @@ body:after{background:linear-gradient(180deg,transparent 28%,#33231b33 65%,#291c
 .sandbox-tools button{font-family:ArcPixel,monospace;font-size:9px;padding:8px;background:#493324;color:#ffe3a6;border:2px solid #805638;cursor:pointer}
 .sandbox-tools button[aria-pressed=true]{background:#79542e;border-color:#ffd487}
 .world-canvas{touch-action:none;pointer-events:auto}
+
+/* Keep the entire playable scene visible on narrow screens. */
+body:before{content:"";position:fixed;inset:0;z-index:-3;pointer-events:none;
+  background:linear-gradient(180deg,#32241e,#5b4030 48%,#33251f)}
+.world-canvas{right:auto!important;bottom:auto!important;touch-action:none}
+.village-speech{max-width:calc(100vw - 12px)!important;white-space:normal!important;
+  overflow-wrap:anywhere;box-sizing:border-box}
+.sandbox-tools{box-sizing:border-box;max-width:calc(100vw - 24px);
+  justify-content:flex-end;bottom:max(12px,env(safe-area-inset-bottom))}
+.sandbox-tools input{min-width:0;max-width:100%;box-sizing:border-box}
+.sandbox-tools:has(input){bottom:64px}
+@media(max-width:600px){
+  .sandbox-tools{left:8px;right:8px;max-width:none;gap:4px}
+  .sandbox-tools button{padding:7px 6px}
+  .sandbox-tools:has(input){bottom:86px;flex-wrap:nowrap}
+  .sandbox-tools input{flex:1;width:0}
+}

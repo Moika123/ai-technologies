@@ -20,7 +20,7 @@
   updateDeviceProfile();
   Object.values(deviceQueries).forEach((query) => query.addEventListener?.("change", updateDeviceProfile));
   if ("serviceWorker" in navigator && window.isSecureContext) {
-    navigator.serviceWorker.register("./service-worker.js?v=0.7.30", { scope: "./" }).catch(() => {});
+    navigator.serviceWorker.register("./service-worker.js?v=0.7.31", { scope: "./" }).catch(() => {});
   }
   document.body.classList.add("page-ready");
   document.querySelectorAll("[data-current-year]").forEach((item) => { item.textContent = new Date().getFullYear(); });

@@ -66,7 +66,11 @@ Compacta la barra del asistente para móviles en dos filas, manteniendo visibles
 
 Añade el metadato estándar de instalación móvil para acompañar la etiqueta específica de Apple y evitar el aviso de compatibilidad en Chrome. Es una corrección de metadatos; no cambia la interfaz.
 
-## Versión 0.7.30
+## Versión 0.7.31
+
+La zona de juegos ajusta el escenario completo al tamaño disponible para
+mantener visibles los habitantes y las casas en pantallas verticales. Los
+diálogos y controles se adaptan al ancho del dispositivo.
 
 El pueblo permite conversar, dar encargos y cambiar el clima. Los habitantes
 se calman con el tiempo y reparan grietas visuales del escenario. El paisaje

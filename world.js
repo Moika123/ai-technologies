@@ -7,10 +7,11 @@
   const ctx=canvas.getContext("2d",{alpha:false});
   ctx.imageSmoothingEnabled=false;
   function fitCanvas(){
-    const scale=Math.max(1,Math.ceil(Math.max(innerWidth/W,innerHeight/H)));
+    // Fit the complete village, including edge cottages, on portrait screens.
+    const scale=Math.min(innerWidth/W,innerHeight/H);
     canvas.style.width=W*scale+"px";canvas.style.height=H*scale+"px";
-    canvas.style.left=Math.floor((innerWidth-W*scale)/2)+"px";
-    canvas.style.top=Math.floor((innerHeight-H*scale)/2)+"px";
+    canvas.style.left=(innerWidth-W*scale)/2+"px";
+    canvas.style.top=(innerHeight-H*scale)/2+"px";
   }
   fitCanvas();window.addEventListener("resize",fitCanvas,{passive:true});
   const base=document.createElement("canvas");base.width=W;base.height=H;
@@ -230,7 +231,7 @@
   const policy=globalThis.VillagePolicy;
   // Evaluate the large shared network off the rendering thread.
   let worker=null;
-  try{worker=new Worker("village-worker.js?v=0.7.30");}catch{}
+  try{worker=new Worker("village-worker.js?v=0.7.31");}catch{}
   const pending=new Set();
   if(worker){
     worker.onmessage=e=>{
@@ -677,8 +678,10 @@
     for(const bubble of bubbles){
       if(!bubble.person||bubble.until<=t){bubble.el.hidden=true;continue;}
       const v=bubble.person;
-      bubble.el.style.left=Math.max(65,Math.min(innerWidth-65,bounds.left+v.x*scale))+"px";
-      bubble.el.style.top=Math.max(65,Math.min(innerHeight-40,bounds.top+202*scale))+"px";
+      const half=Math.min(innerWidth/2-4,bubble.el.offsetWidth/2||65);
+      bubble.el.style.left=Math.max(half+4,Math.min(innerWidth-half-4,bounds.left+v.x*scale))+"px";
+      const height=bubble.el.offsetHeight||24;
+      bubble.el.style.top=Math.max(height/2+4,Math.min(innerHeight-height/2-4,bounds.top+202*scale))+"px";
     }
   }
   let last=-1;
