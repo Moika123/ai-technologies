@@ -178,7 +178,7 @@
   const policy=globalThis.VillagePolicy, brain=globalThis.VillageBrain;
   const actions=policy.actions;
   const coats=["#b76554","#a95043","#c29a55","#658051","#a77b91","#d0ad83"];
-  const villagers=Array.from({length:25},(_,i)=>{
+  const villagers=Array.from({length:20},(_,i)=>{
     const zone=zones[i%zones.length];
     return {zone,x:zone.left+Math.floor(hash(i,42)*60),dir:i%2?1:-1,
       speed:18+Math.floor(hash(i,43)*12),coat:coats[i%coats.length],
@@ -469,3 +469,4 @@
   if(!reduced)requestAnimationFrame(frame);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!reduced)requestAnimationFrame(frame);});
 })();
+
