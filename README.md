@@ -66,7 +66,13 @@ Compacta la barra del asistente para móviles en dos filas, manteniendo visibles
 
 Añade el metadato estándar de instalación móvil para acompañar la etiqueta específica de Apple y evitar el aviso de compatibilidad en Chrome. Es una corrección de metadatos; no cambia la interfaz.
 
-## Versión 0.7.39
+## Versión 0.7.40
+
+La red compartida tiene 200 000 unidades totales. Se ampliaron las
+combinaciones de frases del pueblo y se entrenó el generador con 806 pares
+de palabras. La red de comportamiento se refinó con 64 lotes simulados.
+La guía puede consultar el estado real del pueblo. La generación sigue
+limitada al vocabulario y contexto del escenario.
 
 El pueblo ocupa toda la ventana. La guía se abre desde un control compacto
 en la esquina superior y las herramientas quedan en la esquina inferior.

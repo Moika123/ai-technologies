@@ -1,6 +1,8 @@
 (function(root,factory){if(typeof module==="object"&&module.exports)module.exports=factory();else root.VillageDirector=factory();})(globalThis,function(){
   function parse(text){
     const s=String(text).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+    if(/\b(que pasa|que esta pasando|estado|cuantas casas|cuantos habitantes|cuantos incendios)\b/.test(s))
+      return {type:"status",line:"Voy a revisar el pueblo."};
     if(/\b(no|nunca|tampoco)\b/.test(s))return null;
     const all=/\b(todas|todos|toda|todo)\b/.test(s);
     if(/\b(quema|quemar|incendia|incendiar)\b/.test(s)&&/\b(casa|casas|pueblo|aldea)\b/.test(s))
@@ -17,6 +19,10 @@
   }
   function apply(order,places,people,t){
     if(!order||!places.length)return null;
+    if(order.type==="status"){
+      const fires=places.filter(s=>s.fire>0).length,damaged=places.filter(s=>s.damage>0).length;
+      return {affected:0,line:`Hay ${people.length} habitantes, ${places.length} casas, ${fires} incendios y ${damaged} casas dañadas.`};
+    }
     if(order.type==="fire"||order.type==="blast"){
       if(order.index!==null&&(!Number.isInteger(order.index)||order.index<0||order.index>=places.length))return null;
       const targets=order.all&&order.type==="fire"?places:[places[order.index??0]];

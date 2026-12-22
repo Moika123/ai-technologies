@@ -20,7 +20,7 @@ if not devices: raise SystemExit("No OpenCL GPU found; use node train-village.cj
 dev=devices[0]
 ctx=cl.Context([dev]);q=cl.CommandQueue(ctx)
 dims=json.loads(subprocess.check_output(["node","-e","const p=require('./village-policy');console.log(JSON.stringify([p.inputCount,p.actions.length]))"]))
-B,I,H,O=args.batch,dims[0],149976,dims[1]
+B,I,H,O=args.batch,dims[0],199976,dims[1]
 source=r"""
 #define I INPUT_SIZE
 #define H HIDDEN_SIZE

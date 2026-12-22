@@ -17,7 +17,7 @@ def save(path,A,W,C,D):
 
 def load(path):
     path=Path(path)
-    parts=[path.with_name(f"{path.stem}.part{i}{path.suffix}") for i in range(3)]
+    parts=[path.with_name(f"{path.stem}.part{i}{path.suffix}") for i in range(4)]
     source=path.open("rb") if path.exists() else io.BytesIO(b"".join(p.read_bytes() for p in parts))
     with source as f:
         magic,H,I,O,*scales=struct.unpack("<4sIII4f",f.read(32))

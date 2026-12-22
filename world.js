@@ -547,7 +547,7 @@
     if(order){
       const result=globalThis.VillageDirector.apply(order,places,minds,previous);
       const slot=bubbles.find(b=>b.until<=previous)||bubbles[0];
-      const reply=result?order.line:"No encontré esa casa. Elige un número válido.";
+      const reply=result?(result.line||order.line):"No encontré esa casa. Elige un número válido.";
       message("Guía",reply);
       slot.el.textContent=reply;slot.person=selected||villagers[0];
       slot.until=previous+4;slot.el.hidden=false;

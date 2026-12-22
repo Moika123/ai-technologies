@@ -27,16 +27,29 @@
     touched:["¿Qué pasa?","Por favor, déjame trabajar","¡Deja de tocarme!"]
   };
   const starts=["","Vecino, ","Por aquí, ","Un momento, "];
+  const clauses={
+    repair:["Revisaré la pared","Necesito madera","El techo necesita un arreglo"],
+    water:["La tierra está seca","Traeré agua","Las plantas necesitan agua"],
+    cook:["Prepararé comida","Hay vecinos con hambre","La comida ya está lista"],
+    chat:["Qué gusto verte","Cómo va tu día","Necesitas ayuda"],
+    extinguish:["Necesitamos agua","El fuego está bajando","Voy a apagar el fuego"],
+    rest:["Estoy cansado","Necesito descansar","Ya recupero mis fuerzas"]
+  };
+  const endings=["","Necesito ayuda","Todo estará bien","Voy a intentarlo","Ya casi termino"];
+  function combinations(task){
+    const parts=clauses[task]||[];
+    return parts.flatMap(a=>endings.filter(b=>b&&b!==a).map(b=>a+". "+b+"."));
+  }
   function corpus(){
-    return Object.entries(phrases).flatMap(([task,lines])=>lines.map(text=>({task,text})));
+    return Object.entries(phrases).flatMap(([task,lines])=>[...lines,...combinations(task)].map(text=>({task,text})));
   }
   function tokens(s){return s.toLowerCase().replace(/[¡!¿?,.]/g,"").split(/\s+/).filter(Boolean);}
   function generate(p,task,t,model,context={}){
     const base=phrases[task];
     if(!base||!model?.context[task])return null;
     if(t-(p.lastSpoken??-100)<(task==="fire"?3:12))return null;
-    // Constrain decoding to a task's grammatical word paths.
-    const paths=base.map(tokens);
+    // Mix compatible clauses using the trained vocabulary and score each path.
+    const paths=[...base,...combinations(task)].map(tokens);
     if(task==="repair"&&context.damage>1)paths.push(tokens("Esta pared necesita varios arreglos"));
     if(task==="chat"&&Object.keys(p.trust||{}).length)paths.push(tokens("Qué gusto verte de nuevo vecino"));
     let beams=[{ids:[],words:[],score:0,paths}];
