@@ -85,6 +85,29 @@
       rect(x+dx+4,y-22,2,8,"#825640");rect(x+dx+1,y-19,8,2,"#825640");
     }
   }
+  function cottage(x,y){
+    const wood=pick(["#925b40","#865044","#a16a49","#755143"],x,4);
+    rect(x-15,y-3,30,4,"#544648");
+    for(let dx=-14;dx<14;dx+=3)rect(x+dx,y-2,2,2,pick(["#9b8271","#796b62","#b19a84"],dx,x));
+    rect(x-13,y-13,26,10,wood);
+    for(let row=0;row<5;row++){
+      rect(x-13,y-13+row*2,26,1,row%2?"#b87b50":"#c18c60");
+      for(let dx=-11;dx<12;dx+=5)rect(x+dx+(row%2),y-12+row*2,1,1,"#694332");
+    }
+    for(let row=0;row<9;row++){
+      const w=2+row;
+      rect(x-w-1,y-22+row,w*2+3,1,"#604342");
+      rect(x-w,y-22+row,w*2+1,1,row%3===0?"#f1d9b4":row%3===1?"#d6b795":"#bfa58e");
+      for(let dx=-w+1;dx<w;dx+=4)if(hash(dx+x,row)>.5)rect(x+dx,y-22+row,1,1,"#ead1ae");
+    }
+    rect(x+7,y-22,3,6,"#775443");rect(x+6,y-23,5,2,"#e4c7a3");
+    rect(x-3,y-9,6,6,"#503832");rect(x-2,y-8,4,5,"#89573e");rect(x+1,y-6,1,1,"#e7bd69");
+    for(const dx of [-11,6]){
+      rect(x+dx,y-11,5,5,"#583d36");rect(x+dx+1,y-10,3,3,"#f0b75e");
+      rect(x+dx+2,y-10,1,3,"#a86c38");rect(x+dx+1,y-8,3,1,"#a86c38");
+      rect(x+dx-1,y-6,7,1,"#c78b59");
+    }
+  }
   function christmasTree(x,y){
     // A single snow-covered base conceals the terrain seam behind the tree.
     rect(x-25,y-4,51,7,"#655044");
@@ -152,9 +175,14 @@
     const objects=[...trees.map(v=>({...v,type:"tree"})),...homes.map(v=>({...v,type:"home"}))].sort((a,b)=>a.y-b.y);
     for(const o of objects)if(o.type==="tree")pine(o.x,o.y,o.h);else{
       // Cottages share the same small pixel scale.
-      const small=document.createElement("canvas");small.width=90;small.height=60;
-      const saved=target;target=small.getContext("2d");house(45,54);target=saved;
-      target.imageSmoothingEnabled=false;target.drawImage(small,o.x-16,o.y-22,32,22);
+      cottage(o.x,o.y);
+    }
+    // Small stones, snow tufts and warm ground reflections add detail between homes.
+    for(let i=0;i<850;i++){
+      const x=Math.floor(hash(i,601)*W);
+      if(homes.some(h=>Math.abs(h.x-x)<16)||Math.abs(x-320)<28)continue;
+      const y=ground(x)+2+Math.floor(hash(i,602)*35);
+      rect(x,y,1+Math.floor(hash(i,603)*3),1,pick(["#d9bca0","#b48d78","#8b7269","#e8cdae","#735c60"],i,604));
     }
     christmasTree(320,215);
     for(const h of homes){lamp(h.x-13,h.y);lamp(h.x+13,h.y);}
@@ -216,6 +244,9 @@
       features[34]=m.plan?1:0;features[36]=Math.min(1,m.stock/3);
       features[38]=Math.min(1,Object.keys(m.trust).length/5);
       features[47]=Math.min(1,m.work/12);features[63]=Math.min(1,m.memory.length/12);
+      features[16]=Math.min(1,places.reduce((s,p)=>s+p.plants,0)/(places.length*8));
+      features[17]=Math.min(1,places.reduce((s,p)=>s+p.damage,0)/(places.length*3));
+      features[36]=Math.min(1,m.stock/3);features[45]=Math.min(1,m.crafts/3);
       const evaluation=policy.evaluate(brain,features);
       m.scores=evaluation.scores;
       life.interpret(m,evaluation,policy,t);
@@ -282,10 +313,14 @@
     // Mirror the face and accessories around the character's center.
     target.save();
     target.translate(x,0);target.scale(v.dir<0?-1:1,1);target.translate(-x,0);
-    rect(x-1,y-7,3,3,"#d5a17e");rect(x-2,y-8,4,2,v.coat);
+    const skin=["#e4b38b","#c8916d","#a96e50","#efc49b"][v.id%4];
+    const scarf=["#e6aa55","#bd5341","#9ab779","#e3c89b","#bd8190"][v.id%5];
+    rect(x-1,y-7,3,3,skin);rect(x-2,y-8,4,2,v.coat);
+    rect(x-2,y-9,3,1,scarf);rect(x-1,y-5,3,1,scarf);
     rect(x+2,y-6,1,1,"#d5a17e");rect(x+1,y-6,1,1,"#493432");
     rect(x-1,y-4,3,3,v.coat);rect(x-2,y-4,1,3,v.coat);rect(x+2,y-4,1,3,v.coat);
-    rect(x-1,y-4,3,1,"#e6bd74");
+    rect(x-1,y-4,3,1,scarf);
+    rect(x-1,y-3,1,2,"#d7a46b");rect(x+2,y-4,1,2,skin);
     rect(x-1-stride,y-1,1,2,"#302d40");rect(x+stride,y-1,1,2,"#302d40");
     if(v.action==="eat")rect(x+2,y-4+Math.floor(t*3)%2,1,2,"#e4ad63");
     if(v.action==="spar")rect(x+v.dir*(2+Math.floor(t*7)%2),y-4,2,2,"#d5a17e");

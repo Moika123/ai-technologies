@@ -73,7 +73,11 @@
     const jobs=[];
     for(const site of places){
       const distance=Math.abs(site.x-p.x)/640;
-      const add=(goal,steps,priority)=>jobs.push({site,goal,steps,priority:priority-distance*.3});
+      const add=(goal,steps,priority)=>{
+        const task=steps[0],neural=scores?.[actions.indexOf(task)]||0;
+        const recent=p.memory.slice(-3).filter(e=>e.event===task).length;
+        jobs.push({site,goal,steps,priority:priority-distance*.45+neural*.12+(p.preferences[task]||0)*.2-recent*.05});
+      };
       if(site.damage>0&&site.wood>0)
         add("reparar",["repair"],.45+site.damage*.17+(p.job==="caretaker"||p.job==="carpenter"?.28:0));
       if(site.moisture<.35&&site.plants>0)
@@ -133,6 +137,8 @@
       }
       default:ok=false;
     }
+    if(ok){p.mood=Math.min(1,p.mood+.025);p.stress=Math.max(0,p.stress-.025);}
+    else {p.mood=Math.max(0,p.mood-.03);p.stress=Math.min(1,p.stress+.04);}
     remember(p,ok?task:"failed:"+task,t,other);recordEpisode(p,task,ok);return ok;
   }
   const lines={
