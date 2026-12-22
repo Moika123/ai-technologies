@@ -87,6 +87,9 @@
   }
   function cottage(x,y){
     const wood=pick(["#925b40","#865044","#a16a49","#755143"],x,4);
+    // Snow and worn stone on the level doorstep.
+    rect(x-17,y-1,34,2,"#b59a88");
+    for(let dx=-16;dx<17;dx+=3)rect(x+dx,y-1,2,1,pick(["#d8bfa4","#947c70","#c5a78d"],x,dx));
     rect(x-15,y-3,30,4,"#544648");
     for(let dx=-14;dx<14;dx+=3)rect(x+dx,y-2,2,2,pick(["#9b8271","#796b62","#b19a84"],dx,x));
     rect(x-13,y-13,26,10,wood);
@@ -101,6 +104,11 @@
       for(let dx=-w+1;dx<w;dx+=4)if(hash(dx+x,row)>.5)rect(x+dx,y-22+row,1,1,"#ead1ae");
     }
     rect(x+7,y-22,3,6,"#775443");rect(x+6,y-23,5,2,"#e4c7a3");
+    for(let row=0;row<7;row++){
+      const w=2+row;
+      for(let dx=-w;dx<=w;dx+=3)
+        if(hash(x+dx,row)>.68)rect(x+dx,y-21+row,2,1,"#e4c7aa");
+    }
     rect(x-3,y-9,6,6,"#503832");rect(x-2,y-8,4,5,"#89573e");rect(x+1,y-6,1,1,"#e7bd69");
     for(const dx of [-11,6]){
       rect(x+dx,y-11,5,5,"#583d36");rect(x+dx+1,y-10,3,3,"#f0b75e");
@@ -151,6 +159,11 @@
           const v=hash(slope,Math.floor(y/5));
           const c=depth<9+hash(x,7)*12?m.snow[Math.min(2,Math.floor(v*3))]:m.rock[Math.min(3,Math.floor(v*4))];
           rect(x,y,1,2,c);
+          // Narrow sunlit seams follow the slope, on the same pixel grid.
+          if(depth>18&&hash(Math.floor((x+y*.7)/3),Math.floor(y/4))>.92)
+            rect(x,y,1,1,m.rock[2]);
+          if(depth>6&&depth<25&&hash(x,Math.floor(y/3))>.94)
+            rect(x,y,1,2,m.snow[1]);
         }
       }
     }
@@ -217,7 +230,7 @@
   const policy=globalThis.VillagePolicy;
   // Evaluate the large shared network off the rendering thread.
   let worker=null;
-  try{worker=new Worker("village-worker.js?v=0.7.29");}catch{}
+  try{worker=new Worker("village-worker.js?v=0.7.30");}catch{}
   const pending=new Set();
   if(worker){
     worker.onmessage=e=>{
@@ -249,6 +262,21 @@
   }
   function updateVillager(v,t,dt){
     const m=minds[v.id];life.tick(m,dt);
+    if(screenCrack&&t>repairAt&&!m.plan&&repairWorker===null){
+      repairWorker=v.id;v.goal=320;v.screenRepair=true;
+    }
+    if(v.screenRepair){
+      if(Math.abs(v.x-320)>3){
+        v.dir=Math.sign(320-v.x);v.x+=v.dir*Math.min(Math.abs(320-v.x),v.speed*dt);
+        v.action="travel";return;
+      }
+      v.action="repair";v.repairUntil??=t+3;
+      if(t>=v.repairUntil){
+        screenCrack=Math.max(0,screenCrack-1);repairAt=t+2;
+        v.screenRepair=false;v.repairUntil=undefined;repairWorker=null;
+      }
+      return;
+    }
     if(v.inside){
       if(t<v.inside)return;
       v.inside=0;v.action="walk";v.until=t;
@@ -304,6 +332,11 @@
       features[100]=1-local.food/12;features[101]=1-local.wood/8;
       features[102]=Math.min(1,places.filter(s=>s.worker!=null).length/places.length);
       features[103]=recall.length?Math.max(0,Math.min(1,recall[0].similarity)):0;
+      features[104]=m.anger||0;features[105]=m.annoyance||0;
+      features[106]=Math.min(1,(m.touches||0)/4);features[107]=m.mood;
+      features[108]=m.memory.some(e=>e.event==="dispute"||e.event==="insult"||e.event==="hit")?1:0;
+      features[109]=forcedDay===null?(new Date().getHours()>=6&&new Date().getHours()<19?1:0):Number(forcedDay);
+      features[110]=Math.min(1,screenCrack/5);features[111]=repairWorker===v.id?1:0;
 
       if(t-(m.neuralAt??-100)>12+m.id%7&&!pending.has(m.id)){
         m.neuralAt=t;
@@ -459,7 +492,7 @@
   let tool="move",held=null,hover=null;
   const tools=document.createElement("div");tools.className="sandbox-tools";
   tools.setAttribute("aria-label","Herramientas de la aldea");
-  const toolList=[["move","Mover"],["gift","Regalo"],["tap","Toque"]];
+  const toolList=[["move","Mover"],["gift","Regalo"],["tap","Toque"],["hit","Golpe"],["chat","Hablar"],["insult","Broma"]];
   for(const [id,label] of toolList){
     const button=document.createElement("button");button.type="button";button.textContent=label;
     button.setAttribute("aria-pressed",String(id===tool));
@@ -468,6 +501,36 @@
     });tools.append(button);
   }
   document.body.append(tools);
+  const command=document.createElement("form");
+  command.className="sandbox-tools";
+  const input=document.createElement("input");
+  input.placeholder="Habla con el habitante o pide: haz de día";
+  input.setAttribute("aria-label","Mensaje para el pueblo");
+  const submit=document.createElement("button");submit.type="submit";submit.textContent="Enviar";
+  command.append(input,submit);document.body.append(command);
+  let forcedDay=null,forcedSnow=null,screenCrack=0,repairAt=0,repairWorker=null,thrown=null,selected=null;
+  function interact(v,kind,text,t){
+    if(!v)return;
+    const result=life.interact?.(minds[v.id],kind,text,t);
+    if(!result)return;
+    if(result.command==="day")forcedDay=true;
+    if(result.command==="night")forcedDay=false;
+    if(result.command==="snow")forcedSnow=true;
+    if(result.command==="clear")forcedSnow=false;
+    if(result.command==="repair"){repairAt=t;screenCrack=Math.max(0,screenCrack);}
+    if(result.command==="lights")for(const site of places)site.light=1;
+    if(result.crack){screenCrack=Math.min(5,screenCrack+1);repairAt=t+12;}
+    if(result.throwItem)thrown={t,x:v.x};
+    if(result.angry){v.angry=t+5;v.bump=t+1;}
+    const slot=bubbles.find(b=>b.person===v)||bubbles.find(b=>b.until<=t)||bubbles[0];
+    if(result.line){slot.el.textContent=result.line;slot.person=v;slot.until=t+3;slot.el.hidden=false;}
+  }
+  command.addEventListener("submit",e=>{
+    e.preventDefault();
+    const text=input.value.trim();if(!text)return;
+    interact(selected||villagers[0],"command",text,previous);
+    input.value="";
+  });
   function point(e){
     const r=canvas.getBoundingClientRect();
     return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};
@@ -498,9 +561,18 @@
     }
   }
   window.addEventListener("pointerdown",e=>{
-    if(e.target.closest("a,button,header,footer,.sandbox-tools,.arc-hero,.lobby-heading,main p"))return;
+    if(e.target.closest("a,button,input,form,header,footer,.sandbox-tools,.arc-hero,.lobby-heading,main p"))return;
     const p=point(e),v=nearest(p);if(!v)return;
     const now=previous;
+    selected=v;
+    if(tool==="hit"||tool==="chat"||tool==="insult"){
+      if(tool==="chat"||tool==="insult"){
+        const text=window.prompt(tool==="chat"?"¿Qué quieres decirle?":"Escribe una broma para el habitante");
+        if(text===null)return;
+        interact(v,tool,text,now);
+      }else interact(v,"hit","",now);
+      return;
+    }
     if(tool==="gift"){
       const m=minds[v.id],line=life.receivePlayerGift(m,now);
       v.angry=0;v.bump=0;v.giftUntil=now+3;
@@ -532,7 +604,7 @@
   }
   function draw(t){
     target=ctx;ctx.drawImage(base,0,0);
-    const hour=new Date().getHours(),day=hour>=6&&hour<19;
+    const hour=new Date().getHours(),day=forcedDay??(hour>=6&&hour<19);
     if(day){
       for(let y=0;y<33;y++)rect(0,y,W,1,["#659cc5","#75a9cf","#8db9d7","#a6c9df"][Math.min(3,Math.floor(y/9))]);
     }
@@ -580,7 +652,23 @@
       }
     }
     villagers.forEach(v=>{if(!reduced&&!v.dragged)updateVillager(v,t,dt);person(v,t);});
-    for(let i=0;i<110;i++){
+    if(thrown){
+      const age=t-thrown.t;
+      if(age<1.5){
+        const x=thrown.x+(hover?.x??320)-thrown.x;
+        const f=age/1.5;
+        rect(thrown.x+(x-thrown.x)*f,200-65*Math.sin(f*Math.PI),4,4,"#bd915c");
+      }else thrown=null;
+    }
+    // Damage is drawn only inside the village canvas.
+    for(let n=0;n<screenCrack;n++){
+      const ox=80+n*115,oy=40+n%2*70;
+      for(let i=0;i<15;i++){
+        rect(ox+i*2,oy+i*2+(i%3),2,2,"#594a48");
+        if(i<8)rect(ox-i*2,oy+i*2,2,2,"#594a48");
+      }
+    }
+    for(let i=0;i<(forcedSnow===false?0:forcedSnow===true?220:110);i++){
       const x=(Math.floor(hash(i,31)*W+t*(2+hash(i,32)*4)))%W;
       const y=(Math.floor(hash(i,33)*H+t*(3+hash(i,34)*4)))%H;
       rect(x,y,i%4===0?2:1,i%4===0?2:1,"#d0dcef");

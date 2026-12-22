@@ -66,7 +66,13 @@ Compacta la barra del asistente para móviles en dos filas, manteniendo visibles
 
 Añade el metadato estándar de instalación móvil para acompañar la etiqueta específica de Apple y evitar el aviso de compatibilidad en Chrome. Es una corrección de metadatos; no cambia la interfaz.
 
-## Versión 0.7.29
+## Versión 0.7.30
+
+El pueblo permite conversar, dar encargos y cambiar el clima. Los habitantes
+se calman con el tiempo y reparan grietas visuales del escenario. El paisaje
+tiene más detalles de nieve, roca y madera. La red incorpora señales sociales
+y se refinó con 512 lotes simulados. El error de validación sintética pasó
+de 0,0215 a 0,0135.
 
 Añade tiendas con existencias, disputas locales reparables y revisión de planes
 que dejaron de ser útiles. La inferencia reutiliza resultados cuando el entorno

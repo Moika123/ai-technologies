@@ -83,6 +83,7 @@
     return {line:p.id%2?"¿Qué pasa?":"¡Eh, hola!",angry:false};
   }
   function tick(p,dt){
+    p.anger=Math.max(0,(p.anger||0)-dt*.025);
     p.hunger=Math.min(1,p.hunger+dt*.012);
     p.energy=Math.max(0,p.energy-dt*.008);
     p.social=Math.min(1,p.social+dt*.006);
@@ -147,6 +148,16 @@
     if(dryFire){
       dryFire.reserved=p.id;
       return make("llevar agua al fuego",dryFire,["fetchWater","extinguish"]);
+    }
+    // Player requests become goals, subject to available resources.
+    if(p.directive){
+      const request=p.directive;p.directive=null;
+      const site=nearest(places.filter(s=>request==="repair"?s.damage>0&&(s.wood>0||p.stock>0):
+        request==="water"?s.plants>0&&s.moisture<1:
+        request==="light"?s.light<1:true));
+      if(site&&["repair","water","light","cook","plant","rest"].includes(request)){
+        return make("petición del visitante",site,[request]);
+      }
     }
     if(p.hunger>.72){
       const shop=nearest(places.filter(s=>s.shop&&s.shop.stock>0));
@@ -356,5 +367,42 @@
     if(line===p.lastLine)return null;
     p.lastLine=line;p.lastSpoken=t;return line;
   }
-  return {person,sites,replenish,incidents,reflect,interpret,receivePlayerGift,touch,tick,plan,release,viable,complete,dialogue,titles};
+  function interact(p,kind,text="",t=0){
+    const clean=String(text).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+    if(kind==="command"){
+      if(/\b(dia|amanecer|soleado)\b/.test(clean))return {line:"¡Que salga el sol!",command:"day"};
+      if(/\b(noche|oscurecer|luna)\b/.test(clean))return {line:"¡Que llegue la noche!",command:"night"};
+      if(/\b(nieve|nevada|nevar)\b/.test(clean))return {line:"¡Que nieve!",command:"snow"};
+      if(/\b(despejado|despeja|calma)\b/.test(clean))return {line:"¡Cielo despejado!",command:"clear"};
+      if(/\b(reparar|repara|arregla)\b/.test(clean))return {line:"Voy a reparar la pantalla.",command:"repair"};
+      if(/\b(luces|ilumina)\b/.test(clean))return {line:"¡Encendamos las luces!",command:"lights"};
+      return {line:"Puedo cambiar el día, la noche, la nieve o las luces.",command:null};
+    }
+    if(kind==="hit"||kind==="insult"){
+      p.anger=Math.min(1,(p.anger||0)+(kind==="hit"?.38:.24));
+      p.mood=Math.max(0,p.mood-.08);p.stress=Math.min(1,p.stress+.12);
+      remember(p,kind,t,"player");
+      return {line:p.anger>.65?"¡Ya basta!":"¡Oye, cuidado!",angry:p.anger>.45,
+        throwItem:p.anger>.65,crack:p.anger>.85};
+    }
+    const requests=[
+      [/\b(repara|reparar|arregla)\b/,"repair"],[/\b(riega|regar)\b/,"water"],
+      [/\b(enciende|ilumina)\b/,"light"],[/\b(cocina|cocinar)\b/,"cook"],
+      [/\b(planta|plantar)\b/,"plant"],[/\b(descansa|descansar)\b/,"rest"]
+    ];
+    for(const [pattern,task] of requests)if(pattern.test(clean)){
+      p.directive=task;remember(p,"request:"+task,t,"player");
+      return {line:"Intentaré hacerlo.",angry:false};
+    }
+    const question=/que|como|quien/.test(clean);
+    remember(p,"conversation",t,"player");
+    let reply="¡Hola, vecino!";
+    if(/como estas|que tal/.test(clean))reply=p.energy<.3?"Estoy cansado.":p.hunger>.7?"Tengo hambre.":p.mood>.65?"¡Estoy muy bien!":"Estoy tranquilo.";
+    else if(/que haces|en que trabajas/.test(clean))reply=p.plan?"Estoy en una tarea de "+p.plan.goal+".":"Estoy buscando trabajo.";
+    else if(/quien eres|como te llamas/.test(clean))reply="Soy "+titles[p.job].toLowerCase()+" del pueblo.";
+    else if(/recuerdas|recuerdo/.test(clean))reply=p.memory.length?"Recuerdo mis últimas tareas.":"Todavía tengo pocos recuerdos.";
+    else if(question)reply="Puedo ayudar a reparar, regar o cocinar.";
+    return {line:(p.anger||0)>.4?"Necesito calmarme.":reply,angry:false};
+  }
+  return {person,sites,replenish,incidents,reflect,interpret,receivePlayerGift,touch,interact,tick,plan,release,viable,complete,dialogue,titles};
 });
