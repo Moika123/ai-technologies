@@ -1,6 +1,6 @@
 const assert=require("node:assert/strict"),fs=require("node:fs");
 const policy=require("../village-policy.js");
-const bytes=fs.readFileSync("village-brain.bin");
+const bytes=Buffer.concat([0,1,2].map(i=>fs.readFileSync("village-brain.part"+i+".bin")));
 const brain=require("../village-weights.js").decode(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength));
 assert.equal(brain.a.length+24,150000);
 assert.equal(brain.a[0].length,policy.inputCount);

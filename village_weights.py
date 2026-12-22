@@ -1,5 +1,6 @@
 """VBR1: signed 16-bit weights with per-tensor scales, little endian."""
 import struct
+import io
 from pathlib import Path
 import numpy as np
 
@@ -15,7 +16,10 @@ def save(path,A,W,C,D):
             f.write(np.clip(np.rint(g/s),-32767,32767).astype("<i2").tobytes())
 
 def load(path):
-    with Path(path).open("rb") as f:
+    path=Path(path)
+    parts=[path.with_name(f"{path.stem}.part{i}{path.suffix}") for i in range(3)]
+    source=path.open("rb") if path.exists() else io.BytesIO(b"".join(p.read_bytes() for p in parts))
+    with source as f:
         magic,H,I,O,*scales=struct.unpack("<4sIII4f",f.read(32))
         if magic!=b"VBR1": raise ValueError("Invalid VBR1")
         arrays=[np.frombuffer(f.read(n*2),dtype="<i2").astype(np.float32)*s

@@ -66,7 +66,10 @@ Compacta la barra del asistente para móviles en dos filas, manteniendo visibles
 
 Añade el metadato estándar de instalación móvil para acompañar la etiqueta específica de Apple y evitar el aviso de compatibilidad en Chrome. Es una corrección de metadatos; no cambia la interfaz.
 
-## Versión 0.7.37
+## Versión 0.7.38
+
+El modelo del pueblo se sirve en tres partes de menos de 25 MiB para
+compatibilidad con Cloudflare Pages. El navegador las reconstruye al cargar.
 
 El botón «Preguntar» aparece junto al campo de la guía o debajo en móviles.
 Los controles se ajustan al ancho disponible.
