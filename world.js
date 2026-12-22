@@ -175,8 +175,6 @@
   try{name=(localStorage.getItem("aiTechnologies.displayName")||"").trim().slice(0,24);}catch{}
   // Local agents choose actions from timers and nearby neighbours.
   const zones=homes.map(h=>({left:h.x-30,right:h.x+30,y:h.y+1}));
-  const policy=globalThis.VillagePolicy, brain=globalThis.VillageBrain;
-  const actions=policy.actions;
   const coats=["#b76554","#a95043","#c29a55","#658051","#a77b91","#d0ad83"];
   const villagers=Array.from({length:20},(_,i)=>{
     const zone=zones[i%zones.length];
@@ -187,133 +185,55 @@
       requests:0, visited:new Set(), lastResult:null,
       needs:{eat:hash(i,51),rest:hash(i,52),chat:hash(i,53),decorate:hash(i,54)},recent:[],lastNeed:0};
   });
-  const reactions={
-    walk:["♪","¡Vamos!"],eat:["🍪","¡Rico!"],build:["🔨","¡Listo!"],
-    chat:["💬","¡Hola!"],play:["❄️","¡Jaja!"],rest:["💤","Ufff"],
-    decorate:["🎄","¡Brilla!"],hang:["✨","¡Una luz!"],dance:["🎵","¡Vamos!"],
-    gift:["🎁","¡Para ti!"],receive:["❤️","¡Gracias!"],sing:["♫","La la la"],
-    visit:["👋","¡Hola!"],home:["🏠","Hasta luego"]
-  };
+  const life=globalThis.VillageLife, places=life.sites(homes);
+  const policy=globalThis.VillagePolicy,brain=globalThis.VillageBrain;
+  const minds=villagers.map(v=>life.person(v.id));
+  // Keep positions live as villagers move.
+  minds.forEach((m,i)=>Object.defineProperty(m,"x",{get:()=>villagers[i].x,configurable:true}));
   const bubbles=Array.from({length:5},()=>{
     const el=document.createElement("div");el.className="village-speech";el.hidden=true;
     el.setAttribute("aria-hidden","true");document.body.append(el);return {el,until:0,person:null};
   });
-  function decide(v,t){
-    const step=Math.floor(t*3);
-    const elapsed=Math.max(0,t-v.lastNeed);v.lastNeed=t;
-    for(const key of Object.keys(v.needs))v.needs[key]=Math.min(1,v.needs[key]+elapsed*.012);
-    if(v.needs[v.chosen]!==undefined)v.needs[v.chosen]*=.35;
-    const crowd=Math.min(1,villagers.filter(p=>p!==v&&!p.inside&&Math.abs(p.x-v.x)<22).length/8);
-    const x=[v.needs.eat,v.needs.rest,v.needs.chat,v.needs.decorate,...v.traits.slice(0,4),crowd,
-      Math.min(1,Math.abs(v.x-v.home.x)/180),Math.min(1,Math.abs(v.x-320)/240),hash(v.id,step+45),
-      ...v.traits.slice(4,7),v.needs.eat,
-      .25+.75*(v.recent.includes("build")||v.recent.includes("collect")?0:1),
-      .5+.4*Math.sin(t*.06),.3+.5*hash(Math.floor(v.x/30),204),
-      v.traits[7],1-crowd,Math.min(1,v.friends.size/5),
-      .5+.4*Math.sin(t*.08),(Math.cos(t*.03)+1)/2,
-      v.mood,v.stress,Math.min(1,v.friends.size/5),v.recent.filter(a=>["build","repair","sweep"].includes(a)).length/3,
-      t%120<60?.2:.8,Math.min(1,Math.abs(v.x-v.home.x)/100),
-      Math.min(1,v.friends.size/3),v.needs.chat,hash(v.id,406),
-      .5+.4*Math.sin(t*.08),hash(v.id,408+Math.floor(t/15)),Math.min(1,v.successes/20),
-      v.energy??v.traits[1],v.needs.rest,v.traits[3],v.traits[0],1-crowd,
-      Math.min(1,v.friends.size/5),hash(v.id,510),hash(Math.floor(v.x/20),511),
-      v.mood,v.stress,hash(v.id,514),hash(v.id,515+Math.floor(t/20)),
-      v.traits[7],Math.min(1,v.successes/20),
-      v.plan?1:0,v.plan?v.plan.index/v.plan.steps.length:0,Math.min(1,v.stock/3),
-      Math.min(1,v.crafted/3),Math.min(1,villagers.filter(p=>v.friends.has(p.id)&&!p.inside&&Math.abs(p.x-v.x)<30).length),
-      Math.min(1,v.requests/3),crowd,Math.min(1,v.visited.size/8),Math.min(1,v.stock/4),
-      v.lastResult===true?1:.2,Math.min(1,(v.needs.eat+v.needs.rest)/2),
-      v.traits[4],Math.min(1,v.friends.size/4),Math.min(1,Math.abs(v.x-v.home.x)/200)];
-    const scores=policy.infer(brain,x);
-    let best=-Infinity,choice="walk";
-    for(let i=0;i<actions.length;i++){
-      const action=actions[i];
-      let score=scores[i]+hash(v.id+step,i+45)*.12;
-      if(v.recent.includes(action))score-=.24;
-      if(score>best){best=score;choice=action;}
-    }
-    // Maintain a small goal across decisions and finish its steps in order.
-    if(!v.plan && (choice==="gift"||choice==="forge"||choice==="help"||choice==="build")){
-      v.plan={index:0,steps:v.stock>0?["assemble","deliverGift"]:["scout","collect","assemble","deliverGift"],index:0};
-    }
-    if(v.plan){
-      choice=v.plan.steps[v.plan.index++];
-      if(v.plan.index>=v.plan.steps.length)v.plan=null;
-    }
-    v.action=choice;v.chosen=choice;
-    if(["collect","gatherWood","stockpile","restock"].includes(choice))v.stock=Math.min(5,v.stock+1);
-    if(["assemble","forge","build"].includes(choice)&&v.stock>0){v.stock--;v.crafted++;}
-    if(choice==="deliverGift"||choice==="help")v.requests=Math.max(0,v.requests-1);
-    v.visited.add(Math.round(v.x/30));v.lastResult=choice!=="walk";
-    if(choice==="teach"||choice==="reconcile"){
-      const neighbor=villagers.find(p=>p!==v&&!p.inside&&Math.abs(p.x-v.x)<25);
-      if(neighbor){v.friends.add(neighbor.id);neighbor.friends.add(v.id);neighbor.requests=Math.max(0,neighbor.requests-1);}
-    }
-    if(choice==="explore"&&hash(v.id,step+3)>.7)v.requests=Math.min(3,v.requests+1);
-    v.memory.push({action:choice,time:t});if(v.memory.length>8)v.memory.shift();
-    v.successes++;v.mood=Math.max(0,Math.min(1,v.mood+(hash(v.id,step+801)-.45)*.12));
-    v.stress=Math.max(0,Math.min(1,v.stress+(crowd-.35)*.08));
-    if(["chat","gift","help","share"].includes(choice)){
-      const friend=villagers.find(p=>p!==v&&!p.inside&&Math.abs(p.x-v.x)<22);
-      if(friend)v.friends.add(friend.id);
-    }
-    v.recent.push(v.action);if(v.recent.length>3)v.recent.shift();
-    v.until=t+1.5+hash(v.id,step)*3;
-    if(v.action==="chat"||v.action==="wave"||v.action==="listen")v.nextTalk=t;
-    if(v.action==="play")v.dir*=-1;
-    if(v.action==="home"){v.goal=v.home.x;v.action="travel-home";}
-    if(["decorate","dance","visit","gift","receive","hang","sing","plant","water","gather","explore","repair","sweep","stargaze","share","shovel","paint","check","collect","arrange","help","celebrate","knit","deliver","gatherWood","light","extinguish","sketch","juggle","bow","comfort","practice","organize","wander","scout","stockpile","forge","assemble","deliverGift","teach","reconcile","restock","tend","celebrateTogether"].includes(v.action)){
-      // Prefer nearby cottages and local gathering spots, with occasional tree visits.
-      const candidates=homes.filter(h=>Math.abs(h.x-v.x)>18);
-      const treeVisit=hash(v.id+17,step) < (v.action==="decorate"||v.action==="hang" ? .25 : .04);
-      const destination=treeVisit ? 320 : candidates[Math.floor(hash(v.id,step+73)*candidates.length)].x;
-      v.destinationZone=treeVisit ? {left:295,right:345,y:216}
-        : {left:Math.max(8,destination-24),right:Math.min(W-8,destination+24),y:216};
-      v.goal=Math.max(8,Math.min(W-8,destination+Math.floor(hash(v.id,step+19)*15)-7));
-      v.arrival=v.action;v.action="travel";
-    }else if(v.action!=="travel-home"){
-      v.goal=null;
-    }
-    if(v.action==="spar"){
-      const partner=villagers.find(p=>p!==v&&p.zone===v.zone&&Math.abs(p.x-v.x)<12);
-      if(partner){partner.action="spar";partner.until=v.until;}else v.action="play";
-    }
+  function speak(v,task,t){
+    const slot=bubbles.find(b=>b.until<=t);if(!slot)return;
+    const line=life.dialogue(minds[v.id],task,t);if(!line)return;
+    slot.el.textContent=line;slot.person=v;slot.until=t+3;slot.el.hidden=false;
   }
   function updateVillager(v,t,dt){
+    const m=minds[v.id];life.tick(m,dt);
     if(v.inside){
       if(t<v.inside)return;
-      v.inside=0;v.zone=zones[v.id%zones.length];v.x=v.home.x;v.action="walk";v.until=t+2;
+      v.inside=0;v.action="walk";v.until=t;
     }
-    if(v.action==="travel"||v.action==="travel-home"){
-      const delta=v.goal-v.x;
-      v.dir=Math.sign(delta)||1;
-      if(Math.abs(delta)<=v.speed*dt){
-        v.x=v.goal;v.zone=v.destinationZone||zones[v.id%zones.length];
-        if(v.action==="travel-home"){v.inside=t+3+hash(v.id,71)*5;v.action="home";}
-        else v.action=v.arrival;
-        v.until=t+2+hash(v.id,72)*3;v.goal=null;
-      }else v.x+=v.dir*v.speed*dt;
+    if(m.pending){speak(v,m.pending,t);m.pending=null;}
+    if(!m.plan){
+      const features=Array(policy.inputCount).fill(.5);
+      features[0]=m.hunger;features[1]=1-m.energy;features[2]=m.social;
+      features[3]=.6;features[4]=Object.keys(m.trust).length/20;
+      features[5]=m.energy;features[8]=Math.min(1,minds.filter(p=>p!==m&&Math.abs(p.x-m.x)<22).length/8);
+      features[15]=Math.min(1,m.stock/3);features[33]=Math.min(1,m.work/10);
+      m.scores=policy.infer(brain,features);
+      m.plan=life.plan(m,places,minds,v.home.x,t,m.scores,policy.actions);
+      if(!m.plan){v.action="walk";return;}
+      v.goal=m.plan.x;
     }
-    if(t>=v.until&&!v.action.startsWith("travel"))decide(v,t);
-    if(v.action==="walk"||v.action==="play"||v.action==="visit"||v.action==="dance"){
-      v.x+=v.dir*v.speed*dt*(v.action==="play"?1.5:1);
-      if(v.x<=v.zone.left||v.x>=v.zone.right){
-        v.x=Math.max(v.zone.left,Math.min(v.zone.right,v.x));v.dir*=-1;
-      }
+    const plan=m.plan;
+    if(plan.other!==null&&plan.steps[plan.index]==="deliverGift" || plan.goal==="conversar"){
+      const other=minds.find(p=>p.id===plan.other);
+      if(other)v.goal=other.x;
     }
-    if(t>=v.nextTalk){
-      const slot=bubbles.find(b=>b.until<=t);
-      if(slot){
-      const lines=["¡Hola"+(name?", "+name:"")+"!","¡Qué buen día!","¡Feliz Navidad!","¡Vamos a construir!","Tengo hambre.","¡Qué frío!","¡Hola, vecino!","¡Decoremos el árbol!","¡Bailemos!","¡Qué bonitas luces!"];
-        const action=v.action==="travel"?v.arrival:v.action;
-        const options=reactions[action]||["¡Bien!","¡Vamos!"];
-        const line=options&&hash(v.id,Math.floor(t)+9)>.25
-          ? options[Math.floor(hash(v.id,Math.floor(t)+11)*options.length)]
-          : lines[Math.floor(hash(v.id,Math.floor(t))*lines.length)];
-        slot.el.textContent=line;slot.person=v;slot.until=t+2.8;slot.el.hidden=false;
-      }
-      v.nextTalk=t+4+hash(v.id,Math.floor(t))*7;
+    if(Math.abs(v.goal-v.x)>3){
+      v.dir=Math.sign(v.goal-v.x)||1;v.x+=v.dir*Math.min(Math.abs(v.goal-v.x),v.speed*dt);
+      v.action="travel";return;
     }
+    v.x=v.goal;
+    const task=plan.steps[plan.index];v.action=task;
+    if(v.taskUntil===undefined)v.taskUntil=t+2+hash(v.id,Math.floor(t))*2;
+    if(t<v.taskUntil)return;
+    const ok=life.complete(m,task,plan.site,minds,t,plan.other);
+    if(ok)speak(v,task,t);
+    v.taskUntil=undefined;
+    if(!ok||++plan.index>=plan.steps.length)m.plan=null;
   }
   function person(v,t){
     if(v.inside)return;
@@ -390,7 +310,7 @@
     const p=point(e),v=nearest(p);if(!v)return;
     const now=previous;
     if(tool==="move"){held=v;v.dragged=true;react(v,"rest",now);e.preventDefault();}
-    else if(tool==="gift"){react(v,"receive",now);v.bump=now+1.5;}
+    else if(tool==="gift"){minds[v.id].pending="receivedGift";minds[v.id].social=Math.max(0,minds[v.id].social-.2);react(v,"receive",now);v.bump=now+1.5;}
     else{v.bump=now+1;react(v,"play",now);v.dir*=-1;}
   });
   window.addEventListener("pointermove",e=>{
@@ -445,6 +365,7 @@
       rect(x-3,209,6,4,"#735239");rect(x-2,208,4,2,"#ffd17a");
     }
     const dt=Math.max(0,Math.min(.25,t-previous));previous=t;
+    if(!reduced)life.replenish(places,dt);
     villagers.forEach(v=>{if(!reduced&&!v.dragged)updateVillager(v,t,dt);person(v,t);});
     for(let i=0;i<110;i++){
       const x=(Math.floor(hash(i,31)*W+t*(2+hash(i,32)*4)))%W;
