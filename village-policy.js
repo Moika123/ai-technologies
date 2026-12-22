@@ -36,9 +36,31 @@
       .1+.5*obstacle+.3*urgency, .1+.5*shared+.3*friendNear
     ];
   }
-  function infer(brain,x){
-    const h=brain.a.map((w,j)=>Math.tanh(brain.c[j]+w.reduce((s,v,k)=>s+v*x[k],0)));
-    return brain.b.map((w,j)=>brain.d[j]+w.reduce((s,v,k)=>s+v*h[k],0));
+  function evaluate(brain,x){
+    const hidden=brain.a.map((w,j)=>Math.tanh(brain.c[j]+w.reduce((s,v,k)=>s+v*x[k],0)));
+    const scores=brain.b.map((w,j)=>brain.d[j]+w.reduce((s,v,k)=>s+v*hidden[k],0));
+    // A compact signature preserves the pattern of hidden activations for memory.
+    const signature=Array.from({length:32},(_,i)=>{
+      let sum=0,count=0;
+      for(let j=i;j<hidden.length;j+=32){sum+=hidden[j];count++;}
+      return sum/Math.max(1,count);
+    });
+    const value=name=>Math.max(0,Math.min(1,scores[actions.indexOf(name)]||0));
+    return {scores,signature,signals:{
+      social:(value("chat")+value("greet"))/2,
+      recovery:(value("rest")+value("stretch"))/2,
+      craft:(value("build")+value("repair")+value("assemble"))/3,
+      care:(value("water")+value("plant")+value("tend"))/3,
+      curiosity:(value("explore")+value("inspect")+value("ponder"))/3,
+      festive:(value("decorate")+value("celebrate")+value("sing"))/3
+    }};
   }
-  return {actions,inputCount,targets,infer};
+  function similarity(a,b){
+    if(!a||!b||a.length!==b.length)return 0;
+    let dot=0,aa=0,bb=0;
+    for(let i=0;i<a.length;i++){dot+=a[i]*b[i];aa+=a[i]*a[i];bb+=b[i]*b[i];}
+    return aa&&bb?dot/Math.sqrt(aa*bb):0;
+  }
+  function infer(brain,x){return evaluate(brain,x).scores;}
+  return {actions,inputCount,targets,infer,evaluate,similarity};
 });

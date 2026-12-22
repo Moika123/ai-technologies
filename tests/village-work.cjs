@@ -1,0 +1,13 @@
+const assert=require("node:assert/strict");
+const life=require("../village-life.js");
+const p=life.person(0),sites=life.sites([{x:0},{x:40}]),s=sites[0];
+p.x=0;s.damage=2;s.wood=2;
+assert(life.complete(p,"repair",s,[],10));assert.equal(s.damage,1);assert.equal(s.wood,1);assert.equal(s.repaired,10);
+const plants=s.plants;s.moisture=.1;
+assert(life.complete(p,"water",s,[],11));assert(s.moisture>.7);assert.equal(s.plants,plants);
+assert(life.complete(p,"plant",s,[],12));assert.equal(s.plants,plants+1);
+p.stock=1;assert(life.complete(p,"assemble",s,[],13));
+assert(life.complete(p,"build",s,[],14));assert.equal(s.built,1);assert.equal(s.damage,1);
+s.damage=0;assert.equal(life.complete(p,"repair",s,[],15),false);
+assert.equal(life.complete(p,"water",{plants:0},[],16),false);
+console.log("Reparación, riego, siembra y construcción verificados.");

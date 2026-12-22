@@ -7,7 +7,7 @@
       lastLine:"",lastSpoken:-100,work:0,mood:.6,stress:.1,preferences:{},forecast:null,style: id%3};
   }
   function sites(homes){
-    return homes.map((h,i)=>({x:h.x,wood:4+i%3,food:4+i%4,plants:2,damage:1+i%3,decor:0}));
+    return homes.map((h,i)=>({x:h.x,wood:4+i%3,food:4+i%4,plants:2+i%3,moisture:.25+(i%4)*.15,damage:1+i%3,decor:0}));
   }
   function remember(p,event,t,other=null){
     p.memory.push({event,t,other});if(p.memory.length>12){p.memory.shift();p.feedbackIndex=Math.max(0,(p.feedbackIndex||0)-1);}
@@ -15,7 +15,8 @@
   function replenish(places,dt){
     for(const s of places){
       s.growth=(s.growth||0)+dt;
-      if(s.growth>=30){s.growth%=30;s.wood=Math.min(8,s.wood+1);s.food=Math.min(12,s.food+Math.floor(s.plants/2));}
+      s.moisture=Math.max(0,s.moisture-dt*.002);
+      if(s.growth>=30){s.growth%=30;s.wood=Math.min(8,s.wood+1);s.food=Math.min(12,s.food+Math.floor(s.plants*s.moisture));}
     }
   }
   function reflect(p,places,people,scores,actions,t){
@@ -33,6 +34,24 @@
     }
     p.feedbackIndex=p.memory.length;
   }
+  function interpret(p,evaluation,policy,t){
+    const {signals,signature}=evaluation;
+    p.neural=signals;p.signature=signature;p.episodes=p.episodes||[];
+    // Retrieve similar past situations for preferences and emotional response.
+    const matches=p.episodes.map(e=>({...e,similarity:policy.similarity(signature,e.signature)}))
+      .sort((a,b)=>b.similarity-a.similarity).slice(0,3);
+    p.recalled=matches;
+    const feedback=matches.length?matches.reduce((s,e)=>s+(e.ok?1:-1)*Math.max(0,e.similarity),0)/matches.length:0;
+    p.mood=Math.max(0,Math.min(1,p.mood*.98+.02*(.5+feedback*.4)));
+    p.stress=Math.max(0,Math.min(1,p.stress*.98+.02*(1-signals.recovery)));
+    p.interest=Object.entries(signals).sort((a,b)=>b[1]-a[1])[0][0];
+    p.lastEvaluation=t;
+  }
+  function recordEpisode(p,task,ok){
+    if(!p.signature)return;
+    p.episodes.push({task,ok,signature:p.signature.slice()});
+    if(p.episodes.length>16)p.episodes.shift();
+  }
   function tick(p,dt){
     p.hunger=Math.min(1,p.hunger+dt*.012);
     p.energy=Math.max(0,p.energy-dt*.008);
@@ -43,10 +62,6 @@
     const home=places.find(s=>s.x===homeX)||places[0];
     const make=(goal,site,steps,other=null)=>({goal,x:site.x,site,steps,index:0,other});
     const offset=Math.floor(t/35)+p.id;
-    if(p.forecast==="food"&&p.job==="cook"){
-      const food=nearest(places.filter(s=>s.food<6));
-      if(food)return make("preparar comida",food,["cook"]);
-    }
     if(p.hunger>.72){
       const food=nearest(places.filter(s=>s.food>0));
       if(food)return make("comer",food,["eat"]);
@@ -55,29 +70,36 @@
     const friend=people.filter(q=>q.id!==p.id&&Math.abs(q.x-p.x)<75)
       .sort((a,b)=>(p.trust[b.id]||0)-(p.trust[a.id]||0)||Math.abs(a.x-p.x)-Math.abs(b.x-p.x))[0];
     if(p.social>.78&&friend)return make("conversar",friend,["chat"],friend.id);
-    if(p.job==="gardener"){
-      const garden=places.filter(s=>s.plants<8);
-      if(garden.length)return make("cuidar plantas",garden[offset%garden.length],["water","plant"]);
+    const jobs=[];
+    for(const site of places){
+      const distance=Math.abs(site.x-p.x)/640;
+      const add=(goal,steps,priority)=>jobs.push({site,goal,steps,priority:priority-distance*.3});
+      if(site.damage>0&&site.wood>0)
+        add("reparar",["repair"],.45+site.damage*.17+(p.job==="caretaker"||p.job==="carpenter"?.28:0));
+      if(site.moisture<.35&&site.plants>0)
+        add("regar",["water"],.35+(.35-site.moisture)+(p.job==="gardener"?.3:0));
+      if(site.plants<5&&site.moisture>.3)
+        add("plantar",["plant"],.25+(5-site.plants)*.04+(p.job==="gardener"?.25:0));
+      if(site.food<5)
+        add("preparar comida",["cook"],.3+(5-site.food)*.08+(p.job==="cook"?.3:0));
     }
-    if(p.job==="cook"){
-      const food=nearest(places.filter(s=>s.food<6))||home;
-      if(food.food<12)return make("preparar comida",food,["cook"]);
-    }
-    if(p.job==="caretaker"){
-      const damaged=nearest(places.filter(s=>s.damage>0));
-      return make("reparar",damaged||home,damaged?["repair"]:["decorate"]);
+    if(jobs.length){
+      jobs.sort((a,b)=>b.priority-a.priority);
+      const job=jobs[0];return make(job.goal,job.site,job.steps);
     }
     if(p.stock<1){
       const wood=nearest(places.filter(s=>s.wood>0));
       if(wood)return make("recoger madera",wood,["collect"]);
     }
-    if(p.job==="artisan"&&friend)return make("regalo",home,["assemble","deliverGift"],friend.id);
-    const damaged=nearest(places.filter(s=>s.damage>0));
-    if(damaged)return make("construir",damaged,["assemble","build"]);
-    if(friend&&p.job==="artisan")return make("regalo",home,["assemble","deliverGift"],friend.id);
-    if(home.wood<4)return make("reponer madera",nearest(places.filter(s=>s.wood>0))||home,["collect"]);
+    if(p.job==="artisan"&&friend&&p.stock>0)return make("regalo",home,["assemble","deliverGift"],friend.id);
+    if(p.job==="carpenter"&&p.stock>0){
+      const build=nearest(places.filter(s=>(s.built||0)<4));
+      if(build)return make("construir",build,["assemble","build"]);
+    }
     const leisure=[["decorate","decorar"],["read","leer"],["stargaze","mirar el cielo"],["walk","pasear"]];
-    const value=a=>(scores?.[actions.indexOf(a)]||0)+(p.preferences[a]||0)-(p.memory.slice(-3).some(e=>e.event===a)?.18:0);
+    const value=a=>(scores?.[actions.indexOf(a)]||0)+(p.preferences[a]||0)
+      +(p.recalled||[]).filter(e=>e.task===a).reduce((s,e)=>s+(e.ok?.04:-.06)*Math.max(0,e.similarity),0)
+      -(p.memory.slice(-3).some(e=>e.event===a)?.18:0);
     leisure.sort((a,b)=>value(b[0])-value(a[0]));
     return make(leisure[0][1],home,[leisure[0][0]]);
   }
@@ -90,11 +112,11 @@
       case "rest":p.energy=Math.min(1,p.energy+.65);break;
       case "collect":if(site.wood>0){site.wood--;p.stock++;}else ok=false;break;
       case "assemble":if(p.stock>0){p.stock--;p.crafts++;}else ok=false;break;
-      case "build":if(p.crafts>0){p.crafts--;site.damage=Math.max(0,site.damage-1);p.work++;}else ok=false;break;
+      case "build":if(p.crafts>0&&(site.built||0)<4){p.crafts--;site.built=(site.built||0)+1;site.builtAt=t;p.work++;}else ok=false;break;
       case "cook":site.food=Math.min(12,site.food+2);p.work++;break;
-      case "water":site.plants=Math.min(8,site.plants+1);break;
-      case "plant":site.plants=Math.min(8,site.plants+1);p.work++;break;
-      case "repair":site.damage=Math.max(0,site.damage-1);p.work++;break;
+      case "water":if(site.plants>0&&site.moisture<1){site.moisture=Math.min(1,site.moisture+.65);site.watered=t;p.work++;}else ok=false;break;
+      case "plant":if(site.plants<8){site.plants++;site.moisture=Math.max(.4,site.moisture);site.planted=t;p.work++;}else ok=false;break;
+      case "repair":if(site.damage>0&&site.wood>0){site.wood--;site.damage--;site.repaired=t;p.work++;}else ok=false;break;
       case "decorate":site.decor=Math.min(12,site.decor+1);p.work++;break;
       case "deliverGift":{
         const q=people.find(v=>v.id===other);
@@ -111,7 +133,7 @@
       }
       default:ok=false;
     }
-    remember(p,ok?task:"failed:"+task,t,other);return ok;
+    remember(p,ok?task:"failed:"+task,t,other);recordEpisode(p,task,ok);return ok;
   }
   const lines={
     eat:["¡Qué rico!","Necesitaba comer."],rest:["Un descanso...","Recupero fuerzas."],
@@ -124,7 +146,9 @@
   function dialogue(p,task,t){
     const options=lines[task];if(!options)return null;
     if(t-p.lastSpoken<14)return null;
-    const contextual=p.mood<.35&&task==="rest"?["Necesito calma.","Me siento cansado."]:
+    const contextual=p.interest==="social"&&task==="chat"?["Me alegra verte.","¿Cómo va tu día?"]:
+      p.interest==="craft"&&task==="repair"?["La casa quedará firme.","Necesito ajustar esta tabla."]:
+      p.mood<.35&&task==="rest"?["Necesito calma.","Me siento cansado."]:
       p.forecast==="food"&&task==="cook"?["Falta comida, cocinaré.","Preparemos provisiones."]:
       task==="chat"&&Object.keys(p.trust).length?["Qué gusto verte otra vez.","Hola, amigo."]:options;
     const variants=contextual.filter(s=>s!==p.lastLine&&!(p.said||[]).includes(s));
@@ -135,5 +159,5 @@
     if(line===p.lastLine)return null;
     p.lastLine=line;p.lastSpoken=t;return line;
   }
-  return {person,sites,replenish,reflect,tick,plan,complete,dialogue,titles};
+  return {person,sites,replenish,reflect,interpret,tick,plan,complete,dialogue,titles};
 });

@@ -216,7 +216,9 @@
       features[34]=m.plan?1:0;features[36]=Math.min(1,m.stock/3);
       features[38]=Math.min(1,Object.keys(m.trust).length/5);
       features[47]=Math.min(1,m.work/12);features[63]=Math.min(1,m.memory.length/12);
-      m.scores=policy.infer(brain,features);
+      const evaluation=policy.evaluate(brain,features);
+      m.scores=evaluation.scores;
+      life.interpret(m,evaluation,policy,t);
       life.reflect(m,places,minds,m.scores,policy.actions,t);
       m.plan=life.plan(m,places,minds,v.home.x,t,m.scores,policy.actions);
       if(!m.plan){v.action="walk";return;}
@@ -233,12 +235,45 @@
     }
     v.x=v.goal;
     const task=plan.steps[plan.index];v.action=task;
+    if(["repair","water","plant","build"].includes(task))v.dir=1;
     if(v.taskUntil===undefined)v.taskUntil=t+2+hash(v.id,Math.floor(t))*2;
     if(t<v.taskUntil)return;
     const ok=life.complete(m,task,plan.site,minds,t,plan.other);
     if(ok)speak(v,task,t);
     v.taskUntil=undefined;
     if(!ok||++plan.index>=plan.steps.length)m.plan=null;
+  }
+  function drawVillageDetails(t){
+    for(const site of places){
+      const x=site.x,y=215;
+      // Garden beds and plants share the same pixel grid as the cottages.
+      rect(x-12,y+4,24,4,"#654733");rect(x-11,y+4,22,2,"#886044");
+      for(let i=0;i<site.plants;i++){
+        const px=x-10+i*3,py=y+4;
+        rect(px,py-3,1,4,"#527842");rect(px-1,py-3,3,2,"#83a85a");
+        if(site.moisture>.5)rect(px,py-4,2,2,"#dbac5b");
+      }
+      // Cracks disappear as repairs finish.
+      for(let i=0;i<site.damage;i++){
+        const cx=x-9+i*7;
+        rect(cx,y-19,2,4,"#382b2c");rect(cx+1,y-15,2,3,"#382b2c");
+        rect(cx-1,y-12,2,3,"#382b2c");
+      }
+      if(site.built)for(let i=0;i<site.built;i++){
+        // A completed wooden planter grows beside the cottage.
+        const bx=x-14+i*7;
+        rect(bx,y+9,6,4,"#78523a");rect(bx,y+9,6,1,"#c69766");
+        rect(bx+2,y+6,2,3,"#779953");
+      }
+      if(site.moisture>.55)rect(x-12,y+5,24,1,"#554c40");
+      if(t-(site.repaired??-100)<3||t-(site.builtAt??-100)<3){
+        rect(x-4,y-21,2,2,"#ffdb86");rect(x+4,y-17,2,2,"#ffdb86");
+      }
+      if(t-(site.watered??-100)<3){
+        const phase=Math.floor(t*5)%3;
+        for(let i=0;i<4;i++)rect(x-8+i*5,y+phase-1,1,2,"#92bdcf");
+      }
+    }
   }
   function person(v,t){
     if(v.inside)return;
@@ -257,6 +292,12 @@
     if(v.action==="build"){
       rect(x+3,y-6+Math.floor(t*5)%3,3,2,"#a77c59");
       rect(x+5,y-2,4,2,"#886146");
+    }
+    if(v.action==="repair"||v.action==="water"||v.action==="plant"){
+      const phase=Math.floor(t*5)%3;
+      if(v.action==="repair"){rect(x+3,y-8+phase,2,5,"#ad8153");rect(x+2,y-9+phase,5,2,"#b5a9a0");}
+      else if(v.action==="water"){rect(x+2,y-5,5,3,"#799b9a");rect(x+7,y-5+phase,2,1,"#a2c8d4");}
+      else {rect(x+3,y-4+phase,2,3,"#83a85a");}
     }
     if(v.action==="rest")rect(x-3,y+1,7,1,"#7b8299");
     if(v.action==="decorate")rect(x+2,y-5+Math.floor(t*4)%2,2,2,"#ffcf69");
@@ -369,6 +410,7 @@
       }
       rect(x-3,209,6,4,"#735239");rect(x-2,208,4,2,"#ffd17a");
     }
+    drawVillageDetails(t);
     const dt=Math.max(0,Math.min(.25,t-previous));previous=t;
     if(!reduced)life.replenish(places,dt);
     villagers.forEach(v=>{if(!reduced&&!v.dragged)updateVillager(v,t,dt);person(v,t);});
