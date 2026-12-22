@@ -180,3 +180,15 @@ Cada navegador puede tener hasta cinco tareas activas a la vez; al completar o e
 ### Regla de versiones
 
 Sube la tercera cifra en cada publicación. Al llegar a 10, aumenta la segunda y reinicia la tercera (0.3.1 → 0.3.2). Si la segunda llega a 10, aumenta la primera y reinicia las otras dos (0.9.9 → 1.0.0).
+
+### Entrenamiento de la aldea con GPU
+
+El entrenador OpenCL es opcional y requiere una GPU con controlador OpenCL,
+Python, NumPy y PyOpenCL. Instala las dependencias en un entorno virtual y ejecuta
+`python train-village-opencl.py` desde la raíz del repositorio. El script usa Node
+para generar los ejemplos. Puedes indicar `--output archivo.js` para conservar
+el modelo actual. La alternativa de CPU sigue disponible con
+`node train-village.cjs`.
+
+En la Radeon R5 integrada probamos 120.000 ejemplos en lotes de 32. La velocidad
+depende del controlador y del equipo. El entrenamiento usa objetivos simulados.
