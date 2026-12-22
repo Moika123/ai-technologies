@@ -1,0 +1,12 @@
+const assert=require("node:assert/strict");
+const life=require("../village-life.js");
+const p=life.person(0);
+life.touch(p,1);life.touch(p,3);const mood=p.mood,stress=p.stress;
+const line=life.receivePlayerGift(p,4);
+assert(line.includes("regalo")||line.includes("detalle"));
+assert.equal(p.gifts,1);assert(p.mood>mood);assert(p.stress<stress);
+assert.equal(p.annoyance,0);assert.equal(p.touches,0);
+assert.equal(p.memory.at(-1).event,"receivedGift");
+assert.equal(p.memory.at(-1).other,"player");
+life.receivePlayerGift(p,5);assert.equal(p.gifts,2);
+console.log("Regalos recibidos sin activar contacto verificados.");

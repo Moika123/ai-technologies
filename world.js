@@ -217,7 +217,7 @@
   const policy=globalThis.VillagePolicy;
   // Evaluate the large shared network off the rendering thread.
   let worker=null;
-  try{worker=new Worker("village-worker.js?v=0.7.26");}catch{}
+  try{worker=new Worker("village-worker.js?v=0.7.27");}catch{}
   const pending=new Set();
   if(worker){
     worker.onmessage=e=>{
@@ -394,6 +394,9 @@
       rect(x+2,y-5+bob,3,2,props[v.action]);
       if(["sweep","water","plant","repair"].includes(v.action))rect(x+4,y-6+bob,1,5,"#a98657");
     }
+    if(v.giftUntil>t){
+      rect(x+3,y-6,4,4,"#bd5341");rect(x+4,y-6,1,4,"#f0c66d");rect(x+3,y-5,4,1,"#f0c66d");
+    }
     if(v.angry>t){
       rect(x+1,y-7,2,1,"#8f302b");rect(x-3,y-11,1,2,"#f08355");
       rect(x+3,y-11,1,2,"#f08355");
@@ -447,14 +450,20 @@
     if(e.target.closest("a,button,header,footer,.sandbox-tools,.arc-hero,.lobby-heading,main p"))return;
     const p=point(e),v=nearest(p);if(!v)return;
     const now=previous;
+    if(tool==="gift"){
+      const m=minds[v.id],line=life.receivePlayerGift(m,now);
+      v.angry=0;v.bump=0;v.giftUntil=now+3;
+      const slot=bubbles.find(b=>b.person===v)||bubbles.find(b=>b.until<=now)||bubbles[0];
+      slot.el.textContent=line;slot.person=v;slot.until=now+3;slot.el.hidden=false;
+      return;
+    }
     touchPerson(v,now);
     if(tool==="move"){held=v;v.dragged=true;react(v,"rest",now);e.preventDefault();}
-    else if(tool==="gift"){minds[v.id].pending="receivedGift";minds[v.id].social=Math.max(0,minds[v.id].social-.2);react(v,"receive",now);v.bump=now+1.5;}
     else{v.bump=now+1;react(v,"play",now);v.dir*=-1;}
   });
   window.addEventListener("pointermove",e=>{
     hover=point(e);
-    if(e.pointerType==="mouse"&&!held){
+    if(e.pointerType==="mouse"&&!held&&tool==="tap"){
       const person=nearest(hover);
       if(person!==hoverPerson){hoverPerson=person;hoverSince=previous;}
       else if(person&&previous-hoverSince>1.2){touchPerson(person,previous);hoverSince=previous;}

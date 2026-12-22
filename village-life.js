@@ -62,6 +62,13 @@
     p.episodes.push({task,ok,signature:p.signature.slice()});
     if(p.episodes.length>16)p.episodes.shift();
   }
+  function receivePlayerGift(p,t){
+    p.gifts=(p.gifts||0)+1;p.mood=Math.min(1,p.mood+.2);
+    p.stress=Math.max(0,p.stress-.15);p.annoyance=0;p.touches=0;
+    p.lastTouch=-100;p.pending=null;
+    remember(p,"receivedGift",t,"player");
+    return ["¡Gracias por el regalo!","¡Qué bonito regalo!","¡Qué detalle!"][p.gifts%3];
+  }
   function touch(p,t){
     if(t-(p.lastTouch??-100)<1.5)return null;
     const recent=t-(p.lastTouch??-100)<12;
@@ -243,5 +250,5 @@
     if(line===p.lastLine)return null;
     p.lastLine=line;p.lastSpoken=t;return line;
   }
-  return {person,sites,replenish,incidents,reflect,interpret,touch,tick,plan,release,complete,dialogue,titles};
+  return {person,sites,replenish,incidents,reflect,interpret,receivePlayerGift,touch,tick,plan,release,complete,dialogue,titles};
 });
