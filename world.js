@@ -214,8 +214,10 @@
     if(["decorate","dance","visit","gift","receive","hang","sing"].includes(v.action)){
       // Prefer nearby cottages and local gathering spots, with occasional tree visits.
       const candidates=homes.filter(h=>Math.abs(h.x-v.x)>18);
-      const treeVisit=hash(v.id+17,step) < (v.action==="decorate"||v.action==="hang" ? .55 : .12);
+      const treeVisit=hash(v.id+17,step) < (v.action==="decorate"||v.action==="hang" ? .25 : .04);
       const destination=treeVisit ? 320 : candidates[Math.floor(hash(v.id,step+73)*candidates.length)].x;
+      v.destinationZone=treeVisit ? {left:295,right:345,y:216}
+        : {left:Math.max(8,destination-24),right:Math.min(W-8,destination+24),y:216};
       v.goal=Math.max(8,Math.min(W-8,destination+Math.floor(hash(v.id,step+19)*15)-7));
       v.arrival=v.action;v.action="travel";
     }else if(v.action!=="travel-home"){
@@ -235,7 +237,7 @@
       const delta=v.goal-v.x;
       v.dir=Math.sign(delta)||1;
       if(Math.abs(delta)<=v.speed*dt){
-        v.x=v.goal;v.zone={left:20,right:620,y:216};
+        v.x=v.goal;v.zone=v.destinationZone||zones[v.id%zones.length];
         if(v.action==="travel-home"){v.inside=t+3+hash(v.id,71)*5;v.action="home";}
         else v.action=v.arrival;
         v.until=t+2+hash(v.id,72)*3;v.goal=null;
