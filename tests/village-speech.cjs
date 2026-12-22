@@ -1,0 +1,13 @@
+const assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm");
+const speech=require("../village-speech.js");
+const box={};vm.runInNewContext(fs.readFileSync("village-language-model.js","utf8"),box);
+const p={style:0,work:1,trust:{},lastSpoken:-100};
+const model=box.VillageLanguageModel;
+const a=speech.generate(p,"repair",20,model,{damage:2});
+assert(a&&a.length>5);
+assert.equal(speech.generate(p,"repair",21,model),null);
+const b=speech.generate(p,"repair",40,model);
+assert.notEqual(a,b);
+assert(speech.generate(p,"fire",60,model));
+assert.equal(speech.generate(p,"unknown",80,model),null);
+console.log("Generación neuronal contextual y control de repetición verificados.");

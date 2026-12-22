@@ -4,7 +4,7 @@ const vm=require("node:vm");
 const policy=require("../village-policy.js");
 const sandbox={};vm.runInNewContext(fs.readFileSync("village-brain.js","utf8"),sandbox);
 const brain=sandbox.VillageBrain;
-assert.equal(brain.a.length,30000);assert.equal(brain.a[0].length,policy.inputCount);
+assert.equal(brain.a.length,50000);assert.equal(brain.a[0].length,policy.inputCount);
 assert.equal(policy.actions.length,60);
 assert.equal(new Set(policy.actions).size,60);
 for(const [feature,action] of [[0,"eat"],[1,"rest"],[2,"chat"],[3,"decorate"]]){

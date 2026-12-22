@@ -19,7 +19,7 @@ if not devices: raise SystemExit("No OpenCL GPU found; use node train-village.cj
 dev=devices[0]
 ctx=cl.Context([dev]);q=cl.CommandQueue(ctx)
 dims=json.loads(subprocess.check_output(["node","-e","const p=require('./village-policy');console.log(JSON.stringify([p.inputCount,p.actions.length]))"]))
-B,I,H,O=args.batch,dims[0],30000,dims[1]
+B,I,H,O=args.batch,dims[0],50000,dims[1]
 source=r"""
 #define I INPUT_SIZE
 #define H HIDDEN_SIZE
@@ -83,7 +83,7 @@ for epoch in range(args.epochs):
  for step in range(steps):
   cl.enqueue_copy(q,x,allx,src_offset=step*B*I*4,byte_count=B*I*4)
   cl.enqueue_copy(q,t,allt,src_offset=step*B*O*4,byte_count=B*O*4)
-  lr=np.float32(.000016*(B/32)*(1-.7*(epoch*steps+step)/max(1,args.epochs*steps)))
+  lr=np.float32(.00001*(B/32)*(1-.7*(epoch*steps+step)/max(1,args.epochs*steps)))
   kh(q,(H,B),None,x,a,c,h)
   ke(q,(O,B),None,h,w,d,t,e)
   kg(q,(H,B),None,h,w,e,g)

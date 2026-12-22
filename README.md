@@ -66,7 +66,7 @@ Compacta la barra del asistente para móviles en dos filas, manteniendo visibles
 
 Añade el metadato estándar de instalación móvil para acompañar la etiqueta específica de Apple y evitar el aviso de compatibilidad en Chrome. Es una corrección de metadatos; no cambia la interfaz.
 
-## Versión 0.7.25
+## Versión 0.7.26
 
 Compacta la bienvenida del asistente: saludo breve, ideas plegadas y acceso inmediato al cuadro de mensaje. Nuevo chat vuelve al inicio sin desplazamiento animado.
 
@@ -212,3 +212,10 @@ workers se usan reglas ligeras. El archivo se limita a 100 MB en las pruebas.
 La ampliación parte del modelo anterior mediante división y perturbación
 de neuronas, seguida de un ajuste con OpenCL. Las señales orientan recuerdos,
 preferencias y trabajos. Los incidentes pueden provocar daños y fuegos.
+
+El generador de diálogo usa un modelo neuronal de palabras entrenado con
+frases de la aldea mediante train-village-speech.py. La decodificación está
+limitada a rutas gramaticales de cada actividad y algunas variaciones de
+contexto. Puede seleccionar y combinar palabras dentro de esas rutas.
+Los pesos del modelo de lenguaje son independientes de las 50.000 neuronas
+de la red de comportamiento.

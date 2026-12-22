@@ -217,7 +217,7 @@
   const policy=globalThis.VillagePolicy;
   // Evaluate the large shared network off the rendering thread.
   let worker=null;
-  try{worker=new Worker("village-worker.js?v=0.7.25");}catch{}
+  try{worker=new Worker("village-worker.js?v=0.7.26");}catch{}
   const pending=new Set();
   if(worker){
     worker.onmessage=e=>{
@@ -238,7 +238,9 @@
   });
   function speak(v,task,t){
     const slot=bubbles.find(b=>b.until<=t);if(!slot)return;
-    const line=life.dialogue(minds[v.id],task,t);if(!line)return;
+    const m=minds[v.id];
+    const line=globalThis.VillageSpeech.generate(m,task,t,globalThis.VillageLanguageModel,{damage:places.find(s=>Math.abs(s.x-m.x)<16)?.damage})
+      ||life.dialogue(m,task,t);if(!line)return;
     slot.el.textContent=line;slot.person=v;slot.until=t+3;slot.el.hidden=false;
   }
   function updateVillager(v,t,dt){
