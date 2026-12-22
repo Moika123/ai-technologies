@@ -3,3 +3,5 @@
 node_modules/
 
 .gpu-benchmark/
+
+__pycache__/

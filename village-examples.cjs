@@ -4,6 +4,7 @@ const n=Number(process.argv[2]||120000);
 const data=new Float32Array(n*(p.inputCount+p.actions.length));
 for(let i=0;i<n;i++){
  const x=Array.from({length:p.inputCount},rand);
- data.set(x,i*100);data.set(p.targets(x),i*100+50);
+ const offset=i*(p.inputCount+p.actions.length);
+ data.set(x,offset);data.set(p.targets(x),offset+p.inputCount);
 }
 process.stdout.write(Buffer.from(data.buffer));

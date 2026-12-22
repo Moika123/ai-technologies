@@ -18,11 +18,12 @@ devices=[d for p in cl.get_platforms() for d in p.get_devices() if d.type & cl.d
 if not devices: raise SystemExit("No OpenCL GPU found; use node train-village.cjs for CPU.")
 dev=devices[0]
 ctx=cl.Context([dev]);q=cl.CommandQueue(ctx)
-B,I,H,O=args.batch,50,2000,50
+dims=json.loads(subprocess.check_output(["node","-e","const p=require('./village-policy');console.log(JSON.stringify([p.inputCount,p.actions.length]))"]))
+B,I,H,O=args.batch,dims[0],2000,dims[1]
 source=r"""
-#define I 50
+#define I INPUT_SIZE
 #define H 2000
-#define O 50
+#define O OUTPUT_SIZE
 #define B BATCH_SIZE
 __kernel void hidden(__global const float*x,__global const float*a,__global const float*c,__global float*h){
  int i=get_global_id(0), b=get_global_id(1);float v=c[i];
@@ -50,7 +51,7 @@ __kernel void bias(__global const float*g,__global const float*e,__global float*
  if(i<O){float u=0;for(int b=0;b<B;b++)u+=e[b*O+i];d[i]-=lr*u/B;}
 }
 """
-p=cl.Program(ctx,source.replace("BATCH_SIZE",str(B))).build()
+p=cl.Program(ctx,source.replace("BATCH_SIZE",str(B)).replace("INPUT_SIZE",str(I)).replace("OUTPUT_SIZE",str(O))).build()
 kh,ke,kg,ka,kw,kb=p.hidden,p.err,p.back,p.ua,p.uc,p.bias
 rng=np.random.default_rng(42)
 A=((rng.random((I,H),dtype=np.float32)-.5)*.16).astype("float32")

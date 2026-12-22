@@ -1,8 +1,8 @@
 (function(root,factory){if(typeof module==="object"&&module.exports)module.exports=factory();else root.VillagePolicy=factory();})(typeof globalThis!=="undefined"?globalThis:this,function(){
-  const actions=["walk","eat","build","chat","play","rest","decorate","dance","visit","home","gift","receive","hang","sing","read","sweep","water","plant","inspect","wave","gather","cook","wrap","listen","explore","repair","stargaze","greet","share","stretch","shovel","paint","check","collect","arrange","ponder","celebrate","help","knit","deliver","gatherWood","light","extinguish","sketch","juggle","bow","comfort","practice","organize","wander"];
-  const inputCount=50;
+  const actions=["walk","eat","build","chat","play","rest","decorate","dance","visit","home","gift","receive","hang","sing","read","sweep","water","plant","inspect","wave","gather","cook","wrap","listen","explore","repair","stargaze","greet","share","stretch","shovel","paint","check","collect","arrange","ponder","celebrate","help","knit","deliver","gatherWood","light","extinguish","sketch","juggle","bow","comfort","practice","organize","wander","scout","stockpile","forge","assemble","deliverGift","teach","reconcile","restock","tend","celebrateTogether"];
+  const inputCount=64;
   function targets(x){
-    const [h,f,s,fest,so,en,cr,du,crowd,home,tree,n,curiosity,kind,patience,food,materials,plants,damage,music,quiet,gifts,weather,day,joy,stress,friend,work,light,task,trust,lonely,stock,cold,novel,success]=x;
+    const [h,f,s,fest,so,en,cr,du,crowd,home,tree,n,curiosity,kind,patience,food,materials,plants,damage,music,quiet,gifts,weather,day,joy,stress,friend,work,light,task,trust,lonely,stock,cold,novel,success,goal,progress,supplies,finished,friendNear,request,obstacle,visited,inventory,shared,urgency,curiosity2,helped,route]=x;
     return [
       .25+.35*en+.18*n-.15*f, .12+.95*h+.12*food-.15*f,
       .12+.45*du+.25*en+.2*materials-.2*f, .1+.55*s+.32*so-.3*crowd,
@@ -28,7 +28,12 @@
       .1+.4*light+.3*weather, .1+.45*cr+.3*quiet,
       .1+.4*en+.3*novel, .1+.45*kind+.3*friend,
       .1+.45*lonely+.3*trust, .1+.45*success+.3*patience,
-      .1+.4*du+.3*task, .1+.4*curiosity+.3*novel
+      .1+.4*du+.3*task, .1+.4*curiosity+.3*novel,
+      .1+.5*curiosity2+.25*(1-visited), .1+.5*supplies+.3*urgency,
+      .1+.5*inventory+.25*goal, .1+.5*progress+.3*inventory,
+      .1+.55*finished+.3*friendNear, .1+.45*helped+.3*friendNear,
+      .1+.5*request+.3*shared, .1+.5*supplies+.3*(1-inventory),
+      .1+.5*obstacle+.3*urgency, .1+.5*shared+.3*friendNear
     ];
   }
   function infer(brain,x){

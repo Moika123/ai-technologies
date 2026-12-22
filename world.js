@@ -183,7 +183,8 @@
     return {zone,x:zone.left+Math.floor(hash(i,42)*60),dir:i%2?1:-1,
       speed:18+Math.floor(hash(i,43)*12),coat:coats[i%coats.length],
       home:homes[i%homes.length],inside:0,goal:null,action:"walk",until:0,nextTalk:2+i*.57,phase:hash(i,44)*8,id:i,
-      traits:Array.from({length:8},(_,k)=>hash(i,101+k)),chosen:"walk", mood:.4+hash(i,303)*.5, stress:hash(i,304)*.3, friends:new Set(), successes:0,
+      traits:Array.from({length:8},(_,k)=>hash(i,101+k)),chosen:"walk", mood:.4+hash(i,303)*.5, stress:hash(i,304)*.3, friends:new Set(), successes:0, memory:[], plan:null, stock:0, crafted:0,
+      requests:0, visited:new Set(), lastResult:null,
       needs:{eat:hash(i,51),rest:hash(i,52),chat:hash(i,53),decorate:hash(i,54)},recent:[],lastNeed:0};
   });
   const reactions={
@@ -217,7 +218,12 @@
       v.energy??v.traits[1],v.needs.rest,v.traits[3],v.traits[0],1-crowd,
       Math.min(1,v.friends.size/5),hash(v.id,510),hash(Math.floor(v.x/20),511),
       v.mood,v.stress,hash(v.id,514),hash(v.id,515+Math.floor(t/20)),
-      v.traits[7],Math.min(1,v.successes/20)];
+      v.traits[7],Math.min(1,v.successes/20),
+      v.plan?1:0,v.plan?v.plan.index/v.plan.steps.length:0,Math.min(1,v.stock/3),
+      Math.min(1,v.crafted/3),Math.min(1,villagers.filter(p=>v.friends.has(p.id)&&!p.inside&&Math.abs(p.x-v.x)<30).length),
+      Math.min(1,v.requests/3),crowd,Math.min(1,v.visited.size/8),Math.min(1,v.stock/4),
+      v.lastResult===true?1:.2,Math.min(1,(v.needs.eat+v.needs.rest)/2),
+      v.traits[4],Math.min(1,v.friends.size/4),Math.min(1,Math.abs(v.x-v.home.x)/200)];
     const scores=policy.infer(brain,x);
     let best=-Infinity,choice="walk";
     for(let i=0;i<actions.length;i++){
@@ -226,7 +232,25 @@
       if(v.recent.includes(action))score-=.24;
       if(score>best){best=score;choice=action;}
     }
+    // Maintain a small goal across decisions and finish its steps in order.
+    if(!v.plan && (choice==="gift"||choice==="forge"||choice==="help"||choice==="build")){
+      v.plan={index:0,steps:v.stock>0?["assemble","deliverGift"]:["scout","collect","assemble","deliverGift"],index:0};
+    }
+    if(v.plan){
+      choice=v.plan.steps[v.plan.index++];
+      if(v.plan.index>=v.plan.steps.length)v.plan=null;
+    }
     v.action=choice;v.chosen=choice;
+    if(["collect","gatherWood","stockpile","restock"].includes(choice))v.stock=Math.min(5,v.stock+1);
+    if(["assemble","forge","build"].includes(choice)&&v.stock>0){v.stock--;v.crafted++;}
+    if(choice==="deliverGift"||choice==="help")v.requests=Math.max(0,v.requests-1);
+    v.visited.add(Math.round(v.x/30));v.lastResult=choice!=="walk";
+    if(choice==="teach"||choice==="reconcile"){
+      const neighbor=villagers.find(p=>p!==v&&!p.inside&&Math.abs(p.x-v.x)<25);
+      if(neighbor){v.friends.add(neighbor.id);neighbor.friends.add(v.id);neighbor.requests=Math.max(0,neighbor.requests-1);}
+    }
+    if(choice==="explore"&&hash(v.id,step+3)>.7)v.requests=Math.min(3,v.requests+1);
+    v.memory.push({action:choice,time:t});if(v.memory.length>8)v.memory.shift();
     v.successes++;v.mood=Math.max(0,Math.min(1,v.mood+(hash(v.id,step+801)-.45)*.12));
     v.stress=Math.max(0,Math.min(1,v.stress+(crowd-.35)*.08));
     if(["chat","gift","help","share"].includes(choice)){
@@ -238,7 +262,7 @@
     if(v.action==="chat"||v.action==="wave"||v.action==="listen")v.nextTalk=t;
     if(v.action==="play")v.dir*=-1;
     if(v.action==="home"){v.goal=v.home.x;v.action="travel-home";}
-    if(["decorate","dance","visit","gift","receive","hang","sing","plant","water","gather","explore","repair","sweep","stargaze","share","shovel","paint","check","collect","arrange","help","celebrate","knit","deliver","gatherWood","light","extinguish","sketch","juggle","bow","comfort","practice","organize","wander"].includes(v.action)){
+    if(["decorate","dance","visit","gift","receive","hang","sing","plant","water","gather","explore","repair","sweep","stargaze","share","shovel","paint","check","collect","arrange","help","celebrate","knit","deliver","gatherWood","light","extinguish","sketch","juggle","bow","comfort","practice","organize","wander","scout","stockpile","forge","assemble","deliverGift","teach","reconcile","restock","tend","celebrateTogether"].includes(v.action)){
       // Prefer nearby cottages and local gathering spots, with occasional tree visits.
       const candidates=homes.filter(h=>Math.abs(h.x-v.x)>18);
       const treeVisit=hash(v.id+17,step) < (v.action==="decorate"||v.action==="hang" ? .25 : .04);
@@ -322,8 +346,8 @@
     if(v.action==="build"){rect(x+4,y-7+bob*2,2,5,"#9f7047");rect(x+3,y-8+bob*2,5,2,"#c3b5a0");}
     if(v.action==="eat"){rect(x+3,y-5+bob,3,2,"#e6ae60");}
     if(v.action==="decorate"||v.action==="hang"){rect(x+3,y-8+bob,3,3,"#e7a64d");rect(x+4,y-9+bob,1,1,"#fff0ad");}
-    if(["read","cook","wrap","listen","wave","sweep","water","plant","inspect","gather","repair","explore","stargaze","greet","share","stretch","shovel","paint","check","collect","arrange","ponder","celebrate","help","knit","deliver","gatherWood","light","extinguish","sketch","juggle","bow","comfort","practice","organize","wander"].includes(v.action)){
-      const props={knit:"#b65f51",deliver:"#c75b49",gatherWood:"#a98657",light:"#f4c679",extinguish:"#a4bd9a",sketch:"#e8bc79",juggle:"#d7a75c",bow:"#e6b58b",comfort:"#e6b58b",practice:"#e8bc79",organize:"#bd915c",wander:"#c1a071",stargaze:"#efd598",greet:"#e6b58b",share:"#c75b49",stretch:"#e6b58b",shovel:"#a98657",paint:"#c75b49",check:"#a5a09a",collect:"#bd915c",arrange:"#e8bc79",ponder:"#e8bc79",celebrate:"#e8bc79",help:"#bd915c",read:"#e8bc79",cook:"#c89163",wrap:"#c75b49",listen:"#e4c285",wave:"#e6b58b",
+    if(["read","cook","wrap","listen","wave","sweep","water","plant","inspect","gather","repair","explore","stargaze","greet","share","stretch","shovel","paint","check","collect","arrange","ponder","celebrate","help","knit","deliver","gatherWood","light","extinguish","sketch","juggle","bow","comfort","practice","organize","wander","scout","stockpile","forge","assemble","deliverGift","teach","reconcile","restock","tend","celebrateTogether"].includes(v.action)){
+      const props={scout:"#c1a071",stockpile:"#bd915c",forge:"#a5a09a",assemble:"#bd915c",deliverGift:"#c75b49",teach:"#e8bc79",reconcile:"#e6b58b",restock:"#bd915c",tend:"#82a05d",celebrateTogether:"#f4c679",knit:"#b65f51",deliver:"#c75b49",gatherWood:"#a98657",light:"#f4c679",extinguish:"#a4bd9a",sketch:"#e8bc79",juggle:"#d7a75c",bow:"#e6b58b",comfort:"#e6b58b",practice:"#e8bc79",organize:"#bd915c",wander:"#c1a071",stargaze:"#efd598",greet:"#e6b58b",share:"#c75b49",stretch:"#e6b58b",shovel:"#a98657",paint:"#c75b49",check:"#a5a09a",collect:"#bd915c",arrange:"#e8bc79",ponder:"#e8bc79",celebrate:"#e8bc79",help:"#bd915c",read:"#e8bc79",cook:"#c89163",wrap:"#c75b49",listen:"#e4c285",wave:"#e6b58b",
         sweep:"#a98657",water:"#81aa9a",plant:"#82a05d",inspect:"#e8c687",gather:"#bd915c",repair:"#a5a09a",explore:"#c1a071"};
       rect(x+2,y-5+bob,3,2,props[v.action]);
       if(["sweep","water","plant","repair"].includes(v.action))rect(x+4,y-6+bob,1,5,"#a98657");
