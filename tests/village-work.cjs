@@ -11,3 +11,12 @@ assert(life.complete(p,"build",s,[],14));assert.equal(s.built,1);assert.equal(s.
 s.damage=0;assert.equal(life.complete(p,"repair",s,[],15),false);
 assert.equal(life.complete(p,"water",{plants:0},[],16),false);
 console.log("Reparación, riego, siembra y construcción verificados.");
+
+const clock={clock:44,index:2,time:45};s.damage=0;s.fire=0;s.water=4;
+assert.equal(life.incidents([s],1,clock),"fire");
+assert.equal(s.fire,2);
+const rescue=life.plan(p,[s],[],0,46);
+assert.equal(rescue.goal,"apagar fuego");
+assert(life.complete(p,"extinguish",s,[],47));
+assert(life.complete(p,"extinguish",s,[],48));
+assert.equal(s.fire,0);assert.equal(s.damage,1);

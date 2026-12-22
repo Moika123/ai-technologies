@@ -66,7 +66,7 @@ Compacta la barra del asistente para móviles en dos filas, manteniendo visibles
 
 Añade el metadato estándar de instalación móvil para acompañar la etiqueta específica de Apple y evitar el aviso de compatibilidad en Chrome. Es una corrección de metadatos; no cambia la interfaz.
 
-## Versión 0.7.23
+## Versión 0.7.24
 
 Compacta la bienvenida del asistente: saludo breve, ideas plegadas y acceso inmediato al cuadro de mensaje. Nuevo chat vuelve al inicio sin desplazamiento animado.
 
@@ -205,3 +205,10 @@ a 0,02069. Estos tiempos excluyen preparación y guardado.
 
 El entrenamiento de la red se realiza en la GPU mediante OpenCL. La CPU
 genera los ejemplos y coordina la ejecución de forma secuencial.
+
+La aldea usa una capa compartida de 30.000 neuronas. El modelo se procesa
+en un Web Worker para mantener el dibujo fluido. Si el navegador bloquea
+workers se usan reglas ligeras. El archivo se limita a 100 MB en las pruebas.
+La ampliación parte del modelo anterior mediante división y perturbación
+de neuronas, seguida de un ajuste con OpenCL. Las señales orientan recuerdos,
+preferencias y trabajos. Los incidentes pueden provocar daños y fuegos.

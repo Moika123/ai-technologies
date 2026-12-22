@@ -214,7 +214,21 @@
       needs:{eat:hash(i,51),rest:hash(i,52),chat:hash(i,53),decorate:hash(i,54)},recent:[],lastNeed:0};
   });
   const life=globalThis.VillageLife, places=life.sites(homes);
-  const policy=globalThis.VillagePolicy,brain=globalThis.VillageBrain;
+  const policy=globalThis.VillagePolicy;
+  // Evaluate the large shared network off the rendering thread.
+  let worker=null;
+  try{worker=new Worker("village-worker.js?v=0.7.24");}catch{}
+  const pending=new Set();
+  if(worker){
+    worker.onmessage=e=>{
+      pending.delete(e.data.id);
+      if(e.data.evaluation){
+        const m=minds[e.data.id];m.scores=e.data.evaluation.scores;
+        life.interpret(m,e.data.evaluation,policy,previous);
+      }
+    };
+    worker.onerror=()=>{worker.terminate();worker=null;pending.clear();};
+  }
   const minds=villagers.map(v=>life.person(v.id));
   // Keep positions live as villagers move.
   minds.forEach((m,i)=>Object.defineProperty(m,"x",{get:()=>villagers[i].x,configurable:true}));
@@ -234,6 +248,10 @@
       v.inside=0;v.action="walk";v.until=t;
     }
     if(m.pending){speak(v,m.pending,t);m.pending=null;}
+    if(m.plan&&m.plan.site.fire>0&&m.plan.goal!=="apagar fuego"){
+      if(m.plan.site.reserved===m.id)m.plan.site.reserved=null;
+      m.plan=null;v.taskUntil=undefined;
+    }
     if(!m.plan){
       const features=Array(policy.inputCount).fill(.5);
       features[0]=m.hunger;features[1]=1-m.energy;features[2]=m.social;
@@ -247,9 +265,16 @@
       features[16]=Math.min(1,places.reduce((s,p)=>s+p.plants,0)/(places.length*8));
       features[17]=Math.min(1,places.reduce((s,p)=>s+p.damage,0)/(places.length*3));
       features[36]=Math.min(1,m.stock/3);features[45]=Math.min(1,m.crafts/3);
-      const evaluation=policy.evaluate(brain,features);
-      m.scores=evaluation.scores;
-      life.interpret(m,evaluation,policy,t);
+      features[41]=Math.min(1,places.filter(s=>s.fire>0).length/3);
+      if(t-(m.neuralAt??-100)>12+m.id%7&&!pending.has(m.id)){
+        m.neuralAt=t;
+        if(worker){pending.add(m.id);worker.postMessage({id:m.id,features});}
+        else if(!m.scores){
+          // Safe lightweight fallback when workers are unavailable.
+          m.scores=policy.targets(features);
+        }
+      }
+      if(!m.scores)m.scores=policy.targets(features);
       life.reflect(m,places,minds,m.scores,policy.actions,t);
       m.plan=life.plan(m,places,minds,v.home.x,t,m.scores,policy.actions);
       if(!m.plan){v.action="walk";return;}
@@ -274,6 +299,7 @@
     v.taskUntil=undefined;
     if(!ok||++plan.index>=plan.steps.length)m.plan=null;
   }
+  const incidentClock={clock:0,index:0,time:0};
   function drawVillageDetails(t){
     for(const site of places){
       const x=site.x,y=215;
@@ -295,6 +321,12 @@
         const bx=x-14+i*7;
         rect(bx,y+9,6,4,"#78523a");rect(bx,y+9,6,1,"#c69766");
         rect(bx+2,y+6,2,3,"#779953");
+      }
+      if(site.fire>0){
+        for(let j=0;j<site.fire*5;j++){
+          const fx=x-9+(j*7)%19,fy=y-12-Math.floor((t*5+j*3)%12);
+          rect(fx,fy,2,3,j%3===0?"#ffd46b":j%3===1?"#ed793b":"#c8442e");
+        }
       }
       if(site.moisture>.55)rect(x-12,y+5,24,1,"#554c40");
       if(t-(site.repaired??-100)<3||t-(site.builtAt??-100)<3){
@@ -328,6 +360,7 @@
       rect(x+3,y-6+Math.floor(t*5)%3,3,2,"#a77c59");
       rect(x+5,y-2,4,2,"#886146");
     }
+    if(v.action==="extinguish"){rect(x+2,y-5,5,3,"#9d9c87");rect(x+7,y-6,3,2,"#8fc7d8");}
     if(v.action==="repair"||v.action==="water"||v.action==="plant"){
       const phase=Math.floor(t*5)%3;
       if(v.action==="repair"){rect(x+3,y-8+phase,2,5,"#ad8153");rect(x+2,y-9+phase,5,2,"#b5a9a0");}
@@ -447,7 +480,14 @@
     }
     drawVillageDetails(t);
     const dt=Math.max(0,Math.min(.25,t-previous));previous=t;
-    if(!reduced)life.replenish(places,dt);
+    if(!reduced){
+      life.replenish(places,dt);incidentClock.time=t;
+      const incident=life.incidents(places,dt,incidentClock);
+      if(incident){
+        const site=places[(incidentClock.index-1)%places.length];
+        for(const m of minds)if(Math.abs(m.x-site.x)<100)m.pending=incident;
+      }
+    }
     villagers.forEach(v=>{if(!reduced&&!v.dragged)updateVillager(v,t,dt);person(v,t);});
     for(let i=0;i<110;i++){
       const x=(Math.floor(hash(i,31)*W+t*(2+hash(i,32)*4)))%W;

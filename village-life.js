@@ -7,7 +7,7 @@
       lastLine:"",lastSpoken:-100,work:0,mood:.6,stress:.1,preferences:{},forecast:null,style: id%3};
   }
   function sites(homes){
-    return homes.map((h,i)=>({x:h.x,wood:4+i%3,food:4+i%4,plants:2+i%3,moisture:.25+(i%4)*.15,damage:1+i%3,decor:0}));
+    return homes.map((h,i)=>({x:h.x,wood:4+i%3,food:4+i%4,water:4,plants:2+i%3,moisture:.25+(i%4)*.15,damage:1+i%3,decor:0}));
   }
   function remember(p,event,t,other=null){
     p.memory.push({event,t,other});if(p.memory.length>12){p.memory.shift();p.feedbackIndex=Math.max(0,(p.feedbackIndex||0)-1);}
@@ -16,8 +16,17 @@
     for(const s of places){
       s.growth=(s.growth||0)+dt;
       s.moisture=Math.max(0,s.moisture-dt*.002);
-      if(s.growth>=30){s.growth%=30;s.wood=Math.min(8,s.wood+1);s.food=Math.min(12,s.food+Math.floor(s.plants*s.moisture));}
+      if(s.growth>=30){s.growth%=30;s.wood=Math.min(8,s.wood+1);s.water=Math.min(5,s.water+1);s.food=Math.min(12,s.food+Math.floor(s.plants*s.moisture));}
     }
+  }
+  function incidents(places,dt,state){
+    state.clock+=dt;
+    if(state.clock<45)return null;
+    state.clock%=45;
+    const site=places[state.index++%places.length];
+    if(site.fire||site.damage>=3)return null;
+    if(state.index%3===0&&site.water>0){site.fire=2;site.fireAt=state.time;return "fire";}
+    site.damage=Math.min(3,site.damage+1);return "damage";
   }
   function reflect(p,places,people,scores,actions,t){
     const score=a=>Math.max(0,Math.min(1,scores[actions.indexOf(a)]||0));
@@ -62,6 +71,11 @@
     const home=places.find(s=>s.x===homeX)||places[0];
     const make=(goal,site,steps,other=null)=>({goal,x:site.x,site,steps,index:0,other});
     const offset=Math.floor(t/35)+p.id;
+    // Emergencies interrupt ordinary needs. Neighbors with water respond first.
+    const burning=nearest(places.filter(s=>s.fire>0&&s.water>0&&(s.reserved==null||s.reserved===p.id)));
+    if(burning)burning.reserved=p.id;
+
+    if(burning)return make("apagar fuego",burning,["extinguish"]);
     if(p.hunger>.72){
       const food=nearest(places.filter(s=>s.food>0));
       if(food)return make("comer",food,["eat"]);
@@ -78,6 +92,8 @@
         const recent=p.memory.slice(-3).filter(e=>e.event===task).length;
         jobs.push({site,goal,steps,priority:priority-distance*.45+neural*.12+(p.preferences[task]||0)*.2-recent*.05});
       };
+      if(site.fire>0&&site.water>0)
+        add("apagar fuego",["extinguish"],3+site.fire);
       if(site.damage>0&&site.wood>0)
         add("reparar",["repair"],.45+site.damage*.17+(p.job==="caretaker"||p.job==="carpenter"?.28:0));
       if(site.moisture<.35&&site.plants>0)
@@ -111,6 +127,9 @@
     if(!site)return false;
     let ok=true;
     switch(task){
+      case "extinguish":if(site.fire>0&&site.water>0){site.water--;site.fire--;site.reserved=null;p.work++;
+        if(site.fire===0){site.damage=Math.min(3,site.damage+1);site.extinguished=t;}
+      }else ok=false;break;
       case "read":case "stargaze":case "walk":p.energy=Math.min(1,p.energy+.04);break;
       case "eat": if(site.food>0){site.food--;p.hunger=Math.max(0,p.hunger-.65);}else ok=false;break;
       case "rest":p.energy=Math.min(1,p.energy+.65);break;
@@ -142,16 +161,19 @@
     remember(p,ok?task:"failed:"+task,t,other);recordEpisode(p,task,ok);return ok;
   }
   const lines={
+    fire:["¡Hay fuego!","¡Necesitamos agua!","¡Al cubo de agua!"],
+    damage:["Esa casa necesita arreglo.","Se rompió una tabla.","Avisaré al carpintero."],
+    extinguish:["¡Agua aquí!","El fuego disminuye.","¡Protejamos la casa!","¡Más agua!","Ya casi está."],
     eat:["¡Qué rico!","Necesitaba comer."],rest:["Un descanso...","Recupero fuerzas."],
     collect:["Esta madera servirá.","Ya tengo material."],assemble:["Va tomando forma.","Casi terminado."],
     build:["¡Quedó firme!","Arreglemos la casa."],cook:["La comida está lista.","Huele delicioso."],
-    water:["Un poco de agua.","Cuidemos las plantas."],plant:["Aquí crecerá algo.","Una planta más."],
-    repair:["Esto necesita arreglo.","Ya está reparado."],decorate:["¡Qué bonito!","Una luz más."],
-    receivedGift:["¡Gracias por el regalo!","¡Qué detalle!"],chat:["¿Cómo estás?","Qué gusto verte."],deliverGift:["¡Es para ti!","Te traje un regalo."]
+    water:["Un poco de agua.","Cuidemos las plantas.","La tierra estaba seca.","Así crecerán mejor."],plant:["Aquí crecerá algo.","Una planta más."],
+    repair:["Esto necesita arreglo.","Ya está reparado.","La pared quedó firme.","Una tabla menos por reparar.","El techo aguanta bien."],decorate:["¡Qué bonito!","Una luz más."],
+    receivedGift:["¡Gracias por el regalo!","¡Qué detalle!","Lo guardaré con cariño.","Me encantó la sorpresa."],chat:["¿Cómo estás?","Qué gusto verte.","¿Cómo van tus proyectos?","¿Necesitas ayuda?","Bonita tarde, vecino."],deliverGift:["¡Es para ti!","Te traje un regalo."]
   };
   function dialogue(p,task,t){
     const options=lines[task];if(!options)return null;
-    if(t-p.lastSpoken<14)return null;
+    if(t-p.lastSpoken<(task==="fire"?3:14))return null;
     const contextual=p.interest==="social"&&task==="chat"?["Me alegra verte.","¿Cómo va tu día?"]:
       p.interest==="craft"&&task==="repair"?["La casa quedará firme.","Necesito ajustar esta tabla."]:
       p.mood<.35&&task==="rest"?["Necesito calma.","Me siento cansado."]:
@@ -165,5 +187,5 @@
     if(line===p.lastLine)return null;
     p.lastLine=line;p.lastSpoken=t;return line;
   }
-  return {person,sites,replenish,reflect,interpret,tick,plan,complete,dialogue,titles};
+  return {person,sites,replenish,incidents,reflect,interpret,tick,plan,complete,dialogue,titles};
 });
