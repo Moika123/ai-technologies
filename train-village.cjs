@@ -17,3 +17,4 @@ for(let n=0;n<120000;n++){
 const data={a:a.map(v=>Array.from(v)),b:b.map(v=>Array.from(v)),c:Array.from(c),d:Array.from(d)};
 fs.writeFileSync("village-brain.js","globalThis.VillageBrain="+JSON.stringify(data,(_,v)=>typeof v==="number"?Number(v.toFixed(5)):v)+";\n");
 
+

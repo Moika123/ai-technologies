@@ -1,6 +1,6 @@
 (function(root,factory){if(typeof module==="object"&&module.exports)module.exports=factory();else root.VillagePolicy=factory();})(typeof globalThis!=="undefined"?globalThis:this,function(){
-  const actions=["walk","eat","build","chat","play","rest","decorate","dance","visit","home","gift","receive","hang","sing","read","sweep","water","plant","inspect","wave","gather","cook","wrap","listen","explore","repair","stargaze","greet","share","stretch","shovel","paint","check","collect","arrange","ponder","celebrate","help"];
-  const inputCount=36;
+  const actions=["walk","eat","build","chat","play","rest","decorate","dance","visit","home","gift","receive","hang","sing","read","sweep","water","plant","inspect","wave","gather","cook","wrap","listen","explore","repair","stargaze","greet","share","stretch","shovel","paint","check","collect","arrange","ponder","celebrate","help","knit","deliver","gatherWood","light","extinguish","sketch","juggle","bow","comfort","practice","organize","wander"];
+  const inputCount=50;
   function targets(x){
     const [h,f,s,fest,so,en,cr,du,crowd,home,tree,n,curiosity,kind,patience,food,materials,plants,damage,music,quiet,gifts,weather,day,joy,stress,friend,work,light,task,trust,lonely,stock,cold,novel,success]=x;
     return [
@@ -22,7 +22,13 @@
       .1+.45*work+.3*cold, .1+.45*cr+.3*fest,
       .1+.5*damage+.25*task, .1+.45*materials+.3*stock,
       .1+.45*du+.3*task, .1+.45*curiosity+.25*quiet,
-      .1+.45*joy+.3*success, .1+.4*kind+.3*lonely+.2*trust
+      .1+.45*joy+.3*success, .1+.4*kind+.3*lonely+.2*trust,
+      .1+.4*patience+.3*cr, .1+.45*task+.25*en,
+      .1+.45*materials+.3*du, .1+.45*(1-light)+.3*task,
+      .1+.4*light+.3*weather, .1+.45*cr+.3*quiet,
+      .1+.4*en+.3*novel, .1+.45*kind+.3*friend,
+      .1+.45*lonely+.3*trust, .1+.45*success+.3*patience,
+      .1+.4*du+.3*task, .1+.4*curiosity+.3*novel
     ];
   }
   function infer(brain,x){
