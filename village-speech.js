@@ -1,5 +1,13 @@
 (function(root,factory){if(typeof module==="object"&&module.exports)module.exports=factory();else root.VillageSpeech=factory();})(globalThis,function(){
   const phrases={
+    inspectRoof:["Revisaré el techo","Hay una tabla floja"],
+    fetchWater:["Traeré agua para el jardín","Ya tenemos más agua"],
+    shareFood:["Compartiré la comida","Hay provisiones para todos"],
+    signalHelp:["Necesito ayuda con esta casa","Vecinos, ayúdenme aquí"],
+    prepareTools:["Prepararé mis herramientas","Mis herramientas están listas"],
+    checkGarden:["Revisaré la tierra","Estas plantas necesitan cuidado"],
+    teachCraft:["Te enseñaré a fabricar una pieza","Así se ajusta la tabla"],
+    restockFood:["Prepararé más provisiones","La despensa tiene comida"],
     repair:["Revisaré las tablas de esta casa","El techo necesita un arreglo","Una tabla más y estará firme","Ya terminé de reparar la pared"],
     extinguish:["Necesito agua para apagar el fuego","El fuego está bajando","Traigan más agua a la casa"],
     fire:["¡Hay fuego en esa casa!","¡Necesitamos agua aquí!"],

@@ -8,13 +8,14 @@
       lastLine:"",lastSpoken:-100,work:0,mood:.6,stress:.1,preferences:{},forecast:null,style: id%3};
   }
   function sites(homes){
-    return homes.map((h,i)=>({x:h.x,wood:4+i%3,food:4+i%4,water:4,plants:2+i%3,moisture:.25+(i%4)*.15,damage:1+i%3,decor:0}));
+    return homes.map((h,i)=>({x:h.x,wood:4+i%3,food:4+i%4,water:4,plants:2+i%3,moisture:.25+(i%4)*.15,damage:1+i%3,decor:0,light:1}));
   }
   function remember(p,event,t,other=null){
     p.memory.push({event,t,other});if(p.memory.length>12){p.memory.shift();p.feedbackIndex=Math.max(0,(p.feedbackIndex||0)-1);}
   }
   function replenish(places,dt){
     for(const s of places){
+      s.light=Math.max(0,(s.light??1)-dt*.0008);
       s.growth=(s.growth||0)+dt;
       s.moisture=Math.max(0,s.moisture-dt*.002);
       if(s.growth>=30){s.growth%=30;s.wood=Math.min(8,s.wood+1);s.water=Math.min(5,s.water+1);s.food=Math.min(12,s.food+Math.floor(s.plants*s.moisture));}
@@ -111,6 +112,12 @@
     if(burning)burning.reserved=p.id;
 
     if(burning)return make("apagar fuego",burning,["extinguish"]);
+    // A dry burning cottage needs water before the fire can be extinguished.
+    const dryFire=nearest(places.filter(s=>s.fire>0&&s.water<=0&&(s.reserved==null||s.reserved===p.id)));
+    if(dryFire){
+      dryFire.reserved=p.id;
+      return make("llevar agua al fuego",dryFire,["fetchWater","extinguish"]);
+    }
     if(p.hunger>.72){
       const food=nearest(places.filter(s=>s.food>0));
       if(food)return make("comer",food,["eat"]);
@@ -142,6 +149,20 @@
       };
       if(site.fire>0&&site.water>0)
         add("apagar fuego",["extinguish"],3+site.fire);
+      if(site.damage>0&&site.wood>0&&p.job==="carpenter")
+        add("reparar",["inspectRoof","patchRoof"],.7+site.damage*.15);
+      if(site.light<.5&&p.job==="caretaker")add("encender luz",["light"],.72);
+      if(site.water<2)add("buscar agua",["carryWater"],.75);
+      if(site.damage>0&&site.wood===0&&p.stock===0&&wood)
+        add("buscar madera",["collect"],.65+site.damage*.12);
+      if(site.moisture<.25&&site.plants>0)add("cuidar jardín",["tendDry"],.65+(p.job==="gardener"?.2:0));
+      if(site.food<4)add("preparar comida",["prepareMeal"],.6+(p.job==="cook"?.3:0));
+      if(site.wood<2)add("revisar provisiones",["inspectStock"],.45);
+      if(site.damage>0&&site.wood>0)add("inspeccionar techo",["inspectRoof","repair"],.42+site.damage*.12);
+      if(site.water<2)add("reponer agua",["fetchWater"],.6+(p.job==="gardener"?.2:0));
+      if(site.food<3&&p.job==="cook")add("reponer comida",["restockFood"],.75);
+      if(site.moisture<.25&&p.job==="gardener")add("revisar jardín",["checkGarden","water"],.72);
+      if(site.damage>1&&p.job==="caretaker")add("pedir ayuda",["signalHelp","repair"],.8);
       if(site.damage>0&&(site.wood>0||p.stock>0)){
         const steps=["repair"];
         add("reparar",steps,.45+site.damage*.17+(p.job==="caretaker"||p.job==="carpenter"?.28:0));
@@ -161,9 +182,14 @@
       jobs.sort((a,b)=>b.priority-a.priority);
       const job=jobs[0];return make(job.goal,job.site,job.steps);
     }
+    if((p.tools||0)<1&&p.job==="carpenter")return make("preparar herramientas",home,["prepareTools"]);
     if(p.stock<1){
       if(wood)return make("recoger madera",wood,["collect"]);
     }
+    if(friend&&Math.abs(friend.x-p.x)<25&&p.job==="carpenter"&&(p.skills.repair||0)>(friend.skills.repair||0)+.2)
+      return make("enseñar",friend,["teachCraft"],friend.id);
+    if(friend&&Math.abs(friend.x-p.x)<25&&(p.tools||0)>1&&(friend.tools||0)<1)
+      return make("compartir herramientas",friend,["shareTools"],friend.id);
     if(p.job==="artisan"&&friend&&p.stock>0)return make("regalo",home,["assemble","deliverGift"],friend.id);
     if(p.job==="carpenter"&&p.stock>0){
       const build=nearest(places.filter(s=>(s.built||0)<4));
@@ -180,6 +206,39 @@
     if(!site)return false;
     let ok=true;
     switch(task){
+      case "light":site.light=1;site.litAt=t;p.work++;break;
+      case "inspectStock":site.checkedStock=t;p.work++;break;
+      case "coordinate":site.coordinated=t;p.helped++;break;
+      case "carryWater":site.water=Math.min(5,site.water+2);p.work++;break;
+      case "patchRoof":if(site.damage>0&&(site.wood>0||p.stock>0)){
+        if(site.wood>0)site.wood--;else p.stock--;
+        site.damage--;site.repaired=t;p.work++;
+      }else ok=false;break;
+      case "tendDry":if(site.plants>0){site.moisture=Math.min(1,site.moisture+.65);site.watered=t;p.work++;}else ok=false;break;
+      case "prepareMeal":site.food=Math.min(12,site.food+3);p.work++;break;
+      case "repairTools":p.tools=Math.min(3,(p.tools||0)+1);p.work++;break;
+      case "shareTools":{
+        const q=people.find(v=>v.id===other);
+        if(p.tools>1&&q&&Math.abs(q.x-p.x)<35&&(q.tools||0)<3){
+          p.tools--;q.tools=(q.tools||0)+1;p.helped++;p.work++;
+        }else ok=false;
+        break;
+      }
+      case "inspectRoof":if(site.damage>0){site.inspected=t;p.work++;}else ok=false;break;
+      case "fetchWater":site.water=Math.min(5,site.water+2);p.work++;break;
+      case "shareFood":if(p.stock>0){p.stock--;site.food=Math.min(12,site.food+1);}else ok=false;break;
+      case "signalHelp":site.helpAt=t;p.work++;break;
+      case "prepareTools":p.tools=Math.min(3,(p.tools||0)+1);p.work++;break;
+      case "checkGarden":site.checked=t;p.work++;break;
+      case "teachCraft":{
+        const q=people.find(v=>v.id===other);
+        if(q&&Math.abs(q.x-p.x)<35){
+          q.skills.repair=Math.min(1,(q.skills.repair||0)+.12);
+          p.helped++;p.work++;
+        }else ok=false;
+        break;
+      }
+      case "restockFood":site.food=Math.min(12,site.food+3);p.work++;break;
       case "extinguish":if(site.fire>0&&site.water>0){site.water--;site.fire--;site.reserved=null;p.work++;
         if(site.fire===0){site.damage=Math.min(3,site.damage+1);site.extinguished=t;}
       }else ok=false;break;

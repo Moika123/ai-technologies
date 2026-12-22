@@ -1,10 +1,11 @@
 import argparse, json, subprocess, time
 from pathlib import Path
+from village_weights import load, save
 import numpy as np
 
 parser=argparse.ArgumentParser()
 parser.add_argument("--examples",type=int,default=32768)
-parser.add_argument("--output",default="village-brain.js")
+parser.add_argument("--output",default="village-brain.bin")
 parser.add_argument("--batch",type=int,default=256)
 parser.add_argument("--benchmark",action="store_true")
 parser.add_argument("--epochs",type=int,default=1)
@@ -19,7 +20,7 @@ if not devices: raise SystemExit("No OpenCL GPU found; use node train-village.cj
 dev=devices[0]
 ctx=cl.Context([dev]);q=cl.CommandQueue(ctx)
 dims=json.loads(subprocess.check_output(["node","-e","const p=require('./village-policy');console.log(JSON.stringify([p.inputCount,p.actions.length]))"]))
-B,I,H,O=args.batch,dims[0],50000,dims[1]
+B,I,H,O=args.batch,dims[0],99976,dims[1]
 source=r"""
 #define I INPUT_SIZE
 #define H HIDDEN_SIZE
@@ -54,14 +55,13 @@ __kernel void bias(__global const float*g,__global const float*e,__global float*
 p=cl.Program(ctx,source.replace("BATCH_SIZE",str(B)).replace("INPUT_SIZE",str(I)).replace("OUTPUT_SIZE",str(O)).replace("HIDDEN_SIZE",str(H))).build()
 kh,ke,kg,ka,kw,kb=p.hidden,p.err,p.back,p.ua,p.uc,p.bias
 rng=np.random.default_rng(42)
-A=((rng.random((I,H),dtype=np.float32)-.5)*.16).astype("float32")
-W=((rng.random((H,O),dtype=np.float32)-.5)*.16).astype("float32")
-C=np.zeros(H,np.float32);D=np.zeros(O,np.float32)
 if args.resume:
- saved=json.loads(Path(args.resume).read_text(encoding="utf-8").split("=",1)[1].strip().rstrip(";"))
- A=np.ascontiguousarray(np.array(saved["a"],np.float32).T)
- W=np.ascontiguousarray(np.array(saved["b"],np.float32).T)
- C=np.array(saved["c"],np.float32);D=np.array(saved["d"],np.float32)
+ A,W,C,D=load(args.resume)
+ if A.shape!=(I,H) or W.shape!=(H,O): raise SystemExit("Incompatible model dimensions")
+else:
+ A=((rng.random((I,H),dtype=np.float32)-.5)*.16).astype("float32")
+ W=((rng.random((H,O),dtype=np.float32)-.5)*.16).astype("float32")
+ C=np.zeros(H,np.float32);D=np.zeros(O,np.float32)
 mf=cl.mem_flags
 def buf(a):return cl.Buffer(ctx,mf.READ_WRITE|mf.COPY_HOST_PTR,hostbuf=a)
 a,w,c,d=map(buf,(A,W,C,D))
@@ -83,7 +83,7 @@ for epoch in range(args.epochs):
  for step in range(steps):
   cl.enqueue_copy(q,x,allx,src_offset=step*B*I*4,byte_count=B*I*4)
   cl.enqueue_copy(q,t,allt,src_offset=step*B*O*4,byte_count=B*O*4)
-  lr=np.float32(.00001*(B/32)*(1-.7*(epoch*steps+step)/max(1,args.epochs*steps)))
+  lr=np.float32(.0000048*(B/32)*(1-.7*(epoch*steps+step)/max(1,args.epochs*steps)))
   kh(q,(H,B),None,x,a,c,h)
   ke(q,(O,B),None,h,w,d,t,e)
   kg(q,(H,B),None,h,w,e,g)
@@ -95,12 +95,10 @@ q.finish()
 elapsed=time.perf_counter()-start
 for host,device in [(A,a),(W,w),(C,c),(D,d)]:cl.enqueue_copy(q,host,device)
 q.finish()
-data={"a":A.T.tolist(),"b":W.T.tolist(),"c":C.tolist(),"d":D.tolist()}
-data={k:np.round(v,5).tolist() for k,v in data.items()}
-# Evaluate on a sample of the training stream.
 probe=samples[-min(256,len(samples)):]
 pred=np.tanh(probe[:,:I]@A+C)@W+D
 mse=float(np.mean((pred-probe[:,I:])**2))
-if not args.benchmark: Path(args.output).write_text("globalThis.VillageBrain="+json.dumps(data,separators=(",",":"))+";\n",encoding="utf-8")
+if not args.benchmark:
+ save(args.output,A,W,C,D)
 print(f"GPU {dev.name.strip()}: {steps*args.epochs} batches, {elapsed:.2f} seconds, batch {B}, sample MSE {mse:.6f}, wall {time.perf_counter()-wall_start:.2f} seconds")
 

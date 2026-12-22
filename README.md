@@ -66,7 +66,10 @@ Compacta la barra del asistente para móviles en dos filas, manteniendo visibles
 
 Añade el metadato estándar de instalación móvil para acompañar la etiqueta específica de Apple y evitar el aviso de compatibilidad en Chrome. Es una corrección de metadatos; no cambia la interfaz.
 
-## Versión 0.7.27
+## Versión 0.7.28
+
+Amplía la red compartida de la aldea, incorpora señales de memoria y estado local,
+y reduce el tamaño de los pesos mediante almacenamiento binario.
 
 Compacta la bienvenida del asistente: saludo breve, ideas plegadas y acceso inmediato al cuadro de mensaje. Nuevo chat vuelve al inicio sin desplazamiento animado.
 
@@ -196,7 +199,7 @@ depende del controlador y del equipo. El entrenamiento usa objetivos simulados.
 El entrenador OpenCL usa lotes de 256 por defecto y mantiene los ejemplos en la GPU. Para comparar tamaños usa `--batch 32|64|128|256` y `--benchmark`.
 
 Para refinar una red existente con una pasada corta usa
-`python train-village-opencl.py --resume village-brain.js --output nueva-red.js`.
+`python train-village-opencl.py --resume village-brain.bin --output nueva-red.bin`.
 El valor predeterminado es 32.768 ejemplos. Para entrenar desde cero usa
 `--examples 120000`. Se pueden repetir pasadas con `--epochs`.
 En la Radeon R5, el refinamiento corto tardó 7,41 s de cálculo GPU. En una
@@ -206,16 +209,33 @@ a 0,02069. Estos tiempos excluyen preparación y guardado.
 El entrenamiento de la red se realiza en la GPU mediante OpenCL. La CPU
 genera los ejemplos y coordina la ejecución de forma secuencial.
 
-La aldea usa una capa compartida de 30.000 neuronas. El modelo se procesa
-en un Web Worker para mantener el dibujo fluido. Si el navegador bloquea
-workers se usan reglas ligeras. El archivo se limita a 100 MB en las pruebas.
-La ampliación parte del modelo anterior mediante división y perturbación
-de neuronas, seguida de un ajuste con OpenCL. Las señales orientan recuerdos,
-preferencias y trabajos. Los incidentes pueden provocar daños y fuegos.
+### Red de la aldea
 
-El generador de diálogo usa un modelo neuronal de palabras entrenado con
-frases de la aldea mediante train-village-speech.py. La decodificación está
-limitada a rutas gramaticales de cada actividad y algunas variaciones de
-contexto. Puede seleccionar y combinar palabras dentro de esas rutas.
-Los pesos del modelo de lenguaje son independientes de las 50.000 neuronas
-de la red de comportamiento.
+La red compartida tiene 99.976 unidades de comportamiento y el generador
+de palabras tiene 24 unidades adicionales. Son 100.000 unidades en total;
+cada habitante usa la red compartida y conserva sus propios recuerdos,
+habilidades y relaciones. No son 100.000 modelos independientes.
+
+La red recibe 104 señales y produce 76 puntuaciones. Entre las señales hay
+necesidades, recursos locales, incendios, luz, habilidades y experiencias.
+La planificación combina estas puntuaciones con condiciones del mundo y
+reservas de trabajo. Las acciones pueden modificar casas, plantas, recursos
+y luces. Los recuerdos de episodios son limitados y se mantienen durante
+la simulación.
+
+El archivo binario usa pesos enteros de 16 bits con escala y se descarga
+al abrir la zona de juegos. El cálculo se ejecuta en un Web Worker con
+memoria reutilizada. La cuantización reduce el tamaño y introduce redondeo.
+Si falla el worker se usan reglas de respaldo. El modelo ampliado deriva
+de pesos anteriores mediante división y nuevas conexiones inicializadas;
+requiere entrenamiento adicional para validar su capacidad en las nuevas
+señales. No es Gemma ni un modelo de lenguaje general.
+
+Para refinarlo con OpenCL:
+
+```sh
+python train-village-opencl.py --resume village-brain.bin --output nueva-red.bin
+```
+
+Los objetivos de entrenamiento son simulados. Los resultados dependen
+del dispositivo y del conjunto de ejemplos.

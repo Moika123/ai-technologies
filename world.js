@@ -217,11 +217,15 @@
   const policy=globalThis.VillagePolicy;
   // Evaluate the large shared network off the rendering thread.
   let worker=null;
-  try{worker=new Worker("village-worker.js?v=0.7.27");}catch{}
+  try{worker=new Worker("village-worker.js?v=0.7.28");}catch{}
   const pending=new Set();
   if(worker){
     worker.onmessage=e=>{
       pending.delete(e.data.id);
+      if(e.data.error){
+        worker?.terminate();worker=null;pending.clear();
+        return;
+      }
       if(e.data.evaluation){
         const m=minds[e.data.id];m.scores=e.data.evaluation.scores;
         life.interpret(m,e.data.evaluation,policy,previous);
@@ -274,6 +278,33 @@
       features[35]=Math.min(1,m.assignments/30);features[37]=Math.min(1,m.helped/10);
       features[39]=Math.min(1,m.failures/10);features[40]=Math.min(1,places.filter(s=>s.worker!=null).length/10);
       features[46]=Math.min(1,m.skills.water||0);features[48]=Math.min(1,m.skills.cook||0);
+      features[64]=Math.min(1,places.reduce((a,s)=>a+s.damage,0)/(places.length*3));
+      features[65]=Math.min(1,places.reduce((a,s)=>a+s.water,0)/(places.length*5));
+      features[66]=Math.min(1,m.helped/10);features[67]=Math.min(1,m.stress);
+      features[68]=Math.min(1,(m.tools||0)/3);features[69]=Math.min(1,m.skills.plant||0);
+      features[70]=Math.min(1,m.skills.repair||0);features[71]=Math.min(1,m.skills.cook||0);
+      const local=places.reduce((a,b)=>Math.abs(a.x-m.x)<Math.abs(b.x-m.x)?a:b);
+      features[72]=1-local.wood/8;features[73]=Math.min(1,places.filter(s=>s.worker!=null).length/10);
+      features[74]=1-local.water/5;features[75]=local.damage/3;
+      features[76]=1-local.moisture;features[77]=1-local.food/12;
+      features[78]=1-Math.min(1,(m.tools||0)/3);features[79]=Math.min(1,Object.keys(m.trust).length/5);
+      features[80]=m.hunger;features[81]=m.energy;features[82]=m.social;features[83]=m.stress;
+      features[84]=Math.min(1,m.failures/10);features[85]=Math.min(1,m.helped/10);
+      features[86]=Math.min(1,m.assignments/30);features[87]=Math.min(1,m.stock/3);
+      // Personal experience and conditions at the nearest cottage.
+      const recall=m.recalled||[],episodes=m.episodes||[];
+      features[88]=Math.min(1,episodes.length/16);
+      features[89]=episodes.length?episodes.filter(e=>!e.ok).length/episodes.length:0;
+      features[90]=Math.min(1,m.helped/10);
+      features[91]=Math.min(1,Object.keys(m.trust).length/8);
+      features[92]=m.skills.repair||0;features[93]=m.skills.water||0;
+      features[94]=m.skills.cook||0;features[95]=m.skills.chat||0;
+      features[96]=local.light??1;features[97]=Math.min(1,(local.fire||0)/2);
+      features[98]=local.damage/3;features[99]=1-local.moisture;
+      features[100]=1-local.food/12;features[101]=1-local.wood/8;
+      features[102]=Math.min(1,places.filter(s=>s.worker!=null).length/places.length);
+      features[103]=recall.length?Math.max(0,Math.min(1,recall[0].similarity)):0;
+
       if(t-(m.neuralAt??-100)>12+m.id%7&&!pending.has(m.id)){
         m.neuralAt=t;
         if(worker){pending.add(m.id);worker.postMessage({id:m.id,features});}
@@ -289,7 +320,7 @@
       v.goal=m.plan.x;
     }
     const plan=m.plan;
-    if(plan.other!==null&&plan.steps[plan.index]==="deliverGift" || plan.goal==="conversar"){
+    if(plan.other!==null){
       const other=minds.find(p=>p.id===plan.other);
       if(other)v.goal=other.x;
     }
@@ -299,7 +330,7 @@
     }
     v.x=v.goal;
     const task=plan.steps[plan.index];v.action=task;
-    if(["repair","water","plant","build"].includes(task))v.dir=1;
+
     if(v.taskUntil===undefined)v.taskUntil=t+2+hash(v.id,Math.floor(t))*2;
     if(t<v.taskUntil)return;
     const ok=life.complete(m,task,plan.site,minds,t,plan.other);
@@ -497,8 +528,9 @@
         const p=(t*.14+i/5)%1;
         rect(h.x+10+Math.floor(p*8),h.y-29-Math.floor(p*15),2+Math.floor(p*3),2+Math.floor(p*2),["#9aaac2","#899bb6","#7487a5"][Math.min(2,Math.floor(p*3))]);
       }
+      const site=places.find(s=>s.x===h.x);
       for(const lx of [h.x-13,h.x+13]){
-        const strength=.12+.06*Math.sin(t*1.3+lx);
+        const strength=(.12+.06*Math.sin(t*1.3+lx))*(site?.light??1);
         for(let dy=-10;dy<=12;dy+=2)for(let dx=-15;dx<=15;dx+=2){
           const d=dx*dx+dy*dy;
           if(d<220)rect(lx+dx,h.y-16+dy,2,2,"rgba(255,180,75,"+(strength*(1-d/240)).toFixed(2)+")");

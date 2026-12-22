@@ -1,8 +1,9 @@
 (function(root,factory){if(typeof module==="object"&&module.exports)module.exports=factory();else root.VillagePolicy=factory();})(typeof globalThis!=="undefined"?globalThis:this,function(){
-  const actions=["walk","eat","build","chat","play","rest","decorate","dance","visit","home","gift","receive","hang","sing","read","sweep","water","plant","inspect","wave","gather","cook","wrap","listen","explore","repair","stargaze","greet","share","stretch","shovel","paint","check","collect","arrange","ponder","celebrate","help","knit","deliver","gatherWood","light","extinguish","sketch","juggle","bow","comfort","practice","organize","wander","scout","stockpile","forge","assemble","deliverGift","teach","reconcile","restock","tend","celebrateTogether"];
-  const inputCount=64;
+  const actions=["walk","eat","build","chat","play","rest","decorate","dance","visit","home","gift","receive","hang","sing","read","sweep","water","plant","inspect","wave","gather","cook","wrap","listen","explore","repair","stargaze","greet","share","stretch","shovel","paint","check","collect","arrange","ponder","celebrate","help","knit","deliver","gatherWood","light","extinguish","sketch","juggle","bow","comfort","practice","organize","wander","scout","stockpile","forge","assemble","deliverGift","teach","reconcile","restock","tend","celebrateTogether","inspectRoof","fetchWater","shareFood","signalHelp","prepareTools","checkGarden","teachCraft","restockFood","inspectStock","coordinate","carryWater","patchRoof","tendDry","prepareMeal","repairTools","shareTools"];
+  const inputCount=104;
   function targets(x){
-    const [h,f,s,fest,so,en,cr,du,crowd,home,tree,n,curiosity,kind,patience,food,materials,plants,damage,music,quiet,gifts,weather,day,joy,stress,friend,work,light,task,trust,lonely,stock,cold,novel,success,goal,progress,supplies,finished,friendNear,request,obstacle,visited,inventory,shared,urgency,curiosity2,helped,route]=x;
+    const [h,f,s,fest,so,en,cr,du,crowd,home,tree,n,curiosity,kind,patience,food,materials,plants,damage,music,quiet,gifts,weather,day,joy,stress,friend,work,light,task,trust,lonely,stock,cold,novel,success,goal,progress,supplies,finished,friendNear,request,obstacle,visited,inventory,shared,urgency,curiosity2,helped,route,roof,water,foodShare,alarm,tools,garden,skill,provisions,stockLow,team,waterNeed,roofRisk,dry,mealNeed,toolWear,toolShare]=x;
+    const [experience=0,failRate=0,helpHistory=0,relationships=0,repairSkill=0,waterSkill=0,cookSkill=0,chatSkill=0,localLight=1,localFire=0,localDamage=0,drySoil=0,foodNeed=0,woodNeed=0,occupied=0,recall=0]=x.slice(88);
     return [
       .25+.35*en+.18*n-.15*f, .12+.95*h+.12*food-.15*f,
       .12+.45*du+.25*en+.2*materials-.2*f, .1+.55*s+.32*so-.3*crowd,
@@ -33,18 +34,51 @@
       .1+.5*inventory+.25*goal, .1+.5*progress+.3*inventory,
       .1+.55*finished+.3*friendNear, .1+.45*helped+.3*friendNear,
       .1+.5*request+.3*shared, .1+.5*supplies+.3*(1-inventory),
-      .1+.5*obstacle+.3*urgency, .1+.5*shared+.3*friendNear
-    ];
+      .1+.5*obstacle+.3*urgency, .1+.5*shared+.3*friendNear,
+      .1+.55*roof+.25*du,.1+.5*water+.3*urgency,.1+.5*foodShare+.3*kind,
+      .1+.5*alarm+.3*friendNear,.1+.5*tools+.3*du,.1+.5*garden+.3*cr,
+      .1+.5*skill+.3*kind,.1+.5*provisions+.3*h,
+      .1+.5*stockLow+.3*task,.1+.5*team+.3*request,.1+.5*waterNeed+.3*urgency,
+      .1+.5*roofRisk+.3*du,.1+.5*dry+.3*plants,.1+.5*mealNeed+.3*h,
+      .1+.5*toolWear+.3*skill,.1+.5*toolShare+.3*friendNear
+    ].map((v,i)=>{
+      const context={
+        repair:localDamage*.12+repairSkill*.08+recall*.04,
+        patchRoof:localDamage*.15+repairSkill*.08,
+        extinguish:localFire*.25,fetchWater:localFire*.15+waterSkill*.05,
+        water:drySoil*.12+waterSkill*.04,plant:drySoil*.05,
+        cook:foodNeed*.12+cookSkill*.04,prepareMeal:foodNeed*.15,
+        collect:woodNeed*.12,inspectStock:woodNeed*.1,
+        light:(1-localLight)*.15,chat:relationships*.05+chatSkill*.04,
+        teachCraft:experience*.06+repairSkill*.06,
+        coordinate:occupied*.08+helpHistory*.05,
+        ponder:failRate*.06,rest:failRate*.04
+      };
+      return v+(context[actions[i]]||0);
+    });
   }
   function evaluate(brain,x){
-    const hidden=brain.a.map((w,j)=>Math.tanh(brain.c[j]+w.reduce((s,v,k)=>s+v*x[k],0)));
-    const scores=brain.b.map((w,j)=>brain.d[j]+w.reduce((s,v,k)=>s+v*hidden[k],0));
-    // A compact signature preserves the pattern of hidden activations for memory.
-    const signature=Array.from({length:32},(_,i)=>{
-      let sum=0,count=0;
-      for(let j=i;j<hidden.length;j+=32){sum+=hidden[j];count++;}
-      return sum/Math.max(1,count);
-    });
+    // Reuse scratch space per model. Accumulate without per-neuron callbacks.
+    let scratch=brain._scratch;
+    if(!scratch){
+      scratch={hidden:new Float64Array(brain.a.length)};
+      Object.defineProperty(brain,"_scratch",{value:scratch});
+    }
+    const hidden=scratch.hidden;
+    for(let j=0;j<brain.a.length;j++){
+      const w=brain.a[j];let sum=brain.c[j];
+      for(let k=0;k<w.length;k++)sum+=w[k]*x[k];
+      hidden[j]=Math.tanh(sum);
+    }
+    const scores=new Array(brain.b.length);
+    for(let j=0;j<brain.b.length;j++){
+      const w=brain.b[j];let sum=brain.d[j];
+      for(let k=0;k<w.length;k++)sum+=w[k]*hidden[k];
+      scores[j]=sum;
+    }
+    const signature=new Array(32).fill(0),counts=new Uint32Array(32);
+    for(let j=0;j<hidden.length;j++){const i=j%32;signature[i]+=hidden[j];counts[i]++;}
+    for(let i=0;i<32;i++)signature[i]/=Math.max(1,counts[i]);
     const value=name=>Math.max(0,Math.min(1,scores[actions.indexOf(name)]||0));
     return {scores,signature,signals:{
       social:(value("chat")+value("greet"))/2,
