@@ -175,13 +175,15 @@
   try{name=(localStorage.getItem("aiTechnologies.displayName")||"").trim().slice(0,24);}catch{}
   // Local agents choose actions from timers and nearby neighbours.
   const zones=homes.map(h=>({left:h.x-30,right:h.x+30,y:h.y+1}));
-  const actions=["walk","walk","eat","build","chat","play","rest","decorate","dance","visit","home","gift","receive","hang","sing"];
+  const policy=globalThis.VillagePolicy, brain=globalThis.VillageBrain;
+  const actions=policy.actions;
   const coats=["#b76554","#a95043","#c29a55","#658051","#a77b91","#d0ad83"];
   const villagers=Array.from({length:50},(_,i)=>{
     const zone=zones[i%zones.length];
     return {zone,x:zone.left+Math.floor(hash(i,42)*60),dir:i%2?1:-1,
       speed:18+Math.floor(hash(i,43)*12),coat:coats[i%coats.length],
       home:homes[i%homes.length],inside:0,goal:null,action:"walk",until:0,nextTalk:2+i*.57,phase:hash(i,44)*8,id:i,
+      traits:[hash(i,101),hash(i,102),hash(i,103),hash(i,104)],chosen:"walk",
       needs:{eat:hash(i,51),rest:hash(i,52),chat:hash(i,53),decorate:hash(i,54)},recent:[],lastNeed:0};
   });
   const reactions={
@@ -199,13 +201,19 @@
     const step=Math.floor(t*3);
     const elapsed=Math.max(0,t-v.lastNeed);v.lastNeed=t;
     for(const key of Object.keys(v.needs))v.needs[key]=Math.min(1,v.needs[key]+elapsed*.012);
-    if(v.needs[v.action]!==undefined)v.needs[v.action]*=.35;
-    let best=-Infinity;
-    for(const action of actions){
-      let score=hash(v.id+step,actions.indexOf(action)+45)*.65+(v.needs[action]||0);
-      if(v.recent.includes(action))score-=.28;
-      if(score>best){best=score;v.action=action;}
+    if(v.needs[v.chosen]!==undefined)v.needs[v.chosen]*=.35;
+    const crowd=Math.min(1,villagers.filter(p=>p!==v&&!p.inside&&Math.abs(p.x-v.x)<22).length/8);
+    const x=[v.needs.eat,v.needs.rest,v.needs.chat,v.needs.decorate,...v.traits,crowd,
+      Math.min(1,Math.abs(v.x-v.home.x)/180),Math.min(1,Math.abs(v.x-320)/240),hash(v.id,step+45)];
+    const scores=policy.infer(brain,x);
+    let best=-Infinity,choice="walk";
+    for(let i=0;i<actions.length;i++){
+      const action=actions[i];
+      let score=scores[i]+hash(v.id+step,i+45)*.12;
+      if(v.recent.includes(action))score-=.24;
+      if(score>best){best=score;choice=action;}
     }
+    v.action=choice;v.chosen=choice;
     v.recent.push(v.action);if(v.recent.length>3)v.recent.shift();
     v.until=t+1.5+hash(v.id,step)*3;
     if(v.action==="chat")v.nextTalk=t;
