@@ -183,7 +183,7 @@
     return {zone,x:zone.left+Math.floor(hash(i,42)*60),dir:i%2?1:-1,
       speed:18+Math.floor(hash(i,43)*12),coat:coats[i%coats.length],
       home:homes[i%homes.length],inside:0,goal:null,action:"walk",until:0,nextTalk:2+i*.57,phase:hash(i,44)*8,id:i,
-      traits:Array.from({length:8},(_,k)=>hash(i,101+k)),chosen:"walk",
+      traits:Array.from({length:8},(_,k)=>hash(i,101+k)),chosen:"walk", mood:.4+hash(i,303)*.5, stress:hash(i,304)*.3, friends:new Set(), successes:0,
       needs:{eat:hash(i,51),rest:hash(i,52),chat:hash(i,53),decorate:hash(i,54)},recent:[],lastNeed:0};
   });
   const reactions={
@@ -205,9 +205,15 @@
     const crowd=Math.min(1,villagers.filter(p=>p!==v&&!p.inside&&Math.abs(p.x-v.x)<22).length/8);
     const x=[v.needs.eat,v.needs.rest,v.needs.chat,v.needs.decorate,...v.traits.slice(0,4),crowd,
       Math.min(1,Math.abs(v.x-v.home.x)/180),Math.min(1,Math.abs(v.x-320)/240),hash(v.id,step+45),
-      ...v.traits.slice(4,7),hash(v.id,201),hash(v.id,202),hash(v.id,203),hash(v.id,204),
-      hash(v.id,205),hash(v.id,206),hash(v.id,207),
-      (Math.sin(t*.06)+1)/2,(Math.cos(t*.03)+1)/2];
+      ...v.traits.slice(4,7),v.needs.eat,
+      .25+.75*(v.recent.includes("build")||v.recent.includes("collect")?0:1),
+      .5+.4*Math.sin(t*.06),.3+.5*hash(Math.floor(v.x/30),204),
+      v.traits[7],1-crowd,Math.min(1,v.friends.size/5),
+      .5+.4*Math.sin(t*.08),(Math.cos(t*.03)+1)/2,
+      v.mood,v.stress,Math.min(1,v.friends.size/5),v.recent.filter(a=>["build","repair","sweep"].includes(a)).length/3,
+      t%120<60?.2:.8,Math.min(1,Math.abs(v.x-v.home.x)/100),
+      Math.min(1,v.friends.size/3),v.needs.chat,hash(v.id,406),
+      .5+.4*Math.sin(t*.08),hash(v.id,408+Math.floor(t/15)),Math.min(1,v.successes/20)];
     const scores=policy.infer(brain,x);
     let best=-Infinity,choice="walk";
     for(let i=0;i<actions.length;i++){
@@ -217,12 +223,18 @@
       if(score>best){best=score;choice=action;}
     }
     v.action=choice;v.chosen=choice;
+    v.successes++;v.mood=Math.max(0,Math.min(1,v.mood+(hash(v.id,step+801)-.45)*.12));
+    v.stress=Math.max(0,Math.min(1,v.stress+(crowd-.35)*.08));
+    if(["chat","gift","help","share"].includes(choice)){
+      const friend=villagers.find(p=>p!==v&&!p.inside&&Math.abs(p.x-v.x)<22);
+      if(friend)v.friends.add(friend.id);
+    }
     v.recent.push(v.action);if(v.recent.length>3)v.recent.shift();
     v.until=t+1.5+hash(v.id,step)*3;
     if(v.action==="chat"||v.action==="wave"||v.action==="listen")v.nextTalk=t;
     if(v.action==="play")v.dir*=-1;
     if(v.action==="home"){v.goal=v.home.x;v.action="travel-home";}
-    if(["decorate","dance","visit","gift","receive","hang","sing","plant","water","gather","explore","repair","sweep"].includes(v.action)){
+    if(["decorate","dance","visit","gift","receive","hang","sing","plant","water","gather","explore","repair","sweep","stargaze","share","shovel","paint","check","collect","arrange","help","celebrate"].includes(v.action)){
       // Prefer nearby cottages and local gathering spots, with occasional tree visits.
       const candidates=homes.filter(h=>Math.abs(h.x-v.x)>18);
       const treeVisit=hash(v.id+17,step) < (v.action==="decorate"||v.action==="hang" ? .25 : .04);
@@ -306,8 +318,8 @@
     if(v.action==="build"){rect(x+4,y-7+bob*2,2,5,"#9f7047");rect(x+3,y-8+bob*2,5,2,"#c3b5a0");}
     if(v.action==="eat"){rect(x+3,y-5+bob,3,2,"#e6ae60");}
     if(v.action==="decorate"||v.action==="hang"){rect(x+3,y-8+bob,3,3,"#e7a64d");rect(x+4,y-9+bob,1,1,"#fff0ad");}
-    if(["read","cook","wrap","listen","wave","sweep","water","plant","inspect","gather","repair","explore"].includes(v.action)){
-      const props={read:"#e8bc79",cook:"#c89163",wrap:"#c75b49",listen:"#e4c285",wave:"#e6b58b",
+    if(["read","cook","wrap","listen","wave","sweep","water","plant","inspect","gather","repair","explore","stargaze","greet","share","stretch","shovel","paint","check","collect","arrange","ponder","celebrate","help"].includes(v.action)){
+      const props={stargaze:"#efd598",greet:"#e6b58b",share:"#c75b49",stretch:"#e6b58b",shovel:"#a98657",paint:"#c75b49",check:"#a5a09a",collect:"#bd915c",arrange:"#e8bc79",ponder:"#e8bc79",celebrate:"#e8bc79",help:"#bd915c",read:"#e8bc79",cook:"#c89163",wrap:"#c75b49",listen:"#e4c285",wave:"#e6b58b",
         sweep:"#a98657",water:"#81aa9a",plant:"#82a05d",inspect:"#e8c687",gather:"#bd915c",repair:"#a5a09a",explore:"#c1a071"};
       rect(x+2,y-5+bob,3,2,props[v.action]);
       if(["sweep","water","plant","repair"].includes(v.action))rect(x+4,y-6+bob,1,5,"#a98657");
