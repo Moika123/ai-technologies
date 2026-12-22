@@ -501,26 +501,14 @@
     });tools.append(button);
   }
   stage.after(tools);
-  const command=document.createElement("form");
-  command.className="village-director-panel";
-  const toggle=document.createElement("button");toggle.type="button";toggle.className="director-toggle";
-  toggle.textContent="Guía del pueblo";toggle.setAttribute("aria-expanded","false");
-  const body=document.createElement("div");body.className="director-body";body.hidden=true;
-  const log=document.createElement("div");log.className="director-log";log.setAttribute("role","log");
-  log.setAttribute("aria-live","polite");
+  const command=document.querySelector(".village-director-panel");
+  const log=command.querySelector(".director-log");
+  const input=command.querySelector("input");
   function message(who,text){
     const row=document.createElement("p");row.textContent=who+": "+text;log.append(row);
     while(log.children.length>8)log.firstElementChild.remove();
     log.scrollTop=log.scrollHeight;
   }
-  message("Guía","Dime qué quieres que ocurra en el pueblo.");
-  toggle.addEventListener("click",()=>{body.hidden=!body.hidden;toggle.setAttribute("aria-expanded",String(!body.hidden));if(!body.hidden)input.focus();});
-  const input=document.createElement("input");
-  input.placeholder="Habla con el habitante o pide: haz de día";
-  input.setAttribute("aria-label","Mensaje para el pueblo");
-  const submit=document.createElement("button");submit.type="submit";submit.textContent="Enviar";
-  const entry=document.createElement("div");entry.className="director-entry";
-  entry.append(input,submit);body.append(log,entry);command.append(toggle,body);tools.after(command);
   let forcedDay=null,forcedSnow=null,screenCrack=0,repairAt=0,repairWorker=null,thrown=null,selected=null;
   function interact(v,kind,text,t){
     if(!v)return;
