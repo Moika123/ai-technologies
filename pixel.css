@@ -95,7 +95,8 @@ body:before{content:"";position:fixed;inset:0;z-index:-3;pointer-events:none;
   isolation:isolate;border:1px solid #805c3e;border-radius:12px;background:#33251f}
 .village-stage .world-canvas{position:absolute;z-index:0;inset:0!important;
   width:100%;height:100%;object-fit:fill}
-.village-stage .village-speech{z-index:2}
+.village-stage .village-speech{position:absolute;z-index:2;
+  transform:translate(-50%,-50%);max-width:calc(100% - 8px)!important}
 .village-page .sandbox-tools,.village-page .village-director-panel{
   position:relative;inset:auto;max-width:100%;width:100%;margin:12px 0 0}
 .village-page .sandbox-tools{justify-content:flex-start;flex-wrap:wrap}
@@ -115,6 +116,26 @@ body:before{content:"";position:fixed;inset:0;z-index:-3;pointer-events:none;
 .village-guide .director-entry input{flex:1 1 180px;width:auto;font:16px/1.4 system-ui,sans-serif}
 .village-guide .director-entry button{flex:0 0 auto}
 .village-page .village-stage{width:100%;min-width:0}
+.village-page,.village-page .arc-main,.village-page #lobby,
+.village-page .village-guide,.village-page .director-entry,
+.village-page .sandbox-tools{min-width:0;max-width:100%}
+.village-page{overflow-x:clip}
+.village-page .arc-header{padding-inline:clamp(12px,3vw,32px)}
+.village-page .arc-header nav{min-width:0}
+.village-page .sandbox-tools button{max-width:100%;white-space:normal}
+.village-page .director-entry button{max-width:100%}
+.village-title{font:700 clamp(20px,4vw,32px)/1.3 system-ui,sans-serif;
+  margin:0 0 12px;color:#fff0cf;overflow-wrap:anywhere}
+.village-page .arc-main{width:min(1080px,calc(100% - 24px));padding:0}
+.village-page .village-guide,.village-page .village-stage,
+.village-page .director-entry input{box-sizing:border-box;min-width:0}
+.village-page .director-log{overflow-wrap:anywhere}
+@media(max-width:420px){
+  .village-page .village-guide{padding:10px}
+  .village-page .director-entry input{flex:1 1 100%;width:100%}
+  .village-page .director-entry button{width:100%}
+  .village-page .sandbox-tools{gap:4px}
+}
 @media(max-width:600px){
   .village-page .arc-hero{padding:10px 12px}
   .village-page .village-stage{border-radius:8px}
