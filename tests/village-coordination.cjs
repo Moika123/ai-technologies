@@ -1,0 +1,22 @@
+const assert=require("node:assert/strict");
+const life=require("../village-life.js");
+const a=Object.assign(life.person(0),{x:0}),b=Object.assign(life.person(1),{x:1});
+const sites=life.sites([{x:0},{x:80}]);sites[0].damage=2;sites[1].damage=0;
+a.hunger=b.hunger=0;a.energy=b.energy=1;a.social=b.social=0;
+a.plan=life.plan(a,sites,[a,b],0,0);
+assert.equal(a.plan.goal,"reparar");assert.equal(sites[0].worker,a.id);
+b.plan=life.plan(b,sites,[a,b],80,0);
+assert.notEqual(b.plan?.goal,"reparar");
+assert(life.complete(a,"repair",sites[0],[a,b],1));
+assert(a.skills.repair>0);
+life.release(a);a.plan=null;assert.equal(sites[0].worker,null);
+assert.equal(sites[0].damage,1);
+assert(!life.complete(a,"repair",{damage:0,wood:0},[a,b],2));
+assert(a.failures>0);assert(a.lastFailure.task==="repair");
+console.log("Coordinación, reservas y aprendizaje por resultados verificados.");
+
+const touched=life.person(0);
+let response;
+for(let t=0;t<=9;t+=2)response=life.touch(touched,t);
+assert(response.angry);assert.equal(response.line,"¡DEJA DE TOCARME!");
+assert.equal(life.touch(touched,9.1),null);

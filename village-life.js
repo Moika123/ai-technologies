@@ -4,6 +4,7 @@
   function person(id){
     return {id,job:jobs[id%jobs.length],hunger:(id%7)/10,energy:.65+(id%4)*.08,
       social:.25+(id%5)*.12,stock:0,crafts:0,trust:{},memory:[],plan:null,activity:null,
+      assignments:0,failures:0,skills:{},lastGoal:null,helped:0,
       lastLine:"",lastSpoken:-100,work:0,mood:.6,stress:.1,preferences:{},forecast:null,style: id%3};
   }
   function sites(homes){
@@ -61,18 +62,45 @@
     p.episodes.push({task,ok,signature:p.signature.slice()});
     if(p.episodes.length>16)p.episodes.shift();
   }
+  function touch(p,t){
+    if(t-(p.lastTouch??-100)<1.5)return null;
+    const recent=t-(p.lastTouch??-100)<12;
+    p.touches=recent?(p.touches||0)+1:1;p.lastTouch=t;
+    const tolerance=.12+(p.id%5)*.04;
+    p.annoyance=Math.max(0,Math.min(1,(p.annoyance||0)+tolerance));
+    p.mood=Math.max(0,p.mood-.07);p.stress=Math.min(1,p.stress+.06);
+    remember(p,"touched",t);
+    if(p.annoyance>.65||p.touches>=4)return {line:"¡DEJA DE TOCARME!",angry:true};
+    if(p.annoyance>.32)return {line:p.id%2?"¡Ya basta!":"¡Oye, ten cuidado!",angry:true};
+    return {line:p.id%2?"¿Qué pasa?":"¡Eh, hola!",angry:false};
+  }
   function tick(p,dt){
     p.hunger=Math.min(1,p.hunger+dt*.012);
     p.energy=Math.max(0,p.energy-dt*.008);
     p.social=Math.min(1,p.social+dt*.006);
+    p.annoyance=Math.max(0,(p.annoyance||0)-dt*.012);
+  }
+  function release(p){
+    if(p.plan&&p.plan.site&&p.plan.site.worker===p.id)p.plan.site.worker=null;
   }
   function plan(p,places,people,homeX,t,scores=null,actions=[]){
     const nearest=(list)=>list.slice().sort((a,b)=>Math.abs(a.x-p.x)-Math.abs(b.x-p.x))[0];
     const home=places.find(s=>s.x===homeX)||places[0];
-    const make=(goal,site,steps,other=null)=>({goal,x:site.x,site,steps,index:0,other});
+    const make=(goal,site,steps,other=null)=>{
+      if(site.id===undefined)site.worker=p.id;
+      p.lastGoal=goal;p.assignments++;
+      return {goal,x:site.x,site,steps,index:0,other};
+    };
     const offset=Math.floor(t/35)+p.id;
     // Emergencies interrupt ordinary needs. Neighbors with water respond first.
     const burning=nearest(places.filter(s=>s.fire>0&&s.water>0&&(s.reserved==null||s.reserved===p.id)));
+    if(burning){
+      // Emergency work takes precedence over an ordinary job.
+      if(burning.worker!=null&&burning.worker!==p.id){
+        const worker=people.find(q=>q.id===burning.worker);
+        if(worker){release(worker);worker.plan=null;}
+      }
+    }
     if(burning)burning.reserved=p.id;
 
     if(burning)return make("apagar fuego",burning,["extinguish"]);
@@ -84,18 +112,33 @@
     const friend=people.filter(q=>q.id!==p.id&&Math.abs(q.x-p.x)<75)
       .sort((a,b)=>(p.trust[b.id]||0)-(p.trust[a.id]||0)||Math.abs(a.x-p.x)-Math.abs(b.x-p.x))[0];
     if(p.social>.78&&friend)return make("conversar",friend,["chat"],friend.id);
+    for(const site of places){
+      if(site.worker!=null){
+        const worker=people.find(q=>q.id===site.worker);
+        if(!worker||(!worker.plan&&worker!==p))site.worker=null;
+      }
+    }
     const jobs=[];
+    const wood=nearest(places.filter(s=>s.wood>0));
     for(const site of places){
       const distance=Math.abs(site.x-p.x)/640;
       const add=(goal,steps,priority)=>{
+        if(site.worker!=null&&site.worker!==p.id)return;
         const task=steps[0],neural=scores?.[actions.indexOf(task)]||0;
-        const recent=p.memory.slice(-3).filter(e=>e.event===task).length;
-        jobs.push({site,goal,steps,priority:priority-distance*.45+neural*.12+(p.preferences[task]||0)*.2-recent*.05});
+        const signal=task==="repair"?p.neural?.craft:task==="water"||task==="plant"?p.neural?.care:
+          task==="cook"?p.neural?.recovery:p.neural?.curiosity;
+        const recent=p.memory.slice(-4).filter(e=>e.event===task).length;
+        const skill=p.skills[task]||0;
+        const repeated=p.lastGoal===goal?.08:0;
+        jobs.push({site,goal,steps,priority:priority-distance*.65+neural*.2+
+          (signal||0)*.18+(p.preferences[task]||0)*.25+skill*.12-recent*.06-repeated});
       };
       if(site.fire>0&&site.water>0)
         add("apagar fuego",["extinguish"],3+site.fire);
-      if(site.damage>0&&site.wood>0)
-        add("reparar",["repair"],.45+site.damage*.17+(p.job==="caretaker"||p.job==="carpenter"?.28:0));
+      if(site.damage>0&&(site.wood>0||p.stock>0)){
+        const steps=["repair"];
+        add("reparar",steps,.45+site.damage*.17+(p.job==="caretaker"||p.job==="carpenter"?.28:0));
+      }
       if(site.moisture<.35&&site.plants>0)
         add("regar",["water"],.35+(.35-site.moisture)+(p.job==="gardener"?.3:0));
       if(site.plants<5&&site.moisture>.3)
@@ -104,11 +147,14 @@
         add("preparar comida",["cook"],.3+(5-site.food)*.08+(p.job==="cook"?.3:0));
     }
     if(jobs.length){
+      // Avoid immediately retrying a recently failed task at the same site.
+      for(const job of jobs){
+        if(p.lastFailure&&t-p.lastFailure.t<12&&p.lastFailure.task===job.steps[0])job.priority-=.45;
+      }
       jobs.sort((a,b)=>b.priority-a.priority);
       const job=jobs[0];return make(job.goal,job.site,job.steps);
     }
     if(p.stock<1){
-      const wood=nearest(places.filter(s=>s.wood>0));
       if(wood)return make("recoger madera",wood,["collect"]);
     }
     if(p.job==="artisan"&&friend&&p.stock>0)return make("regalo",home,["assemble","deliverGift"],friend.id);
@@ -139,7 +185,11 @@
       case "cook":site.food=Math.min(12,site.food+2);p.work++;break;
       case "water":if(site.plants>0&&site.moisture<1){site.moisture=Math.min(1,site.moisture+.65);site.watered=t;p.work++;}else ok=false;break;
       case "plant":if(site.plants<8){site.plants++;site.moisture=Math.max(.4,site.moisture);site.planted=t;p.work++;}else ok=false;break;
-      case "repair":if(site.damage>0&&site.wood>0){site.wood--;site.damage--;site.repaired=t;p.work++;}else ok=false;break;
+      case "useStock":if(p.stock>0){site.wood++;p.stock--;}else ok=false;break;
+      case "repair":if(site.damage>0&&(site.wood>0||p.stock>0)){
+        if(site.wood>0)site.wood--;else p.stock--;
+        site.damage--;site.repaired=t;p.work++;
+      }else ok=false;break;
       case "decorate":site.decor=Math.min(12,site.decor+1);p.work++;break;
       case "deliverGift":{
         const q=people.find(v=>v.id===other);
@@ -156,6 +206,10 @@
       }
       default:ok=false;
     }
+    const skill=p.skills[task]||0;
+    p.skills[task]=Math.max(0,Math.min(1,skill+(ok?.035:-.06)));
+    if(!ok){p.failures++;p.lastFailure={task,t};}
+    else if(task==="repair"||task==="extinguish")p.helped++;
     if(ok){p.mood=Math.min(1,p.mood+.025);p.stress=Math.max(0,p.stress-.025);}
     else {p.mood=Math.max(0,p.mood-.03);p.stress=Math.min(1,p.stress+.04);}
     remember(p,ok?task:"failed:"+task,t,other);recordEpisode(p,task,ok);return ok;
@@ -174,7 +228,9 @@
   function dialogue(p,task,t){
     const options=lines[task];if(!options)return null;
     if(t-p.lastSpoken<(task==="fire"?3:14))return null;
-    const contextual=p.interest==="social"&&task==="chat"?["Me alegra verte.","¿Cómo va tu día?"]:
+    const contextual=p.failures>2&&task==="rest"?["Necesito pensar otro plan.","Intentaré ayudar de otra forma."]:
+      p.helped>2&&task==="repair"?["Ya conozco estas casas.","Podemos arreglarla juntos."]:
+      p.interest==="social"&&task==="chat"?["Me alegra verte.","¿Cómo va tu día?"]:
       p.interest==="craft"&&task==="repair"?["La casa quedará firme.","Necesito ajustar esta tabla."]:
       p.mood<.35&&task==="rest"?["Necesito calma.","Me siento cansado."]:
       p.forecast==="food"&&task==="cook"?["Falta comida, cocinaré.","Preparemos provisiones."]:
@@ -187,5 +243,5 @@
     if(line===p.lastLine)return null;
     p.lastLine=line;p.lastSpoken=t;return line;
   }
-  return {person,sites,replenish,incidents,reflect,interpret,tick,plan,complete,dialogue,titles};
+  return {person,sites,replenish,incidents,reflect,interpret,touch,tick,plan,release,complete,dialogue,titles};
 });

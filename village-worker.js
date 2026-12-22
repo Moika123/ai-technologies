@@ -1,6 +1,6 @@
 (function(){
   let brain,policy;
-  importScripts("village-policy.js?v=0.7.24","village-brain.js?v=0.7.24");
+  importScripts("village-policy.js?v=0.7.25","village-brain.js?v=0.7.25");
   brain=globalThis.VillageBrain;policy=globalThis.VillagePolicy;
   onmessage=e=>{
     const {id,features}=e.data;

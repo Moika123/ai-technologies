@@ -217,7 +217,7 @@
   const policy=globalThis.VillagePolicy;
   // Evaluate the large shared network off the rendering thread.
   let worker=null;
-  try{worker=new Worker("village-worker.js?v=0.7.24");}catch{}
+  try{worker=new Worker("village-worker.js?v=0.7.25");}catch{}
   const pending=new Set();
   if(worker){
     worker.onmessage=e=>{
@@ -247,10 +247,11 @@
       if(t<v.inside)return;
       v.inside=0;v.action="walk";v.until=t;
     }
+    if(!m.plan&&v.taskUntil!==undefined)v.taskUntil=undefined;
     if(m.pending){speak(v,m.pending,t);m.pending=null;}
     if(m.plan&&m.plan.site.fire>0&&m.plan.goal!=="apagar fuego"){
       if(m.plan.site.reserved===m.id)m.plan.site.reserved=null;
-      m.plan=null;v.taskUntil=undefined;
+      life.release(m);m.plan=null;v.taskUntil=undefined;
     }
     if(!m.plan){
       const features=Array(policy.inputCount).fill(.5);
@@ -266,6 +267,11 @@
       features[17]=Math.min(1,places.reduce((s,p)=>s+p.damage,0)/(places.length*3));
       features[36]=Math.min(1,m.stock/3);features[45]=Math.min(1,m.crafts/3);
       features[41]=Math.min(1,places.filter(s=>s.fire>0).length/3);
+      features[7]=Math.min(1,m.work/20);features[14]=Math.min(1,places.reduce((a,s)=>a+s.food,0)/(places.length*12));
+      features[18]=Math.min(1,m.skills.repair||0);features[28]=Math.min(1,m.skills.chat||0);
+      features[35]=Math.min(1,m.assignments/30);features[37]=Math.min(1,m.helped/10);
+      features[39]=Math.min(1,m.failures/10);features[40]=Math.min(1,places.filter(s=>s.worker!=null).length/10);
+      features[46]=Math.min(1,m.skills.water||0);features[48]=Math.min(1,m.skills.cook||0);
       if(t-(m.neuralAt??-100)>12+m.id%7&&!pending.has(m.id)){
         m.neuralAt=t;
         if(worker){pending.add(m.id);worker.postMessage({id:m.id,features});}
@@ -297,7 +303,7 @@
     const ok=life.complete(m,task,plan.site,minds,t,plan.other);
     if(ok)speak(v,task,t);
     v.taskUntil=undefined;
-    if(!ok||++plan.index>=plan.steps.length)m.plan=null;
+    if(!ok||++plan.index>=plan.steps.length){life.release(m);m.plan=null;}
   }
   const incidentClock={clock:0,index:0,time:0};
   function drawVillageDetails(t){
@@ -386,6 +392,10 @@
       rect(x+2,y-5+bob,3,2,props[v.action]);
       if(["sweep","water","plant","repair"].includes(v.action))rect(x+4,y-6+bob,1,5,"#a98657");
     }
+    if(v.angry>t){
+      rect(x+1,y-7,2,1,"#8f302b");rect(x-3,y-11,1,2,"#f08355");
+      rect(x+3,y-11,1,2,"#f08355");
+    }
     if(v.bump>t){rect(x-4,y-10,2,2,"#ffce6e");rect(x+3,y-11,2,2,"#ffce6e");}
     target.restore();
   }
@@ -419,16 +429,34 @@
     v.action=action;v.until=t+3;v.nextTalk=t;
     v.goal=null;v.arrival=null;
   }
+  let hoverPerson=null,hoverSince=0;
+  function touchPerson(v,t){
+    const reaction=life.touch(minds[v.id],t);if(!reaction)return;
+    const slot=bubbles.find(b=>b.until<=t||b.person===v);
+    if(slot){slot.el.textContent=reaction.line;slot.person=v;slot.until=t+3;slot.el.hidden=false;}
+    v.bump=t+1.5;v.angry=t+(reaction.angry?5:2);
+    if(reaction.angry){
+      const m=minds[v.id];life.release(m);m.plan=null;v.taskUntil=undefined;
+      const away=v.x<320?-1:1;
+      v.x=Math.max(8,Math.min(W-8,v.x+away*8));v.dir=away;
+    }
+  }
   window.addEventListener("pointerdown",e=>{
     if(e.target.closest("a,button,header,footer,.sandbox-tools,.arc-hero,.lobby-heading,main p"))return;
     const p=point(e),v=nearest(p);if(!v)return;
     const now=previous;
+    touchPerson(v,now);
     if(tool==="move"){held=v;v.dragged=true;react(v,"rest",now);e.preventDefault();}
     else if(tool==="gift"){minds[v.id].pending="receivedGift";minds[v.id].social=Math.max(0,minds[v.id].social-.2);react(v,"receive",now);v.bump=now+1.5;}
     else{v.bump=now+1;react(v,"play",now);v.dir*=-1;}
   });
   window.addEventListener("pointermove",e=>{
     hover=point(e);
+    if(e.pointerType==="mouse"&&!held){
+      const person=nearest(hover);
+      if(person!==hoverPerson){hoverPerson=person;hoverSince=previous;}
+      else if(person&&previous-hoverSince>1.2){touchPerson(person,previous);hoverSince=previous;}
+    }
     if(held){held.x=Math.max(5,Math.min(W-5,hover.x));e.preventDefault();}
   },{passive:false});
   function release(){if(held){held.dragged=false;held=null;}}
