@@ -63,7 +63,7 @@
     rect(x-2,y-18,4,4,"#f4b45d");rect(x-1,y-18,2,3,"#ffe4a0");
     rect(x-4,y-20,8,2,"#65718b");
   }
-  const homes=[35,82,129,176,223,268,372,417,464,511,558,605].map(x=>({x,y:215}));
+  const homes=[18,48,78,108,138,168,198,228,258,288,352,382,412,442,472,502,532,562,592,622].map(x=>({x,y:215}));
   function house(x,y){
     // Every building rests on a level terrace.
     rect(x-36,y-5,73,7,"#52536a");
@@ -138,7 +138,7 @@
     const ground=x=>226+Math.round(8*Math.sin(x/48)+5*Math.sin(x/21));
     for(let x=0;x<W;x++){
       let y=ground(x);
-      for(const home of homes)if(Math.abs(x-home.x)<=42)y=home.y;
+      for(const home of homes)if(Math.abs(x-home.x)<=17)y=home.y;
       rect(x,y,1,H-y,"#47435a");
       rect(x,y,1,5,"#e5d2b7");rect(x,y+5,1,3,"#aa9180");
       for(let yy=y+8;yy<H;yy+=2)rect(x,yy,1,2,pick(["#48455d","#514d65","#5b576e","#37394f","#69647b"],Math.floor(x/3),Math.floor(yy/3)));
@@ -146,7 +146,7 @@
     const trees=[];
     for(let i=0;i<60;i++){
       const x=Math.floor(hash(i,22)*W),y=ground(x);
-      if(homes.some(h=>Math.abs(x-h.x)<36)||Math.abs(x-320)<45)continue;
+      if(homes.some(h=>Math.abs(x-h.x)<18)||Math.abs(x-320)<45)continue;
       trees.push({x,y,h:19+Math.floor(hash(i,23)*20)});
     }
     const objects=[...trees.map(v=>({...v,type:"tree"})),...homes.map(v=>({...v,type:"home"}))].sort((a,b)=>a.y-b.y);
@@ -154,10 +154,10 @@
       // Cottages share the same small pixel scale.
       const small=document.createElement("canvas");small.width=90;small.height=60;
       const saved=target;target=small.getContext("2d");house(45,54);target=saved;
-      target.imageSmoothingEnabled=false;target.drawImage(small,o.x-27,o.y-36,54,36);
+      target.imageSmoothingEnabled=false;target.drawImage(small,o.x-16,o.y-22,32,22);
     }
     christmasTree(320,215);
-    for(const h of homes){lamp(h.x-29,h.y);lamp(h.x+29,h.y);}
+    for(const h of homes){lamp(h.x-13,h.y);lamp(h.x+13,h.y);}
   }
   terrain();
   const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -178,12 +178,12 @@
   const policy=globalThis.VillagePolicy, brain=globalThis.VillageBrain;
   const actions=policy.actions;
   const coats=["#b76554","#a95043","#c29a55","#658051","#a77b91","#d0ad83"];
-  const villagers=Array.from({length:50},(_,i)=>{
+  const villagers=Array.from({length:25},(_,i)=>{
     const zone=zones[i%zones.length];
     return {zone,x:zone.left+Math.floor(hash(i,42)*60),dir:i%2?1:-1,
       speed:18+Math.floor(hash(i,43)*12),coat:coats[i%coats.length],
       home:homes[i%homes.length],inside:0,goal:null,action:"walk",until:0,nextTalk:2+i*.57,phase:hash(i,44)*8,id:i,
-      traits:[hash(i,101),hash(i,102),hash(i,103),hash(i,104)],chosen:"walk",
+      traits:Array.from({length:8},(_,k)=>hash(i,101+k)),chosen:"walk",
       needs:{eat:hash(i,51),rest:hash(i,52),chat:hash(i,53),decorate:hash(i,54)},recent:[],lastNeed:0};
   });
   const reactions={
@@ -203,8 +203,11 @@
     for(const key of Object.keys(v.needs))v.needs[key]=Math.min(1,v.needs[key]+elapsed*.012);
     if(v.needs[v.chosen]!==undefined)v.needs[v.chosen]*=.35;
     const crowd=Math.min(1,villagers.filter(p=>p!==v&&!p.inside&&Math.abs(p.x-v.x)<22).length/8);
-    const x=[v.needs.eat,v.needs.rest,v.needs.chat,v.needs.decorate,...v.traits,crowd,
-      Math.min(1,Math.abs(v.x-v.home.x)/180),Math.min(1,Math.abs(v.x-320)/240),hash(v.id,step+45)];
+    const x=[v.needs.eat,v.needs.rest,v.needs.chat,v.needs.decorate,...v.traits.slice(0,4),crowd,
+      Math.min(1,Math.abs(v.x-v.home.x)/180),Math.min(1,Math.abs(v.x-320)/240),hash(v.id,step+45),
+      ...v.traits.slice(4,7),hash(v.id,201),hash(v.id,202),hash(v.id,203),hash(v.id,204),
+      hash(v.id,205),hash(v.id,206),hash(v.id,207),
+      (Math.sin(t*.06)+1)/2,(Math.cos(t*.03)+1)/2];
     const scores=policy.infer(brain,x);
     let best=-Infinity,choice="walk";
     for(let i=0;i<actions.length;i++){
@@ -216,10 +219,10 @@
     v.action=choice;v.chosen=choice;
     v.recent.push(v.action);if(v.recent.length>3)v.recent.shift();
     v.until=t+1.5+hash(v.id,step)*3;
-    if(v.action==="chat")v.nextTalk=t;
+    if(v.action==="chat"||v.action==="wave"||v.action==="listen")v.nextTalk=t;
     if(v.action==="play")v.dir*=-1;
     if(v.action==="home"){v.goal=v.home.x;v.action="travel-home";}
-    if(["decorate","dance","visit","gift","receive","hang","sing"].includes(v.action)){
+    if(["decorate","dance","visit","gift","receive","hang","sing","plant","water","gather","explore","repair","sweep"].includes(v.action)){
       // Prefer nearby cottages and local gathering spots, with occasional tree visits.
       const candidates=homes.filter(h=>Math.abs(h.x-v.x)>18);
       const treeVisit=hash(v.id+17,step) < (v.action==="decorate"||v.action==="hang" ? .25 : .04);
@@ -263,7 +266,7 @@
       if(slot){
       const lines=["¡Hola"+(name?", "+name:"")+"!","¡Qué buen día!","¡Feliz Navidad!","¡Vamos a construir!","Tengo hambre.","¡Qué frío!","¡Hola, vecino!","¡Decoremos el árbol!","¡Bailemos!","¡Qué bonitas luces!"];
         const action=v.action==="travel"?v.arrival:v.action;
-        const options=reactions[action];
+        const options=reactions[action]||["¡Bien!","¡Vamos!"];
         const line=options&&hash(v.id,Math.floor(t)+9)>.25
           ? options[Math.floor(hash(v.id,Math.floor(t)+11)*options.length)]
           : lines[Math.floor(hash(v.id,Math.floor(t))*lines.length)];
@@ -303,6 +306,12 @@
     if(v.action==="build"){rect(x+4,y-7+bob*2,2,5,"#9f7047");rect(x+3,y-8+bob*2,5,2,"#c3b5a0");}
     if(v.action==="eat"){rect(x+3,y-5+bob,3,2,"#e6ae60");}
     if(v.action==="decorate"||v.action==="hang"){rect(x+3,y-8+bob,3,3,"#e7a64d");rect(x+4,y-9+bob,1,1,"#fff0ad");}
+    if(["read","cook","wrap","listen","wave","sweep","water","plant","inspect","gather","repair","explore"].includes(v.action)){
+      const props={read:"#e8bc79",cook:"#c89163",wrap:"#c75b49",listen:"#e4c285",wave:"#e6b58b",
+        sweep:"#a98657",water:"#81aa9a",plant:"#82a05d",inspect:"#e8c687",gather:"#bd915c",repair:"#a5a09a",explore:"#c1a071"};
+      rect(x+2,y-5+bob,3,2,props[v.action]);
+      if(["sweep","water","plant","repair"].includes(v.action))rect(x+4,y-6+bob,1,5,"#a98657");
+    }
     if(v.bump>t){rect(x-4,y-10,2,2,"#ffce6e");rect(x+3,y-11,2,2,"#ffce6e");}
     target.restore();
   }
@@ -373,17 +382,17 @@
     for(const h of homes){
       for(let i=0;i<5;i++){
         const p=(t*.14+i/5)%1;
-        rect(h.x+19+Math.floor(p*13),h.y-47-Math.floor(p*22),2+Math.floor(p*3),2+Math.floor(p*2),["#9aaac2","#899bb6","#7487a5"][Math.min(2,Math.floor(p*3))]);
+        rect(h.x+10+Math.floor(p*8),h.y-29-Math.floor(p*15),2+Math.floor(p*3),2+Math.floor(p*2),["#9aaac2","#899bb6","#7487a5"][Math.min(2,Math.floor(p*3))]);
       }
-      for(const lx of [h.x-39,h.x+39]){
+      for(const lx of [h.x-13,h.x+13]){
         const strength=.12+.06*Math.sin(t*1.3+lx);
         for(let dy=-10;dy<=12;dy+=2)for(let dx=-15;dx<=15;dx+=2){
           const d=dx*dx+dy*dy;
           if(d<220)rect(lx+dx,h.y-16+dy,2,2,"rgba(255,180,75,"+(strength*(1-d/240)).toFixed(2)+")");
         }
       }
-      glow(h.x-14,h.y-17,19,.48+.07*Math.sin(t*1.4+h.x));
-      glow(h.x+10,h.y-17,16,.42+.06*Math.sin(t*1.1+h.x));
+      glow(h.x-8,h.y-11,12,.48+.07*Math.sin(t*1.4+h.x));
+      glow(h.x+7,h.y-11,11,.42+.06*Math.sin(t*1.1+h.x));
     }
     glow(320,140,23,.42+.12*Math.sin(t*2));
     glow(320,206,46,.45+.06*Math.sin(t));
