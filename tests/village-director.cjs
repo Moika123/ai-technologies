@@ -1,0 +1,13 @@
+const assert=require("node:assert/strict");
+const d=require("../village-director.js");
+const sites=[{x:10,food:2,damage:0},{x:320,food:1,damage:0}];
+assert.equal(d.parse("No quemes todas las casas"),null);
+assert.equal(d.apply(d.parse("Quema casa 2"),sites,[],1).affected,1);
+assert.equal(sites[0].fire,undefined);assert.equal(sites[1].fire,2);
+assert.equal(d.apply(d.parse("Quema todas las casas"),sites,[],2).affected,2);
+assert.equal(d.apply(d.parse("Quema casa 99"),sites,[],2),null);
+assert.equal(d.apply(d.parse("Haz que explote algo"),sites,[],3).affected,1);
+const people=[{},{}];
+assert.equal(d.apply(d.parse("Que todos se reúnan a comer"),sites,people,4).affected,2);
+assert.equal(people[0].directive,"gatherMeal");
+console.log("Órdenes del pueblo verificadas.");

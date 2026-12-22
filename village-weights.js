@@ -3,7 +3,7 @@
     const view=new DataView(buffer);
     if(view.getUint32(0,true)!==0x31524256)throw Error("Formato de red incorrecto");
     const H=view.getUint32(4,true),I=view.getUint32(8,true),O=view.getUint32(12,true);
-    if(H!==99976||I!==112||O!==76||buffer.byteLength!==32+2*(H*I+O*H+H+O))throw Error("Dimensiones de red incorrectas");
+    if(H!==149976||I!==112||O!==76||buffer.byteLength!==32+2*(H*I+O*H+H+O))throw Error("Dimensiones de red incorrectas");
     let offset=32;
     function read(n,g){
       const scale=view.getFloat32(16+4*g,true),out=new Float32Array(n);

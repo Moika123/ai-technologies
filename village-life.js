@@ -152,6 +152,10 @@
     // Player requests become goals, subject to available resources.
     if(p.directive){
       const request=p.directive;p.directive=null;
+      if(request==="gatherMeal"&&p.mealSite){
+        const site=p.mealSite;p.mealSite=null;
+        return {goal:"reunirse a comer",x:site.x,site,steps:["eat"],index:0,other:null};
+      }
       const site=nearest(places.filter(s=>request==="repair"?s.damage>0&&(s.wood>0||p.stock>0):
         request==="water"?s.plants>0&&s.moisture<1:
         request==="light"?s.light<1:true));

@@ -503,12 +503,25 @@
   }
   document.body.append(tools);
   const command=document.createElement("form");
-  command.className="sandbox-tools";
+  command.className="village-director-panel";
+  const toggle=document.createElement("button");toggle.type="button";toggle.className="director-toggle";
+  toggle.textContent="Guía del pueblo";toggle.setAttribute("aria-expanded","false");
+  const body=document.createElement("div");body.className="director-body";body.hidden=true;
+  const log=document.createElement("div");log.className="director-log";log.setAttribute("role","log");
+  log.setAttribute("aria-live","polite");
+  function message(who,text){
+    const row=document.createElement("p");row.textContent=who+": "+text;log.append(row);
+    while(log.children.length>8)log.firstElementChild.remove();
+    log.scrollTop=log.scrollHeight;
+  }
+  message("Guía","Dime qué quieres que ocurra en el pueblo.");
+  toggle.addEventListener("click",()=>{body.hidden=!body.hidden;toggle.setAttribute("aria-expanded",String(!body.hidden));if(!body.hidden)input.focus();});
   const input=document.createElement("input");
   input.placeholder="Habla con el habitante o pide: haz de día";
   input.setAttribute("aria-label","Mensaje para el pueblo");
   const submit=document.createElement("button");submit.type="submit";submit.textContent="Enviar";
-  command.append(input,submit);document.body.append(command);
+  const entry=document.createElement("div");entry.className="director-entry";
+  entry.append(input,submit);body.append(log,entry);command.append(toggle,body);document.body.append(command);
   let forcedDay=null,forcedSnow=null,screenCrack=0,repairAt=0,repairWorker=null,thrown=null,selected=null;
   function interact(v,kind,text,t){
     if(!v)return;
@@ -529,7 +542,25 @@
   command.addEventListener("submit",e=>{
     e.preventDefault();
     const text=input.value.trim();if(!text)return;
-    interact(selected||villagers[0],"command",text,previous);
+    message("Tú",text);
+    const order=globalThis.VillageDirector.parse(text);
+    if(order){
+      const result=globalThis.VillageDirector.apply(order,places,minds,previous);
+      const slot=bubbles.find(b=>b.until<=previous)||bubbles[0];
+      const reply=result?order.line:"No encontré esa casa. Elige un número válido.";
+      message("Guía",reply);
+      slot.el.textContent=reply;slot.person=selected||villagers[0];
+      slot.until=previous+4;slot.el.hidden=false;
+      if(result)for(const v of villagers){
+        if(minds[v.id].plan&&order.type==="meal"){
+          life.release(minds[v.id]);minds[v.id].plan=null;v.taskUntil=undefined;
+        }
+      }
+    }else {
+      const result=life.interact(minds[(selected||villagers[0]).id],"command",text,previous);
+      message("Guía",result?.command?result.line:"Puedo cambiar el clima, iniciar incendios o reunir a los vecinos.");
+      interact(selected||villagers[0],"command",text,previous);
+    }
     input.value="";
   });
   function point(e){

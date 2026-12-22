@@ -66,7 +66,11 @@ Compacta la barra del asistente para móviles en dos filas, manteniendo visibles
 
 Añade el metadato estándar de instalación móvil para acompañar la etiqueta específica de Apple y evitar el aviso de compatibilidad en Chrome. Es una corrección de metadatos; no cambia la interfaz.
 
-## Versión 0.7.31
+## Versión 0.7.32
+
+Panel de conversación del pueblo con órdenes locales de incendio, explosión
+pixelada y comida colectiva. La red compartida se amplía a 150 000 unidades.
+El ajuste de 128 lotes redujo el error sintético de 0,01316 a 0,01305.
 
 La zona de juegos ajusta el escenario completo al tamaño disponible para
 mantener visibles los habitantes y las casas en pantallas verticales. Los

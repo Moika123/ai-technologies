@@ -2,7 +2,7 @@ const assert=require("node:assert/strict"),fs=require("node:fs");
 const policy=require("../village-policy.js");
 const bytes=fs.readFileSync("village-brain.bin");
 const brain=require("../village-weights.js").decode(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength));
-assert.equal(brain.a.length+24,100000);
+assert.equal(brain.a.length+24,150000);
 assert.equal(brain.a[0].length,policy.inputCount);
 assert.equal(brain.b.length,policy.actions.length);
 for(const [feature,action] of [[0,"eat"],[1,"rest"],[2,"chat"],[3,"decorate"]]){
