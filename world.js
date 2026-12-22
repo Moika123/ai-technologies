@@ -217,7 +217,7 @@
   const policy=globalThis.VillagePolicy;
   // Evaluate the large shared network off the rendering thread.
   let worker=null;
-  try{worker=new Worker("village-worker.js?v=0.7.28");}catch{}
+  try{worker=new Worker("village-worker.js?v=0.7.29");}catch{}
   const pending=new Set();
   if(worker){
     worker.onmessage=e=>{
@@ -320,6 +320,10 @@
       v.goal=m.plan.x;
     }
     const plan=m.plan;
+    // Replan when another neighbor has already resolved the need.
+    if(!life.viable(m,plan)){
+      life.release(m);m.plan=null;v.taskUntil=undefined;return;
+    }
     if(plan.other!==null){
       const other=minds.find(p=>p.id===plan.other);
       if(other)v.goal=other.x;
@@ -342,12 +346,28 @@
   function drawVillageDetails(t){
     for(const site of places){
       const x=site.x,y=215;
+      if(site.shop){
+        // Distinct pixel storefront with a striped awning.
+        rect(x-13,y-9,26,2,"#5a3832");
+        for(let i=0;i<13;i++)rect(x-13+i*2,y-9,2,3,i%2?"#f0c889":"#ad5544");
+        rect(x-6,y-15,12,4,"#704638");rect(x-5,y-14,10,2,"#e2b86f");
+        for(let i=0;i<Math.min(4,site.shop.stock);i++)rect(x-10+i*3,y-5,2,2,"#e7a44f");
+      }
       // Garden beds and plants share the same pixel grid as the cottages.
       rect(x-12,y+4,24,4,"#654733");rect(x-11,y+4,22,2,"#886044");
       for(let i=0;i<site.plants;i++){
         const px=x-10+i*3,py=y+4;
         rect(px,py-3,1,4,"#527842");rect(px-1,py-3,3,2,"#83a85a");
         if(site.moisture>.5)rect(px,py-4,2,2,"#dbac5b");
+      }
+      // Brief pixel debris stays on the simulated cottage canvas.
+      const scuffleAge=t-(site.scuffleAt??-1000);
+      if(scuffleAge>=0&&scuffleAge<2){
+        for(let i=0;i<9;i++){
+          const dx=((i*7)%19)-9;
+          const py=y-12-Math.round(Math.sin(Math.PI*scuffleAge/2)*(3+i%4));
+          rect(x+dx,py,2,2,i%2?"#ba8859":"#e1b278");
+        }
       }
       // Cracks disappear as repairs finish.
       for(let i=0;i<site.damage;i++){

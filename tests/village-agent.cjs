@@ -1,0 +1,17 @@
+const assert=require("node:assert/strict");
+const life=require("../village-life.js");
+const {create}=require("../village-inference-cache.js");
+let calls=0,time=0;
+const cache=create(x=>({value:++calls}),()=>time);
+const features=Array(104).fill(.5);
+assert.equal(cache.run(0,features).value,1);
+assert.equal(cache.run(0,features).value,1);
+features[41]=1;
+assert.equal(cache.run(0,features).value,2);
+time=31000;
+assert.equal(cache.run(0,features).value,3);
+const p=life.person(0),site=life.sites([{x:0}])[0];
+const plan={site,steps:["repair"],index:0};
+site.damage=1;assert(life.viable(p,plan));
+site.damage=0;assert(!life.viable(p,plan));
+console.log("Caché sensible a emergencias y revisión de planes verificadas.");

@@ -4,6 +4,14 @@ const people=Array.from({length:20},(_,i)=>Object.assign(life.person(i),{x:i*5})
 const sites=life.sites([{x:0},{x:50},{x:100}]);
 const p=people[0];p.hunger=.9;
 let plan=life.plan(p,sites,people,0,0);
+assert.equal(plan.goal,"comprar comida");
+const shop=plan.site.shop,stock=shop.stock;
+assert(life.complete(p,"shareFood",plan.site,people,0));
+assert.equal(shop.stock,stock-1);assert.equal(shop.sales,1);
+p.hunger=.9;
+plan=life.plan(p,sites,people,0,0);
+for(const site of sites)if(site.shop)site.shop.stock=0;
+plan=life.plan(p,sites,people,0,0);
 assert.equal(plan.goal,"comer");
 const before=plan.site.food;assert(life.complete(p,"eat",plan.site,people,1));
 assert.equal(plan.site.food,before-1);assert(p.hunger<.5);

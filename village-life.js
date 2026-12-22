@@ -8,7 +8,7 @@
       lastLine:"",lastSpoken:-100,work:0,mood:.6,stress:.1,preferences:{},forecast:null,style: id%3};
   }
   function sites(homes){
-    return homes.map((h,i)=>({x:h.x,wood:4+i%3,food:4+i%4,water:4,plants:2+i%3,moisture:.25+(i%4)*.15,damage:1+i%3,decor:0,light:1}));
+    return homes.map((h,i)=>({x:h.x,wood:4+i%3,food:4+i%4,water:4,plants:2+i%3,moisture:.25+(i%4)*.15,damage:1+i%3,decor:0,light:1,shop:i%3===0?{stock:6,visits:0,sales:0}:null}));
   }
   function remember(p,event,t,other=null){
     p.memory.push({event,t,other});if(p.memory.length>12){p.memory.shift();p.feedbackIndex=Math.max(0,(p.feedbackIndex||0)-1);}
@@ -91,6 +91,23 @@
   function release(p){
     if(p.plan&&p.plan.site&&p.plan.site.worker===p.id)p.plan.site.worker=null;
   }
+  function viable(p,plan){
+    if(!plan||!plan.site)return false;
+    const s=plan.site,task=plan.steps[plan.index];
+    if(s.worker!=null&&s.worker!==p.id&&s.id===undefined)return false;
+    switch(task){
+      case "repair":case "patchRoof":case "inspectRoof":return s.damage>0;
+      case "extinguish":return s.fire>0;
+      case "fetchWater":return s.fire>0||s.water<2;
+      case "shareFood":return !!s.shop&&s.shop.stock>0;
+      case "restockFood":return s.shop?s.shop.stock<8:s.food<12;
+      case "water":case "tendDry":return s.plants>0&&s.moisture<1;
+      case "light":return s.light<1;
+      case "eat":return s.food>0;
+      case "collect":return s.wood>0;
+      default:return true;
+    }
+  }
   function plan(p,places,people,homeX,t,scores=null,actions=[]){
     const nearest=(list)=>list.slice().sort((a,b)=>Math.abs(a.x-p.x)-Math.abs(b.x-p.x))[0];
     const home=places.find(s=>s.x===homeX)||places[0];
@@ -100,6 +117,19 @@
       return {goal,x:site.x,site,steps,index:0,other};
     };
     const offset=Math.floor(t/35)+p.id;
+    // Disputes affect the simulated cottage only, and can be repaired.
+    const rival=people.find(q=>q.id>p.id&&Math.abs(q.x-p.x)<10
+      &&q.stress>.7&&p.stress>.7&&(p.trust[q.id]||0)<1);
+    if(rival&&t-(p.lastDispute??-100)>45&&t-(rival.lastDispute??-100)>45){
+      const site=nearest(places);
+      if(site&&Math.abs(site.x-p.x)<25){
+        site.damage=Math.min(3,site.damage+1);site.scuffleAt=t;
+        p.lastDispute=rival.lastDispute=t;
+        p.stress=Math.max(0,p.stress-.2);rival.stress=Math.max(0,rival.stress-.2);
+        remember(p,"dispute",t,rival.id);remember(rival,"dispute",t,p.id);
+        p.pending="dispute";rival.pending="dispute";
+      }
+    }
     // Emergencies interrupt ordinary needs. Neighbors with water respond first.
     const burning=nearest(places.filter(s=>s.fire>0&&s.water>0&&(s.reserved==null||s.reserved===p.id)));
     if(burning){
@@ -119,6 +149,8 @@
       return make("llevar agua al fuego",dryFire,["fetchWater","extinguish"]);
     }
     if(p.hunger>.72){
+      const shop=nearest(places.filter(s=>s.shop&&s.shop.stock>0));
+      if(shop&&Math.abs(shop.x-p.x)<70)return make("comprar comida",shop,["shareFood"]);
       const food=nearest(places.filter(s=>s.food>0));
       if(food)return make("comer",food,["eat"]);
     }
@@ -143,10 +175,18 @@
           task==="cook"?p.neural?.recovery:p.neural?.curiosity;
         const recent=p.memory.slice(-4).filter(e=>e.event===task).length;
         const skill=p.skills[task]||0;
+        const recalled=(p.recalled||[]).filter(e=>e.task===task)
+          .reduce((sum,e)=>sum+(e.ok?1:-1)*Math.max(0,e.similarity),0);
+        const confidence=Math.max(0,Math.min(1,neural));
         const repeated=p.lastGoal===goal?.08:0;
-        jobs.push({site,goal,steps,priority:priority-distance*.65+neural*.2+
-          (signal||0)*.18+(p.preferences[task]||0)*.25+skill*.12-recent*.06-repeated});
+        jobs.push({site,goal,steps,priority:priority-distance*.65+confidence*.45+
+          (signal||0)*.18+(p.preferences[task]||0)*.25+skill*.12+
+          Math.max(-.2,Math.min(.2,recalled*.08))-recent*.06-repeated});
       };
+      if(site.shop&&site.shop.stock<3&&p.job==="cook")
+        add("abastecer tienda",["restockFood"],.8);
+      if(site.shop&&site.shop.stock>0&&p.hunger>.45)
+        add("comprar comida",["shareFood"],.85);
       if(site.fire>0&&site.water>0)
         add("apagar fuego",["extinguish"],3+site.fire);
       if(site.damage>0&&site.wood>0&&p.job==="carpenter")
@@ -226,7 +266,10 @@
       }
       case "inspectRoof":if(site.damage>0){site.inspected=t;p.work++;}else ok=false;break;
       case "fetchWater":site.water=Math.min(5,site.water+2);p.work++;break;
-      case "shareFood":if(p.stock>0){p.stock--;site.food=Math.min(12,site.food+1);}else ok=false;break;
+      case "shareFood":
+        if(site.shop&&site.shop.stock>0){site.shop.stock--;site.shop.sales++;site.shop.visits++;
+          p.hunger=Math.max(0,p.hunger-.5);}
+        else if(p.stock>0){p.stock--;site.food=Math.min(12,site.food+1);}else ok=false;break;
       case "signalHelp":site.helpAt=t;p.work++;break;
       case "prepareTools":p.tools=Math.min(3,(p.tools||0)+1);p.work++;break;
       case "checkGarden":site.checked=t;p.work++;break;
@@ -238,7 +281,10 @@
         }else ok=false;
         break;
       }
-      case "restockFood":site.food=Math.min(12,site.food+3);p.work++;break;
+      case "restockFood":
+        if(site.shop)site.shop.stock=Math.min(8,site.shop.stock+3);
+        else site.food=Math.min(12,site.food+3);
+        p.work++;break;
       case "extinguish":if(site.fire>0&&site.water>0){site.water--;site.fire--;site.reserved=null;p.work++;
         if(site.fire===0){site.damage=Math.min(3,site.damage+1);site.extinguished=t;}
       }else ok=false;break;
@@ -281,6 +327,7 @@
     remember(p,ok?task:"failed:"+task,t,other);recordEpisode(p,task,ok);return ok;
   }
   const lines={
+    dispute:["¡Cuidado con la pared!","¡Necesitamos espacio!","¡Vamos a repararla!"],
     fire:["¡Hay fuego!","¡Necesitamos agua!","¡Al cubo de agua!"],
     damage:["Esa casa necesita arreglo.","Se rompió una tabla.","Avisaré al carpintero."],
     extinguish:["¡Agua aquí!","El fuego disminuye.","¡Protejamos la casa!","¡Más agua!","Ya casi está."],
@@ -309,5 +356,5 @@
     if(line===p.lastLine)return null;
     p.lastLine=line;p.lastSpoken=t;return line;
   }
-  return {person,sites,replenish,incidents,reflect,interpret,receivePlayerGift,touch,tick,plan,release,complete,dialogue,titles};
+  return {person,sites,replenish,incidents,reflect,interpret,receivePlayerGift,touch,tick,plan,release,viable,complete,dialogue,titles};
 });

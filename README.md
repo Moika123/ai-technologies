@@ -66,10 +66,13 @@ Compacta la barra del asistente para móviles en dos filas, manteniendo visibles
 
 Añade el metadato estándar de instalación móvil para acompañar la etiqueta específica de Apple y evitar el aviso de compatibilidad en Chrome. Es una corrección de metadatos; no cambia la interfaz.
 
-## Versión 0.7.28
+## Versión 0.7.29
 
-Amplía la red compartida de la aldea, incorpora señales de memoria y estado local,
-y reduce el tamaño de los pesos mediante almacenamiento binario.
+Añade tiendas con existencias, disputas locales reparables y revisión de planes
+que dejaron de ser útiles. La inferencia reutiliza resultados cuando el entorno
+cambia poco y recalcula ante cambios importantes. El ajuste de las salidas
+redujo el error cuadrático de validación sintética de 0,0220 a 0,0142.
+Los efectos de daños se limitan al escenario de juegos.
 
 Compacta la bienvenida del asistente: saludo breve, ideas plegadas y acceso inmediato al cuadro de mensaje. Nuevo chat vuelve al inicio sin desplazamiento animado.
 
