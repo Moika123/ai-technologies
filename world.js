@@ -212,7 +212,12 @@
       features[3]=.6;features[4]=Object.keys(m.trust).length/20;
       features[5]=m.energy;features[8]=Math.min(1,minds.filter(p=>p!==m&&Math.abs(p.x-m.x)<22).length/8);
       features[15]=Math.min(1,m.stock/3);features[33]=Math.min(1,m.work/10);
+      features[24]=m.mood;features[25]=m.stress;features[29]=Math.min(1,m.social);
+      features[34]=m.plan?1:0;features[36]=Math.min(1,m.stock/3);
+      features[38]=Math.min(1,Object.keys(m.trust).length/5);
+      features[47]=Math.min(1,m.work/12);features[63]=Math.min(1,m.memory.length/12);
       m.scores=policy.infer(brain,features);
+      life.reflect(m,places,minds,m.scores,policy.actions,t);
       m.plan=life.plan(m,places,minds,v.home.x,t,m.scores,policy.actions);
       if(!m.plan){v.action="walk";return;}
       v.goal=m.plan.x;

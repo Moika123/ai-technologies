@@ -19,10 +19,10 @@ if not devices: raise SystemExit("No OpenCL GPU found; use node train-village.cj
 dev=devices[0]
 ctx=cl.Context([dev]);q=cl.CommandQueue(ctx)
 dims=json.loads(subprocess.check_output(["node","-e","const p=require('./village-policy');console.log(JSON.stringify([p.inputCount,p.actions.length]))"]))
-B,I,H,O=args.batch,dims[0],2000,dims[1]
+B,I,H,O=args.batch,dims[0],5000,dims[1]
 source=r"""
 #define I INPUT_SIZE
-#define H 2000
+#define H HIDDEN_SIZE
 #define O OUTPUT_SIZE
 #define B BATCH_SIZE
 __kernel void hidden(__global const float*x,__global const float*a,__global const float*c,__global float*h){
@@ -51,7 +51,7 @@ __kernel void bias(__global const float*g,__global const float*e,__global float*
  if(i<O){float u=0;for(int b=0;b<B;b++)u+=e[b*O+i];d[i]-=lr*u/B;}
 }
 """
-p=cl.Program(ctx,source.replace("BATCH_SIZE",str(B)).replace("INPUT_SIZE",str(I)).replace("OUTPUT_SIZE",str(O))).build()
+p=cl.Program(ctx,source.replace("BATCH_SIZE",str(B)).replace("INPUT_SIZE",str(I)).replace("OUTPUT_SIZE",str(O)).replace("HIDDEN_SIZE",str(H))).build()
 kh,ke,kg,ka,kw,kb=p.hidden,p.err,p.back,p.ua,p.uc,p.bias
 rng=np.random.default_rng(42)
 A=((rng.random((I,H),dtype=np.float32)-.5)*.16).astype("float32")
@@ -83,7 +83,7 @@ for epoch in range(args.epochs):
  for step in range(steps):
   cl.enqueue_copy(q,x,allx,src_offset=step*B*I*4,byte_count=B*I*4)
   cl.enqueue_copy(q,t,allt,src_offset=step*B*O*4,byte_count=B*O*4)
-  lr=np.float32(.00024*(B/32)*(1-.7*(epoch*steps+step)/max(1,args.epochs*steps)))
+  lr=np.float32(.000096*(B/32)*(1-.7*(epoch*steps+step)/max(1,args.epochs*steps)))
   kh(q,(H,B),None,x,a,c,h)
   ke(q,(O,B),None,h,w,d,t,e)
   kg(q,(H,B),None,h,w,e,g)

@@ -4,19 +4,34 @@
   function person(id){
     return {id,job:jobs[id%jobs.length],hunger:(id%7)/10,energy:.65+(id%4)*.08,
       social:.25+(id%5)*.12,stock:0,crafts:0,trust:{},memory:[],plan:null,activity:null,
-      lastLine:"",lastSpoken:-100,work:0};
+      lastLine:"",lastSpoken:-100,work:0,mood:.6,stress:.1,preferences:{},forecast:null,style: id%3};
   }
   function sites(homes){
     return homes.map((h,i)=>({x:h.x,wood:4+i%3,food:4+i%4,plants:2,damage:1+i%3,decor:0}));
   }
   function remember(p,event,t,other=null){
-    p.memory.push({event,t,other});if(p.memory.length>12)p.memory.shift();
+    p.memory.push({event,t,other});if(p.memory.length>12){p.memory.shift();p.feedbackIndex=Math.max(0,(p.feedbackIndex||0)-1);}
   }
   function replenish(places,dt){
     for(const s of places){
       s.growth=(s.growth||0)+dt;
       if(s.growth>=30){s.growth%=30;s.wood=Math.min(8,s.wood+1);s.food=Math.min(12,s.food+Math.floor(s.plants/2));}
     }
+  }
+  function reflect(p,places,people,scores,actions,t){
+    const score=a=>Math.max(0,Math.min(1,scores[actions.indexOf(a)]||0));
+    const shortage=places.filter(s=>s.food<4).length/places.length;
+    p.forecast=shortage>.35||p.hunger>.65?"food":p.stock<1&&score("collect")>.5?"wood":null;
+    const nearby=people.filter(q=>q!==p&&Math.abs(q.x-p.x)<35).length;
+    p.stress=Math.max(0,Math.min(1,p.stress*.85+.15*(shortage+Math.max(0,nearby-3)/5)));
+    p.mood=Math.max(0,Math.min(1,p.mood*.9+.1*(1-p.stress)));
+    // Update preferences from actual outcomes, keeping them bounded.
+    const start=Math.max(0,p.feedbackIndex||0);
+    for(const event of p.memory.slice(start)){
+      const key=event.event.replace("failed:","");
+      p.preferences[key]=Math.max(-.3,Math.min(.3,(p.preferences[key]||0)+(event.event.startsWith("failed:")?-.04:.03)));
+    }
+    p.feedbackIndex=p.memory.length;
   }
   function tick(p,dt){
     p.hunger=Math.min(1,p.hunger+dt*.012);
@@ -28,6 +43,10 @@
     const home=places.find(s=>s.x===homeX)||places[0];
     const make=(goal,site,steps,other=null)=>({goal,x:site.x,site,steps,index:0,other});
     const offset=Math.floor(t/35)+p.id;
+    if(p.forecast==="food"&&p.job==="cook"){
+      const food=nearest(places.filter(s=>s.food<6));
+      if(food)return make("preparar comida",food,["cook"]);
+    }
     if(p.hunger>.72){
       const food=nearest(places.filter(s=>s.food>0));
       if(food)return make("comer",food,["eat"]);
@@ -58,7 +77,8 @@
     if(friend&&p.job==="artisan")return make("regalo",home,["assemble","deliverGift"],friend.id);
     if(home.wood<4)return make("reponer madera",nearest(places.filter(s=>s.wood>0))||home,["collect"]);
     const leisure=[["decorate","decorar"],["read","leer"],["stargaze","mirar el cielo"],["walk","pasear"]];
-    leisure.sort((a,b)=>(scores?.[actions.indexOf(b[0])]||0)-(scores?.[actions.indexOf(a[0])]||0));
+    const value=a=>(scores?.[actions.indexOf(a)]||0)+(p.preferences[a]||0)-(p.memory.slice(-3).some(e=>e.event===a)?.18:0);
+    leisure.sort((a,b)=>value(b[0])-value(a[0]));
     return make(leisure[0][1],home,[leisure[0][0]]);
   }
   function complete(p,task,site,people,t,other){
@@ -104,9 +124,16 @@
   function dialogue(p,task,t){
     const options=lines[task];if(!options)return null;
     if(t-p.lastSpoken<14)return null;
-    const line=options[(p.work+p.id+Math.floor(t/14))%options.length];
+    const contextual=p.mood<.35&&task==="rest"?["Necesito calma.","Me siento cansado."]:
+      p.forecast==="food"&&task==="cook"?["Falta comida, cocinaré.","Preparemos provisiones."]:
+      task==="chat"&&Object.keys(p.trust).length?["Qué gusto verte otra vez.","Hola, amigo."]:options;
+    const variants=contextual.filter(s=>s!==p.lastLine&&!(p.said||[]).includes(s));
+    const choices=variants.length?variants:contextual.filter(s=>s!==p.lastLine);
+    if(!choices.length)return null;
+    const line=choices[(p.style+p.work+Math.floor(t/14))%choices.length];
+    p.said=[...(p.said||[]),line].slice(-3);
     if(line===p.lastLine)return null;
     p.lastLine=line;p.lastSpoken=t;return line;
   }
-  return {person,sites,replenish,tick,plan,complete,dialogue,titles};
+  return {person,sites,replenish,reflect,tick,plan,complete,dialogue,titles};
 });
