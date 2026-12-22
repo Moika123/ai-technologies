@@ -66,7 +66,10 @@ Compacta la barra del asistente para móviles en dos filas, manteniendo visibles
 
 Añade el metadato estándar de instalación móvil para acompañar la etiqueta específica de Apple y evitar el aviso de compatibilidad en Chrome. Es una corrección de metadatos; no cambia la interfaz.
 
-## Versión 0.7.32
+## Versión 0.7.33
+
+El pueblo tiene un escenario propio con espacio reservado. La guía y las
+herramientas quedan fuera del paisaje para mantener visibles tiendas y casas.
 
 Panel de conversación del pueblo con órdenes locales de incendio, explosión
 pixelada y comida colectiva. La red compartida se amplía a 150 000 unidades.

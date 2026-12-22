@@ -84,3 +84,25 @@ body:before{content:"";position:fixed;inset:0;z-index:-3;pointer-events:none;
   .sandbox-tools:has(input){bottom:86px;flex-wrap:nowrap}
   .sandbox-tools input{flex:1;width:0}
 }
+
+/* Keep the village and its controls in document flow, with no overlay on shops. */
+.village-page:before,.village-page:after{display:none}
+.village-page{background:#33251f}
+.village-page .arc-main{min-height:0;margin:20px auto}
+.village-page .arc-hero{max-width:none;padding:16px 20px;margin-bottom:14px}
+.village-page .arc-hero h1{margin-bottom:2px}
+.village-stage{position:relative;aspect-ratio:640 / 360;overflow:hidden;
+  isolation:isolate;border:1px solid #805c3e;border-radius:12px;background:#33251f}
+.village-stage .world-canvas{position:absolute;z-index:0;inset:0!important;
+  width:100%;height:100%;object-fit:fill}
+.village-stage .village-speech{z-index:2}
+.village-page .sandbox-tools,.village-page .village-director-panel{
+  position:relative;inset:auto;max-width:100%;width:100%;margin:12px 0 0}
+.village-page .sandbox-tools{justify-content:flex-start;flex-wrap:wrap}
+.village-page .director-body{max-width:560px}
+.village-page .director-log{max-height:140px}
+.village-page .lobby-heading{margin:16px 0 4px}
+@media(max-width:600px){
+  .village-page .arc-hero{padding:10px 12px}
+  .village-page .village-stage{border-radius:8px}
+}

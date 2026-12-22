@@ -4,16 +4,15 @@
   if(!canvas)return;
   const W=640,H=360;
   canvas.width=W;canvas.height=H;
+  const stage=canvas.parentElement;
   const ctx=canvas.getContext("2d",{alpha:false});
   ctx.imageSmoothingEnabled=false;
   function fitCanvas(){
-    // Fit the complete village, including edge cottages, on portrait screens.
-    const scale=Math.min(innerWidth/W,innerHeight/H);
-    canvas.style.width=W*scale+"px";canvas.style.height=H*scale+"px";
-    canvas.style.left=(innerWidth-W*scale)/2+"px";
-    canvas.style.top=(innerHeight-H*scale)/2+"px";
+    canvas.style.width="100%";canvas.style.height="100%";
+    canvas.style.left="0";canvas.style.top="0";
   }
   fitCanvas();window.addEventListener("resize",fitCanvas,{passive:true});
+  if(typeof ResizeObserver!=="undefined")new ResizeObserver(fitCanvas).observe(canvas.parentElement);
   const base=document.createElement("canvas");base.width=W;base.height=H;
   const b=base.getContext("2d",{alpha:false});
   let target=b;
@@ -252,7 +251,7 @@
   minds.forEach((m,i)=>Object.defineProperty(m,"x",{get:()=>villagers[i].x,configurable:true}));
   const bubbles=Array.from({length:5},()=>{
     const el=document.createElement("div");el.className="village-speech";el.hidden=true;
-    el.setAttribute("aria-hidden","true");document.body.append(el);return {el,until:0,person:null};
+    el.setAttribute("aria-hidden","true");stage.append(el);return {el,until:0,person:null};
   });
   function speak(v,task,t){
     const slot=bubbles.find(b=>b.until<=t);if(!slot)return;
@@ -501,7 +500,7 @@
       tool=id;tools.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b===button)));
     });tools.append(button);
   }
-  document.body.append(tools);
+  stage.after(tools);
   const command=document.createElement("form");
   command.className="village-director-panel";
   const toggle=document.createElement("button");toggle.type="button";toggle.className="director-toggle";
@@ -521,7 +520,7 @@
   input.setAttribute("aria-label","Mensaje para el pueblo");
   const submit=document.createElement("button");submit.type="submit";submit.textContent="Enviar";
   const entry=document.createElement("div");entry.className="director-entry";
-  entry.append(input,submit);body.append(log,entry);command.append(toggle,body);document.body.append(command);
+  entry.append(input,submit);body.append(log,entry);command.append(toggle,body);tools.after(command);
   let forcedDay=null,forcedSnow=null,screenCrack=0,repairAt=0,repairWorker=null,thrown=null,selected=null;
   function interact(v,kind,text,t){
     if(!v)return;
@@ -593,6 +592,7 @@
     }
   }
   window.addEventListener("pointerdown",e=>{
+    if(e.target!==canvas)return;
     if(e.target.closest("a,button,input,form,header,footer,.sandbox-tools,.arc-hero,.lobby-heading,main p"))return;
     const p=point(e),v=nearest(p);if(!v)return;
     const now=previous;
@@ -617,6 +617,7 @@
     else{v.bump=now+1;react(v,"play",now);v.dir*=-1;}
   });
   window.addEventListener("pointermove",e=>{
+    if(!held&&e.target!==canvas)return;
     hover=point(e);
     if(e.pointerType==="mouse"&&!held&&tool==="tap"){
       const person=nearest(hover);
@@ -709,10 +710,10 @@
     for(const bubble of bubbles){
       if(!bubble.person||bubble.until<=t){bubble.el.hidden=true;continue;}
       const v=bubble.person;
-      const half=Math.min(innerWidth/2-4,bubble.el.offsetWidth/2||65);
-      bubble.el.style.left=Math.max(half+4,Math.min(innerWidth-half-4,bounds.left+v.x*scale))+"px";
+      const half=Math.min(bounds.width/2-4,bubble.el.offsetWidth/2||65);
+      bubble.el.style.left=Math.max(half+4,Math.min(bounds.width-half-4,v.x*scale))+"px";
       const height=bubble.el.offsetHeight||24;
-      bubble.el.style.top=Math.max(height/2+4,Math.min(innerHeight-height/2-4,bounds.top+202*scale))+"px";
+      bubble.el.style.top=Math.max(height/2+4,Math.min(bounds.height-height/2-4,202*scale))+"px";
     }
   }
   let last=-1;
