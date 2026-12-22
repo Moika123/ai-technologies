@@ -66,7 +66,7 @@ Compacta la barra del asistente para móviles en dos filas, manteniendo visibles
 
 Añade el metadato estándar de instalación móvil para acompañar la etiqueta específica de Apple y evitar el aviso de compatibilidad en Chrome. Es una corrección de metadatos; no cambia la interfaz.
 
-## Versión 0.7.17
+## Versión 0.7.18
 
 Compacta la bienvenida del asistente: saludo breve, ideas plegadas y acceso inmediato al cuadro de mensaje. Nuevo chat vuelve al inicio sin desplazamiento animado.
 
@@ -194,3 +194,11 @@ En la Radeon R5 integrada probamos 120.000 ejemplos en lotes de 32. La velocidad
 depende del controlador y del equipo. El entrenamiento usa objetivos simulados.
 
 El entrenador OpenCL usa lotes de 256 por defecto y mantiene los ejemplos en la GPU. Para comparar tamaños usa `--batch 32|64|128|256` y `--benchmark`.
+
+Para refinar una red existente con una pasada corta usa
+`python train-village-opencl.py --resume village-brain.js --output nueva-red.js`.
+El valor predeterminado es 32.768 ejemplos. Para entrenar desde cero usa
+`--examples 120000`. Se pueden repetir pasadas con `--epochs`.
+En la Radeon R5, el refinamiento corto tardó 7,41 s de cálculo GPU. En una
+validación sintética independiente el error cuadrático medio bajó de 0,02558
+a 0,02069. Estos tiempos excluyen preparación y guardado.
