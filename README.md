@@ -66,7 +66,11 @@ Compacta la barra del asistente para móviles en dos filas, manteniendo visibles
 
 Añade el metadato estándar de instalación móvil para acompañar la etiqueta específica de Apple y evitar el aviso de compatibilidad en Chrome. Es una corrección de metadatos; no cambia la interfaz.
 
-## Versión 0.7.34
+## Versión 0.7.35
+
+El campo de la guía permanece visible sin abrir menús y se adapta al ancho
+disponible. GitHub Pages sirve esta versión; Cloudflare Pages requiere su
+propio despliegue para recibir los cambios.
 
 La guía del pueblo aparece abierta encima del escenario desde el HTML inicial.
 El campo para preguntar queda visible incluso antes de cargar la simulación.

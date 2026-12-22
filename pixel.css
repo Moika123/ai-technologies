@@ -109,6 +109,12 @@ body:before{content:"";position:fixed;inset:0;z-index:-3;pointer-events:none;
 .village-guide .village-director-panel{margin:8px 0 0}
 .village-guide .director-entry{align-items:stretch}
 .village-guide .director-entry input{flex:1;min-width:0}
+.village-page .village-guide{display:block;position:relative;max-width:100%;overflow:visible}
+.village-guide h2{font:700 clamp(18px,3vw,24px)/1.3 system-ui,sans-serif;color:#fff0cf}
+.village-guide .director-entry{display:flex;flex-wrap:wrap}
+.village-guide .director-entry input{flex:1 1 180px;width:auto;font:16px/1.4 system-ui,sans-serif}
+.village-guide .director-entry button{flex:0 0 auto}
+.village-page .village-stage{width:100%;min-width:0}
 @media(max-width:600px){
   .village-page .arc-hero{padding:10px 12px}
   .village-page .village-stage{border-radius:8px}
