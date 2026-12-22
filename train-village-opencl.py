@@ -5,19 +5,21 @@ import numpy as np
 parser=argparse.ArgumentParser()
 parser.add_argument("--examples",type=int,default=120000)
 parser.add_argument("--output",default="village-brain.js")
+parser.add_argument("--batch",type=int,default=256)
+parser.add_argument("--benchmark",action="store_true")
 args=parser.parse_args()
-if args.examples<32: raise SystemExit("At least 32 examples required")
+if args.examples<32 or args.batch not in (32,64,128,256): raise SystemExit("Use at least 32 examples and a supported batch size")
 import pyopencl as cl
 devices=[d for p in cl.get_platforms() for d in p.get_devices() if d.type & cl.device_type.GPU]
 if not devices: raise SystemExit("No OpenCL GPU found; use node train-village.cjs for CPU.")
 dev=devices[0]
 ctx=cl.Context([dev]);q=cl.CommandQueue(ctx)
-B,I,H,O=32,50,2000,50
+B,I,H,O=args.batch,50,2000,50
 source=r"""
 #define I 50
 #define H 2000
 #define O 50
-#define B 32
+#define B BATCH_SIZE
 __kernel void hidden(__global const float*x,__global const float*a,__global const float*c,__global float*h){
  int i=get_global_id(0), b=get_global_id(1);float v=c[i];
  for(int k=0;k<I;k++)v+=x[b*I+k]*a[k*H+i];h[b*H+i]=tanh(v);
@@ -44,7 +46,7 @@ __kernel void bias(__global const float*g,__global const float*e,__global float*
  if(i<O){float u=0;for(int b=0;b<B;b++)u+=e[b*O+i];d[i]-=lr*u/B;}
 }
 """
-p=cl.Program(ctx,source).build()
+p=cl.Program(ctx,source.replace("BATCH_SIZE",str(B))).build()
 kh,ke,kg,ka,kw,kb=p.hidden,p.err,p.back,p.ua,p.uc,p.bias
 rng=np.random.default_rng(42)
 A=((rng.random((I,H),dtype=np.float32)-.5)*.16).astype("float32")
@@ -57,13 +59,19 @@ x=cl.Buffer(ctx,mf.READ_ONLY,B*I*4);t=cl.Buffer(ctx,mf.READ_ONLY,B*O*4)
 h=cl.Buffer(ctx,mf.READ_WRITE,B*H*4);e=cl.Buffer(ctx,mf.READ_WRITE,B*O*4);g=cl.Buffer(ctx,mf.READ_WRITE,B*H*4)
 raw=subprocess.check_output(["node","village-examples.cjs",str(args.examples)])
 samples=np.frombuffer(raw,dtype="<f4").reshape(args.examples,I+O)
+# Upload all examples once. Device-side offsets avoid per-batch host transfers.
+if len(samples)%B:
+ samples=np.concatenate((samples,samples[:B-len(samples)%B]),axis=0)
+allx=buf(np.ascontiguousarray(samples[:,:I]))
+allt=buf(np.ascontiguousarray(samples[:,I:]))
 start=time.perf_counter()
-steps=args.examples//B
+steps=len(samples)//B
+# Kernels use contiguous sub-buffers. OpenCL sub-buffer alignment is device specific,
+# so copy batches on-device into the reusable buffers.
 for step in range(steps):
- batch=samples[step*B:(step+1)*B]
- cl.enqueue_copy(q,x,np.ascontiguousarray(batch[:,:I]))
- cl.enqueue_copy(q,t,np.ascontiguousarray(batch[:,I:]))
- lr=np.float32(.00024*(1-.7*step/steps))
+ cl.enqueue_copy(q,x,allx,src_offset=step*B*I*4,byte_count=B*I*4)
+ cl.enqueue_copy(q,t,allt,src_offset=step*B*O*4,byte_count=B*O*4)
+ lr=np.float32(.00024*(B/32)*(1-.7*step/max(1,steps)))
  kh(q,(H,B),None,x,a,c,h)
  ke(q,(O,B),None,h,w,d,t,e)
  kg(q,(H,B),None,h,w,e,g)
@@ -71,9 +79,15 @@ for step in range(steps):
  kw(q,(O,H),None,h,e,w,lr)
  kb(q,(H,),None,g,e,c,d,lr)
 q.finish()
+elapsed=time.perf_counter()-start
 for host,device in [(A,a),(W,w),(C,c),(D,d)]:cl.enqueue_copy(q,host,device)
 q.finish()
 data={"a":A.T.tolist(),"b":W.T.tolist(),"c":C.tolist(),"d":D.tolist()}
 data={k:np.round(v,5).tolist() for k,v in data.items()}
-Path(args.output).write_text("globalThis.VillageBrain="+json.dumps(data,separators=(",",":"))+";\n",encoding="utf-8")
-print(f"GPU {dev.name.strip()}: {steps} batches, {time.perf_counter()-start:.2f} seconds")
+# Evaluate on a sample of the training stream.
+probe=samples[-min(256,len(samples)):]
+pred=np.tanh(probe[:,:I]@A+C)@W+D
+mse=float(np.mean((pred-probe[:,I:])**2))
+if not args.benchmark: Path(args.output).write_text("globalThis.VillageBrain="+json.dumps(data,separators=(",",":"))+";\n",encoding="utf-8")
+print(f"GPU {dev.name.strip()}: {steps} batches, {elapsed:.2f} seconds, batch {B}, sample MSE {mse:.6f}")
+
