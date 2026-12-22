@@ -136,6 +136,19 @@ body:before{content:"";position:fixed;inset:0;z-index:-3;pointer-events:none;
   .village-page .director-entry button{width:100%}
   .village-page .sandbox-tools{gap:4px}
 }
+.village-guide .director-entry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.village-guide .director-entry label{grid-column:1 / -1;font:600 15px/1.4 system-ui,sans-serif}
+.village-guide .director-entry input{width:100%;min-width:0}
+.village-guide .director-entry button{width:auto;min-height:44px}
+.village-page .arc-header,.village-page .arc-header nav,.village-page .arc-brand,
+.village-page .sandbox-tools,.village-page .village-guide{min-width:0;max-width:100%}
+.village-page .arc-header nav{flex-wrap:wrap}
+.village-page .arc-brand{overflow-wrap:anywhere}
+.village-page .sandbox-tools button{overflow-wrap:anywhere;min-width:0}
+@media(max-width:420px){
+  .village-guide .director-entry{grid-template-columns:minmax(0,1fr)}
+  .village-page .director-entry button{width:100%}
+}
 @media(max-width:600px){
   .village-page .arc-hero{padding:10px 12px}
   .village-page .village-stage{border-radius:8px}
