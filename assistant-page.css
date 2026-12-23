@@ -19098,3 +19098,51 @@ body.privacy-body {
   .assistant-body #live-dialog[data-voice-state="speaking"] .live-orb::after,
   .assistant-body #live-dialog[data-voice-state="speaking"] .live-orb span { animation: none !important; }
 }
+
+/* Soft voice sphere */
+.assistant-body #live-dialog .live-orb {
+  background: linear-gradient(145deg, #8191ed 3%, #9caef5 45%, #dce9ff 78%, #f1f7ff 100%) !important;
+  box-shadow: 0 0 26px rgb(139 158 255 / 35%) !important;
+}
+.assistant-body #live-dialog .live-orb::before {
+  background: linear-gradient(145deg, transparent 18%, #a2afff 35%, #e5efff 51%, #f7fbff 61%, transparent 78%) !important;
+  filter: blur(12px) !important;
+  opacity: .94;
+  animation: soft-voice-cloud 4s ease-in-out infinite alternate !important;
+}
+.assistant-body #live-dialog .live-orb::after {
+  background: radial-gradient(ellipse at 70% 18%, #687beb 0%, #8296f2 30%, transparent 64%),
+    radial-gradient(ellipse at 22% 82%, #f5faff 0%, #c7deff 32%, transparent 68%) !important;
+  filter: blur(16px) !important;
+  opacity: .84;
+  animation: soft-voice-edge 5s ease-in-out infinite alternate !important;
+}
+.assistant-body #live-dialog .live-orb span {
+  background: radial-gradient(ellipse at 25% 35%, #ffffffa0, transparent 46%),
+    radial-gradient(ellipse at 75% 65%, #8695ff90, transparent 46%) !important;
+  filter: blur(12px) !important;
+  animation: soft-voice-glow 3s ease-in-out infinite alternate !important;
+}
+@keyframes soft-voice-cloud {
+  from { transform: translate(-16%, -12%) rotate(-18deg) scale(1.1); }
+  to { transform: translate(16%, 12%) rotate(22deg) scale(1.2); }
+}
+@keyframes soft-voice-edge {
+  from { transform: translate(9%, -10%) scale(1.02); }
+  to { transform: translate(-13%, 12%) scale(1.12); }
+}
+@keyframes soft-voice-glow {
+  from { transform: translate(-12%, 9%) rotate(-15deg); opacity: .55; }
+  to { transform: translate(12%, -9%) rotate(18deg); opacity: .95; }
+}
+.assistant-body #live-dialog[data-voice-state="speaking"] .live-orb {
+  box-shadow: 0 0 36px rgb(139 158 255 / 52%) !important;
+}
+.assistant-body #live-dialog[data-voice-state="speaking"] .live-orb::before { animation-duration: 1.8s !important; }
+.assistant-body #live-dialog[data-voice-state="speaking"] .live-orb::after { animation-duration: 2.2s !important; }
+.assistant-body #live-dialog[data-voice-state="speaking"] .live-orb span { animation-duration: 1.5s !important; }
+@media (prefers-reduced-motion: reduce) {
+  .assistant-body #live-dialog .live-orb::before,
+  .assistant-body #live-dialog .live-orb::after,
+  .assistant-body #live-dialog .live-orb span { animation: none !important; }
+}
