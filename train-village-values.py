@@ -18,9 +18,9 @@ def examples(n):
    .9*wood*(1-d),1.1*dark,.7*cur,1.5*food*stock,1.3*food*(1-stock),.9*fest*(1-dark),1.2*(1-wood),1.4*help*d,1.3*stress*(1-trust)*(1-crowd*.5)],axis=1)
  y+=skill[:,None]*.08-dist[:,None]*.25-fail[:,None]*.15
  return x,y.astype(np.float32)
-x,y=examples(32768);xt,yt=examples(4096)
-A=rng.normal(0,.15,(20,192)).astype("float32");C=np.zeros(192,np.float32)
-B=rng.normal(0,.15,(192,16)).astype("float32");D=np.zeros(16,np.float32)
+x,y=examples(65536);xt,yt=examples(8192)
+A=rng.normal(0,.15,(20,256)).astype("float32");C=np.zeros(256,np.float32)
+B=rng.normal(0,.15,(256,16)).astype("float32");D=np.zeros(16,np.float32)
 params=[A,C,B,D];m=[np.zeros_like(p) for p in params];v=[np.zeros_like(p) for p in params];step=0
 for epoch in range(130):
  for ids in np.array_split(rng.permutation(len(x)),64):

@@ -44,7 +44,7 @@
     return Object.entries(phrases).flatMap(([task,lines])=>[...lines,...combinations(task)].map(text=>({task,text})));
   }
   function tokens(s){return s.toLowerCase().replace(/[¡!¿?,.]/g,"").split(/\s+/).filter(Boolean);}
-  function contextual(p,task,t,context={}){
+  function contextual(p,task,t,context={},model=null){
     if(t-(p.lastSpoken??-100)<(task==="fire"?3:12))return null;
     const house=Number.isInteger(context.house)?context.house+1:null;
     const place=house?"la casa "+house:"esta casa";
@@ -63,12 +63,26 @@
     const recent=p.spoken||[];
     const choices=variants.filter(v=>!recent.includes(v));
     const pool=choices.length?choices:variants.filter(v=>v!==recent.at(-1));
-    const line=pool[((p.id||0)+Math.floor(t/12))%pool.length];
+    // Rank contextual variants with the trained language model when available.
+    const ranked=pool.map((line,index)=>{
+      let prev=0,total=0,count=0;
+      if(model?.context?.[task])for(const word of tokens(line)){
+        const id=model.vocab.indexOf(word);
+        if(id<0){prev=0;continue;}
+        const h=model.emb[prev].map((v,k)=>Math.tanh(v+model.context[task][k]));
+        const logits=model.out.map((w,j)=>w.reduce((sum,v,k)=>sum+v*h[k],model.bias[j]));
+        const max=Math.max(...logits);
+        total+=logits[id]-max-Math.log(logits.reduce((n,z)=>n+Math.exp(z-max),0));
+        count++;prev=id;
+      }
+      return {line,score:count?total/count:0,index};
+    }).sort((a,b)=>b.score-a.score);
+    const line=ranked[((p.id||0)+Math.floor(t/12))%ranked.length].line;
     p.spoken=[...recent,line].slice(-5);p.lastSpoken=t;
     return line;
   }
   function generate(p,task,t,model,context={}){
-    const contextualLine=contextual(p,task,t,context);
+    const contextualLine=contextual(p,task,t,context,model);
     if(contextualLine)return contextualLine;
     const base=phrases[task];
     if(!base||!model?.context[task])return null;
