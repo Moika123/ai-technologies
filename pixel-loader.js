@@ -94,7 +94,9 @@
           const d=(1-phase)*(1-phase);
           const sx=p.side===0?-T-4:p.side===1?W+4:p.x+(p.spread-.5)*60;
         const sy=p.side===2?-TH-4:p.side===3?H+4:p.y+(p.spread-.5)*60;
-        ctx.drawImage(scene,p.x,p.y,T,TH,x,y,T,TH);
+          const x=Math.round(p.x+(sx-p.x)*d);
+          const y=Math.round(p.y+(sy-p.y)*d);
+          ctx.drawImage(scene,p.x,p.y,T,TH,x,y,T,TH);
         }
         // A quiet moving sparkle keeps long waits alive even when downloads stall.
         for(let j=0;j<18;j++){
