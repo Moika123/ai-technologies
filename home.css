@@ -4287,7 +4287,8 @@ body {
 
 @media (max-width: 390px) {
   .welcome-nav {
-    display: none;
+    display: flex;
+    flex-wrap: wrap;
   }
 
   .welcome-title-wrap h1 {
@@ -14146,5 +14147,60 @@ body.privacy-body {
 
   .schedule-confirm-dialog[open] {
     animation: none !important;
+  }
+}
+
+
+/* Navigation remains reachable on narrow screens and at high zoom. */
+@media (max-width: 700px) {
+  .welcome-body .welcome-topbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: "brand controls profile" "navigation navigation navigation" "action action action";
+    align-items: center;
+    gap: 6px 10px;
+    height: auto;
+    min-height: 0;
+    padding-block: 10px;
+  }
+
+  .welcome-body .welcome-topbar > .brand {
+    grid-area: brand;
+    min-width: 0;
+    white-space: normal;
+  }
+
+  .welcome-body .welcome-topbar > .immersive-actions {
+    grid-area: controls;
+    justify-self: end;
+  }
+
+  .welcome-body .welcome-topbar > .profile-trigger {
+    grid-area: profile;
+    display: inline-flex;
+    justify-self: end;
+    max-width: min(26vw, 120px);
+    min-width: 0;
+  }
+
+  .welcome-body .welcome-topbar > .welcome-nav {
+    grid-area: navigation;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    min-width: 0;
+    white-space: normal;
+  }
+
+  .welcome-body .welcome-topbar > .welcome-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+  }
+
+  .welcome-body .welcome-topbar > .top-cta {
+    grid-area: action;
+    justify-self: start;
+    min-height: 40px;
   }
 }

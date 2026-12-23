@@ -24,6 +24,30 @@ Creado por Moisés, con asistencia de ChatGPT en el diseño y desarrollo.
 - `scheduled-worker/migrations/0003_google_oauth.sql`: tablas para credenciales OAuth cifradas, sesiones y solicitudes de autorización temporales.
 - `manifest.webmanifest`, `service-worker.js` y `favicon.svg`: instalación web, caché local de recursos estáticos e icono.
 
+## Desarrollo y comprobaciones
+
+El sitio se puede servir localmente con `python -m http.server 8000` desde la raíz.
+Abre http://localhost:8000 para probar las páginas estáticas. Las funciones de
+Cloudflare requieren su entorno de Pages y sus secretos configurados.
+
+Ejecuta las comprobaciones desde la raíz con Node.js 18 o posterior:
+
+```powershell
+node tests/site-styles.cjs
+node tests/arcade-smoke.mjs
+node tests/service-worker.cjs
+Get-ChildItem tests/village-*.cjs | ForEach-Object {
+  node $_.FullName
+  if ($LASTEXITCODE -ne 0) { throw "Falló la prueba" }
+}
+```
+
+Los estilos compartidos están en `styles.css`. Cada página carga su hoja propia.
+Antes de publicar cambios estáticos, actualiza las versiones de los recursos
+referenciados y la caché del service worker. Las pruebas verifican la estructura,
+la simulación y los fallos de almacenamiento; la interfaz y OAuth requieren
+además pruebas en un navegador y un entorno desplegado.
+
 ## IA compartida
 
 Configura `GEMINI_API_KEY` como secreto en Cloudflare Pages. La clave se usa en las funciones del servidor; nunca la incluyas en archivos públicos. Los otros proveedores se configuran desde el asistente.
@@ -67,12 +91,26 @@ Compacta la barra del asistente para móviles en dos filas, manteniendo visibles
 
 Añade el metadato estándar de instalación móvil para acompañar la etiqueta específica de Apple y evitar el aviso de compatibilidad en Chrome. Es una corrección de metadatos; no cambia la interfaz.
 
+## Versión 0.7.45
+
+La villa incorpora una red de valoración de acciones con 14 entradas,
+128 unidades ocultas y 10 salidas. La planificación combina sus valores
+con recursos y necesidades. Las respuestas conservan datos del simulador.
+Se mejoraron los controles de cámara y la adaptación de las páginas.
+
 ## Versión 0.7.44
 
 Se integraron los estilos de corrección en hojas por página, conservando
 el orden de la cascada. Se retiraron las hojas anteriores sin uso.
 
-## Versión 0.7.43
+## Versión 0.7.45
+
+La villa incorpora una red de valoración de acciones con 14 entradas,
+128 unidades ocultas y 10 salidas. La planificación combina sus valores
+con recursos y necesidades. Las respuestas conservan datos del simulador.
+Se mejoraron los controles de cámara y la adaptación de las páginas.
+
+## Versión 0.7.44
 
 La red de comportamiento se entrenó de nuevo con 64 unidades ocultas,
 112 entradas y 76 salidas. El archivo compacto se carga en un worker.

@@ -109,6 +109,19 @@ grid.addEventListener("click", (event) => {
   else favorites.add(favorite);
   try { localStorage.setItem(favoriteKey, JSON.stringify([...favorites])); } catch { /* Favorites remain available for this visit. */ }
   renderApps();
+  // Re-rendering replaces the card. Keep keyboard focus on the same control.
+  const nextToggle = [...grid.querySelectorAll("[data-favorite]")].find((button) => button.dataset.favorite === favorite);
+  if (nextToggle) nextToggle.focus({ preventScroll: true });
+  else document.querySelector('.filter-chip.selected')?.focus({ preventScroll: true });
+});
+
+window.addEventListener("storage", (event) => {
+  if (event.key !== favoriteKey && event.key !== null) return;
+  try {
+    const saved = JSON.parse(localStorage.getItem(favoriteKey) || "[]");
+    favorites = new Set(Array.isArray(saved) ? saved.filter((id) => apps.some((app) => app.id === id)) : []);
+  } catch { return; }
+  renderApps();
 });
 
 searchInput.addEventListener("input", renderApps);

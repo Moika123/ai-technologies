@@ -4038,3 +4038,26 @@ body.privacy-body {
     animation: none !important;
   }
 }
+
+
+/* Keep reading width and navigation usable on small screens. */
+.privacy-body .privacy-main :where(p, li, a) {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+  .privacy-body .privacy-topbar {
+    gap: 10px;
+    padding-block: 16px;
+  }
+
+  .privacy-body .privacy-topbar nav {
+    gap: 4px 16px;
+  }
+
+  .privacy-body .privacy-topbar nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+  }
+}

@@ -18892,3 +18892,37 @@ body.privacy-body {
 .assistant-body .intro-screen .intro-skip {
   margin-top: 16px;
 }
+
+
+/* Keep the chat pane and controls within the available viewport. */
+.assistant-body .assistant-main,
+.assistant-body .assistant-content,
+.assistant-body .composer,
+.assistant-body .composer-wrap,
+.assistant-body .composer textarea {
+  min-width: 0;
+}
+
+.assistant-body .message-content,
+.assistant-body .conversation-title,
+.assistant-body .settings-panel :where(p, li, label) {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 760px) {
+  .assistant-body .assistant-sidebar {
+    width: min(320px, 88vw);
+    max-width: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-bottom: max(14px, env(safe-area-inset-bottom));
+  }
+
+  .assistant-body .assistant-layout.sidebar-collapsed .assistant-sidebar {
+    width: min(320px, 88vw);
+  }
+
+  .assistant-body .composer-wrap {
+    width: calc(100% - 24px);
+  }
+}

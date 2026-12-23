@@ -185,3 +185,21 @@ body:before{content:"";position:fixed;inset:0;z-index:-3;pointer-events:none;
   width:auto;max-width:calc(100vw - 24px);pointer-events:auto;z-index:4;
   background:#382820bd;padding:4px;border-radius:8px}
 .village-page .sandbox-tools button{padding:6px;font-size:10px}
+
+/* The viewport crops uniformly on narrow screens; camera buttons reveal the rest. */
+.village-page .village-stage .world-canvas{
+  width:100%!important;height:100%!important;object-fit:cover!important;
+  image-rendering:pixelated;
+}
+.village-page .village-camera{
+  position:absolute;z-index:3;bottom:12px;right:12px;display:flex;gap:5px;
+  pointer-events:auto;padding:4px;background:#39291ee6;border:1px solid #ad8355;
+}
+.village-page .village-camera[hidden]{display:none!important}
+.village-page .village-camera button{
+  min-width:36px;min-height:36px;padding:2px 8px;font:700 24px/1 system-ui,sans-serif;
+}
+.village-page .village-camera button:disabled{opacity:.45;cursor:default}
+@media(max-width:600px){
+  .village-page .village-camera{right:8px;bottom:70px}
+}

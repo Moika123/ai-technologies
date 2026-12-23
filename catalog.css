@@ -13469,3 +13469,24 @@ body.privacy-body {
 .apps-body .arcade-visual .favorite-toggle {
   z-index: 2
 }
+
+
+/* Allow long names and descriptions to shrink inside catalog cards. */
+.apps-body .app-card,
+.apps-body .app-card > *,
+.apps-body .apps-intro-copy {
+  min-width: 0;
+}
+
+.apps-body .app-card .card-title,
+.apps-body .app-card .card-description,
+.apps-body .app-dialog :where(h2, h3, p, li) {
+  overflow-wrap: anywhere;
+}
+
+.apps-body .app-dialog {
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - max(12px, env(safe-area-inset-top)) - max(12px, env(safe-area-inset-bottom)));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}

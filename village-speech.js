@@ -81,5 +81,31 @@
     p.spoken=[...(p.spoken||[]),raw].slice(-5);p.lastSpoken=t;
     return line;
   }
-  return {corpus,tokens,generate};
+  // Rank grounded answer variants with the trained token model. Counts come
+  // from the live simulator and are never inferred from the language model.
+  function answer(order,result,model){
+    const fallback=result.line||order.line;
+    if(!model?.context?.chat||!fallback)return fallback;
+    let variants=[fallback];
+    if(order.type==="status"){
+      variants.push("He revisado el pueblo. "+fallback,"Este es el estado actual. "+fallback);
+    }else if(result.affected>0&&!["help","sequence"].includes(order.type)){
+      variants.push(fallback+" Hay trabajo en el pueblo.");
+    }
+    const score=line=>{
+      let prev=0,total=0,count=0;
+      for(const word of tokens(line)){
+        const id=model.vocab.indexOf(word);
+        if(id<0){prev=0;continue;}
+        const h=model.emb[prev].map((v,k)=>Math.tanh(v+model.context.chat[k]));
+        const logits=model.out.map((w,j)=>w.reduce((v,a,k)=>v+a*h[k],model.bias[j]));
+        const max=Math.max(...logits);
+        total+=logits[id]-max-Math.log(logits.reduce((v,z)=>v+Math.exp(z-max),0));
+        prev=id;count++;
+      }
+      return count?total/count:-Infinity;
+    };
+    return variants.map(line=>({line,score:score(line)})).sort((a,b)=>b.score-a.score)[0].line;
+  }
+  return {corpus,tokens,generate,answer};
 });

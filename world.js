@@ -20,12 +20,34 @@
   }
   const ctx=canvas.getContext("2d",{alpha:false});
   ctx.imageSmoothingEnabled=false;
+  let cameraX=W/2;
+  const cameraControls=document.createElement("div");
+  cameraControls.className="village-camera";
+  cameraControls.setAttribute("aria-label","Mover vista del pueblo");
+  const cameraButtons=[-1,1].map(direction=>{
+    const button=document.createElement("button");button.type="button";
+    button.textContent=direction<0?"‹":"›";
+    button.setAttribute("aria-label",direction<0?"Ver izquierda":"Ver derecha");
+    button.addEventListener("click",()=>{cameraX+=direction*viewport().width*.7;fitCanvas();});
+    cameraControls.append(button);return button;
+  });
+  stage.append(cameraControls);
+  function viewport(){
+    const r=canvas.getBoundingClientRect(),scale=Math.max(r.width/W,r.height/H)||1;
+    const width=Math.min(W,r.width/scale),height=Math.min(H,r.height/scale);
+    const center=Math.max(width/2,Math.min(W-width/2,cameraX));
+    return {r,scale,width,height,center,left:center-width/2,top:(H-height)/2};
+  }
   function fitCanvas(){
-    canvas.style.width="100%";canvas.style.height="100%";
-    canvas.style.left="0";canvas.style.top="0";
+    const v=viewport();cameraX=v.center;
+    const position=W>v.width?(v.left/(W-v.width))*100:50;
+    canvas.style.objectPosition=position+"% 50%";
+    cameraControls.hidden=W-v.width<1;
+    cameraButtons[0].disabled=v.left<1;
+    cameraButtons[1].disabled=v.left+v.width>W-1;
   }
   fitCanvas();window.addEventListener("resize",fitCanvas,{passive:true});
-  if(typeof ResizeObserver!=="undefined")new ResizeObserver(fitCanvas).observe(canvas.parentElement);
+  if(typeof ResizeObserver!=="undefined")new ResizeObserver(fitCanvas).observe(stage);
   const base=document.createElement("canvas");base.width=W;base.height=H;
   const b=base.getContext("2d",{alpha:false});
   let target=b;
@@ -260,7 +282,7 @@
   const policy=globalThis.VillagePolicy;
   // Evaluate the large shared network off the rendering thread.
   let worker=null;
-  try{worker=new Worker("village-worker.js?v=0.7.43");}catch{}
+  try{worker=new Worker("village-worker.js?v=0.7.45");}catch{}
   const pending=new Set();
   if(worker){
     worker.onmessage=e=>{
@@ -618,7 +640,11 @@
     e.preventDefault();
     const text=input.value.trim();if(!text)return;
     message("Tú",text);
-    const order=globalThis.VillageDirector.parse(text)||
+    const normalized=text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+    const rescue=/\b(rescata|rescate|emergencia|salva)\b/.test(normalized);
+    const order=(rescue&&!/\b(no|nunca|tampoco)\b/.test(normalized)?globalThis.VillagePlanner.rescue(places):null)||
+      globalThis.VillagePlanner.plan(text,globalThis.VillageDirector)||
+      globalThis.VillageDirector.parse(text)||
       globalThis.VillageIntent?.suggest(text,globalThis.VillageIntentModel,globalThis.VillageDirector);
     if(order){
       const environment={};
@@ -627,7 +653,7 @@
       if(environment.snow!==undefined)forcedSnow=environment.snow;
       if(environment.screenRepair){repairAt=previous;screenCrack=Math.max(0,screenCrack);}
       const slot=bubbles.find(b=>b.until<=previous)||bubbles[0];
-      const reply=result?(result.line||order.line):"No encontré esa casa. Elige un número válido.";
+      const reply=result?(globalThis.VillageSpeech.answer(order,result,globalThis.VillageLanguageModel)||order.line):"No encontré esa casa. Elige un número válido.";
       message("Guía",reply);
       slot.el.textContent=reply;slot.person=selected||villagers[0];
       slot.until=previous+4;slot.el.hidden=false;
@@ -642,8 +668,8 @@
     input.value="";
   });
   function point(e){
-    const r=canvas.getBoundingClientRect();
-    return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};
+    const v=viewport();
+    return {x:v.left+(e.clientX-v.r.left)/v.scale,y:v.top+(e.clientY-v.r.top)/v.scale};
   }
   function nearest(p){
     let found=null,dist=14;
@@ -785,14 +811,17 @@
       const y=(Math.floor(hash(i,33)*H+t*(3+hash(i,34)*4)))%H;
       rect(x,y,i%4===0?2:1,i%4===0?2:1,"#d0dcef");
     }
-    const bounds=canvas.getBoundingClientRect(),scale=bounds.width/W,scaleY=bounds.height/H;
+    const view=viewport(),bounds=view.r,scale=view.scale;
     for(const bubble of bubbles){
       if(!bubble.person||bubble.until<=t){bubble.el.hidden=true;continue;}
       const v=bubble.person;
-      const half=Math.min(bounds.width/2-4,bubble.el.offsetWidth/2||65);
-      bubble.el.style.left=Math.max(half+4,Math.min(bounds.width-half-4,v.x*scale))+"px";
+      const screenX=(v.x-view.left)*scale;
+      if(screenX<0||screenX>bounds.width){bubble.el.hidden=true;continue;}
+      bubble.el.hidden=false;
+      const half=Math.max(0,Math.min(bounds.width/2-4,bubble.el.offsetWidth/2||65));
+      bubble.el.style.left=Math.max(half+4,Math.min(bounds.width-half-4,screenX))+"px";
       const height=bubble.el.offsetHeight||24;
-      bubble.el.style.top=Math.max(height/2+4,Math.min(bounds.height-height/2-4,202*scaleY))+"px";
+      bubble.el.style.top=Math.max(height/2+4,Math.min(bounds.height-height/2-4,(202-view.top)*scale))+"px";
     }
   }
   let last=-1;

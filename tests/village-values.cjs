@@ -1,0 +1,12 @@
+const assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm");
+const agent=require("../village-agent-values.js"),speech=require("../village-speech.js");
+const ctx={};vm.runInNewContext(fs.readFileSync("village-values.js","utf8"),ctx);
+vm.runInNewContext(fs.readFileSync("village-language-model.js","utf8"),ctx);
+const p={energy:1,social:0,skills:{},x:0,failures:0};
+const site={fire:2,damage:0,moisture:1,plants:4,food:12,wood:8,light:1,x:0};
+const values=agent.evaluate(p,site,ctx.VillageValues,1);
+assert.equal(Object.keys(values).length,10);
+assert(values.extinguish>values.rest);
+const line=speech.answer({type:"status"},{line:"Hay 2 incendios.",affected:0},ctx.VillageLanguageModel);
+assert(line.includes("2 incendios"));
+console.log("Valores neuronales y respuestas basadas en el estado verificados.");

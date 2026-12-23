@@ -183,6 +183,9 @@
     const wood=nearest(places.filter(s=>s.wood>0));
     for(const site of places){
       const distance=Math.abs(site.x-p.x)/640;
+      const values=globalThis.VillageAgent&&globalThis.VillageValues
+        ?globalThis.VillageAgent.evaluate(p,site,globalThis.VillageValues,
+          people.filter(q=>q!==p&&Math.abs(q.x-site.x)<30).length):null;
       const add=(goal,steps,priority)=>{
         if(site.worker!=null&&site.worker!==p.id)return;
         const task=steps[0],neural=scores?.[actions.indexOf(task)]||0;
@@ -194,7 +197,11 @@
           .reduce((sum,e)=>sum+(e.ok?1:-1)*Math.max(0,e.similarity),0);
         const confidence=Math.max(0,Math.min(1,neural));
         const repeated=p.lastGoal===goal?.08:0;
+        const valueKey=({patchRoof:"repair",inspectRoof:"repair",tendDry:"water",prepareMeal:"cook",
+          restockFood:"cook",shareFood:"cook",carryWater:"water",fetchWater:"water"})[task]||task;
+        const learned=values?.[valueKey]??0;
         jobs.push({site,goal,steps,priority:priority-distance*.65+confidence*.45+
+          Math.max(-.2,Math.min(.4,learned*.16))+
           (signal||0)*.18+(p.preferences[task]||0)*.25+skill*.12+
           Math.max(-.2,Math.min(.2,recalled*.08))-recent*.06-repeated});
       };
