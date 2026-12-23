@@ -252,7 +252,14 @@
     christmasTree(320,215);
     for(const h of homes){lamp(h.x-13,h.y);lamp(h.x+13,h.y);}
   }
-  terrain();
+  // The exported static layer avoids rebuilding the landscape on every visit.
+  // Keep the procedural renderer as an offline or decoding fallback.
+  const scenery=new Image();
+  const sceneryReady=new Promise(resolve=>{
+    scenery.onload=()=>{b.drawImage(scenery,0,0,W,H);resolve();};
+    scenery.onerror=()=>{terrain();resolve();};
+    scenery.src="assets/village-prerender.webp";
+  });
   const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
   if(!reduced){
     const intro=document.createElement("div");intro.className="village-intro";intro.setAttribute("aria-hidden","true");
@@ -282,7 +289,7 @@
   const policy=globalThis.VillagePolicy;
   // Evaluate the large shared network off the rendering thread.
   let worker=null;
-  try{worker=new Worker("village-worker.js?v=0.7.56");}catch{}
+  try{worker=new Worker("village-worker.js?v=0.7.57");}catch{}
   const pending=new Set();
   if(worker){
     worker.onmessage=e=>{
@@ -851,10 +858,17 @@
   function frame(ms){
     const tick=Math.floor(ms/125);
     if(tick!==last){draw(tick*.125);last=tick;}
-    if(!reduced&&!document.hidden)requestAnimationFrame(frame);
   }
-  draw(0);
-  if(!reduced)requestAnimationFrame(frame);
-  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!reduced)requestAnimationFrame(frame);});
+  let animationFrame=0, sceneryLoaded=false;
+  function resume(){
+    if(sceneryLoaded&&!reduced&&!document.hidden&&!animationFrame)
+      animationFrame=requestAnimationFrame(runFrame);
+  }
+  function runFrame(ms){animationFrame=0;frame(ms);if(!reduced&&!document.hidden)animationFrame=requestAnimationFrame(runFrame);}
+  sceneryReady.then(()=>{sceneryLoaded=true;draw(0);resume();});
+  document.addEventListener("visibilitychange",()=>{
+    if(document.hidden){cancelAnimationFrame(animationFrame);animationFrame=0;}
+    else resume();
+  });
 })();
 
