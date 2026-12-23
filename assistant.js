@@ -132,7 +132,7 @@ function getPersonalMemory() {
 }
 function setPersonalMemory(value, message = "Guardado en este navegador.") {
   const clean = String(value || "").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "").slice(0, 1600).trim();
-  if (personalMemoryInput && personalMemoryInput.value !== clean) personalMemoryInput.value = clean;
+  if (personalMemoryInput && document.activeElement !== personalMemoryInput && personalMemoryInput.value !== clean) personalMemoryInput.value = clean;
   try { if (clean) localStorage.setItem(personalMemoryKey, clean); else localStorage.removeItem(personalMemoryKey); } catch { message = "No se pudo guardar; revisa el espacio del navegador."; }
   if (personalMemoryStatus) personalMemoryStatus.textContent = clean ? message : "No se ha guardado información personal.";
   updatePersonalMemoryAutoStatus();
@@ -169,6 +169,7 @@ if (personalMemoryInput) {
   personalMemoryInput.value = getPersonalMemory();
   if (personalMemoryStatus && personalMemoryInput.value) personalMemoryStatus.textContent = "Resumen guardado en este navegador. Puedes editarlo o borrarlo.";
   personalMemoryInput.addEventListener("input", () => setPersonalMemory(personalMemoryInput.value));
+  personalMemoryInput.addEventListener("blur", () => { personalMemoryInput.value = getPersonalMemory(); });
 }
 document.querySelector("#clear-personal-memory")?.addEventListener("click", () => {
   setPersonalMemory("");
@@ -1068,6 +1069,18 @@ scheduledDialog.addEventListener("click", (event) => { if (event.target === sche
 document.querySelector("#refresh-scheduled-tasks").addEventListener("click", loadScheduledTasks);
 scheduledDialog.addEventListener("close", () => clearInterval(scheduledPollTimer));
 let scheduledPollTimer;
+function parseExplicitReminder(text) {
+  const match=String(text).trim().match(/^(?:recuérdame|recuerdame|recuérdame|recuerdame)\s+(hoy|mañana)\s+a\s+las?\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)?\s+(.+)$/i);
+  if(!match)return null;
+  const now=new Date(), date=new Date(now.getFullYear(),now.getMonth(),now.getDate()+(match[1].toLowerCase()==="mañana"?1:0));
+  let hour=Number(match[2]),minute=Number(match[3]||0);
+  const period=(match[4]||"").replace(/\./g,"").toLowerCase();
+  if(period){if(hour<1||hour>12)return null;hour=hour%12+(period==="pm"?12:0);}
+  if(hour>23||minute>59)return null;
+  const pad=n=>String(n).padStart(2,"0");
+  return {title:match[5].slice(0,100),prompt:match[5].slice(0,1000),
+    localDateTime:date.getFullYear()+"-"+pad(date.getMonth()+1)+"-"+pad(date.getDate())+"T"+pad(hour)+":"+pad(minute)};
+}
 async function createScheduledTaskFromAi(args = {}) {
   const prompt = typeof args.prompt === "string" ? args.prompt.trim().slice(0, 1000) : "";
   const title = typeof args.title === "string" ? args.title.trim().slice(0, 100) : "";
@@ -2267,6 +2280,17 @@ composer.addEventListener("submit", async (event) => {
     return;
   }
   if (!text && !attachments.length) { await startLiveSession(); return; }
+  const explicitReminder = !attachments.length && parseExplicitReminder(text);
+  if (explicitReminder && activeProvider === "shared") {
+    welcome.hidden=true;conversation.hidden=false;
+    if(!currentConversationId)currentConversationId=`chat-${Date.now()}`;
+    addMessage(text,"user");messageInput.value="";updateComposer();persistConversation();
+    try {
+      const result=await createScheduledTaskFromAi(explicitReminder);
+      addMessage(result.error || (result.cancelled ? "Cancelaste el recordatorio." : `Recordatorio guardado: ${result.title}.`),"assistant");
+    } catch { addMessage("No se pudo guardar el recordatorio. Revisa la conexión del servicio.","assistant"); }
+    persistConversation();scrollToLatest();return;
+  }
   if (attachments.length && activeProvider !== "shared") { showToast("Para enviar archivos, elige la IA del sitio en Ajustes. Tus archivos siguen aquí."); return; }
   if (activeProvider === "shared" && !sharedApiChecked) { showToast("La IA del sitio se está conectando. Tu pregunta sigue escrita; inténtalo en un momento."); return; }
   if (activeProvider === "shared" && !sharedApiAvailable) { showToast(`La IA del sitio no está disponible ahora. ${attachments.length ? "Tus archivos y la pregunta" : "Tu pregunta"} siguen aquí para reintentar.`); return; }
