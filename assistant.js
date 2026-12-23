@@ -381,6 +381,7 @@ let liveTokenController = null;
 let livePlaybackTime = 0;
 let liveReady = false;
 let liveStarting = false;
+let liveMuted = false;
 let liveGeneration = 0;
 let gemmaRuntimePromise = null;
 let currentConversationId = null;
@@ -1634,7 +1635,7 @@ async function beginLiveMicrophone(socket) {
   const silentOutput = liveAudioContext.createGain();
   silentOutput.gain.value = 0;
   liveAudioProcessor.onaudioprocess = (event) => {
-    if (!liveReady || socket.readyState !== WebSocket.OPEN) return;
+    if (!liveReady || liveMuted || socket.readyState !== WebSocket.OPEN) return;
     const pcm = resampleAudio(event.inputBuffer.getChannelData(0), liveAudioContext.sampleRate, 16_000);
     socket.send(JSON.stringify({ realtimeInput: { audio: { mimeType: "audio/pcm;rate=16000", data: pcmToBase64(pcm) } } }));
   };
@@ -1643,13 +1644,16 @@ async function beginLiveMicrophone(socket) {
   silentOutput.connect(liveAudioContext.destination);
   liveReady = true;
   liveEndButton.disabled = false;
-  liveEndButton.innerHTML = "<span>■</span> Terminar conversación";
   setLiveStatus("Conectado · te escucho");
 }
 function stopLiveSession(closeDialog = false) {
   liveGeneration += 1;
   liveStarting = false;
   liveReady = false;
+  liveMuted = false;
+  const mute = document.querySelector("#live-mute");
+  mute?.setAttribute("aria-pressed", "false");
+  mute?.setAttribute("aria-label", "Silenciar micrófono");
   liveTokenController?.abort();
   liveTokenController = null;
   const socket = liveSocket;
@@ -1665,8 +1669,7 @@ function stopLiveSession(closeDialog = false) {
   liveAudioPlayers.clear();
   if (liveAudioContext && liveAudioContext.state !== "closed") liveAudioContext.close().catch(() => {});
   liveAudioContext = null;
-  liveEndButton.disabled = true;
-  liveEndButton.innerHTML = "<span>■</span> Terminar conversación";
+  liveEndButton.disabled = false;
   if (closeDialog && liveDialog.open) liveDialog.close();
   sendButton.removeAttribute("aria-busy");
   sendButton.classList.remove("is-loading");
@@ -1690,7 +1693,7 @@ async function startLiveSession() {
   sendButton.classList.add("is-loading");
   sendButton.querySelector(".send-button-icon").textContent = "◌";
   sendButton.querySelector(".send-button-label").textContent = "Conectando…";
-  liveEndButton.disabled = true;
+  liveEndButton.disabled = false;
   if (!liveDialog.open) liveDialog.showModal();
   try {
     if (!sharedModelsLoaded) {
@@ -1805,7 +1808,6 @@ async function startLiveSession() {
               stopLiveSession(false);
               setLiveStatus("La conexión Live terminó.");
               liveEndButton.disabled = false;
-              liveEndButton.innerHTML = "<span>✓</span> Cerrar";
             }
           };
         });
@@ -1832,7 +1834,6 @@ async function startLiveSession() {
         : error.message || "No se pudo iniciar Live.";
     setLiveStatus(detail);
     liveEndButton.disabled = false;
-    liveEndButton.innerHTML = "<span>×</span> Cerrar";
   } finally {
     if (generation === liveGeneration) {
       liveStarting = false;
@@ -1843,11 +1844,15 @@ async function startLiveSession() {
   }
 }
 const liveAudioPlayers = new Set();
-liveEndButton.addEventListener("click", () => {
-  if (liveReady || liveSocket) { stopLiveSession(false); setLiveStatus("Conversación terminada."); liveEndButton.disabled = false; liveEndButton.innerHTML = "<span>✓</span> Cerrar"; }
-  else liveDialog.close();
+document.querySelector("#live-mute")?.addEventListener("click", (event) => {
+  liveMuted = !liveMuted;
+  liveStream?.getAudioTracks().forEach((track) => { track.enabled = !liveMuted; });
+  event.currentTarget.setAttribute("aria-pressed", String(liveMuted));
+  event.currentTarget.setAttribute("aria-label", liveMuted ? "Activar micrófono" : "Silenciar micrófono");
+  setLiveStatus(liveMuted ? "Micrófono silenciado" : liveReady ? "Conectado · te escucho" : "Conectando…");
 });
-document.querySelector("#live-close").addEventListener("click", () => stopLiveSession(true));
+liveEndButton.addEventListener("click", () => stopLiveSession(true));
+document.querySelector("#live-close")?.addEventListener("click", () => stopLiveSession(true));
 liveDialog.addEventListener("cancel", () => stopLiveSession(false));
 liveDialog.addEventListener("close", () => stopLiveSession(false));
 
