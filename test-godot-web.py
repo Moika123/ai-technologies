@@ -27,7 +27,7 @@ try:
                     if reply.get("result",{}).get("result",{}).get("value"):
                         print("Godot Web listo y puente JavaScript activo.")
                         break
-                except (OSError,ValueError,StopIteration,KeyError): pass
+                except (OSError,ValueError,StopIteration,KeyError,websocket.WebSocketException): pass
                 time.sleep(1)
             else: raise RuntimeError("Godot no inició en 90 segundos.")
         finally:

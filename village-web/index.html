@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
@@ -89,7 +89,18 @@ body {
 	text-align: center;
 	z-index: 1;
 }
-		</style>
+		/* studio-loader */
+#status { background: radial-gradient(ellipse at 50% 42%, #33243d, #17121e 55%, #100d18); }
+#studio-loader { display:flex; flex-direction:column; align-items:center; gap:10px; color:#fff0dc;
+ font:16px system-ui,sans-serif; }
+#studio-loader .loader-mark { display:grid; place-items:center; width:66px; height:66px;
+ border-radius:20px; background:linear-gradient(145deg,#a74b43,#d49a55 55%,#63855c);
+ box-shadow:0 0 32px #dc9a5340; font-weight:800; font-size:25px; animation:studio-pulse 1.6s ease-in-out infinite alternate; }
+#studio-loader small { color:#c8b5c8; }
+#status-progress { width:min(220px,65%); height:5px; bottom:calc(50% - 105px); accent-color:#dfa76b; }
+@keyframes studio-pulse { to { transform:scale(1.06); } }
+@media(prefers-reduced-motion:reduce) { #studio-loader .loader-mark { animation:none; } }
+</style>
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
 
@@ -104,7 +115,7 @@ body {
 		</noscript>
 
 		<div id="status">
-			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.png" alt="">
+			<div id="studio-loader" role="status"><span class="loader-mark">AI</span><strong>Preparando la villa</strong><small>AI technologies</small></div>
 			<progress id="status-progress"></progress>
 			<div id="status-notice"></div>
 		</div>
@@ -123,7 +134,7 @@ window.fetch = async function(input, options) {
   }
   return nativeFetch(input, options);
 };
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":43168,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":43916,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 

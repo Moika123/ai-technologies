@@ -84,7 +84,11 @@ func build_interface() -> void:
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(title)
 	button("Inicio",row,func(): open_page("index.html"))
-	button("⛶",row,toggle_fullscreen)
+	var full := button("",row,toggle_fullscreen)
+	full.icon = preload("res://fullscreen.svg")
+	full.tooltip_text = "Pantalla completa"
+	full.accessibility_name = "Pantalla completa"
+	full.custom_minimum_size = Vector2(44,38)
 	var bottom := HBoxContainer.new()
 	bottom.add_theme_constant_override("separation",6)
 	ui_root.add_child(bottom)
