@@ -4,7 +4,10 @@ const read = file => readFile(file, "utf8");
 const [html, catalog] = await Promise.all(["arcade.html", "app.js"].map(read));
 if (html.includes('id="godot-village"')) {
   assert.match(html, /village-web\/index.html/);
-  assert.match(html, /Preguntar a la villa/);
+  assert.doesNotMatch(html, /village-host\.js|village-command/);
+  const godot = await read("godot-village/village.gd");
+  assert.match(godot, /Preguntar a la villa/);
+  assert.match(godot, /Herramientas/);
   assert.doesNotMatch(html, /arcade-classic/);
   assert.match(await read("godot-village\/village.gd"), /JavaScriptBridge/);
   console.log("Villa Godot verificada sin versión clásica.");
