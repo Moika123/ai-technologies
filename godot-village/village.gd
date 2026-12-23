@@ -1,6 +1,7 @@
 extends Node2D
 
 const LAND = preload("res://landscape.webp")
+const CABINS = preload("res://cabins.png")
 const W = 640
 const H = 360
 var people: Array[Dictionary] = []
@@ -43,12 +44,12 @@ func _ready() -> void:
 func box(color: Color, radius: int = 14) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
 	style.bg_color = color
-	style.set_corner_radius_all(radius)
+	style.set_corner_radius_all(0)
 	style.content_margin_left = 12
 	style.content_margin_right = 12
 	style.content_margin_top = 8
 	style.content_margin_bottom = 8
-	style.border_color = Color("#665167")
+	style.border_color = Color("#b58b64")
 	style.set_border_width_all(1)
 	return style
 
@@ -315,24 +316,14 @@ func _draw() -> void:
 	draw_texture_rect(LAND,Rect2(0,0,W,H),false)
 	if not night:
 		draw_rect(Rect2(0,0,W,33),Color("#95bde2"))
+	draw_texture_rect(CABINS,Rect2(0,24,W,H),false)
+	draw_set_transform(Vector2(0,24))
 	for h in homes:
 		var x := int(h.x)
-		# Houses are drawn on the same pixel grid as the exported scenery.
 		if h.damage>=2:
 			draw_rect(Rect2(x-13,201,26,14),Color("#604335"))
 			for k in range(7):
 				draw_rect(Rect2(x-12+k*4,204+k%3,2,8),Color("#9e7353"))
-		else:
-			draw_rect(Rect2(x-13,202,26,12),Color("#956344"))
-			for row in range(5):
-				draw_rect(Rect2(x-13,203+row*2,26,1),Color("#b27c52"))
-			for row in range(9):
-				draw_rect(Rect2(x-2-row,193+row,5+row*2,1),Color("#d7b895") if row%2 else Color("#ead4b6"))
-			draw_rect(Rect2(x+7,193,3,6),Color("#76533e"))
-			draw_rect(Rect2(x-3,208,6,6),Color("#573d31"))
-			for dx in [-11,6]:
-				draw_rect(Rect2(x+dx,205,5,5),Color("#5d4031"))
-				draw_rect(Rect2(x+dx+1,206,3,3),Color("#ffd279"))
 		if h.fire>0:
 			for k in range(14):
 				var px := x-12+(k*7)%25
@@ -346,6 +337,7 @@ func _draw() -> void:
 		draw_rect(Rect2(x-2,213+bob,4,4),Color("#668052"))
 		draw_rect(Rect2(x-2,217,1,2),Color("#503a34"))
 		draw_rect(Rect2(x+1,217,1,2),Color("#503a34"))
+	draw_set_transform(Vector2.ZERO)
 	if night and weather=="snow":
 		for x in range(0,W,4):
 			var y := int(fmod(x*13+elapsed*8,225))
@@ -357,7 +349,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		var closest := -1
 		var distance := 15.0
 		for i in range(people.size()):
-			var d := absf(people[i].x-pos.x)+absf(214-pos.y)
+			var d := absf(people[i].x-pos.x)+absf(238-pos.y)
 			if d<distance: distance=d; closest=i
 		if closest>=0:
 			if ui_tool=="Regalo":
