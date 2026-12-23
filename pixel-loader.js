@@ -93,8 +93,8 @@
   window.pixelLoad={
     progress(current,total){
       if(finishing||failed||!(total>0)||!Number.isFinite(current))return;
-      target=Math.max(target,Math.min(.98,current/total*.98));
-      stage.textContent=target<.33?'Descargando recursos':target<.75?'Preparando la escena':'Iniciando la aplicación';
+      target=Math.max(target,Math.min(1,current/total));
+      stage.textContent=target<.33?'Descargando recursos':target<.75?'Preparando la escena':target<1?'Cargando recursos':'Iniciando la aplicación…';
     },
     finish(){
       finishing=true;target=1;stage.textContent='Completado';
