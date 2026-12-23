@@ -14204,3 +14204,31 @@ body.privacy-body {
     min-height: 40px;
   }
 }
+
+/* Blender-rendered decorative artwork. The page remains responsive HTML. */
+.welcome-body .welcome-visual:has(.studio-render),
+.apps-body .apps-intro-visual:has(.studio-render) {
+  position: relative;
+  isolation: isolate;
+}
+.welcome-body .welcome-visual:has(.studio-render) > :not(.studio-render),
+.apps-body .apps-intro-visual:has(.studio-render) > :not(.studio-render) {
+  display: none !important;
+}
+.welcome-body .welcome-visual .studio-render,
+.apps-body .apps-intro-visual .studio-render {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  animation: studio-art-float 7s ease-in-out infinite alternate;
+}
+@keyframes studio-art-float {
+  from { transform: translateY(0); }
+  to { transform: translateY(-8px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .welcome-body .studio-render, .apps-body .studio-render { animation: none !important; }
+}
