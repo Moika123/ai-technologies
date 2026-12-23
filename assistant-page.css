@@ -19146,3 +19146,82 @@ body.privacy-body {
   .assistant-body #live-dialog .live-orb::after,
   .assistant-body #live-dialog .live-orb span { animation: none !important; }
 }
+
+/* Voice view */
+.assistant-body dialog#live-dialog {
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  max-width: none !important;
+  max-height: none !important;
+  background: #080809 !important;
+  overflow: hidden !important;
+}
+.assistant-body #live-dialog .live-panel {
+  position: relative;
+  width: 100% !important;
+  height: 100% !important;
+  padding: 0 !important;
+  gap: 0 !important;
+}
+.assistant-body #live-dialog .live-orb {
+  position: absolute !important;
+  top: 50%;
+  left: 50%;
+  width: clamp(130px, 38vw, 190px) !important;
+  height: clamp(130px, 38vw, 190px) !important;
+  margin: 0 !important;
+  background: #cbd6ff !important;
+  box-shadow: none !important;
+  animation: none !important;
+  transform: translate(-50%, -50%);
+}
+.assistant-body #live-dialog .live-orb::before {
+  inset: -24% !important;
+  background: radial-gradient(ellipse at 52% 4%, #6578f5 12%, #8294fa 33%, transparent 60%),
+    radial-gradient(ellipse at 95% 32%, #a3b6ff 7%, transparent 55%) !important;
+  filter: blur(10px) !important;
+  opacity: 1;
+  animation: sphere-sky 5s ease-in-out infinite alternate !important;
+}
+.assistant-body #live-dialog .live-orb::after {
+  inset: -20% !important;
+  background: radial-gradient(ellipse at 30% 64%, #f0f4ff 4%, #d9e4ff 27%, transparent 55%),
+    radial-gradient(ellipse at 74% 83%, #e3eaff 4%, #c1cfff 30%, transparent 60%) !important;
+  filter: blur(9px) !important;
+  opacity: .95;
+  animation: sphere-mist 6s ease-in-out infinite alternate !important;
+}
+.assistant-body #live-dialog .live-orb span {
+  z-index: 2;
+  inset: -20% !important;
+  background: radial-gradient(ellipse at 22% 48%, #f6f8ff90 2%, transparent 42%) !important;
+  filter: blur(8px) !important;
+  animation: sphere-mist 4s ease-in-out infinite alternate-reverse !important;
+}
+.assistant-body #live-dialog .live-status,
+.assistant-body #live-dialog .live-transcript,
+.assistant-body #live-dialog .live-controls {
+  position: absolute;
+}
+.assistant-body #live-dialog .live-status { bottom: calc(88px + env(safe-area-inset-bottom)); }
+.assistant-body #live-dialog .live-transcript {
+  bottom: calc(112px + env(safe-area-inset-bottom));
+  width: min(340px, 85%) !important;
+  max-height: 30%;
+  overflow: auto;
+}
+.assistant-body #live-dialog .live-controls { bottom: max(22px, env(safe-area-inset-bottom)); }
+@keyframes sphere-sky {
+  from { transform: translate(-4%, -4%) rotate(-7deg); }
+  to { transform: translate(5%, 3%) rotate(9deg); }
+}
+@keyframes sphere-mist {
+  from { transform: translate(-6%, 4%) rotate(-8deg); }
+  to { transform: translate(6%, -4%) rotate(10deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .assistant-body #live-dialog .live-orb::before,
+  .assistant-body #live-dialog .live-orb::after,
+  .assistant-body #live-dialog .live-orb span { animation: none !important; }
+}
