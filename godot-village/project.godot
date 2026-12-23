@@ -3,6 +3,8 @@ config_version=5
 [application]
 config/name="AI technologies Village"
 run/main_scene="res://village.tscn"
+boot_splash/show_image=false
+boot_splash/bg_color=Color(0.082, 0.063, 0.098, 1)
 
 [display]
 window/size/viewport_width=640

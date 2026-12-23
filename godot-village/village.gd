@@ -55,11 +55,20 @@ func box(color: Color, radius: int = 14) -> StyleBoxFlat:
 func button(text: String, parent: Control, action: Callable) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.add_theme_stylebox_override("normal",box(Color("#302536")))
-	b.add_theme_stylebox_override("hover",box(Color("#49364b")))
-	b.add_theme_stylebox_override("pressed",box(Color("#63434c")))
+	b.add_theme_stylebox_override("normal",box(Color("#34283a"),10))
+	b.add_theme_stylebox_override("hover",box(Color("#503b50"),10))
+	b.add_theme_stylebox_override("pressed",box(Color("#704750"),10))
+	var focus := StyleBoxFlat.new()
+	focus.draw_center = false
+	focus.set_corner_radius_all(10)
+	focus.set_border_width_all(2)
+	focus.border_color = Color("#efbd82")
+	b.add_theme_stylebox_override("focus",focus)
+	b.add_theme_color_override("font_hover_color",Color("#ffffff"))
+	b.add_theme_color_override("font_pressed_color",Color("#fff0dc"))
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	b.add_theme_color_override("font_color",Color("#fff0dc"))
-	b.custom_minimum_size.y = 38
+	b.custom_minimum_size.y = 44
 	parent.add_child(b)
 	b.pressed.connect(action)
 	return b
@@ -79,16 +88,18 @@ func build_interface() -> void:
 	var row := HBoxContainer.new()
 	top.add_child(row)
 	var title := Label.new()
-	title.text = "◆  Villa · AI technologies"
+	title.text = "AI technologies"
 	title.add_theme_color_override("font_color",Color("#f4ce91"))
+	title.add_theme_font_size_override("font_size",18)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(title)
+	row.add_theme_constant_override("separation",8)
 	button("Inicio",row,func(): open_page("index.html"))
 	var full := button("",row,toggle_fullscreen)
 	full.icon = preload("res://fullscreen.svg")
 	full.tooltip_text = "Pantalla completa"
 	full.accessibility_name = "Pantalla completa"
-	full.custom_minimum_size = Vector2(44,38)
+	full.custom_minimum_size = Vector2(46,44)
 	var bottom := HBoxContainer.new()
 	bottom.add_theme_constant_override("separation",6)
 	ui_root.add_child(bottom)

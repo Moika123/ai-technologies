@@ -17,7 +17,7 @@ text = text.replace('<html lang="en">', '<html lang="es">')
 # Accept both a fresh Godot export and the previous packaged loader.
 import re
 text = re.sub(r'<div id="studio-loader"[^\n]*?</div>', '@@LOADER@@', text)
-text = text.replace('<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.png" alt="">', '@@LOADER@@')
+text = re.sub(r'<img id="status-splash"[^>]*>', '@@LOADER@@', text)
 text = text.replace('@@LOADER@@', '<div id="studio-loader" role="status"><canvas id="pixel-loader" width="96" height="60" aria-hidden="true"></canvas><strong>AI technologies</strong><span id="loader-stage">Preparando el motor</span></div>')
 text = re.sub(r'/\* studio-loader \*/.*?(?=</style>)', '', text, flags=re.S)
 css = (base / "pixel-loader.css").read_text(encoding="utf-8-sig")

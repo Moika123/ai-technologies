@@ -9,7 +9,10 @@
   const W=640,H=360,T=8,cols=W/T,rows=H/T;
   canvas.width=W; canvas.height=H;
   ctx.imageSmoothingEnabled=false;
-  let seed=41291;
+  const entropy=new Uint32Array(1);
+  if(globalThis.crypto?.getRandomValues) crypto.getRandomValues(entropy);
+  else entropy[0]=Math.floor(Math.random()*4294967296);
+  let seed=entropy[0];
   function random(){ seed=(Math.imul(seed,1664525)+1013904223)>>>0; return seed/4294967296; }
   const assembled=document.createElement('canvas');
   assembled.width=W; assembled.height=H;
@@ -19,7 +22,7 @@
   const tiles=[];
   for(let y=0;y<rows;y++) for(let x=0;x<cols;x++) {
     // Shuffle spatially so every part of the scene can assemble from any direction.
-    tiles.push({x:x*T,y:y*T,order:random(),side:Math.floor(random()*4),delay:random()});
+    tiles.push({x:x*T,y:y*T,order:random(),side:Math.floor(random()*4),delay:random(),spread:random()});
   }
   tiles.sort((a,b)=>a.order-b.order);
   let target=0,shown=0,finishing=false,failed=false,raf=0,last=0,start=0,ready=false,finishAt=0;
@@ -49,8 +52,8 @@
           const p=tiles[count+j];
           const phase=((now-start)*0.00045+p.delay)%1;
           const d=(1-phase)*(1-phase);
-          const sx=p.side===0?-20:p.side===1?W+20:p.x;
-          const sy=p.side===2?-20:p.side===3?H+20:p.y;
+          const sx=p.side===0?-20-p.spread*100:p.side===1?W+20+p.spread*100:p.x+(p.spread-.5)*100;
+          const sy=p.side===2?-20-p.spread*80:p.side===3?H+20+p.spread*80:p.y+(p.spread-.5)*80;
           const x=Math.round((p.x+(sx-p.x)*d)/2)*2;
           const y=Math.round((p.y+(sy-p.y)*d)/2)*2;
           ctx.drawImage(scene,p.x,p.y,T,T,x,y,T,T);
