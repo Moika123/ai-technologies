@@ -211,7 +211,7 @@
         add("comprar comida",["shareFood"],.85);
       if(site.fire>0&&site.water>0)
         add("apagar fuego",["extinguish"],3+site.fire);
-      if(site.damage>0&&site.wood>0&&p.job==="carpenter")
+      if(site.damage>0&&t>=(site.repairAfter||0)&&site.wood>0&&p.job==="carpenter")
         add("reparar",["inspectRoof","patchRoof"],.7+site.damage*.15);
       if(site.light<.5&&p.job==="caretaker")add("encender luz",["light"],.72);
       if(site.water<2)add("buscar agua",["carryWater"],.75);
@@ -220,12 +220,12 @@
       if(site.moisture<.25&&site.plants>0)add("cuidar jardín",["tendDry"],.65+(p.job==="gardener"?.2:0));
       if(site.food<4)add("preparar comida",["prepareMeal"],.6+(p.job==="cook"?.3:0));
       if(site.wood<2)add("revisar provisiones",["inspectStock"],.45);
-      if(site.damage>0&&site.wood>0)add("inspeccionar techo",["inspectRoof","repair"],.42+site.damage*.12);
+      if(site.damage>0&&t>=(site.repairAfter||0)&&site.wood>0)add("inspeccionar techo",["inspectRoof","repair"],.42+site.damage*.12);
       if(site.water<2)add("reponer agua",["fetchWater"],.6+(p.job==="gardener"?.2:0));
       if(site.food<3&&p.job==="cook")add("reponer comida",["restockFood"],.75);
       if(site.moisture<.25&&p.job==="gardener")add("revisar jardín",["checkGarden","water"],.72);
-      if(site.damage>1&&p.job==="caretaker")add("pedir ayuda",["signalHelp","repair"],.8);
-      if(site.damage>0&&(site.wood>0||p.stock>0)){
+      if(site.damage>1&&t>=(site.repairAfter||0)&&p.job==="caretaker")add("pedir ayuda",["signalHelp","repair"],.8);
+      if(site.damage>0&&t>=(site.repairAfter||0)&&(site.wood>0||p.stock>0)){
         const steps=["repair"];
         add("reparar",steps,.45+site.damage*.17+(p.job==="caretaker"||p.job==="carpenter"?.28:0));
       }

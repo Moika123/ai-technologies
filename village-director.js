@@ -6,9 +6,11 @@
     if(/\b(que puedes hacer|que sabes hacer|ayuda|comandos disponibles)\b/.test(s))
       return {type:"help",line:"Puedo cambiar el clima, provocar efectos en casas, apagar incendios, reparar daños y reunir a los vecinos."};
     // Split explicit sequences while retaining the old single-order interface.
-    const parts=s.split(/\s+(?:y luego|despues|luego)\s+/).slice(0,5);
+    const parts=s.split(/\s+(?:y luego|despues|luego)\s+/);
+    if(parts.length>5)return null;
     if(parts.length>1){
-      const orders=parts.map(parse).filter(Boolean);
+      const orders=parts.map(parse);
+      if(orders.some(order=>!order))return null;
       return orders.length?{type:"sequence",orders,line:"Ejecutaré las órdenes en orden."}:null;
     }
     const all=/\b(todas|todos|toda|todo)\b/.test(s);
