@@ -3,6 +3,11 @@ const MAX_PER_RUN = 5;
 
 async function runTask(task, env, now) {
   try {
+    if(task.source==="manual"){
+      await env.REMINDERS_DB.prepare("UPDATE scheduled_tasks SET status = 'complete', result = ?, finished_at = ?, claimed_at = NULL WHERE id = ? AND status = 'running'").bind(task.prompt,Date.now(),task.id).run();
+      return;
+    }
+    if(!env.GEMINI_API_KEY)throw new Error("Falta configurar Gemini.");
     const model = typeof env.GEMINI_MODEL === "string" && /^[a-zA-Z0-9._-]{1,100}$/.test(env.GEMINI_MODEL) ? env.GEMINI_MODEL : DEFAULT_MODEL;
     const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
       method: "POST",
@@ -33,12 +38,12 @@ async function runTask(task, env, now) {
 
 export default {
   async scheduled(_controller, env) {
-    if (!env.REMINDERS_DB || !env.GEMINI_API_KEY) return;
+    if (!env.REMINDERS_DB) return;
     const now = Date.now();
     await env.REMINDERS_DB.prepare("DELETE FROM scheduled_tasks WHERE created_at < ? AND status IN ('complete','failed')").bind(now - 30 * 24 * 60 * 60_000).run();
     await env.REMINDERS_DB.prepare("DELETE FROM scheduled_tasks WHERE status = 'scheduled' AND run_at < ?").bind(now - 7 * 24 * 60 * 60_000).run();
     await env.REMINDERS_DB.prepare("UPDATE scheduled_tasks SET status = CASE WHEN attempts >= 2 THEN 'failed' ELSE 'scheduled' END, attempts = attempts + 1, result = CASE WHEN attempts >= 2 THEN 'No se pudo completar la tarea después de varios intentos. Puedes programarla de nuevo.' ELSE result END, finished_at = CASE WHEN attempts >= 2 THEN ? ELSE finished_at END, run_at = CASE WHEN attempts >= 2 THEN run_at ELSE ? END, claimed_at = NULL WHERE status = 'running' AND claimed_at < ?").bind(now, now + 60_000, now - 120_000).run();
-    const { results } = await env.REMINDERS_DB.prepare("SELECT id, prompt, attempts FROM scheduled_tasks WHERE status = 'scheduled' AND run_at <= ? ORDER BY run_at LIMIT ?").bind(now, MAX_PER_RUN).all();
+    const { results } = await env.REMINDERS_DB.prepare("SELECT id, prompt, attempts, source FROM scheduled_tasks WHERE status = 'scheduled' AND run_at <= ? ORDER BY run_at LIMIT ?").bind(now, MAX_PER_RUN).all();
     for (const task of results || []) {
       const claim = await env.REMINDERS_DB.prepare("UPDATE scheduled_tasks SET status = 'running', claimed_at = ? WHERE id = ? AND status = 'scheduled'").bind(now, task.id).run();
       if (claim.meta?.changes) await runTask(task, env, now);
