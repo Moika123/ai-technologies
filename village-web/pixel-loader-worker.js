@@ -38,7 +38,7 @@ onmessage=async ({data})=>{
    const response=await fetch(data.scene);if(!response.ok)throw Error('scene');
    picture=await createImageBitmap(await response.blob());
   }catch(e){postMessage({type:'error'});}
- } else if(data.type==='progress') target=Math.max(target,data.value);
+ } else if(data.type==='progress') target=Math.max(target,Math.min(.90,data.value*.90));
  else if(data.type==='finish'){target=1;done=true;}
  else if(data.type==='stop')clearTimeout(timer);
 };

@@ -18,7 +18,7 @@
  window.pixelLoad={
    progress(current,total){
      if(!(total>0)||!Number.isFinite(current))return;
-     const value=Math.max(0,Math.min(1,current/total));
+     const value=Math.max(0,Math.min(.90,current/total*.90));
      worker.postMessage({type:'progress',value});
      if(bar){bar.value=value;bar.max=1;}
      stage.textContent=value<.33?'Descargando recursos':value<.75?'Preparando la escena':value<1?'Cargando recursos':'Iniciando la aplicación…';
@@ -133,7 +133,7 @@
   window.pixelLoad={
     progress(current,total){
       if(finishing||failed||!(total>0)||!Number.isFinite(current))return;
-      target=Math.max(target,Math.min(1,current/total));
+      target=Math.max(target,Math.min(.90,current/total*.90));
       stage.textContent=target<.33?'Descargando recursos':target<.75?'Preparando la escena':target<1?'Cargando recursos':'Iniciando la aplicación…';
     },
     finish(){
