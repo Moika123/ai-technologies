@@ -1,3 +1,7 @@
+## Versión 0.7.50
+
+Corrige el envío del resumen a proveedores personalizados y a Gemma local. Los recordatorios explícitos se guardan sin requerir una llamada a Gemini al ejecutarse. La API distingue avisos de tareas de IA. Para ejecutar los avisos a su hora hay que desplegar también el Worker programado.
+
 # AI technologies — Soluciones a todo
 
 Sitio web adaptable con portada, catálogo y asistente de IA. El código público sigue en GitHub Pages; las funciones de servidor y los datos persistentes usan Cloudflare Pages Functions y D1. No requiere mantener un servidor virtual encendido.
@@ -91,7 +95,7 @@ Compacta la barra del asistente para móviles en dos filas, manteniendo visibles
 
 Añade el metadato estándar de instalación móvil para acompañar la etiqueta específica de Apple y evitar el aviso de compatibilidad en Chrome. Es una corrección de metadatos; no cambia la interfaz.
 
-## Versión 0.7.49
+## Versión 0.7.50
 
 Se amplió el entrenamiento de la red de valoración con más situaciones
 y se corrigieron las secuencias incompletas y los intentos prematuros de reparación.
@@ -108,7 +112,7 @@ Se mejoraron los controles de cámara y la adaptación de las páginas.
 Se integraron los estilos de corrección en hojas por página, conservando
 el orden de la cascada. Se retiraron las hojas anteriores sin uso.
 
-## Versión 0.7.49
+## Versión 0.7.50
 
 Se amplió el entrenamiento de la red de valoración con más situaciones
 y se corrigieron las secuencias incompletas y los intentos prematuros de reparación.

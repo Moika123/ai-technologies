@@ -31,7 +31,7 @@ export async function onRequest({ request, env }) {
   if (!owner) return response({ error: "No se pudo validar este dispositivo. Recarga la página e inténtalo de nuevo." }, 401, origin);
 
   if (request.method === "GET") {
-    const { results } = await env.REMINDERS_DB.prepare("SELECT id, title, prompt, run_at, status, result, created_at FROM scheduled_tasks WHERE owner_hash = ? AND source = 'ai' ORDER BY created_at DESC LIMIT 50").bind(owner).all();
+    const { results } = await env.REMINDERS_DB.prepare("SELECT id, title, prompt, run_at, status, result, created_at FROM scheduled_tasks WHERE owner_hash = ? AND source IN ('ai','manual') ORDER BY created_at DESC LIMIT 50").bind(owner).all();
     return response({ tasks: results || [] }, 200, origin);
   }
   if (request.method === "POST") {
@@ -42,15 +42,16 @@ export async function onRequest({ request, env }) {
     const prompt = typeof body?.prompt === "string" ? body.prompt.trim() : "";
     const title = typeof body?.title === "string" ? body.title.trim().slice(0, 100) : "";
     const runAt = Number(body?.runAt);
+    const source = body?.kind === "reminder" ? "manual" : "ai";
     const now = Date.now();
     if (!prompt || prompt.length > maxPromptLength) return response({ error: "Escribe una tarea de hasta 1000 caracteres." }, 400, origin);
     if (!title) return response({ error: "La IA debe asignar un nombre a la programación." }, 400, origin);
     if (!Number.isSafeInteger(runAt) || runAt < now + 5_000 || runAt > now + 365 * 24 * 60 * 60_000) return response({ error: "Elige una fecha que todavía esté en el futuro y dentro del próximo año." }, 400, origin);
-    const active = await env.REMINDERS_DB.prepare("SELECT COUNT(*) AS count FROM scheduled_tasks WHERE owner_hash = ? AND source = 'ai' AND status IN ('scheduled','running')").bind(owner).first();
+    const active = await env.REMINDERS_DB.prepare("SELECT COUNT(*) AS count FROM scheduled_tasks WHERE owner_hash = ? AND source IN ('ai','manual') AND status IN ('scheduled','running')").bind(owner).first();
     if ((active?.count || 0) >= maxActiveTasks) return response({ error: `Puedes tener hasta ${maxActiveTasks} tareas activas en este dispositivo.` }, 429, origin);
     const id = crypto.randomUUID();
-    await env.REMINDERS_DB.prepare("INSERT INTO scheduled_tasks (id, owner_hash, title, prompt, source, run_at, status, result, attempts, created_at) VALUES (?, ?, ?, ?, 'ai', ?, 'scheduled', NULL, 0, ?)").bind(id, owner, title, prompt, runAt, now).run();
-    return response({ task: { id, title, prompt, run_at: runAt, status: "scheduled", created_at: now, source: "ai" } }, 201, origin);
+    await env.REMINDERS_DB.prepare("INSERT INTO scheduled_tasks (id, owner_hash, title, prompt, source, run_at, status, result, attempts, created_at) VALUES (?, ?, ?, ?, ?, ?, 'scheduled', NULL, 0, ?)").bind(id, owner, title, prompt, source, runAt, now).run();
+    return response({ task: { id, title, prompt, run_at: runAt, status: "scheduled", created_at: now, source } }, 201, origin);
   }
   if (request.method === "DELETE") {
     const id = new URL(request.url).searchParams.get("id") || "";
