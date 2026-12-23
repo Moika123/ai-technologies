@@ -1,16 +1,20 @@
-## Versión 0.7.53
+## Versión 0.7.54
+
+Live utiliza capas de color difuminadas en movimiento y responde visualmente cuando la IA habla.
+
+## Versión 0.7.54
 
 Live muestra una esfera flotante animada sin panel rectangular. Los controles permanecen disponibles debajo.
 
-## Versión 0.7.53
+## Versión 0.7.54
 
 Live presenta un panel compacto con esfera animada, micrófono silenciable, cierre y transcripción desplegable.
 
-## Versión 0.7.53
+## Versión 0.7.54
 
 Corrige la recepción de mensajes binarios de Gemini Live y utiliza la misma configuración de conexión que emite Cloudflare. Excluye modelos de traducción y dúplex del modo de conversación actual.
 
-## Versión 0.7.53
+## Versión 0.7.54
 
 Corrige el envío del resumen a proveedores personalizados y a Gemma local. Los recordatorios explícitos se guardan sin requerir una llamada a Gemini al ejecutarse. La API distingue avisos de tareas de IA. Para ejecutar los avisos a su hora hay que desplegar también el Worker programado.
 
@@ -107,7 +111,7 @@ Compacta la barra del asistente para móviles en dos filas, manteniendo visibles
 
 Añade el metadato estándar de instalación móvil para acompañar la etiqueta específica de Apple y evitar el aviso de compatibilidad en Chrome. Es una corrección de metadatos; no cambia la interfaz.
 
-## Versión 0.7.53
+## Versión 0.7.54
 
 Se amplió el entrenamiento de la red de valoración con más situaciones
 y se corrigieron las secuencias incompletas y los intentos prematuros de reparación.
@@ -124,7 +128,7 @@ Se mejoraron los controles de cámara y la adaptación de las páginas.
 Se integraron los estilos de corrección en hojas por página, conservando
 el orden de la cascada. Se retiraron las hojas anteriores sin uso.
 
-## Versión 0.7.53
+## Versión 0.7.54
 
 Se amplió el entrenamiento de la red de valoración con más situaciones
 y se corrigieron las secuencias incompletas y los intentos prematuros de reparación.

@@ -1589,7 +1589,11 @@ function scrollToLatest() {
   window.requestAnimationFrame(() => { assistantContent.scrollTop = assistantContent.scrollHeight; });
 }
 
-function setLiveStatus(text) { liveStatus.textContent = text; }
+function setLiveStatus(text) {
+  liveStatus.textContent = text;
+  liveDialog.dataset.voiceState = /conectando|solicitando|buscando|probando/i.test(text) ? "connecting"
+    : /silenciado|terminada|cerró|no se pudo/i.test(text) ? "idle" : "listening";
+}
 function pcmToBase64(samples) {
   const bytes = new Uint8Array(samples.length * 2);
   const view = new DataView(bytes.buffer);
@@ -1622,8 +1626,12 @@ function playLiveAudio(base64) {
   const startAt = Math.max(liveAudioContext.currentTime + 0.02, livePlaybackTime);
   player.start(startAt);
   livePlaybackTime = startAt + buffer.duration;
-  player.onended = () => liveAudioPlayers.delete(player);
+  player.onended = () => {
+    liveAudioPlayers.delete(player);
+    if (!liveAudioPlayers.size && liveReady) liveDialog.dataset.voiceState = "listening";
+  };
   liveAudioPlayers.add(player);
+  liveDialog.dataset.voiceState = "speaking";
 }
 async function beginLiveMicrophone(socket) {
   if (!liveAudioContext) throw new Error("No se pudo preparar el audio de esta sesión.");

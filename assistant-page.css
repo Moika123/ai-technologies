@@ -18966,32 +18966,66 @@ body.privacy-body {
   margin: 0 !important;
   color: #f7eee5 !important;
 }
+
 .assistant-body #live-dialog .live-orb {
   position: relative !important;
-  width: 112px !important;
-  height: 112px !important;
-  flex: 0 0 112px;
-  margin: 8px auto !important;
+  width: 156px !important;
+  height: 156px !important;
+  flex: 0 0 156px !important;
+  margin: 12px auto !important;
   border: 0 !important;
   border-radius: 50% !important;
   overflow: hidden !important;
   isolation: isolate;
-  background: radial-gradient(circle at 28% 18%, #fff6dc, #f6bb7c 37%, #dd735f 67%, #804f9e) !important;
-  box-shadow: 0 0 30px rgb(231 137 107 / 30%) !important;
-  animation: voice-orb-pulse 3s ease-in-out infinite alternate !important;
+  background: #ce785d !important;
+  box-shadow: 0 0 36px rgb(230 133 95 / 32%), inset 0 0 14px rgb(255 245 214 / 25%) !important;
+  animation: voice-orb-pulse 2.8s ease-in-out infinite alternate !important;
 }
 .assistant-body #live-dialog .live-orb::before,
-.assistant-body #live-dialog .live-orb::after,
+.assistant-body #live-dialog .live-orb::after {
+  display: block !important;
+  content: "" !important;
+  position: absolute !important;
+  inset: -30% !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  pointer-events: none;
+}
+.assistant-body #live-dialog .live-orb::before {
+  background: radial-gradient(ellipse at 34% 24%, #fff8df 5%, #ffd49c 27%, transparent 58%),
+    radial-gradient(ellipse at 72% 73%, #ad5288 5%, #df715e 32%, transparent 62%) !important;
+  filter: blur(13px) !important;
+  animation: voice-cloud-one 4s ease-in-out infinite alternate !important;
+}
+.assistant-body #live-dialog .live-orb::after {
+  background: radial-gradient(ellipse at 20% 76%, #ffb85e 4%, transparent 43%),
+    radial-gradient(ellipse at 80% 20%, #f8c1ab 2%, transparent 48%) !important;
+  filter: blur(18px) !important;
+  animation: voice-cloud-two 5.5s ease-in-out infinite alternate !important;
+}
 .assistant-body #live-dialog .live-orb i { display: none !important; }
 .assistant-body #live-dialog .live-orb span {
+  display: block !important;
   position: absolute !important;
-  inset: -45% !important;
+  inset: -35% !important;
   width: auto !important;
   height: auto !important;
-  background: radial-gradient(ellipse at 30% 30%, #fff8dd 0%, transparent 34%),
-    radial-gradient(ellipse at 67% 65%, #bb669e 0%, transparent 38%),
-    radial-gradient(ellipse at 25% 75%, #f59c57 0%, transparent 33%) !important;
-  animation: voice-orb-flow 6s ease-in-out infinite alternate !important;
+  background: radial-gradient(ellipse at 35% 40%, #fff9e9b0, transparent 48%),
+    radial-gradient(ellipse at 70% 65%, #e8939e90, transparent 42%) !important;
+  filter: blur(14px) !important;
+  animation: voice-cloud-three 3.6s ease-in-out infinite alternate !important;
+}
+@keyframes voice-cloud-one {
+  from { transform: translate(-13%, -9%) rotate(-20deg) scale(1.04); }
+  to { transform: translate(15%, 12%) rotate(55deg) scale(1.18); }
+}
+@keyframes voice-cloud-two {
+  from { transform: translate(12%, -12%) rotate(15deg); }
+  to { transform: translate(-15%, 15%) rotate(100deg) scale(1.14); }
+}
+@keyframes voice-cloud-three {
+  from { transform: translate(-15%, 10%) rotate(-25deg); opacity: .55; }
+  to { transform: translate(14%, -12%) rotate(55deg); opacity: 1; }
 }
 .assistant-body #live-dialog .live-status {
   font-size: 12px !important;
@@ -19023,10 +19057,10 @@ body.privacy-body {
 .assistant-body #live-dialog .live-controls svg {
   width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round;
 }
-@keyframes voice-orb-pulse { to { transform: scale(1.04); } }
+@keyframes voice-orb-pulse { from { transform: scale(.97); } to { transform: scale(1.065); } }
 @keyframes voice-orb-flow { to { transform: rotate(65deg) translate(8%, -7%); } }
 @media (prefers-reduced-motion: reduce) {
-  .assistant-body #live-dialog .live-orb, .assistant-body #live-dialog .live-orb span { animation: none !important; }
+  .assistant-body #live-dialog .live-orb, .assistant-body #live-dialog .live-orb span, .assistant-body #live-dialog .live-orb::before, .assistant-body #live-dialog .live-orb::after { animation: none !important; }
 }
 
 .assistant-body dialog#live-dialog::before,
@@ -19044,8 +19078,23 @@ body.privacy-body {
   clip-path: inset(50%) !important;
 }
 .assistant-body #live-dialog .live-orb {
-  width: 132px !important;
-  height: 132px !important;
-  flex-basis: 132px;
+  width: 156px !important;
+  height: 156px !important;
+  flex-basis: 156px;
 }
 .assistant-body #live-dialog .live-transcript:not([open]) { width: auto; }
+
+/* Voice activity is visible without changing the orb's layout. */
+.assistant-body #live-dialog[data-voice-state="speaking"] .live-orb {
+  animation-duration: .85s !important;
+  box-shadow: 0 0 44px rgb(230 133 95 / 48%) !important;
+}
+.assistant-body #live-dialog[data-voice-state="speaking"] .live-orb::before { animation-duration: 1.8s !important; }
+.assistant-body #live-dialog[data-voice-state="speaking"] .live-orb::after { animation-duration: 2.2s !important; }
+.assistant-body #live-dialog[data-voice-state="speaking"] .live-orb span { animation-duration: 1.5s !important; }
+@media (prefers-reduced-motion: reduce) {
+  .assistant-body #live-dialog[data-voice-state="speaking"] .live-orb,
+  .assistant-body #live-dialog[data-voice-state="speaking"] .live-orb::before,
+  .assistant-body #live-dialog[data-voice-state="speaking"] .live-orb::after,
+  .assistant-body #live-dialog[data-voice-state="speaking"] .live-orb span { animation: none !important; }
+}
