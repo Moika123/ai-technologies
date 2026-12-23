@@ -14,6 +14,16 @@
       return orders.length?{type:"sequence",orders,line:"Ejecutaré las órdenes en orden."}:null;
     }
     const all=/\b(todas|todos|toda|todo)\b/.test(s);
+    if(/\b(pausa|pausen|pausar|deten|detente|congela|congelar)\b/.test(s)&&/\b(personas|habitantes|vecinos|todos|gente)\b/.test(s))
+      return {type:"pause",line:"Los habitantes dejarán sus tareas y se quedarán quietos."};
+    if(/\b(reanuda|reanuden|continua|continuar|descongela)\b/.test(s))
+      return {type:"resume",line:"Los habitantes retomarán sus actividades."};
+    if(/\b(rapido|rapidos|velocidad)\b/.test(s)&&/\b(doble|duplicar|duplica)\b/.test(s))
+      return {type:"speed",line:"Los habitantes caminarán al doble de velocidad."};
+    if(/\b(quema|quita|elimina|tala)\b/.test(s)&&/\b(cosechas|cultivos|plantas)\b/.test(s))
+      return {type:"harvestLoss",line:"Los cultivos se retirar�n de los jardines."};
+    if(/\b(odia|odien|enojen|enoje)\b/.test(s))
+      return {type:"anger",line:"Los habitantes se enfadarán temporalmente."};
     if(/\b(cuantas|cuantos|estado|que pasa|que esta pasando|como esta el pueblo|que hacen|quien esta)\b/.test(s)){
       const detail=/\b(incendios|fuegos|fuego)\b/.test(s)?"fires":/\b(casas|cabana|cabanas|danadas)\b/.test(s)?"houses":/\b(habitantes|hacen|quien)\b/.test(s)?"people":"all";
       return {type:"status",detail,line:"Voy a revisar el pueblo."};
@@ -37,13 +47,13 @@
     ];
     for(const [type,pattern] of rules){
       if(!pattern.test(s))continue;
-      if(type==="fire"&&!/\b(casa|casas|cabana|cabanas|pueblo|aldea)\b/.test(s))continue;
+      if(type==="fire"&&!all&&!/\b(casa|casas|cabana|cabanas|pueblo|aldea)\b/.test(s))continue;
       if(type==="gather"&&/\b(comer|comida|almorzar|cenar|banquete)\b/.test(s))continue;
       if(type==="meal"&&!/\b(reune|reunir|reunan|todos|banquete|prepara|comida)\b/.test(s))continue;
       if(type==="extinguish"&&!/\b(fuego|incendio|incendios|llamas)\b/.test(s))continue;
       if(type==="repair"&&/\b(pantalla)\b/.test(s))return {type:"screenRepair",line:"Repararé la pantalla."};
       const lines={status:"Voy a revisar el pueblo.",fire:"Iniciaré el incendio solicitado.",blast:"Haré una explosión pixelada que dañará el escenario.",repair:"Los vecinos repararán las casas dañadas.",extinguish:"Los vecinos apagarán los incendios.",meal:"Prepararé una comida y reuniré a los vecinos.",day:"Haré que sea de día.",night:"Haré que sea de noche.",snow:"Empezará a nevar.",clear:"Despejaré el cielo.",lights:"Encenderé las luces.",garden:"Los vecinos cuidarán los jardines.",gather:"Los vecinos se reunirán en la plaza."};
-      return {type,all,index,line:lines[type]};
+      return {type,all:all||(/\bquema todo\b/.test(s)),index,line:lines[type]};
     }
     return null;
   }
@@ -52,6 +62,21 @@
     if(order.type==="sequence"){
       const results=order.orders.map(o=>apply(o,places,people,t,environment)).filter(Boolean);
       return {affected:results.reduce((n,r)=>n+r.affected,0),line:results.map(r=>r.line).join(" ")||order.line};
+    }
+    if(["pause","resume","speed","anger","harvestLoss"].includes(order.type)){
+      if(order.type==="harvestLoss"){
+        for(const s of places){s.plants=0;s.harvestLostAt=t;}
+        return {affected:places.length,line:order.line};
+      }
+      for(const p of people){
+        if(order.type==="pause")p.paused=true;
+        if(order.type==="resume"){
+          p.paused=false;p.directive=null;p.mealSite=null;
+        }
+        if(order.type==="speed")p.speedMultiplier=2;
+        if(order.type==="anger"){p.anger=1;p.annoyance=1;p.pending="touched";p.playerHostile=true;}
+      }
+      return {affected:people.length,line:order.line};
     }
     if(order.type==="help")return {affected:0,line:order.line};
     if(order.type==="status"){
@@ -95,7 +120,7 @@
     }
     if(order.type==="gather"){
       const site=places.reduce((a,b)=>Math.abs(a.x-320)<Math.abs(b.x-320)?a:b);
-      for(const p of people){p.directive="gatherMeal";p.mealSite=site;}
+      for(const p of people){p.directive="gatherStay";p.mealSite=site;p.gatherUntil=Infinity;} 
       return {affected:people.length,line:order.line};
     }
     if(order.type==="meal"){

@@ -173,7 +173,7 @@
   }
   function christmasTree(x,y){
     // A single snow-covered base conceals the terrain seam behind the tree.
-    rect(x-25,y-4,51,7,"#655044");
+    rect(x-25,y-4,51,5,"#655044");
     rect(x-27,y-5,55,3,"#dfc9aa");
     rect(x-21,y-7,43,3,"#ead7b9");
     rect(x-3,y-12,6,12,"#765142");
@@ -226,7 +226,7 @@
       const x=Math.floor(hash(i,4)*W),y=154+Math.floor(hash(i,5)*27);
       pine(x,y,10+Math.floor(hash(i,6)*15),true);
     }
-    const ground=x=>226+Math.round(8*Math.sin(x/48)+5*Math.sin(x/21));
+    const ground=x=>222+Math.round(8*Math.sin(x/48)+5*Math.sin(x/21));
     for(let x=0;x<W;x++){
       let y=ground(x);
       for(const home of homes)if(Math.abs(x-home.x)<=17)y=home.y;
@@ -282,7 +282,7 @@
   const policy=globalThis.VillagePolicy;
   // Evaluate the large shared network off the rendering thread.
   let worker=null;
-  try{worker=new Worker("village-worker.js?v=0.7.46");}catch{}
+  try{worker=new Worker("village-worker.js?v=0.7.47");}catch{}
   const pending=new Set();
   if(worker){
     worker.onmessage=e=>{
@@ -314,12 +314,16 @@
   }
   function updateVillager(v,t,dt){
     const m=minds[v.id];life.tick(m,dt);
+    if(m.paused){
+      if(m.plan){life.release(m);m.plan=null;}
+      v.goal=null;v.taskUntil=undefined;v.action="rest";return;
+    }
     if(screenCrack&&t>repairAt&&!m.plan&&repairWorker===null){
       repairWorker=v.id;v.goal=320;v.screenRepair=true;
     }
     if(v.screenRepair){
       if(Math.abs(v.x-320)>3){
-        v.dir=Math.sign(320-v.x);v.x+=v.dir*Math.min(Math.abs(320-v.x),v.speed*dt);
+        v.dir=Math.sign(320-v.x);v.x+=v.dir*Math.min(Math.abs(320-v.x),v.speed*(m.speedMultiplier||1)*dt);
         v.action="travel";return;
       }
       v.action="repair";v.repairUntil??=t+3;
@@ -414,7 +418,7 @@
       if(other)v.goal=other.x;
     }
     if(Math.abs(v.goal-v.x)>3){
-      v.dir=Math.sign(v.goal-v.x)||1;v.x+=v.dir*Math.min(Math.abs(v.goal-v.x),v.speed*dt);
+      v.dir=Math.sign(v.goal-v.x)||1;v.x+=v.dir*Math.min(Math.abs(v.goal-v.x),v.speed*(m.speedMultiplier||1)*dt);
       v.action="travel";return;
     }
     v.x=v.goal;
@@ -444,6 +448,10 @@
     for(const site of places){
       const x=site.x,y=215;
       drawCottage(x,y,site.damage);
+      if(site.shop&&site.damage<2){
+        rect(x-13,y-14,26,7,"#76453c");
+        rect(x-11,y-13,22,3,"#e1b16c");
+      }
       if(site.scorch){
         for(let i=0;i<site.scorch*12;i++){
           const dx=Math.floor(hash(x+i,94)*37)-18,dy=Math.floor(hash(x+i,95)*5);
@@ -658,7 +666,7 @@
       slot.el.textContent=reply;slot.person=selected||villagers[0];
       slot.until=previous+4;slot.el.hidden=false;
       if(result)for(const v of villagers){
-        if(minds[v.id].plan&&minds[v.id].directive==="gatherMeal"){
+        if(minds[v.id].plan&&["gatherMeal","gatherStay"].includes(minds[v.id].directive)){
           life.release(minds[v.id]);minds[v.id].plan=null;v.taskUntil=undefined;
         }
       }
@@ -742,15 +750,24 @@
   }
   function draw(t){
     target=ctx;ctx.drawImage(base,0,0);
-    const hour=new Date().getHours(),day=forcedDay??(hour>=6&&hour<19);
+    const now=new Date(),hour=now.getHours()+now.getMinutes()/60+now.getSeconds()/3600,day=forcedDay??(hour>=6&&hour<19);
     if(day){
       for(let y=0;y<33;y++)rect(0,y,W,1,["#659cc5","#75a9cf","#8db9d7","#a6c9df"][Math.min(3,Math.floor(y/9))]);
     }
-    const cx=day?80+Math.floor((hour-6)*38):80+Math.floor(((hour+24-19)%24)*38);
+    const phase=day?Math.max(0,Math.min(1,(hour-6)/13)):Math.max(0,Math.min(1,((hour+5)%24)/11));
+    const cx=28+Math.round(phase*(W-56));
     const sunX=Math.min(W-25,cx),sunY=28;
-    for(let dy=-12;dy<=12;dy++)for(let dx=-12;dx<=12;dx++){
+    for(let dy=-14;dy<=14;dy++)for(let dx=-14;dx<=14;dx++){
       const d=dx*dx+dy*dy;
-      if(d<145)rect(sunX+dx,sunY+dy,1,1,day?(d>100?"#e6a65b":"#ffe5a1"):(hash(dx,dy)>.75?"#a9bbdb":"#d2def0"));
+      if(d>169)continue;
+      if(day){
+        const c=d>135?"#d88843":d>90?"#efb555":hash(dx,dy)>.8?"#fff1ad":"#ffda79";
+        rect(sunX+dx,sunY+dy,1,1,c);
+      }else{
+        const crater=(dx+4)**2+(dy-2)**2<12||(dx-5)**2+(dy+5)**2<7;
+        const c=d>135?"#a49e87":crater?"#a8a697":hash(dx,dy)>.7?"#e0d7b6":"#c9c6ae";
+        rect(sunX+dx,sunY+dy,1,1,c);
+      }
     }
     if(day){ctx.fillStyle="rgba(236,179,102,.12)";ctx.fillRect(0,33,W,H-33);}
     for(const h of homes){

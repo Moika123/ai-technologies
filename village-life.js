@@ -95,7 +95,7 @@
   function viable(p,plan){
     if(!plan||!plan.site)return false;
     const s=plan.site,task=plan.steps[plan.index];
-    if(s.worker!=null&&s.worker!==p.id&&s.id===undefined)return false;
+    if(task!=="waitGather"&&s.worker!=null&&s.worker!==p.id&&s.id===undefined)return false;
     switch(task){
       case "repair":case "patchRoof":case "inspectRoof":return s.damage>0;
       case "extinguish":return s.fire>0;
@@ -148,6 +148,13 @@
     if(dryFire){
       dryFire.reserved=p.id;
       return make("llevar agua al fuego",dryFire,["fetchWater","extinguish"]);
+    }
+    if(p.paused)return null;
+    if(p.directive==="gatherStay"&&p.mealSite){
+      const site=p.mealSite;
+      if(Math.abs(p.x-(site.x+(p.id%9-4)*3))>3||t<(p.gatherUntil||0))
+        return {goal:"reunión",x:site.x,site,steps:["waitGather"],index:0,other:null};
+      p.directive=null;p.mealSite=null;
     }
     // Player requests become goals, subject to available resources.
     if(p.directive){
@@ -268,6 +275,7 @@
     if(!site)return false;
     let ok=true;
     switch(task){
+      case "waitGather":break;
       case "light":site.light=1;site.litAt=t;p.work++;break;
       case "inspectStock":site.checkedStock=t;p.work++;break;
       case "coordinate":site.coordinated=t;p.helped++;break;
