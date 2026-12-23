@@ -282,7 +282,7 @@
   const policy=globalThis.VillagePolicy;
   // Evaluate the large shared network off the rendering thread.
   let worker=null;
-  try{worker=new Worker("village-worker.js?v=0.7.47");}catch{}
+  try{worker=new Worker("village-worker.js?v=0.7.48");}catch{}
   const pending=new Set();
   if(worker){
     worker.onmessage=e=>{
@@ -308,7 +308,8 @@
   function speak(v,task,t){
     const slot=bubbles.find(b=>b.until<=t);if(!slot)return;
     const m=minds[v.id];
-    const line=globalThis.VillageSpeech.generate(m,task,t,globalThis.VillageLanguageModel,{damage:places.find(s=>Math.abs(s.x-m.x)<16)?.damage})
+    const line=globalThis.VillageSpeech.generate(m,task,t,globalThis.VillageLanguageModel,{damage:places.find(s=>Math.abs(s.x-m.x)<16)?.damage,
+        house:places.findIndex(s=>Math.abs(s.x-m.x)<16)>=0?places.findIndex(s=>Math.abs(s.x-m.x)<16):null})
       ||life.dialogue(m,task,t);if(!line)return;
     slot.el.textContent=line;slot.person=v;slot.until=t+3;slot.el.hidden=false;
   }
@@ -449,8 +450,13 @@
       const x=site.x,y=215;
       drawCottage(x,y,site.damage);
       if(site.shop&&site.damage<2){
-        rect(x-13,y-14,26,7,"#76453c");
-        rect(x-11,y-13,22,3,"#e1b16c");
+        rect(x-14,y-18,28,15,"#673d35");
+        rect(x-12,y-16,24,10,"#c58a53");
+        rect(x-15,y-20,30,3,"#b34d3b");
+        for(let k=0;k<10;k++)rect(x-14+k*3,y-17,3,3,k%2?"#f0d09a":"#b34d3b");
+        rect(x-8,y-25,16,5,"#56362e");
+        rect(x-7,y-24,14,3,"#eac37c");
+        for(let k=0;k<Math.min(5,site.shop.stock);k++)rect(x-10+k*4,y-10,3,3,k%2?"#ddae55":"#a6b76c");
       }
       if(site.scorch){
         for(let i=0;i<site.scorch*12;i++){

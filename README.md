@@ -91,7 +91,7 @@ Compacta la barra del asistente para móviles en dos filas, manteniendo visibles
 
 Añade el metadato estándar de instalación móvil para acompañar la etiqueta específica de Apple y evitar el aviso de compatibilidad en Chrome. Es una corrección de metadatos; no cambia la interfaz.
 
-## Versión 0.7.47
+## Versión 0.7.48
 
 Se amplió el entrenamiento de la red de valoración con más situaciones
 y se corrigieron las secuencias incompletas y los intentos prematuros de reparación.
@@ -108,7 +108,7 @@ Se mejoraron los controles de cámara y la adaptación de las páginas.
 Se integraron los estilos de corrección en hojas por página, conservando
 el orden de la cascada. Se retiraron las hojas anteriores sin uso.
 
-## Versión 0.7.47
+## Versión 0.7.48
 
 Se amplió el entrenamiento de la red de valoración con más situaciones
 y se corrigieron las secuencias incompletas y los intentos prematuros de reparación.

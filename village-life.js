@@ -205,7 +205,7 @@
         const confidence=Math.max(0,Math.min(1,neural));
         const repeated=p.lastGoal===goal?.08:0;
         const valueKey=({patchRoof:"repair",inspectRoof:"repair",tendDry:"water",prepareMeal:"cook",
-          restockFood:"cook",shareFood:"cook",carryWater:"water",fetchWater:"water"})[task]||task;
+          restockFood:"restock",shareFood:"shareFood",carryWater:"water",fetchWater:"water"})[task]||task;
         const learned=values?.[valueKey]??0;
         jobs.push({site,goal,steps,priority:priority-distance*.65+confidence*.45+
           Math.max(-.2,Math.min(.4,learned*.16))+
@@ -240,6 +240,12 @@
         add("regar",["water"],.35+(.35-site.moisture)+(p.job==="gardener"?.3:0));
       if(site.plants<5&&site.moisture>.3)
         add("plantar",["plant"],.25+(5-site.plants)*.04+(p.job==="gardener"?.25:0));
+      if(site.shop&&site.shop.stock<6&&p.stock>0)
+        add("reponer tienda",["restockFood"],.65);
+      if(site.decor<6&&p.job==="artisan")
+        add("decorar la plaza",["decorate"],.6);
+      if(site.wood<3&&p.stock>0)
+        add("guardar madera",["useStock"],.55);
       if(site.food<5)
         add("preparar comida",["cook"],.3+(5-site.food)*.08+(p.job==="cook"?.3:0));
     }

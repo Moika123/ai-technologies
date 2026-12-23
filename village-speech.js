@@ -44,7 +44,32 @@
     return Object.entries(phrases).flatMap(([task,lines])=>[...lines,...combinations(task)].map(text=>({task,text})));
   }
   function tokens(s){return s.toLowerCase().replace(/[Â¡!Â¿?,.]/g,"").split(/\s+/).filter(Boolean);}
+  function contextual(p,task,t,context={}){
+    if(t-(p.lastSpoken??-100)<(task==="fire"?3:12))return null;
+    const house=Number.isInteger(context.house)?context.house+1:null;
+    const place=house?"la casa "+house:"esta casa";
+    const variants={
+      repair:["Revisaré "+place+" antes de seguir.","Necesito madera para "+place+".",
+        "Ya casi termino el arreglo de "+place+"."],
+      extinguish:["¡Agua para "+place+"!","El fuego de "+place+" sigue activo.","Voy a apagar las llamas."],
+      water:["La tierra necesita agua aquí.","Regaré las plantas de esta zona."],
+      cook:["Prepararé comida para los vecinos.","Hay que revisar las provisiones."],
+      chat:["¿Cómo va tu trabajo?","¿Necesitas que te ayude?","¿Cómo te encuentras hoy?"],
+      rest:["Necesito descansar un momento.","Recuperaré fuerzas aquí."],
+      shareFood:["Voy a revisar la comida de la tienda.","Quedan provisiones para compartir."],
+      restockFood:["Repondré las provisiones de la tienda.","Voy a llenar los estantes."]
+    }[task];
+    if(!variants)return null;
+    const recent=p.spoken||[];
+    const choices=variants.filter(v=>!recent.includes(v));
+    const pool=choices.length?choices:variants.filter(v=>v!==recent.at(-1));
+    const line=pool[((p.id||0)+Math.floor(t/12))%pool.length];
+    p.spoken=[...recent,line].slice(-5);p.lastSpoken=t;
+    return line;
+  }
   function generate(p,task,t,model,context={}){
+    const contextualLine=contextual(p,task,t,context);
+    if(contextualLine)return contextualLine;
     const base=phrases[task];
     if(!base||!model?.context[task])return null;
     if(t-(p.lastSpoken??-100)<(task==="fire"?3:12))return null;
