@@ -620,21 +620,23 @@
     message("Tú",text);
     const order=globalThis.VillageDirector.parse(text);
     if(order){
-      const result=globalThis.VillageDirector.apply(order,places,minds,previous);
+      const environment={};
+      const result=globalThis.VillageDirector.apply(order,places,minds,previous,environment);
+      if(environment.day!==undefined)forcedDay=environment.day;
+      if(environment.snow!==undefined)forcedSnow=environment.snow;
+      if(environment.screenRepair){repairAt=previous;screenCrack=Math.max(0,screenCrack);}
       const slot=bubbles.find(b=>b.until<=previous)||bubbles[0];
       const reply=result?(result.line||order.line):"No encontré esa casa. Elige un número válido.";
       message("Guía",reply);
       slot.el.textContent=reply;slot.person=selected||villagers[0];
       slot.until=previous+4;slot.el.hidden=false;
       if(result)for(const v of villagers){
-        if(minds[v.id].plan&&order.type==="meal"){
+        if(minds[v.id].plan&&minds[v.id].directive==="gatherMeal"){
           life.release(minds[v.id]);minds[v.id].plan=null;v.taskUntil=undefined;
         }
       }
     }else {
-      const result=life.interact(minds[(selected||villagers[0]).id],"command",text,previous);
-      message("Guía",result?.command?result.line:"Puedo cambiar el clima, iniciar incendios o reunir a los vecinos.");
-      interact(selected||villagers[0],"command",text,previous);
+      message("Guía","No entendí esa orden. Puedes preguntar por el estado, reparar casas, cambiar el clima o reunir a los vecinos. También puedes encadenar órdenes con «luego».");
     }
     input.value="";
   });

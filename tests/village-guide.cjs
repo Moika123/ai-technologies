@@ -1,0 +1,13 @@
+const assert=require("node:assert/strict"),d=require("../village-director.js"),life=require("../village-life.js");
+const sites=life.sites([{x:30},{x:320}]),people=[{},{}],env={};
+assert.match(d.apply(d.parse("¿Cuántos incendios hay?"),sites,people,1).line,/0 incendios/);
+assert.equal(d.parse("¿Qué puedes hacer?").type,"help");
+assert.equal(d.parse("No quemes la casa 1"),null);
+assert.equal(d.parse("Reúne a todos a comer").type,"meal");
+const seq=d.parse("Haz de noche luego quema casa 2");
+assert.equal(seq.type,"sequence");
+d.apply(seq,sites,people,2,env);assert.equal(env.day,false);assert.equal(sites[1].fire,2);
+d.apply(d.parse("Riega casa 1"),sites,people,3);assert.equal(sites[0].moisture,1);
+assert.equal(d.apply(d.parse("Apaga todos los incendios"),sites,people,4).affected,1);
+d.apply(d.parse("Repara todas las casas"),sites,people,5);assert.equal(sites[1].repairAfter,5);
+console.log("Guía, secuencias y control del escenario verificados.");
