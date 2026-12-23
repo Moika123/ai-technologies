@@ -8,7 +8,7 @@
       lastLine:"",lastSpoken:-100,work:0,mood:.6,stress:.1,preferences:{},forecast:null,style: id%3};
   }
   function sites(homes){
-    return homes.map((h,i)=>({x:h.x,wood:4+i%3,food:4+i%4,water:4,plants:2+i%3,moisture:.25+(i%4)*.15,damage:1+i%3,decor:0,light:1,shop:i%3===0?{stock:6,visits:0,sales:0}:null}));
+    return homes.map((h,i)=>({x:h.x,wood:4+i%3,food:4+i%4,water:4,plants:2+i%3,moisture:.25+(i%4)*.15,damage:0,scorch:0,decor:0,light:1,shop:i%3===0?{stock:6,visits:0,sales:0}:null}));
   }
   function remember(p,event,t,other=null){
     p.memory.push({event,t,other});if(p.memory.length>12){p.memory.shift();p.feedbackIndex=Math.max(0,(p.feedbackIndex||0)-1);}
@@ -265,9 +265,10 @@
       case "inspectStock":site.checkedStock=t;p.work++;break;
       case "coordinate":site.coordinated=t;p.helped++;break;
       case "carryWater":site.water=Math.min(5,site.water+2);p.work++;break;
-      case "patchRoof":if(site.damage>0&&(site.wood>0||p.stock>0)){
+      case "patchRoof":if(t>=(site.repairAfter||0)&&site.damage>0&&(site.wood>0||p.stock>0)){
         if(site.wood>0)site.wood--;else p.stock--;
         site.damage--;site.repaired=t;p.work++;
+        if(!site.damage)site.scorch=0;
       }else ok=false;break;
       case "tendDry":if(site.plants>0){site.moisture=Math.min(1,site.moisture+.65);site.watered=t;p.work++;}else ok=false;break;
       case "prepareMeal":site.food=Math.min(12,site.food+3);p.work++;break;
@@ -301,7 +302,7 @@
         else site.food=Math.min(12,site.food+3);
         p.work++;break;
       case "extinguish":if(site.fire>0&&site.water>0){site.water--;site.fire--;site.reserved=null;p.work++;
-        if(site.fire===0){site.damage=Math.min(3,site.damage+1);site.extinguished=t;}
+        if(site.fire===0){site.damage=Math.min(3,site.damage+1);site.scorch=Math.max(site.scorch||0,1);site.extinguished=t;site.repairAfter=Math.max(site.repairAfter||0,t+10);}
       }else ok=false;break;
       case "read":case "stargaze":case "walk":p.energy=Math.min(1,p.energy+.04);break;
       case "eat": if(site.food>0){site.food--;p.hunger=Math.max(0,p.hunger-.65);}else ok=false;break;
@@ -313,9 +314,10 @@
       case "water":if(site.plants>0&&site.moisture<1){site.moisture=Math.min(1,site.moisture+.65);site.watered=t;p.work++;}else ok=false;break;
       case "plant":if(site.plants<8){site.plants++;site.moisture=Math.max(.4,site.moisture);site.planted=t;p.work++;}else ok=false;break;
       case "useStock":if(p.stock>0){site.wood++;p.stock--;}else ok=false;break;
-      case "repair":if(site.damage>0&&(site.wood>0||p.stock>0)){
+      case "repair":if(t>=(site.repairAfter||0)&&site.damage>0&&(site.wood>0||p.stock>0)){
         if(site.wood>0)site.wood--;else p.stock--;
         site.damage--;site.repaired=t;p.work++;
+        if(!site.damage)site.scorch=0;
       }else ok=false;break;
       case "decorate":site.decor=Math.min(12,site.decor+1);p.work++;break;
       case "deliverGift":{

@@ -66,6 +66,12 @@ Compacta la barra del asistente para móviles en dos filas, manteniendo visibles
 
 Añade el metadato estándar de instalación móvil para acompañar la etiqueta específica de Apple y evitar el aviso de compatibilidad en Chrome. Es una corrección de metadatos; no cambia la interfaz.
 
+## Versión 0.7.41
+
+Las explosiones del pueblo dejan ruinas visibles, fragmentos y humo.
+Los incendios iluminan su entorno y las casas conservan daños hasta que
+los habitantes las reparan. Todo ocurre dentro de la simulación.
+
 ## Versión 0.7.40
 
 La red compartida tiene 200 000 unidades totales. Se ampliaron las

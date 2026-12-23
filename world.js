@@ -98,13 +98,33 @@
       rect(x+dx+4,y-22,2,8,"#825640");rect(x+dx+1,y-19,8,2,"#825640");
     }
   }
-  function cottage(x,y){
+  function cottage(x,y,damage=0){
     const wood=pick(["#925b40","#865044","#a16a49","#755143"],x,4);
     // Snow and worn stone on the level doorstep.
     rect(x-17,y-1,34,2,"#b59a88");
     for(let dx=-16;dx<17;dx+=3)rect(x+dx,y-1,2,1,pick(["#d8bfa4","#947c70","#c5a78d"],x,dx));
     rect(x-15,y-3,30,4,"#544648");
     for(let dx=-14;dx<14;dx+=3)rect(x+dx,y-2,2,2,pick(["#9b8271","#796b62","#b19a84"],dx,x));
+    if(damage>=2){
+      // Exposed interior and broken wall silhouettes replace the intact house.
+      rect(x-13,y-12,26,9,"#493734");
+      for(let dx=-13;dx<13;dx++){
+        const height=2+Math.floor(hash(x+dx,81)*5)+(Math.abs(dx)>9?4:0);
+        rect(x+dx,y-3-height,1,height,dx%3===0?"#795341":"#634535");
+      }
+      for(let row=0;row<9;row++){
+        const w=2+row;
+        for(let dx=-w;dx<=w;dx++){
+          const survives=damage===2?(dx< -3-row*.25||dx>5+row*.2):(dx< -5-row*.45);
+          if(survives)rect(x+dx,y-22+row,1,1,row%3===0?"#d2af8c":"#a98b76");
+        }
+      }
+      for(let i=0;i<damage*7;i++){
+        const dx=Math.floor(hash(x+i,82)*37)-18,dy=Math.floor(hash(x+i,83)*5);
+        rect(x+dx,y-3+dy,2+ i%3,1+i%2,["#77513b","#a57b59","#50403a","#c49b72"][i%4]);
+      }
+      return;
+    }
     rect(x-13,y-13,26,10,wood);
     for(let row=0;row<5;row++){
       rect(x-13,y-13+row*2,26,1,row%2?"#b87b50":"#c18c60");
@@ -199,10 +219,7 @@
       trees.push({x,y,h:19+Math.floor(hash(i,23)*20)});
     }
     const objects=[...trees.map(v=>({...v,type:"tree"})),...homes.map(v=>({...v,type:"home"}))].sort((a,b)=>a.y-b.y);
-    for(const o of objects)if(o.type==="tree")pine(o.x,o.y,o.h);else{
-      // Cottages share the same small pixel scale.
-      cottage(o.x,o.y);
-    }
+    for(const o of objects)if(o.type==="tree")pine(o.x,o.y,o.h);
     // Small stones, snow tufts and warm ground reflections add detail between homes.
     for(let i=0;i<850;i++){
       const x=Math.floor(hash(i,601)*W);
@@ -388,11 +405,57 @@
     v.taskUntil=undefined;
     if(!ok||++plan.index>=plan.steps.length){life.release(m);m.plan=null;}
   }
+  const cottageSprites=new Map();
+  function drawCottage(x,y,damage){
+    const key=x+":"+damage;
+    let sprite=cottageSprites.get(key);
+    if(!sprite){
+      sprite=document.createElement("canvas");sprite.width=64;sprite.height=40;
+      const previousTarget=target;
+      target=sprite.getContext("2d");target.translate(32-x,30-y);
+      cottage(x,y,damage);target=previousTarget;cottageSprites.set(key,sprite);
+    }
+    target.drawImage(sprite,x-32,y-30);
+  }
   const incidentClock={clock:0,index:0,time:0};
   function drawVillageDetails(t){
     for(const site of places){
       const x=site.x,y=215;
-      if(site.shop){
+      drawCottage(x,y,site.damage);
+      if(site.scorch){
+        for(let i=0;i<site.scorch*12;i++){
+          const dx=Math.floor(hash(x+i,94)*37)-18,dy=Math.floor(hash(x+i,95)*5);
+          rect(x+dx,y-2+dy,2,1,["#3a302d","#59403a","#705045"][i%3]);
+        }
+      }
+      const blastAge=t-(site.blastAt??-1000);
+      if(blastAge>=0&&blastAge<3){
+        // Integer-grid expanding flash, flying fragments and rising smoke.
+        const a=blastAge, radius=3+Math.floor(Math.min(a,1)*29);
+        if(a<1){
+          for(let i=0;i<36;i++){
+            const angle=i*Math.PI*2/36;
+            const dx=Math.round(Math.cos(angle)*radius),dy=Math.round(Math.sin(angle)*radius*.7);
+            rect(x+dx,y-12+dy,3,3,a<.4?"#ffe59a":"#e88b42");
+          }
+        }
+        if(a<.55){
+          for(let dx=-radius;dx<=radius;dx+=2)for(let dy=-radius;dy<=radius;dy+=2)
+            if(dx*dx+dy*dy<radius*radius*.65)
+              rect(x+dx,y-12+dy,2,2,["#fff1b5","#ffbd62","#e87735"][Math.floor(hash(dx+x,dy)*3)]);
+        }
+        for(let i=0;i<24;i++){
+          const vx=(hash(x+i,96)-.5)*38,vy=-9-hash(x+i,97)*17;
+          const dx=Math.round(vx*a),dy=Math.round(vy*a+7*a*a);
+          if(a<2)rect(x+dx,y-12+dy,2,2,i%2?"#ad8058":"#63483b");
+        }
+        for(let i=0;i<16;i++){
+          const dx=Math.round((hash(x+i,98)-.5)*(8+a*18));
+          const dy=Math.round(a*9+hash(x+i,99)*a*8);
+          rect(x+dx,y-17-dy,3+Math.floor(a*2),3,["#76635b","#88756a","#695952"][i%3]);
+        }
+      }
+      if(site.shop&&site.damage<2){
         // Distinct pixel storefront with a striped awning.
         rect(x-13,y-9,26,2,"#5a3832");
         for(let i=0;i<13;i++)rect(x-13+i*2,y-9,2,3,i%2?"#f0c889":"#ad5544");
@@ -416,7 +479,7 @@
         }
       }
       // Cracks disappear as repairs finish.
-      for(let i=0;i<site.damage;i++){
+      for(let i=0;i<(site.damage===1?1:0);i++){
         const cx=x-9+i*7;
         rect(cx,y-19,2,4,"#382b2c");rect(cx+1,y-15,2,3,"#382b2c");
         rect(cx-1,y-12,2,3,"#382b2c");
@@ -428,9 +491,21 @@
         rect(bx+2,y+6,2,3,"#779953");
       }
       if(site.fire>0){
-        for(let j=0;j<site.fire*5;j++){
-          const fx=x-9+(j*7)%19,fy=y-12-Math.floor((t*5+j*3)%12);
-          rect(fx,fy,2,3,j%3===0?"#ffd46b":j%3===1?"#ed793b":"#c8442e");
+        for(let j=0;j<18;j++){
+          const fx=x-12+(j*7)%25,phase=(t*3+j*2)%10;
+          const fy=y-8-Math.floor(phase)-((j%3)*3);
+          rect(fx,fy,3,4,j%3===0?"#ffd46b":j%3===1?"#ed793b":"#c8442e");
+          rect(fx+1,fy-2,1,3,"#ffad4d");
+        }
+        for(let j=0;j<7;j++){
+          const phase=(t*.27+j/7)%1;
+          rect(x-7+Math.floor(hash(x+j,104)*14+phase*7),y-25-Math.floor(phase*21),
+            3+Math.floor(phase*3),3,["#78655b","#89766b","#64564f"][j%3]);
+        }
+        // Small pixel light pools around the fire without covering the scene.
+        for(let dy=-10;dy<=10;dy+=3)for(let dx=-16;dx<=16;dx+=3){
+          const d=dx*dx+dy*dy*2;
+          if(d<250)rect(x+dx,y-13+dy,3,3,"rgba(255,151,53,"+(.28*(1-d/250)).toFixed(3)+")");
         }
       }
       if(site.moisture>.55)rect(x-12,y+5,24,1,"#554c40");
@@ -650,7 +725,7 @@
     }
     if(day){ctx.fillStyle="rgba(236,179,102,.12)";ctx.fillRect(0,33,W,H-33);}
     for(const h of homes){
-      for(let i=0;i<5;i++){
+      if((places.find(s=>s.x===h.x)?.damage||0)<2)for(let i=0;i<5;i++){
         const p=(t*.14+i/5)%1;
         rect(h.x+10+Math.floor(p*8),h.y-29-Math.floor(p*15),2+Math.floor(p*3),2+Math.floor(p*2),["#9aaac2","#899bb6","#7487a5"][Math.min(2,Math.floor(p*3))]);
       }

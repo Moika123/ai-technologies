@@ -8,7 +8,7 @@
     if(/\b(quema|quemar|incendia|incendiar)\b/.test(s)&&/\b(casa|casas|pueblo|aldea)\b/.test(s))
       return {type:"fire",all,index:target(s),line:all?"De acuerdo, iniciaré incendios en las casas del pueblo.":"De acuerdo, iniciaré un incendio en una casa."};
     if(/\b(explota|explosion|explote|explotar)\b/.test(s))
-      return {type:"blast",all,index:target(s),line:"Haré una explosión pixelada en el pueblo."};
+      return {type:"blast",all,index:target(s),line:"Haré una explosión pixelada que dañará el escenario."};
     if(/\b(comer|comida|almorzar|cenar)\b/.test(s)&&/\b(reune|reunir|reunan|todos|banquete)\b/.test(s))
       return {type:"meal",all:true,line:"Prepararé una comida y reuniré a los vecinos."};
     return null;
@@ -25,10 +25,14 @@
     }
     if(order.type==="fire"||order.type==="blast"){
       if(order.index!==null&&(!Number.isInteger(order.index)||order.index<0||order.index>=places.length))return null;
-      const targets=order.all&&order.type==="fire"?places:[places[order.index??0]];
+      const targets=order.all?places:[places[order.index??0]];
       for(const site of targets){
-        if(order.type==="fire"){site.fire=2;site.fireAt=t;site.water=Math.max(1,site.water);}
-        else{site.damage=Math.min(3,site.damage+2);site.scuffleAt=t;}
+        if(order.type==="fire"){
+          site.fire=2;site.fireAt=t;site.water=Math.max(1,site.water);
+          site.scorch=Math.max(site.scorch||0,1);site.repairAfter=t+15;
+        }else{
+          site.damage=3;site.scorch=3;site.blastAt=t;site.repairAfter=t+20;
+        }
       }
       return {affected:targets.length};
     }

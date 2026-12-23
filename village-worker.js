@@ -1,6 +1,6 @@
 (function(){
-  importScripts("village-policy.js?v=0.7.40","village-weights.js?v=0.7.40","village-inference-cache.js?v=0.7.40");
-  const ready=Promise.all([0,1,2,3].map(i=>fetch("village-brain.part"+i+".bin?v=0.7.40").then(r=>{
+  importScripts("village-policy.js?v=0.7.41","village-weights.js?v=0.7.41","village-inference-cache.js?v=0.7.41");
+  const ready=Promise.all([0,1,2,3].map(i=>fetch("village-brain.part"+i+".bin?v=0.7.41").then(r=>{
     if(!r.ok)throw Error("No se pudo cargar la red");return r.arrayBuffer();
   }))).then(parts=>{
     const bytes=new Uint8Array(parts.reduce((n,p)=>n+p.byteLength,0));
