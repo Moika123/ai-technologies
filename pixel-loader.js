@@ -46,7 +46,7 @@
   const progress=document.getElementById('status-progress');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const scene=new Image();
-  const W=640,H=360,T=8,cols=W/T,rows=H/T;
+  const W=640,H=360,T=4,cols=W/T,rows=H/T;
   canvas.width=W; canvas.height=H;
   ctx.imageSmoothingEnabled=false;
   const entropy=new Uint32Array(1);
@@ -87,7 +87,7 @@
       ctx.drawImage(assembled,0,0);
       if(!reduced.matches){
         // Active tiles travel from all four edges toward their final positions.
-        const active=Math.min(90,tiles.length-count);
+        const active=Math.min(240,tiles.length-count);
         for(let j=0;j<active;j++){
           const p=tiles[count+j];
           const phase=((now-start)*0.00045+p.delay)%1;
