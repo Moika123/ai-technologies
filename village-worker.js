@@ -1,6 +1,6 @@
 (function(){
-  importScripts("village-policy.js?v=0.7.59","village-compact-weights.js?v=0.7.59","village-inference-cache.js?v=0.7.59");
-  const ready=fetch("village-behavior.bin?v=0.7.59").then(r=>{
+  importScripts("village-policy.js?v=0.7.60","village-compact-weights.js?v=0.7.60","village-inference-cache.js?v=0.7.60");
+  const ready=fetch("village-behavior.bin?v=0.7.60").then(r=>{
     if(!r.ok)throw Error("No se pudo cargar la red compacta");
     return r.arrayBuffer();
   }).then(CompactVillageWeights.decode);

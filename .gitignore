@@ -5,3 +5,4 @@ node_modules/
 .gpu-benchmark/
 
 __pycache__/
+**/.godot/
