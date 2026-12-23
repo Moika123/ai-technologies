@@ -122,6 +122,7 @@ body {
 		
 		
 		
+		
 		<script id="pixel-loader-script">(() => {
  const canvas=document.getElementById('pixel-loader');
  if(!canvas || !canvas.transferControlToOffscreen || !window.Worker) return;
@@ -170,7 +171,7 @@ body {
   const progress=document.getElementById('status-progress');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const scene=new Image();
-  const W=640,H=360,T=4,cols=W/T,rows=H/T;
+  const W=640,H=360,T=2,TH=4,cols=W/T,rows=H/TH;
   canvas.width=W; canvas.height=H;
   ctx.imageSmoothingEnabled=false;
   const entropy=new Uint32Array(1);
@@ -186,7 +187,7 @@ body {
   const tiles=[];
   for(let y=0;y<rows;y++) for(let x=0;x<cols;x++) {
     // Shuffle spatially so every part of the scene can assemble from any direction.
-    tiles.push({x:x*T,y:y*T,order:random(),side:Math.floor(random()*4),delay:random(),spread:random()});
+    tiles.push({x:x*T,y:y*TH,order:random(),side:Math.floor(random()*4),delay:random(),spread:random()});
   }
   tiles.sort((a,b)=>a.order-b.order);
   let target=0,shown=0,finishing=false,failed=false,raf=0,last=0,start=0,ready=false,finishAt=0;
@@ -204,9 +205,9 @@ body {
     ctx.fillStyle='#151019';ctx.fillRect(0,0,W,H);
     if(ready){
       const count=Math.floor(shown*tiles.length);
-      while(painted<count){
+      let budget=320; while(painted<count && budget-->0){
         const p=tiles[painted++];
-        layer.drawImage(scene,p.x,p.y,T,T,p.x,p.y,T,T);
+        layer.drawImage(scene,p.x,p.y,T,THH,p.x,p.y,T,THH);
       }
       ctx.drawImage(assembled,0,0);
       if(!reduced.matches){
@@ -220,7 +221,7 @@ body {
           const sy=p.side===2?-20-p.spread*80:p.side===3?H+20+p.spread*80:p.y+(p.spread-.5)*80;
           const x=Math.round((p.x+(sx-p.x)*d)/2)*2;
           const y=Math.round((p.y+(sy-p.y)*d)/2)*2;
-          ctx.drawImage(scene,p.x,p.y,T,T,x,y,T,T);
+          ctx.drawImage(scene,p.x,p.y,T,THH,x,y,T,TH);
         }
         // A quiet moving sparkle keeps long waits alive even when downloads stall.
         for(let j=0;j<18;j++){
