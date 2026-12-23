@@ -124,6 +124,7 @@ body {
 		
 		
 		
+		
 		<script id="pixel-loader-script">(() => {
  const canvas=document.getElementById('pixel-loader');
  if(!canvas || !canvas.transferControlToOffscreen || !window.Worker) return;
@@ -216,13 +217,11 @@ body {
         const active=Math.min(240,tiles.length-count);
         for(let j=0;j<active;j++){
           const p=tiles[count+j];
-          const phase=((now-start)*0.00045+p.delay)%1;
+          const phase=Math.min(1,Math.max(0,((now-start)*0.00065+p.delay)%1.25/1.05));
           const d=(1-phase)*(1-phase);
-          const sx=p.side===0?-20-p.spread*100:p.side===1?W+20+p.spread*100:p.x+(p.spread-.5)*100;
-          const sy=p.side===2?-20-p.spread*80:p.side===3?H+20+p.spread*80:p.y+(p.spread-.5)*80;
-          const x=Math.round((p.x+(sx-p.x)*d)/2)*2;
-          const y=Math.round((p.y+(sy-p.y)*d)/2)*2;
-          ctx.drawImage(scene,p.x,p.y,T,TH,x,y,T,TH);
+          const sx=p.side===0?-T-4:p.side===1?W+4:p.x+(p.spread-.5)*60;
+        const sy=p.side===2?-TH-4:p.side===3?H+4:p.y+(p.spread-.5)*60;
+        ctx.drawImage(scene,p.x,p.y,T,TH,x,y,T,TH);
         }
         // A quiet moving sparkle keeps long waits alive even when downloads stall.
         for(let j=0;j<18;j++){

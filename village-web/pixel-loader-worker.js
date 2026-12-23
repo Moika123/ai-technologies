@@ -13,9 +13,9 @@ function frame(){
     ctx.drawImage(layer.canvas,0,0);
     if(!reduced){
       for(let i=0;i<Math.min(120,tiles.length-count);i++){
-        const p=tiles[count+i], phase=(now*.00045+p.delay)%1,d=(1-phase)**2;
-        const sx=p.side===0?-80:p.side===1?W+80:p.x+(p.spread-.5)*100;
-        const sy=p.side===2?-80:p.side===3?H+80:p.y+(p.spread-.5)*80;
+        const p=tiles[count+i], phase=Math.min(1,Math.max(0,((now*.00065+p.delay)%1.25)/1.05)),d=(1-phase)**2;
+        const sx=p.side===0?-T-4:p.side===1?W+4:p.x+(p.spread-.5)*60;
+        const sy=p.side===2?-TH-4:p.side===3?H+4:p.y+(p.spread-.5)*60;
         ctx.drawImage(picture,p.x,p.y,T,TH,Math.round(p.x+(sx-p.x)*d),Math.round(p.y+(sy-p.y)*d),T,TH);
       }
       for(let i=0;i<36;i++){const p=tiles[(i*157+31)%tiles.length];ctx.fillStyle=i%2?'#e9b871':'#a8b98a';ctx.fillRect((p.x+Math.floor(now/70+i*13))%W,(p.y+Math.floor(now/130+i*7))%H,2,2);}
