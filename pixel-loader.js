@@ -1,87 +1,102 @@
 (() => {
-  const canvas = document.getElementById('pixel-loader');
-  if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-  const status = document.getElementById('loader-stage');
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  let target = 0.02, shown = 0, frame = 0, raf = 0, done = false, pointer = null;
-  function wake() { if (!raf) raf=requestAnimationFrame(draw); }
-  const pixels = [];
-  function block(x,y,w,h,color,group) {
-    for(let j=y;j<y+h;j++) for(let i=x;i<x+w;i++) {
-      const hash = ((i*73856093 ^ j*19349663) >>> 0) / 4294967295;
-      pixels.push({x:i,y:j,color,group,hash});
-    }
+  const canvas=document.getElementById('pixel-loader');
+  if(!canvas) return;
+  const ctx=canvas.getContext('2d');
+  const stage=document.getElementById('loader-stage');
+  const progress=document.getElementById('status-progress');
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const scene=new Image();
+  const W=640,H=360,T=8,cols=W/T,rows=H/T;
+  canvas.width=W; canvas.height=H;
+  ctx.imageSmoothingEnabled=false;
+  let seed=41291;
+  function random(){ seed=(Math.imul(seed,1664525)+1013904223)>>>0; return seed/4294967296; }
+  const assembled=document.createElement('canvas');
+  assembled.width=W; assembled.height=H;
+  const layer=assembled.getContext('2d');
+  layer.imageSmoothingEnabled=false;
+  let painted=0;
+  const tiles=[];
+  for(let y=0;y<rows;y++) for(let x=0;x<cols;x++) {
+    // Shuffle spatially so every part of the scene can assemble from any direction.
+    tiles.push({x:x*T,y:y*T,order:random(),side:Math.floor(random()*4),delay:random()});
   }
-  block(19,12,58,34,'#584052',0);
-  block(20,13,56,5,'#b96c58',0);
-  block(22,15,2,2,'#f1cb83',0);
-  block(26,15,2,2,'#e69c79',0);
-  block(30,15,2,2,'#8cab82',0);
-  block(22,20,52,23,'#2b2636',0);
-  block(25,23,13,17,'#657e62',1);
-  block(27,25,9,2,'#a5ba8b',1);
-  block(27,29,7,2,'#a5ba8b',1);
-  block(41,23,29,3,'#e1a867',2);
-  block(41,29,23,2,'#a18a9d',2);
-  block(41,33,28,2,'#a18a9d',2);
-  block(41,37,17,2,'#a18a9d',2);
-  block(26,48,44,2,'#705366',3);
-  block(35,46,26,2,'#9c7180',3);
-  function draw(t) {
-    raf=0; frame++;
-    shown = reduced.matches ? target : shown + (target-shown)*0.16;
-    ctx.clearRect(0,0,96,60);
-    for(const p of pixels) {
-      const threshold = [0.04,0.34,0.67,0.94][p.group] + p.hash*0.055;
-      if(shown >= threshold || done) {
-        ctx.fillStyle=p.color; ctx.fillRect(p.x,p.y,1,1);
-      } else if (shown > threshold-0.09 && !reduced.matches) {
-        const travel = Math.min(1,Math.max(0,(shown-threshold+0.09)/0.09));
-        const side = p.hash > .5 ? 1 : -1;
-        const x = Math.round(p.x + side*(1-travel)*(5+p.hash*13));
-        const y = Math.round(p.y - (1-travel)*(4+p.hash*8));
-        ctx.fillStyle=p.color; ctx.fillRect(x,y,1,1);
+  tiles.sort((a,b)=>a.order-b.order);
+  let target=0,shown=0,finishing=false,failed=false,raf=0,last=0,start=0,ready=false,finishAt=0;
+  let pointer=null;
+  scene.onload=()=>{ready=true;};
+  scene.onerror=()=>{stage.textContent='Preparando la experiencia';};
+  scene.src='loading-scene.webp';
+  function draw(now){
+    if(failed) return;
+    if(!start) start=now;
+    const dt=Math.min(50,Math.max(1,now-(last||now-16))); last=now;
+    // Exponential smoothing follows actual bytes without jumping or inventing progress.
+    shown = reduced.matches ? target : shown + (target-shown)*(1-Math.exp(-dt/(finishing?65:180)));
+    if(target-shown<0.0005) shown=target;
+    ctx.fillStyle='#151019';ctx.fillRect(0,0,W,H);
+    if(ready){
+      const count=Math.floor(shown*tiles.length);
+      while(painted<count){
+        const p=tiles[painted++];
+        layer.drawImage(scene,p.x,p.y,T,T,p.x,p.y,T,T);
+      }
+      ctx.drawImage(assembled,0,0);
+      if(!reduced.matches){
+        // Active tiles travel from all four edges toward their final positions.
+        const active=Math.min(90,tiles.length-count);
+        for(let j=0;j<active;j++){
+          const p=tiles[count+j];
+          const phase=((now-start)*0.00045+p.delay)%1;
+          const d=(1-phase)*(1-phase);
+          const sx=p.side===0?-20:p.side===1?W+20:p.x;
+          const sy=p.side===2?-20:p.side===3?H+20:p.y;
+          const x=Math.round((p.x+(sx-p.x)*d)/2)*2;
+          const y=Math.round((p.y+(sy-p.y)*d)/2)*2;
+          ctx.drawImage(scene,p.x,p.y,T,T,x,y,T,T);
+        }
+        // A quiet moving sparkle keeps long waits alive even when downloads stall.
+        for(let j=0;j<18;j++){
+          const p=tiles[(j*157+31)%tiles.length];
+          const x=(p.x+Math.floor(now/70+j*13))%W;
+          const y=(p.y+Math.floor(now/130+j*7))%H;
+          ctx.fillStyle=j%2?'#e9b871':'#a8b98a';ctx.fillRect(x,y,2,2);
+        }
+        if(pointer){ctx.fillStyle='#f5cb83';ctx.fillRect(pointer.x-2,pointer.y,5,1);ctx.fillRect(pointer.x,pointer.y-2,1,5);}
       }
     }
-    if(pointer && !reduced.matches) {
-      ctx.fillStyle='#f3c986';
-      for(let k=0;k<5;k++) {
-        const a=frame*.09+k*1.256;
-        ctx.fillRect(Math.round(pointer.x+Math.cos(a)*3),Math.round(pointer.y+Math.sin(a)*3),1,1);
+    if(progress){progress.value=shown;progress.max=1;}
+    if(finishing && shown===1){
+      if(!finishAt) finishAt=now;
+      const age=now-finishAt;
+      if(!reduced.matches && age<480){
+        const radius=age*.75;
+        ctx.strokeStyle='#f6d69c';ctx.lineWidth=2;
+        ctx.strokeRect(Math.round(W/2-radius),Math.round(H/2-radius),Math.round(radius*2),Math.round(radius*2));
       }
+      if(age>=(reduced.matches?0:480)){resolveFinish?.();return;}
     }
-    if(done && !reduced.matches) {
-      ctx.fillStyle='#f4d69c';
-      for(let k=0;k<12;k++) {
-        const a=k*Math.PI/6, r=5+((frame-doneFrame)%35)*.55;
-        ctx.fillRect(Math.round(48+Math.cos(a)*r*1.5),Math.round(29+Math.sin(a)*r),1,1);
-      }
-    }
-    if (done || pointer || Math.abs(target-shown) > 0.001) wake();
+    raf=requestAnimationFrame(draw);
   }
-  let doneFrame=0;
-  canvas.addEventListener('pointermove', e => {
+  let resolveFinish;
+  canvas.addEventListener('pointermove',e=>{
     const r=canvas.getBoundingClientRect();
-    pointer={x:(e.clientX-r.left)*96/r.width,y:(e.clientY-r.top)*60/r.height}; wake();
+    const scale=Math.min(r.width/W,r.height/H);
+    const left=r.left+(r.width-W*scale)/2, top=r.top+(r.height-H*scale)/2;
+    pointer={x:Math.round((e.clientX-left)/scale),y:Math.round((e.clientY-top)/scale)};
   });
-  canvas.addEventListener('pointerleave',()=>{ pointer=null; wake(); });
-  wake();
-  window.pixelLoad = {
-    progress(current,total) {
-      if(done) return;
-      if(total>0 && current>=0) target=Math.max(target,Math.min(.98,current/total*.96));
-      wake();
-      const text = target<.33 ? 'Preparando el motor' : target<.66 ? 'Cargando recursos' : 'Preparando la interfaz';
-      if(status.textContent!==text) status.textContent=text;
+  canvas.addEventListener('pointerleave',()=>pointer=null);
+  raf=requestAnimationFrame(draw);
+  window.pixelLoad={
+    progress(current,total){
+      if(finishing||failed||!(total>0)||!Number.isFinite(current))return;
+      target=Math.max(target,Math.min(.98,current/total*.98));
+      stage.textContent=target<.33?'Descargando recursos':target<.75?'Preparando la escena':'Iniciando la aplicación';
     },
-    finish() {
-      done=true; doneFrame=frame; target=1; status.textContent='Listo'; wake();
-      document.getElementById('status').classList.add('loader-done');
-      return new Promise(resolve => setTimeout(()=>{
-        cancelAnimationFrame(raf); raf=0; resolve();
-      }, reduced.matches ? 0 : 520));
+    finish(){
+      finishing=true;target=1;stage.textContent='Completado';
+      return new Promise(resolve=>{resolveFinish=resolve;});
     },
-    stop() { cancelAnimationFrame(raf); raf=0; }
+    stop(){failed=true;cancelAnimationFrame(raf);stage.textContent='No se pudo iniciar la aplicación';}
   };
 })();
