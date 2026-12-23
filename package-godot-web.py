@@ -4,6 +4,7 @@ import gzip
 
 base = Path(__file__).resolve().parent
 root = base / "village-web"
+(root / "pixel-loader-worker.js").write_bytes((base / "pixel-loader-worker.js").read_bytes())
 wasm = root / "index.wasm"
 packed = root / "index.wasm.gz"
 if wasm.exists():

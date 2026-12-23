@@ -1,4 +1,44 @@
 (() => {
+ const canvas=document.getElementById('pixel-loader');
+ if(!canvas || !canvas.transferControlToOffscreen || !window.Worker) return;
+ let worker;
+ try {
+   worker=new Worker('pixel-loader-worker.js');
+   const offscreen=canvas.transferControlToOffscreen();
+   worker.postMessage({type:'init',canvas:offscreen,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,scene:new URL('loading-scene.webp',location.href).href},[offscreen]);
+ } catch(e) { worker?.terminate(); return; }
+ let resolveFinish, finished=false;
+ worker.onmessage=({data})=>{
+   if(data.type==='finished') { finished=true; worker.terminate(); resolveFinish?.(); }
+   if(data.type==='error') { worker.terminate(); resolveFinish?.(); }
+ };
+ worker.onerror=()=>{worker.terminate();resolveFinish?.();};
+ const stage=document.getElementById('loader-stage');
+ const bar=document.getElementById('status-progress');
+ window.pixelLoad={
+   progress(current,total){
+     if(!(total>0)||!Number.isFinite(current))return;
+     const value=Math.max(0,Math.min(1,current/total));
+     worker.postMessage({type:'progress',value});
+     if(bar){bar.value=value;bar.max=1;}
+     stage.textContent=value<.33?'Descargando recursos':value<.75?'Preparando la escena':value<1?'Cargando recursos':'Iniciando la aplicación…';
+   },
+   finish(){
+     stage.textContent='Completado';
+     if(finished)return Promise.resolve();
+     return new Promise(resolve=>{
+       let settled=false;
+       resolveFinish=()=>{if(!settled){settled=true;worker.terminate();resolve();}};
+       worker.postMessage({type:'finish'});
+       setTimeout(resolveFinish,2500);
+     });
+   },
+   stop(){worker.terminate();stage.textContent='No se pudo iniciar la aplicación';}
+ };
+})();
+
+(() => {
+  if(window.pixelLoad) return;
   const canvas=document.getElementById('pixel-loader');
   if(!canvas) return;
   const ctx=canvas.getContext('2d');

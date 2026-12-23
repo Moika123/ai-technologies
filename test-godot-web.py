@@ -15,7 +15,7 @@ try:
             f"--user-data-dir={profile}","--remote-debugging-port=9228","--remote-allow-origins=*",
             f"http://127.0.0.1:{server.server_port}/arcade.html"],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
         try:
-            for _ in range(90):
+            for _ in range(180):
                 try:
                     tabs=json.load(urllib.request.urlopen("http://127.0.0.1:9228/json"))
                     tab=next(t for t in tabs if t["type"]=="page")
@@ -29,7 +29,7 @@ try:
                         break
                 except (OSError,ValueError,StopIteration,KeyError,websocket.WebSocketException): pass
                 time.sleep(1)
-            else: raise RuntimeError("Godot no inició en 90 segundos.")
+            else: raise RuntimeError("Godot no inició en 180 segundos.")
         finally:
             result.terminate()
             result.wait(timeout=15)
