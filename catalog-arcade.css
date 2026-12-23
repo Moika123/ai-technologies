@@ -1,4 +1,0 @@
-.apps-body .arcade-visual{background:#38271d url("assets/arcade-card.svg") center/cover!important;image-rendering:pixelated;border-bottom:4px solid #38271d!important}
-.apps-body .arcade-visual .arcade-card-art{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;image-rendering:pixelated;z-index:0}
-.apps-body .arcade-visual .visual-orbit{display:none!important}
-.apps-body .arcade-visual .visual-label,.apps-body .arcade-visual .favorite-toggle{z-index:2}

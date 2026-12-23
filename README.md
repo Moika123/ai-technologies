@@ -14,8 +14,9 @@ Creado por Moisés, con asistencia de ChatGPT en el diseño y desarrollo.
 
 ## Estructura
 
-- `styles.css`, `assistant.css`, `enhancements.css`, `v2.css`, `v2-fixes.css`, `dark-theme.css` y `public-friendly.css`: estilos del sitio.
-- `intro.css`, `intro.js`, `chat-intro.js` y `site-effects.js`: intros y efectos.
+- `styles.css`: estilos compartidos. `home.css`, `catalog.css`, `assistant-page.css` y `privacy-page.css`: estilos de cada página, con sus reglas adaptables y de accesibilidad integradas.
+- `pixel.css`: estilos independientes de la Zona de juegos.
+- `intro.js`, `chat-intro.js` y `site-effects.js`: intros y efectos.
 - `app.js`: catálogo y búsqueda.
 - `assistant.js`, `profile.js` y `google-profile.js`: asistente, preferencias e inicio básico de Google.
 - `functions/api/`: funciones Cloudflare para chat, Gemini Live, lectura web e inicio de sesión básico.
@@ -65,6 +66,11 @@ Compacta la barra del asistente para móviles en dos filas, manteniendo visibles
 ## Versión 0.5.1
 
 Añade el metadato estándar de instalación móvil para acompañar la etiqueta específica de Apple y evitar el aviso de compatibilidad en Chrome. Es una corrección de metadatos; no cambia la interfaz.
+
+## Versión 0.7.44
+
+Se integraron los estilos de corrección en hojas por página, conservando
+el orden de la cascada. Se retiraron las hojas anteriores sin uso.
 
 ## Versión 0.7.43
 

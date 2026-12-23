@@ -5,7 +5,7 @@ const [html, catalog, world] = await Promise.all(["arcade.html", "app.js", "worl
 assert.match(html, /class="world-canvas"/);
 assert.match(html, /src="world\.js/);
 assert.doesNotMatch(html, /src="arcade\.js|id="player"|id="game-grid"/);
-assert.match(html, /Próximamente/);
+assert.match(html, /Preguntar a la IA/);
 assert.doesNotMatch(catalog, /Serpiente|Rompe bloques|Defensa espacial|Memoria|2048|Pong/);
 assert.match(world, /canvas|getContext/);
 console.log("Zona de juegos y catálogo sin minijuegos.");
