@@ -76,6 +76,13 @@ export async function onRequest({ request, env }) {
     const expiresAt = new Date(Date.now() + 30 * 60_000).toISOString();
     const startExpiresAt = new Date(Date.now() + 60_000).toISOString();
     // Ephemeral tokens and constrained Live WebSockets use Gemini API v1beta.
+    const setup = {
+      model: "models/" + model,
+      generationConfig: { responseModalities: ["AUDIO"] },
+      inputAudioTranscription: {},
+      outputAudioTranscription: {},
+      systemInstruction: { parts: [{ text: identityPrompt }] }
+    };
     const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/auth_tokens", {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
@@ -83,13 +90,7 @@ export async function onRequest({ request, env }) {
         uses: 1,
         expireTime: expiresAt,
         newSessionExpireTime: startExpiresAt,
-        bidiGenerateContentSetup: {
-          model: "models/" + model,
-          generationConfig: { responseModalities: ["AUDIO"] },
-          inputAudioTranscription: {},
-          outputAudioTranscription: {},
-          systemInstruction: { parts: [{ text: identityPrompt }] }
-        }
+        bidiGenerateContentSetup: setup
       })
     });
     const data = await upstream.json().catch(() => ({}));
@@ -97,7 +98,7 @@ export async function onRequest({ request, env }) {
       const detail = String(data?.error?.message || "Gemini no pudo preparar la sesión Live.").replace(/[\r\n\t]+/g, " ").slice(0, 220);
       return json({ error: { message: detail } }, 502, responseOrigin);
     }
-    return json({ token: data.name, model, expiresAt: data.expireTime || expiresAt }, 200, responseOrigin);
+    return json({ token: data.name, model, setup, expiresAt: data.expireTime || expiresAt }, 200, responseOrigin);
   } catch {
     return json({ error: { message: "No se pudo preparar la conexión Live. Inténtalo de nuevo." } }, 502, responseOrigin);
   }

@@ -282,7 +282,7 @@
   const policy=globalThis.VillagePolicy;
   // Evaluate the large shared network off the rendering thread.
   let worker=null;
-  try{worker=new Worker("village-worker.js?v=0.7.50");}catch{}
+  try{worker=new Worker("village-worker.js?v=0.7.51");}catch{}
   const pending=new Set();
   if(worker){
     worker.onmessage=e=>{

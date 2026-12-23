@@ -1,0 +1,14 @@
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const vm = require("node:vm");
+const source = fs.readFileSync("assistant.js", "utf8");
+const priority = source.slice(source.indexOf("function liveModelPriority("), source.indexOf("function modelCategoryLabel("));
+const rank = vm.runInNewContext(`${priority}; liveModelPriority`);
+assert.ok(rank({ id: "gemini-live-1" }) > rank({ id: "gemini-4-live" }));
+assert.equal(rank({ id: "gemini-live-duplex-1" }), 0);
+assert.equal(rank({ id: "gemini-4-live-translate" }), 0);
+assert.ok(rank({ id: "gemini-2.5-flash-native-audio-latest" }) > 0);
+assert.match(source, /socket\.binaryType = "arraybuffer"/);
+assert.match(source, /JSON\.stringify\(\{ setup: tokenData\.setup \}\)/);
+assert.match(source, /new TextDecoder\(\)\.decode\(event\.data\)/);
+console.log("Selección y recepción Live: OK");

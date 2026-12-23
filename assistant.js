@@ -909,12 +909,13 @@ function modelQuality(model) {
 }
 function liveModelPriority(model) {
   const id = String(model?.id || "").toLowerCase();
-  if (id.startsWith("gemini-live-1")) return 5000;
+  if (/translate|transcribe|\btts\b|duplex/.test(id)) return 0;
+  if (id === "gemini-live-1") return 5000;
   if (id.startsWith("gemini-4-live")) return 4000;
   if (id.startsWith("gemini-3.8-live")) return 3000;
   if (id.includes("3.1-flash-live")) return 2000;
   if (id.includes("native-audio")) return 1000;
-  return 0;
+  return /^gemini-[\w.-]*(?:live|native-audio)[\w.-]*$/.test(id) ? 500 : 0;
 }
 function modelCategoryLabel(category) { return ({ General: "Preguntar", Imágenes: "Crear imágenes", Live: "Hablar" })[category] || "Cambiar modo"; }
 function renderModelPicker() {
@@ -1748,6 +1749,7 @@ async function startLiveSession() {
         const url = new URL("wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained");
         url.searchParams.set("access_token", tokenData.token);
         socket = new WebSocket(url);
+        socket.binaryType = "arraybuffer";
         liveSocket = socket;
         await new Promise((resolve, reject) => {
           let setupComplete = false;
@@ -1762,17 +1764,18 @@ async function startLiveSession() {
           const fail = (error) => finish(reject, error);
           socket.onopen = () => {
             if (generation !== liveGeneration) { fail(new Error("La sesión Live se canceló.")); return; }
-            socket.send(JSON.stringify({ setup: {
-              model: `models/${model.id}`,
-              generationConfig: { responseModalities: ["AUDIO"] },
-              inputAudioTranscription: {},
-              outputAudioTranscription: {},
-              systemInstruction: { parts: [{ text: getLiveIdentityPrompt() }] }
-            } }));
+            socket.send(JSON.stringify({ setup: tokenData.setup }));
           };
+          let incoming = Promise.resolve();
           socket.onmessage = (event) => {
+            incoming = incoming.then(async () => {
+            const raw = typeof event.data === "string" ? event.data
+              : event.data instanceof Blob ? await event.data.text()
+              : new TextDecoder().decode(event.data);
             let response;
-            try { response = JSON.parse(event.data); } catch { return; }
+            try { response = JSON.parse(raw); } catch { fail(new Error("Gemini envió un mensaje Live inválido.")); return; }
+            if (generation !== liveGeneration || liveSocket !== socket) return;
+            if (response.type === "error") { fail(new Error(response.message || "Gemini rechazó la conexión Live.")); return; }
             if (response.error) { fail(new Error(response.error.message || `${model.name} rechazó la conexión.`)); return; }
             if (response.setupComplete && !setupComplete) {
               setupComplete = true;
@@ -1793,6 +1796,7 @@ async function startLiveSession() {
               if (audio?.data && String(audio.mimeType || audio.mime_type || "").startsWith("audio/pcm")) playLiveAudio(audio.data);
             });
             if (serverContent?.turnComplete) setLiveStatus("Conectado · puedes seguir hablando");
+            }).catch(() => fail(new Error("No se pudo interpretar la respuesta Live.")));
           };
           socket.onerror = () => { if (!setupComplete) fail(new Error(`No se pudo abrir la conexión con ${model.name}.`)); };
           socket.onclose = (event) => {
