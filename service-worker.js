@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "ai-technologies-static-";
-const CACHE_NAME = `${CACHE_PREFIX}v0.7.52`;
+const CACHE_NAME = `${CACHE_PREFIX}v0.7.53`;
 const STATIC_ASSET = /\.(?:css|js|svg|webmanifest|bin|ttf)$/i;
 
 self.addEventListener("install", (event) => {

@@ -18927,79 +18927,84 @@ body.privacy-body {
   }
 }
 
-/* Compact voice conversation */
+
+/* Floating Live voice orb */
 .assistant-body dialog#live-dialog {
-  width: min(320px, calc(100vw - 28px)) !important;
-  max-width: calc(100vw - 28px) !important;
-  max-height: calc(100dvh - 28px) !important;
+  position: fixed !important;
+  inset: 0 !important;
+  margin: auto !important;
+  width: min(240px, calc(100vw - 32px)) !important;
+  height: fit-content !important;
+  max-height: calc(100dvh - 32px) !important;
   padding: 0 !important;
-  background: #101011 !important;
-  color: #f5f3f0 !important;
-  border: 1px solid #393638 !important;
-  border-radius: 28px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #f7eee5 !important;
   overflow: auto;
+}
+.assistant-body dialog#live-dialog::backdrop {
+  background: rgb(12 10 12 / 52%) !important;
+  backdrop-filter: blur(5px);
 }
 .assistant-body #live-dialog .live-panel {
   display: flex !important;
   flex-direction: column !important;
   align-items: center !important;
-  gap: 12px !important;
-  padding: 20px 18px 18px !important;
-  margin: 0 !important;
+  gap: 10px !important;
   width: 100% !important;
+  margin: 0 !important;
+  padding: 8px !important;
   box-sizing: border-box;
   background: transparent !important;
   border: 0 !important;
   box-shadow: none !important;
 }
 .assistant-body #live-dialog h2 {
-  font-size: 15px !important;
-  font-weight: 600 !important;
+  font-size: 14px !important;
   margin: 0 !important;
-  color: #e7e2dc !important;
+  color: #f7eee5 !important;
 }
 .assistant-body #live-dialog .live-orb {
   position: relative !important;
-  width: 108px !important;
-  height: 108px !important;
-  flex: 0 0 108px;
-  margin: 8px auto 0 !important;
+  width: 112px !important;
+  height: 112px !important;
+  flex: 0 0 112px;
+  margin: 8px auto !important;
   border: 0 !important;
   border-radius: 50% !important;
   overflow: hidden !important;
-  background: radial-gradient(circle at 30% 18%, #fff5d8, #f4cb8d 32%, #d78057 65%, #864b59 100%) !important;
-  box-shadow: 0 0 28px #dc91612b !important;
-  animation: compact-live-breathe 3.4s ease-in-out infinite alternate !important;
+  isolation: isolate;
+  background: radial-gradient(circle at 28% 18%, #fff6dc, #f6bb7c 37%, #dd735f 67%, #804f9e) !important;
+  box-shadow: 0 0 30px rgb(231 137 107 / 30%) !important;
+  animation: voice-orb-pulse 3s ease-in-out infinite alternate !important;
 }
 .assistant-body #live-dialog .live-orb::before,
 .assistant-body #live-dialog .live-orb::after,
-.assistant-body #live-dialog .live-orb i {
-  display: none !important;
-}
+.assistant-body #live-dialog .live-orb i { display: none !important; }
 .assistant-body #live-dialog .live-orb span {
   position: absolute !important;
-  inset: -30% !important;
+  inset: -45% !important;
   width: auto !important;
   height: auto !important;
-  background: radial-gradient(ellipse at 65% 75%, #b85b83aa, transparent 43%), radial-gradient(ellipse at 25% 25%, #fff4dcb0, transparent 45%) !important;
-  animation: compact-live-flow 5s ease-in-out infinite alternate !important;
+  background: radial-gradient(ellipse at 30% 30%, #fff8dd 0%, transparent 34%),
+    radial-gradient(ellipse at 67% 65%, #bb669e 0%, transparent 38%),
+    radial-gradient(ellipse at 25% 75%, #f59c57 0%, transparent 33%) !important;
+  animation: voice-orb-flow 6s ease-in-out infinite alternate !important;
 }
 .assistant-body #live-dialog .live-status {
   font-size: 12px !important;
-  color: #c6bdb5 !important;
+  color: #eee0d5 !important;
   text-align: center;
   margin: 0 !important;
   padding: 0 !important;
   background: transparent !important;
 }
-.assistant-body #live-dialog .live-transcript {
-  width: 100%;
-  color: #c6bdb5;
-  font-size: 12px;
-}
-.assistant-body #live-dialog .live-transcript summary { cursor: pointer; text-align: center; }
-.assistant-body #live-dialog .live-captions { display: grid; gap: 6px; }
-.assistant-body #live-dialog .live-controls { display: flex; justify-content: center; margin-top: 4px; }
+.assistant-body #live-dialog .live-transcript { color: #eee0d5; font-size: 12px; width: 100%; }
+.assistant-body #live-dialog .live-transcript summary { text-align: center; cursor: pointer; }
+.assistant-body #live-dialog .live-captions { display: grid; gap: 6px; overflow-wrap: anywhere; }
+.assistant-body #live-dialog .live-controls { display: flex; justify-content: center; gap: 10px; }
 .assistant-body #live-dialog .live-controls button {
   display: grid !important;
   place-items: center;
@@ -19013,11 +19018,34 @@ body.privacy-body {
   background: #333034 !important;
   color: #fff3e9 !important;
 }
-.assistant-body #live-dialog .live-controls button[aria-pressed="true"] { background: #824b4c !important; }
+.assistant-body #live-dialog .live-controls button[aria-pressed="true"],
 .assistant-body #live-dialog .live-controls .live-end-button { background: #774344 !important; }
-.assistant-body #live-dialog .live-controls svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
-@keyframes compact-live-breathe { to { transform: scale(1.035); } }
-@keyframes compact-live-flow { to { transform: rotate(35deg) translate(6%, -4%); } }
+.assistant-body #live-dialog .live-controls svg {
+  width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round;
+}
+@keyframes voice-orb-pulse { to { transform: scale(1.04); } }
+@keyframes voice-orb-flow { to { transform: rotate(65deg) translate(8%, -7%); } }
 @media (prefers-reduced-motion: reduce) {
   .assistant-body #live-dialog .live-orb, .assistant-body #live-dialog .live-orb span { animation: none !important; }
 }
+
+.assistant-body dialog#live-dialog::before,
+.assistant-body dialog#live-dialog::after,
+.assistant-body #live-dialog .live-panel::before,
+.assistant-body #live-dialog .live-panel::after {
+  content: none !important;
+  display: none !important;
+}
+.assistant-body #live-dialog h2 {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  clip-path: inset(50%) !important;
+}
+.assistant-body #live-dialog .live-orb {
+  width: 132px !important;
+  height: 132px !important;
+  flex-basis: 132px;
+}
+.assistant-body #live-dialog .live-transcript:not([open]) { width: auto; }
