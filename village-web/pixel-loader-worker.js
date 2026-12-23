@@ -9,19 +9,19 @@ function frame(){
   ctx.fillStyle='#151019'; ctx.fillRect(0,0,W,H);
   if(picture){
     const count=Math.floor(shown*tiles.length);
-    let budget=320; while(painted<count && budget-->0){const p=tiles[painted++];layer.drawImage(picture,p.x,p.y,T,THH,p.x,p.y,T,THH);}
+    let budget=320; while(painted<count && budget-->0){const p=tiles[painted++];layer.drawImage(picture,p.x,p.y,T,TH,p.x,p.y,T,TH);}
     ctx.drawImage(layer.canvas,0,0);
     if(!reduced){
       for(let i=0;i<Math.min(120,tiles.length-count);i++){
         const p=tiles[count+i], phase=(now*.00045+p.delay)%1,d=(1-phase)**2;
         const sx=p.side===0?-80:p.side===1?W+80:p.x+(p.spread-.5)*100;
         const sy=p.side===2?-80:p.side===3?H+80:p.y+(p.spread-.5)*80;
-        ctx.drawImage(picture,p.x,p.y,T,THH,Math.round(p.x+(sx-p.x)*d),Math.round(p.y+(sy-p.y)*d),T,TH);
+        ctx.drawImage(picture,p.x,p.y,T,TH,Math.round(p.x+(sx-p.x)*d),Math.round(p.y+(sy-p.y)*d),T,TH);
       }
       for(let i=0;i<36;i++){const p=tiles[(i*157+31)%tiles.length];ctx.fillStyle=i%2?'#e9b871':'#a8b98a';ctx.fillRect((p.x+Math.floor(now/70+i*13))%W,(p.y+Math.floor(now/130+i*7))%H,2,2);}
     }
   }
-  if(done && shown===1){
+  if(done && shown===1 && picture && painted===tiles.length){
     if(!ending)ending=now;
     if(now-ending>=(reduced?0:480)){postMessage({type:'finished'});return;}
   }

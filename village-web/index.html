@@ -123,6 +123,7 @@ body {
 		
 		
 		
+		
 		<script id="pixel-loader-script">(() => {
  const canvas=document.getElementById('pixel-loader');
  if(!canvas || !canvas.transferControlToOffscreen || !window.Worker) return;
@@ -207,7 +208,7 @@ body {
       const count=Math.floor(shown*tiles.length);
       let budget=320; while(painted<count && budget-->0){
         const p=tiles[painted++];
-        layer.drawImage(scene,p.x,p.y,T,THH,p.x,p.y,T,THH);
+        layer.drawImage(scene,p.x,p.y,T,TH,p.x,p.y,T,TH);
       }
       ctx.drawImage(assembled,0,0);
       if(!reduced.matches){
@@ -221,7 +222,7 @@ body {
           const sy=p.side===2?-20-p.spread*80:p.side===3?H+20+p.spread*80:p.y+(p.spread-.5)*80;
           const x=Math.round((p.x+(sx-p.x)*d)/2)*2;
           const y=Math.round((p.y+(sy-p.y)*d)/2)*2;
-          ctx.drawImage(scene,p.x,p.y,T,THH,x,y,T,TH);
+          ctx.drawImage(scene,p.x,p.y,T,TH,x,y,T,TH);
         }
         // A quiet moving sparkle keeps long waits alive even when downloads stall.
         for(let j=0;j<18;j++){
@@ -234,7 +235,7 @@ body {
       }
     }
     if(progress){progress.value=shown;progress.max=1;}
-    if(finishing && shown===1){
+    if(finishing && shown===1 && ready && painted===tiles.length){
       if(!finishAt) finishAt=now;
       const age=now-finishAt;
       if(!reduced.matches && age<480){
