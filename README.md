@@ -1,44 +1,48 @@
-## Versión 0.7.60
+## Versión 0.7.61
 
-La villa abre una exportación web de Godot 4.8. El motor WASM se distribuye comprimido y se carga al entrar. Los vecinos tienen necesidades y objetivos locales. La villa clásica sigue disponible como respaldo; la IA avanzada anterior todavía no se ha portado por completo. Las plantillas completas de Godot se instalaron localmente y no forman parte del sitio.
+Se eliminó la villa clásica, sus archivos de simulación y su acceso. La villa Godot sigue disponible.
 
-## Versión 0.7.60
+## Versión 0.7.61
+
+La villa abre una exportación web de Godot 4.8. El motor WASM se distribuye comprimido y se carga al entrar. Los vecinos tienen necesidades y objetivos locales. La villa clásica fue retirada. La IA avanzada anterior todavía no se ha portado por completo. Las plantillas completas de Godot se instalaron localmente y no forman parte del sitio.
+
+## Versión 0.7.61
 
 El pueblo incorpora estratos de montaña, contraventanas, guirnaldas y vegetación pixelada exportada desde Godot. El paisaje estático se vuelve a prerenderizar. La hoja PNG se puede editar en Pixelorama.
 
-## Versión 0.7.60
+## Versión 0.7.61
 
 Portada y catálogo incorporan una ilustración 3D renderizada con Blender y optimizada en WebP. El paisaje del pueblo conserva su capa prerenderizada. Para regenerar la ilustración ejecuta Blender en segundo plano con `-P render-studio.py`.
 
-## Versión 0.7.60
+## Versión 0.7.61
 
 El paisaje estático del pueblo se carga como WebP prerenderizado sin pérdida. Los habitantes, daños e iluminación siguen siendo interactivos. Para regenerarlo ejecuta `python render-village.py` con Chrome y Pillow.
 
-## Versión 0.7.60
+## Versión 0.7.61
 
 Vista de voz oscura con esfera central azul y blanca, nubes suaves animadas y controles inferiores.
 
-## Versión 0.7.60
+## Versión 0.7.61
 
 La esfera de Live usa nubes diagonales azules y blancas con movimiento suave.
 
-## Versión 0.7.60
+## Versión 0.7.61
 
 Live utiliza capas de color difuminadas en movimiento y responde visualmente cuando la IA habla.
 
-## Versión 0.7.60
+## Versión 0.7.61
 
 Live muestra una esfera flotante animada sin panel rectangular. Los controles permanecen disponibles debajo.
 
-## Versión 0.7.60
+## Versión 0.7.61
 
 Live presenta un panel compacto con esfera animada, micrófono silenciable, cierre y transcripción desplegable.
 
-## Versión 0.7.60
+## Versión 0.7.61
 
 Corrige la recepción de mensajes binarios de Gemini Live y utiliza la misma configuración de conexión que emite Cloudflare. Excluye modelos de traducción y dúplex del modo de conversación actual.
 
-## Versión 0.7.60
+## Versión 0.7.61
 
 Corrige el envío del resumen a proveedores personalizados y a Gemma local. Los recordatorios explícitos se guardan sin requerir una llamada a Gemini al ejecutarse. La API distingue avisos de tareas de IA. Para ejecutar los avisos a su hora hay que desplegar también el Worker programado.
 
@@ -135,7 +139,7 @@ Compacta la barra del asistente para móviles en dos filas, manteniendo visibles
 
 Añade el metadato estándar de instalación móvil para acompañar la etiqueta específica de Apple y evitar el aviso de compatibilidad en Chrome. Es una corrección de metadatos; no cambia la interfaz.
 
-## Versión 0.7.60
+## Versión 0.7.61
 
 Se amplió el entrenamiento de la red de valoración con más situaciones
 y se corrigieron las secuencias incompletas y los intentos prematuros de reparación.
@@ -152,7 +156,7 @@ Se mejoraron los controles de cámara y la adaptación de las páginas.
 Se integraron los estilos de corrección en hojas por página, conservando
 el orden de la cascada. Se retiraron las hojas anteriores sin uso.
 
-## Versión 0.7.60
+## Versión 0.7.61
 
 Se amplió el entrenamiento de la red de valoración con más situaciones
 y se corrigieron las secuencias incompletas y los intentos prematuros de reparación.
