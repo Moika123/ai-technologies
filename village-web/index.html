@@ -90,16 +90,16 @@ body {
 	z-index: 1;
 }
 		/* studio-loader */
-#status { background: radial-gradient(ellipse at 50% 42%, #33243d, #17121e 55%, #100d18); }
-#studio-loader { display:flex; flex-direction:column; align-items:center; gap:10px; color:#fff0dc;
- font:16px system-ui,sans-serif; }
-#studio-loader .loader-mark { display:grid; place-items:center; width:66px; height:66px;
- border-radius:20px; background:linear-gradient(145deg,#a74b43,#d49a55 55%,#63855c);
- box-shadow:0 0 32px #dc9a5340; font-weight:800; font-size:25px; animation:studio-pulse 1.6s ease-in-out infinite alternate; }
-#studio-loader small { color:#c8b5c8; }
-#status-progress { width:min(220px,65%); height:5px; bottom:calc(50% - 105px); accent-color:#dfa76b; }
-@keyframes studio-pulse { to { transform:scale(1.06); } }
-@media(prefers-reduced-motion:reduce) { #studio-loader .loader-mark { animation:none; } }
+#studio-loader { display:flex; flex-direction:column; align-items:center; color:#f5dfc6; font:16px system-ui,sans-serif; }
+#status { background:radial-gradient(ellipse at 50% 42%,#3c2937,#1b1421 55%,#100d18); z-index:10; }
+#pixel-loader { width:min(384px,84vw); height:auto; image-rendering:pixelated; touch-action:pan-y; }
+#loader-stage { margin:4px 0 0; font-size:14px; color:#d4b7b1; }
+#studio-loader strong { font-size:20px; letter-spacing:.03em; }
+#status-progress { width:min(210px,60%); height:5px; bottom:calc(50% - 142px); accent-color:#d99a65; }
+.loader-done #studio-loader { animation:loader-complete .52s ease-out both; }
+@keyframes loader-complete { 45% { transform:scale(1.04); } 100% { opacity:0; transform:scale(.97); } }
+@media(prefers-reduced-motion:reduce) { .loader-done #studio-loader { animation:none; } }
+
 </style>
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
@@ -115,11 +115,104 @@ body {
 		</noscript>
 
 		<div id="status">
-			<div id="studio-loader" role="status"><span class="loader-mark">AI</span><strong>Preparando la villa</strong><small>AI technologies</small></div>
+			<div id="studio-loader" role="status"><canvas id="pixel-loader" width="96" height="60" aria-hidden="true"></canvas><strong>AI technologies</strong><span id="loader-stage">Preparando el motor</span></div>
 			<progress id="status-progress"></progress>
 			<div id="status-notice"></div>
 		</div>
 
+		
+		
+		
+		
+		
+		<script id="pixel-loader-script">(() => {
+  const canvas = document.getElementById('pixel-loader');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const status = document.getElementById('loader-stage');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let target = 0.02, shown = 0, frame = 0, raf = 0, done = false, pointer = null;
+  function wake() { if (!raf) raf=requestAnimationFrame(draw); }
+  const pixels = [];
+  function block(x,y,w,h,color,group) {
+    for(let j=y;j<y+h;j++) for(let i=x;i<x+w;i++) {
+      const hash = ((i*73856093 ^ j*19349663) >>> 0) / 4294967295;
+      pixels.push({x:i,y:j,color,group,hash});
+    }
+  }
+  block(19,12,58,34,'#584052',0);
+  block(20,13,56,5,'#b96c58',0);
+  block(22,15,2,2,'#f1cb83',0);
+  block(26,15,2,2,'#e69c79',0);
+  block(30,15,2,2,'#8cab82',0);
+  block(22,20,52,23,'#2b2636',0);
+  block(25,23,13,17,'#657e62',1);
+  block(27,25,9,2,'#a5ba8b',1);
+  block(27,29,7,2,'#a5ba8b',1);
+  block(41,23,29,3,'#e1a867',2);
+  block(41,29,23,2,'#a18a9d',2);
+  block(41,33,28,2,'#a18a9d',2);
+  block(41,37,17,2,'#a18a9d',2);
+  block(26,48,44,2,'#705366',3);
+  block(35,46,26,2,'#9c7180',3);
+  function draw(t) {
+    raf=0; frame++;
+    shown = reduced.matches ? target : shown + (target-shown)*0.16;
+    ctx.clearRect(0,0,96,60);
+    for(const p of pixels) {
+      const threshold = [0.04,0.34,0.67,0.94][p.group] + p.hash*0.055;
+      if(shown >= threshold || done) {
+        ctx.fillStyle=p.color; ctx.fillRect(p.x,p.y,1,1);
+      } else if (shown > threshold-0.09 && !reduced.matches) {
+        const travel = Math.min(1,Math.max(0,(shown-threshold+0.09)/0.09));
+        const side = p.hash > .5 ? 1 : -1;
+        const x = Math.round(p.x + side*(1-travel)*(5+p.hash*13));
+        const y = Math.round(p.y - (1-travel)*(4+p.hash*8));
+        ctx.fillStyle=p.color; ctx.fillRect(x,y,1,1);
+      }
+    }
+    if(pointer && !reduced.matches) {
+      ctx.fillStyle='#f3c986';
+      for(let k=0;k<5;k++) {
+        const a=frame*.09+k*1.256;
+        ctx.fillRect(Math.round(pointer.x+Math.cos(a)*3),Math.round(pointer.y+Math.sin(a)*3),1,1);
+      }
+    }
+    if(done && !reduced.matches) {
+      ctx.fillStyle='#f4d69c';
+      for(let k=0;k<12;k++) {
+        const a=k*Math.PI/6, r=5+((frame-doneFrame)%35)*.55;
+        ctx.fillRect(Math.round(48+Math.cos(a)*r*1.5),Math.round(29+Math.sin(a)*r),1,1);
+      }
+    }
+    if (done || pointer || Math.abs(target-shown) > 0.001) wake();
+  }
+  let doneFrame=0;
+  canvas.addEventListener('pointermove', e => {
+    const r=canvas.getBoundingClientRect();
+    pointer={x:(e.clientX-r.left)*96/r.width,y:(e.clientY-r.top)*60/r.height}; wake();
+  });
+  canvas.addEventListener('pointerleave',()=>{ pointer=null; wake(); });
+  wake();
+  window.pixelLoad = {
+    progress(current,total) {
+      if(done) return;
+      if(total>0 && current>=0) target=Math.max(target,Math.min(.98,current/total*.96));
+      wake();
+      const text = target<.33 ? 'Preparando el motor' : target<.66 ? 'Cargando recursos' : 'Preparando la interfaz';
+      if(status.textContent!==text) status.textContent=text;
+    },
+    finish() {
+      done=true; doneFrame=frame; target=1; status.textContent='Listo'; wake();
+      document.getElementById('status').classList.add('loader-done');
+      return new Promise(resolve => setTimeout(()=>{
+        cancelAnimationFrame(raf); raf=0; resolve();
+      }, reduced.matches ? 0 : 520));
+    },
+    stop() { cancelAnimationFrame(raf); raf=0; }
+  };
+})();
+</script>
 		<script src="index.js"></script>
 		<script>
 /* compressed-wasm */
@@ -173,6 +266,7 @@ const engine = new Engine(GODOT_CONFIG);
 	}
 
 	function displayFailureNotice(err) {
+		window.pixelLoad?.stop();
 		console.error(err);
 		if (err instanceof Error) {
 			setStatusNotice(err.message);
@@ -225,6 +319,7 @@ const engine = new Engine(GODOT_CONFIG);
 		engine.startGame({
 			'onProgress': function (current, total) {
 				if (current > 0 && total > 0) {
+					window.pixelLoad?.progress(current, total);
 					statusProgress.value = current;
 					statusProgress.max = total;
 				} else {
@@ -233,7 +328,7 @@ const engine = new Engine(GODOT_CONFIG);
 				}
 			},
 		}).then(() => {
-			setStatusMode('hidden');
+			Promise.resolve(window.pixelLoad?.finish()).then(() => setStatusMode('hidden'));
 		}, displayFailureNotice);
 	}
 }());

@@ -1,0 +1,9 @@
+#studio-loader { display:flex; flex-direction:column; align-items:center; color:#f5dfc6; font:16px system-ui,sans-serif; }
+#status { background:radial-gradient(ellipse at 50% 42%,#3c2937,#1b1421 55%,#100d18); z-index:10; }
+#pixel-loader { width:min(384px,84vw); height:auto; image-rendering:pixelated; touch-action:pan-y; }
+#loader-stage { margin:4px 0 0; font-size:14px; color:#d4b7b1; }
+#studio-loader strong { font-size:20px; letter-spacing:.03em; }
+#status-progress { width:min(210px,60%); height:5px; bottom:calc(50% - 142px); accent-color:#d99a65; }
+.loader-done #studio-loader { animation:loader-complete .52s ease-out both; }
+@keyframes loader-complete { 45% { transform:scale(1.04); } 100% { opacity:0; transform:scale(.97); } }
+@media(prefers-reduced-motion:reduce) { .loader-done #studio-loader { animation:none; } }
