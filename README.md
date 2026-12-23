@@ -66,6 +66,15 @@ Compacta la barra del asistente para móviles en dos filas, manteniendo visibles
 
 Añade el metadato estándar de instalación móvil para acompañar la etiqueta específica de Apple y evitar el aviso de compatibilidad en Chrome. Es una corrección de metadatos; no cambia la interfaz.
 
+## Versión 0.7.43
+
+La red de comportamiento se entrenó de nuevo con 64 unidades ocultas,
+112 entradas y 76 salidas. El archivo compacto se carga en un worker.
+Una segunda red propia clasifica órdenes en español; conserva el intérprete
+para órdenes conocidas y descarta sugerencias de baja confianza.
+La precisión en las paráfrasis reservadas fue 46,7 %, por lo que la guía
+no debe considerarse un modelo conversacional general.
+
 ## Versión 0.7.42
 
 La guía interpreta preguntas sobre el estado del pueblo y órdenes de clima,

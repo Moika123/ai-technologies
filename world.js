@@ -260,7 +260,7 @@
   const policy=globalThis.VillagePolicy;
   // Evaluate the large shared network off the rendering thread.
   let worker=null;
-  try{worker=new Worker("village-worker.js?v=0.7.31");}catch{}
+  try{worker=new Worker("village-worker.js?v=0.7.43");}catch{}
   const pending=new Set();
   if(worker){
     worker.onmessage=e=>{
@@ -618,7 +618,8 @@
     e.preventDefault();
     const text=input.value.trim();if(!text)return;
     message("Tú",text);
-    const order=globalThis.VillageDirector.parse(text);
+    const order=globalThis.VillageDirector.parse(text)||
+      globalThis.VillageIntent?.suggest(text,globalThis.VillageIntentModel,globalThis.VillageDirector);
     if(order){
       const environment={};
       const result=globalThis.VillageDirector.apply(order,places,minds,previous,environment);
