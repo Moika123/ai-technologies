@@ -26,19 +26,20 @@ block((0,0,.32),(3.78,3.78,.12),gold,.45)
 block((0,0,.43),(3.6,3.6,.15),jade,.4)
 for x,h in [(-.75,1.05),(0,1.75),(.75,1.35)]:
  block((x,0,.52+h/2),(.36,.5,h),base,.17)
-bpy.ops.object.camera_add(location=(3,-5,9))
-cam=bpy.context.object;cam.rotation_euler=(Vector((0,0,.6))-cam.location).to_track_quat('-Z','Y').to_euler()
+bpy.ops.object.camera_add(location=(0,-0.001,10))
+cam=bpy.context.object;cam.rotation_euler=(Vector((0,0,.4))-cam.location).to_track_quat('-Z','Y').to_euler()
 cam.data.type='ORTHO';cam.data.ortho_scale=6.2
 s=bpy.context.scene;s.camera=cam
 for pos,col,power,size in [((1,-4,7),(1,.85,.65),750,5),((-5,1,5),(.7,1,.65),650,4),((3,4,5),(1,.55,.3),500,3)]:
  bpy.ops.object.light_add(type='AREA',location=pos)
  o=bpy.context.object;o.data.energy=power;o.data.color=col;o.data.size=size
  o.rotation_euler=(-o.location).to_track_quat('-Z','Y').to_euler()
-s.render.engine='CYCLES';s.cycles.samples=32;s.cycles.use_denoising=True
-s.render.resolution_x=1536;s.render.resolution_y=1536;s.render.resolution_percentage=100
+s.render.engine='CYCLES';s.cycles.samples=12;s.cycles.use_denoising=True
+s.render.resolution_x=768;s.render.resolution_y=768;s.render.resolution_percentage=100
 s.render.film_transparent=True
 s.render.image_settings.file_format='PNG'
 s.render.filepath=str(Path('logo-master.png').resolve())
 
 bpy.ops.render.render(write_still=True)
+
 
