@@ -1,3 +1,7 @@
+## Versión 0.7.86 — Villa navideña
+
+Paisaje de Cycles con montañas, casas y cielo renovados. Godot añade vecinos, luces, humo y sprites del sol y la luna. Se optimizó la intro de carga.
+
 ## Versión 0.7.85
 
 Logo prerenderizado con cámara frontal.

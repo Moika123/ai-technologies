@@ -1,8 +1,10 @@
 extends Node2D
 
 const LAND = preload("res://landscape.webp")
-const CABINS = preload("res://cabins.png")
+
 const TREE = preload("res://tree.png")
+const SUN = preload("res://sun-pixel.png")
+const MOON = preload("res://moon-pixel.png")
 const W = 640
 const H = 360
 var people: Array[Dictionary] = []
@@ -29,12 +31,22 @@ func _ready() -> void:
 	rng.seed = 8241
 	night = Time.get_time_dict_from_system().hour < 6 or Time.get_time_dict_from_system().hour >= 19
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	for x in [18,48,78,108,138,168,198,228,258,288,352,382,412,442,472,502,532,562,592,622]:
+	var background := Sprite2D.new()
+	background.texture = LAND
+	background.centered = false
+	background.scale = Vector2(float(W) / LAND.get_width(), float(H) / LAND.get_height())
+	background.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	var pixel_material := ShaderMaterial.new()
+	pixel_material.shader = preload("res://village-pixel.gdshader")
+	background.material = pixel_material
+	background.z_index = -2
+	add_child(background)
+	for x in [40,86,133,179,226,272,368,414,461,507,554,600]:
 		homes.append({"x":float(x), "damage":0, "fire":0.0, "shop":homes.size()%3==0, "work":0.0})
 	for i in range(20):
-		people.append({"x":float(homes[i].x), "dir":1, "energy":0.7, "mood":0.7,
-			"goal":float(homes[(i+3)%20].x), "action":"walk", "timer":0.0,
-			"home":i, "line":"", "talk":0.0, "seed":i*17+3,
+		people.append({"x":float(homes[i%homes.size()].x), "dir":1, "energy":0.7, "mood":0.7,
+			"goal":float(homes[(i+3)%homes.size()].x), "action":"walk", "timer":0.0,
+			"home":i%homes.size(), "line":"", "talk":0.0, "seed":i*17+3,
 			"hunger":float(i%5)*0.12, "social":float(i%4)*0.2, "memory":[], "stay":false})
 	if OS.has_feature("web"):
 		bridge = JavaScriptBridge.create_callback(_web_command)
@@ -319,16 +331,37 @@ func choose_goal(p: Dictionary, i: int) -> void:
 	if p.memory.size()>8: p.memory.pop_front()
 
 func _draw() -> void:
-	draw_texture_rect(LAND,Rect2(0,0,W,H),false)
-	if not night:
-		draw_rect(Rect2(0,0,W,33),Color("#95bde2"))
-	draw_texture_rect(CABINS,Rect2(0,0,W,H),false)
+	# Celestial sprites use the same integer pixel grid as the village.
+	var hour: float = float(Time.get_time_dict_from_system().hour) + float(Time.get_time_dict_from_system().minute) / 60.0
+	var phase := fposmod(hour - (19.0 if night else 6.0), 24.0)
+	var progress := clampf(phase / (11.0 if night else 13.0), 0.0, 1.0)
+	var cx := int(55 + progress * 530)
+	var cy := int(74 - sin(progress * PI) * 43)
+	draw_texture_rect(MOON if night else SUN, Rect2(cx-32,cy-32,64,64),false)
+	
+	# Quantized light pools and drifting chimney smoke, drawn on the same pixel grid.
+	for i in range(homes.size()):
+		var hx := int(homes[i].x)
+		var pulse := 0.85 + 0.15 * sin(elapsed * 1.8 + i * 2.1)
+		if night:
+			for dy in range(-3,4):
+				for dx in range(-10,11):
+					var falloff := 1.0 - (float(dx*dx)/110.0 + float(dy*dy)/14.0)
+					if falloff > 0:
+						draw_rect(Rect2(hx+dx,218+dy,1,1),Color(1.0,0.65,0.30,falloff*0.16*pulse))
+		if weather != "clear" and i%3 != 1:
+			for k in range(5):
+				var age := fmod(elapsed * 0.18 + k * 0.2 + i * 0.13, 1.0)
+				var sx := hx+5+int(age*13)+int(sin(age*6+i)*2)
+				var sy := 190-int(age*17)
+				var sz := 1+int(age*3)
+				draw_rect(Rect2(sx,sy,sz,sz),Color(0.79,0.73,0.67,(1.0-age)*0.24))
 	draw_texture_rect(TREE,Rect2(0,0,W,H),false)
 	draw_set_transform(Vector2(0,0))
 	for h in homes:
 		var x := int(h.x)
 		if h.damage>=2:
-			draw_rect(Rect2(x-13,201,26,14),Color("#604335"))
+			draw_rect(Rect2(x-12,202,24,14),Color("#604335"))
 			for k in range(7):
 				draw_rect(Rect2(x-12+k*4,204+k%3,2,8),Color("#9e7353"))
 		if h.fire>0:
@@ -338,15 +371,24 @@ func _draw() -> void:
 				draw_rect(Rect2(px,py,3,4),Color("#ffbe50") if k%2 else Color("#e96b35"))
 	for p in people:
 		var x := int(p.x)
-		var bob := int(sin(elapsed*8+p.seed)>0)
-		draw_rect(Rect2(x-2,210+bob,4,3),Color("#dba875"))
-		draw_rect(Rect2(x-3,209+bob,5,2),Color("#a44839"))
-		draw_rect(Rect2(x-2,213+bob,4,4),Color("#668052"))
-		draw_rect(Rect2(x-2,217,1,2),Color("#503a34"))
-		draw_rect(Rect2(x+1,217,1,2),Color("#503a34"))
+		var lane := int(p.get("lane",0))
+		var y := 220 + lane * 4
+		var step := int(sin(elapsed*8+p.seed)>0)
+		var facing := int(p.dir)
+		var coats := [Color("#a83e32"),Color("#568052"),Color("#c18948"),Color("#774858"),Color("#4b6662")]
+		var coat: Color = coats[int(p.seed)%coats.size()]
+		draw_rect(Rect2(x-3,y,7,1),Color("#68584b70"))
+		draw_rect(Rect2(x-2,y-7,4,3),Color("#dba875"))
+		draw_rect(Rect2(x-3,y-9,5,2),Color("#a44839"))
+		draw_rect(Rect2(x-2,y-10,3,1),Color("#e4c5a1"))
+		draw_rect(Rect2(x+(1 if facing>0 else -2),y-6,1,1),Color("#392e29"))
+		draw_rect(Rect2(x-2,y-4,4,3),coat)
+		draw_rect(Rect2(x-2,y-4,1,2),Color("#e5b477"))
+		draw_rect(Rect2(x-2,y-1,1,1+step),Color("#49382e"))
+		draw_rect(Rect2(x+1,y-1,1,2-step),Color("#49382e"))
 	draw_set_transform(Vector2.ZERO)
-	if night and weather=="snow":
-		for x in range(0,W,4):
+	if weather=="snow":
+		for x in range(0,W,6):
 			var y := int(fmod(x*13+elapsed*8,225))
 			draw_rect(Rect2(x,y,1,1),Color("#d1dcef"))
 
@@ -356,7 +398,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		var closest := -1
 		var distance := 15.0
 		for i in range(people.size()):
-			var d := absf(people[i].x-pos.x)+absf(214-pos.y)
+			var d := absf(people[i].x-pos.x)+absf(215+int(people[i].get("lane",0))*4-pos.y)
 			if d<distance: distance=d; closest=i
 		if closest>=0:
 			if ui_tool=="Regalo":
@@ -368,3 +410,11 @@ func _unhandled_input(event: InputEvent) -> void:
 				reply("Vecino %d: Voy a revisar mi casa." % (closest+1))
 			else:
 				reply("Vecino %d: Mi ánimo está al %d%%." % [closest+1,int(people[closest].mood*100)])
+
+
+
+
+
+
+
+

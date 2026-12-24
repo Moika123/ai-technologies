@@ -1,63 +1,63 @@
-// Small batches of cached landscape blocks keep loading inexpensive.
-let ctx, image, layer, mask, maskCtx, tiles=[], painted=0, target=0, shown=0, done=false, last=0, finishAt=0;
-const W=640,H=360,T=8;
+// Render at a capped cadence. The persistent layer receives each tile once.
+const W=640,H=360,T=8,C=W/T,N=C*(H/T);
+let ctx,layer,paint,image,order,sides,phase,reduced=false;
+let painted=0,target=0,shown=0,done=false,last=0,finishAt=0,timer=0;
+function schedule(){ if(!timer) timer=setTimeout(frame,50); }
 function frame(){
- const now=performance.now(), dt=Math.min(50,now-(last||now-16));last=now;
+ timer=0;
+ if(!image)return;
+ const now=performance.now(),dt=Math.min(100,now-(last||now-50));last=now;
  shown=reduced?target:shown+(target-shown)*(1-Math.exp(-dt/140));
  if(target-shown<.001)shown=target;
- if(image){
-  const count=Math.floor(shown*tiles.length);
-  if(done && shown>=.98 || reduced && done){painted=tiles.length;}
-  else for(let n=0;n<96 && painted<count;n++){
-   const i=painted++, x=tiles.positions[i*2], y=tiles.positions[i*2+1];
-   maskCtx.fillRect(x/T,y/T,1,1);
-  }
-  ctx.clearRect(0,0,W,H);
-  ctx.imageSmoothingEnabled=false;
-  ctx.drawImage(mask,0,0,W,H);
-  ctx.globalCompositeOperation='source-in';
-  ctx.drawImage(image,0,0);
-  ctx.globalCompositeOperation='source-over';
-  if(painted===tiles.length)ctx.drawImage(image,0,0);
-  if(!reduced && !done){
-   for(let i=0;i<8;i++){
-    const id=(painted+i*97)%tiles.length, px=tiles.positions[id*2], py=tiles.positions[id*2+1];
-    const side=tiles.sides[id], f=(now/900+tiles.phases[id])%1, d=(1-f)**2;
-    const x=px+((side===0?-T:side===1?W:px)-px)*d;
-    const y=py+((side===2?-T:side===3?H:py)-py)*d;
-    if(x>-T && x<W && y>-T && y<H)
-     ctx.drawImage(image,px,py,T,T,Math.round(x),Math.round(y),T,T);
+ const count=Math.floor(shown*N);
+ let changed=false;
+ if(done && shown===1){
+   if(painted!==N){paint.drawImage(image,0,0);painted=N;changed=true;}
+ } else {
+   // Bounded work even after a large download progress jump.
+   for(let budget=48;painted<count && budget-->0;painted++){
+     const id=order[painted],x=id%C*T,y=Math.floor(id/C)*T;
+     paint.drawImage(image,x,y,T,T,x,y,T,T);changed=true;
    }
-  }
  }
- if(done && image && painted===tiles.length){
-  if(!finishAt)finishAt=now;
-  if(reduced || now-finishAt>300){postMessage({type:'finished'});return;}
+ if(changed || !reduced){
+   ctx.drawImage(layer,0,0);
+   if(!reduced && !done && painted<N){
+     for(let j=0;j<8;j++){
+       const i=Math.min(N-1,painted+j),id=order[i],x=id%C*T,y=Math.floor(id/C)*T;
+       const d=(1-((now/1100+phase[i])%1))**2,side=sides[i];
+       const sx=side===0?-T:side===1?W:x,sy=side===2?-T:side===3?H:y;
+       const px=Math.round(x+(sx-x)*d),py=Math.round(y+(sy-y)*d);
+       if(px>-T && px<W && py>-T && py<H)ctx.drawImage(image,x,y,T,T,px,py,T,T);
+     }
+   }
  }
- setTimeout(frame,50);
+ if(done && painted===N){
+   if(!finishAt)finishAt=now;
+   if(reduced || now-finishAt>=160){postMessage({type:'finished'});return;}
+ }
+ // No animation loop for reduced motion while waiting for progress.
+ if(done || shown!==target || painted<Math.floor(shown*N) || !reduced)schedule();
 }
-let reduced=false;
 onmessage=async ({data})=>{
  if(data.type==='init'){
-  try{
-   data.canvas.width=W;data.canvas.height=H;ctx=data.canvas.getContext('2d');ctx.imageSmoothingEnabled=false;
-   layer=new OffscreenCanvas(W,H).getContext('2d');
-   mask=new OffscreenCanvas(W/T,H/T);maskCtx=mask.getContext('2d');reduced=data.reduced;
-   // Entities are indices into contiguous component arrays.
-   const count=(W/T)*(H/T);
-   const order=Array.from({length:count},(_,i)=>i);
-   for(let i=count-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
-   const positions=new Uint16Array(count*2), sides=new Uint8Array(count), phases=new Float32Array(count);
-   for(let i=0;i<count;i++){
-    const id=order[i];
-    positions[i*2]=(id%(W/T))*T;
-    positions[i*2+1]=Math.floor(id/(W/T))*T;
-    sides[i]=Math.floor(Math.random()*4); phases[i]=Math.random();
-   }
-   tiles={length:count,positions,sides,phases};
-   const res=await fetch(data.scene);if(!res.ok)throw Error();
-   image=await createImageBitmap(await res.blob());frame();
-  }catch{postMessage({type:'error'});}
- }else if(data.type==='progress')target=Math.max(target,Math.min(.9,data.value*.9));
- else if(data.type==='finish'){target=1;done=true;}
+   try{
+     reduced=!!data.reduced;
+     data.canvas.width=W;data.canvas.height=H;
+     ctx=data.canvas.getContext('2d',{alpha:false});ctx.imageSmoothingEnabled=false;
+     layer=new OffscreenCanvas(W,H);paint=layer.getContext('2d',{alpha:false});
+     paint.fillStyle='#151019';paint.fillRect(0,0,W,H);
+     order=new Uint16Array(N);sides=new Uint8Array(N);phase=new Float32Array(N);
+     for(let i=0;i<N;i++)order[i]=i;
+     for(let i=N-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const tmp=order[i];order[i]=order[j];order[j]=tmp;}
+     for(let i=0;i<N;i++){sides[i]=Math.floor(Math.random()*4);phase[i]=Math.random();}
+     const res=await fetch(data.scene);if(!res.ok)throw Error('scene');
+     image=await createImageBitmap(await res.blob());
+     ctx.drawImage(layer,0,0);schedule();
+   }catch{postMessage({type:'error'});}
+ }else if(data.type==='progress'){
+   target=Math.max(target,Math.min(.9,data.value));if(image)schedule();
+ }else if(data.type==='finish'){
+   target=1;done=true;if(image)schedule();
+ }
 };
