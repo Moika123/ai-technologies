@@ -174,7 +174,7 @@ Corrige el envío del resumen a proveedores personalizados y a Gemma local. Los 
 
 Sitio web adaptable con portada, catálogo y asistente de IA. El código público sigue en GitHub Pages; las funciones de servidor y los datos persistentes usan Cloudflare Pages Functions y D1. No requiere mantener un servidor virtual encendido.
 
-Creado por Moisés, con asistencia de ChatGPT en el diseño y desarrollo.
+Creado por Moisés.
 
 ## Páginas
 
