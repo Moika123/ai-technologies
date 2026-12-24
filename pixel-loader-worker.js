@@ -8,12 +8,12 @@ function frame(){
  if(image){
   const count=Math.floor(shown*tiles.length);
   if(done && shown>=.98 || reduced && done){layer.drawImage(image,0,0);painted=tiles.length;}
-  else for(let n=0;n<24 && painted<count;n++){
+  else for(let n=0;n<8 && painted<count;n++){
    const i=painted++, x=tiles.positions[i*2], y=tiles.positions[i*2+1];layer.drawImage(image,x,y,T,T,x,y,T,T);
   }
   ctx.drawImage(layer.canvas,0,0);
   if(!reduced && !done){
-   for(let i=0;i<12;i++){
+   for(let i=0;i<8;i++){
     const id=(painted+i*97)%tiles.length, px=tiles.positions[id*2], py=tiles.positions[id*2+1];
     const side=tiles.sides[id], f=(now/900+tiles.phases[id])%1, d=(1-f)**2;
     const x=px+((side===0?-T:side===1?W:px)-px)*d;
@@ -27,7 +27,7 @@ function frame(){
   if(!finishAt)finishAt=now;
   if(reduced || now-finishAt>300){postMessage({type:'finished'});return;}
  }
- setTimeout(frame,40);
+ setTimeout(frame,50);
 }
 let reduced=false;
 onmessage=async ({data})=>{
