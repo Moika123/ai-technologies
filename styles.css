@@ -6108,3 +6108,5 @@ button:hover {
     transition: none !important
   }
 }
+
+.brand-render{width:42px;height:42px;object-fit:contain;display:block;flex:none}

@@ -1,140 +1,144 @@
-## Versión 0.7.83
+## Versión 0.7.84
+
+Logo 3D renderizado con Cycles, versiones WebP y favicon.
+
+## Versión 0.7.84
 
 Árbol pixelado renovado, controles con bordes definidos y revelado de carga mediante máscara.
 
-## Versión 0.7.83
+## Versión 0.7.84
 
 Se ajustó la altura y escala de las cabañas prerenderizadas para asentarlas sobre el suelo.
 
-## Versión 0.7.83
+## Versión 0.7.84
 
 Se alinearon las cabañas con sus coordenadas y se redujo el dibujo por cuadro de la introducción.
 
-## Versión 0.7.83
+## Versión 0.7.84
 
 Cabañas prerenderizadas con Blender Cycles, materiales, sombras e iluminación cálida. La carga utiliza la misma escena.
 
-## Versión 0.7.83
+## Versión 0.7.84
 
 La intro organiza posiciones, direcciones y fases en componentes contiguos y descarta fragmentos fuera de pantalla.
 
-## Versión 0.7.83
+## Versión 0.7.84
 
 La intro usa bloques de 8 píxeles y limita las operaciones de dibujo.
 
-## Versión 0.7.83
+## Versión 0.7.84
 
 Se corrigió el progreso de dibujo del paisaje y se redujo el trabajo por cuadro.
 
-## Versión 0.7.83
+## Versión 0.7.84
 
 La carga completa la capa final de una sola vez para evitar miles de dibujos al terminar.
 
-## Versión 0.7.83
+## Versión 0.7.84
 
 Se corrige el cálculo de posición de los fragmentos en la carga alternativa.
 
-## Versión 0.7.83
+## Versión 0.7.84
 
 Terreno más bajo, cabañas prerenderizadas con iluminación y controles cuadrados.
 
-## Versión 0.7.83
+## Versión 0.7.84
 
 Los fragmentos entran desde los bordes de la pantalla.
 
-## Versión 0.7.83
+## Versión 0.7.84
 
 Se corrigió una variable de altura que impedía dibujar la introducción de carga.
 
-## Versión 0.7.83
+## Versión 0.7.84
 
 Carga con el doble de fragmentos y dibujo incremental limitado por cuadro.
 
-## Versión 0.7.83
+## Versión 0.7.84
 
 La animación reconstruye el paisaje con fragmentos más pequeños y más partículas.
 
-## Versión 0.7.83
+## Versión 0.7.84
 
 La escena reserva los últimos píxeles hasta que Godot confirma el arranque.
 
-## Versión 0.7.83
+## Versión 0.7.84
 
 La animación de carga se dibuja en un proceso independiente cuando el navegador lo permite.
 
-## Versión 0.7.83
+## Versión 0.7.84
 
 La imagen de carga se completa al terminar la descarga mientras Godot prepara la aplicación.
 
-## Versión 0.7.83
+## Versión 0.7.84
 
 Una sola pantalla de carga con recorridos aleatorios por apertura. Botones de Godot con estados de foco, pulsación y cursor mejorados.
 
-## Versión 0.7.83
+## Versión 0.7.84
 
 Se desactiva la imagen de arranque de Godot para conservar una sola pantalla de carga. Los fragmentos cambian su orden y recorrido en cada apertura.
 
-## Versión 0.7.83
+## Versión 0.7.84
 
 La carga reconstruye el paisaje y sus habitantes desde los cuatro bordes. El movimiento se mantiene durante las esperas y termina cuando Godot inicia.
 
-## Versión 0.7.83
+## Versión 0.7.84
 
 Carga interactiva en píxeles sincronizada con el progreso de Godot, con animación final.
 
-## Versión 0.7.83
+## Versión 0.7.84
 
 Pantalla de carga personalizada de la villa e icono vectorial de pantalla completa.
 
-## Versión 0.7.83
+## Versión 0.7.84
 
 La interfaz de la villa, sus herramientas y sus controles viven dentro de Godot. La página web aloja únicamente la exportación. El resto del sitio conserva su interfaz web.
 
-## Versión 0.7.83
+## Versión 0.7.84
 
 Se eliminó la villa clásica, sus archivos de simulación y su acceso. La villa Godot sigue disponible.
 
-## Versión 0.7.83
+## Versión 0.7.84
 
 La villa abre una exportación web de Godot 4.8. El motor WASM se distribuye comprimido y se carga al entrar. Los vecinos tienen necesidades y objetivos locales. La villa clásica fue retirada. La IA avanzada anterior todavía no se ha portado por completo. Las plantillas completas de Godot se instalaron localmente y no forman parte del sitio.
 
-## Versión 0.7.83
+## Versión 0.7.84
 
 El pueblo incorpora estratos de montaña, contraventanas, guirnaldas y vegetación pixelada exportada desde Godot. El paisaje estático se vuelve a prerenderizar. La hoja PNG se puede editar en Pixelorama.
 
-## Versión 0.7.83
+## Versión 0.7.84
 
 Portada y catálogo incorporan una ilustración 3D renderizada con Blender y optimizada en WebP. El paisaje del pueblo conserva su capa prerenderizada. Para regenerar la ilustración ejecuta Blender en segundo plano con `-P render-studio.py`.
 
-## Versión 0.7.83
+## Versión 0.7.84
 
 El paisaje estático del pueblo se carga como WebP prerenderizado sin pérdida. Los habitantes, daños e iluminación siguen siendo interactivos. Para regenerarlo ejecuta `python render-village.py` con Chrome y Pillow.
 
-## Versión 0.7.83
+## Versión 0.7.84
 
 Vista de voz oscura con esfera central azul y blanca, nubes suaves animadas y controles inferiores.
 
-## Versión 0.7.83
+## Versión 0.7.84
 
 La esfera de Live usa nubes diagonales azules y blancas con movimiento suave.
 
-## Versión 0.7.83
+## Versión 0.7.84
 
 Live utiliza capas de color difuminadas en movimiento y responde visualmente cuando la IA habla.
 
-## Versión 0.7.83
+## Versión 0.7.84
 
 Live muestra una esfera flotante animada sin panel rectangular. Los controles permanecen disponibles debajo.
 
-## Versión 0.7.83
+## Versión 0.7.84
 
 Live presenta un panel compacto con esfera animada, micrófono silenciable, cierre y transcripción desplegable.
 
-## Versión 0.7.83
+## Versión 0.7.84
 
 Corrige la recepción de mensajes binarios de Gemini Live y utiliza la misma configuración de conexión que emite Cloudflare. Excluye modelos de traducción y dúplex del modo de conversación actual.
 
-## Versión 0.7.83
+## Versión 0.7.84
 
 Corrige el envío del resumen a proveedores personalizados y a Gemma local. Los recordatorios explícitos se guardan sin requerir una llamada a Gemini al ejecutarse. La API distingue avisos de tareas de IA. Para ejecutar los avisos a su hora hay que desplegar también el Worker programado.
 
@@ -231,7 +235,7 @@ Compacta la barra del asistente para móviles en dos filas, manteniendo visibles
 
 Añade el metadato estándar de instalación móvil para acompañar la etiqueta específica de Apple y evitar el aviso de compatibilidad en Chrome. Es una corrección de metadatos; no cambia la interfaz.
 
-## Versión 0.7.83
+## Versión 0.7.84
 
 Se amplió el entrenamiento de la red de valoración con más situaciones
 y se corrigieron las secuencias incompletas y los intentos prematuros de reparación.
@@ -248,7 +252,7 @@ Se mejoraron los controles de cámara y la adaptación de las páginas.
 Se integraron los estilos de corrección en hojas por página, conservando
 el orden de la cascada. Se retiraron las hojas anteriores sin uso.
 
-## Versión 0.7.83
+## Versión 0.7.84
 
 Se amplió el entrenamiento de la red de valoración con más situaciones
 y se corrigieron las secuencias incompletas y los intentos prematuros de reparación.
