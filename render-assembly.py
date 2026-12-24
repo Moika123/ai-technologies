@@ -1,8 +1,11 @@
 """Render the home intro in Blender/Cycles. Run with Blender in background."""
-import bpy, math, random
+import bpy, math, random, os
+import importlib.util
 from mathutils import Vector
 from pathlib import Path
 root=Path(__file__).resolve().parent
+spec=importlib.util.spec_from_file_location('intro_render_bounds',root/'intro-render-bounds.py')
+bounds=importlib.util.module_from_spec(spec);spec.loader.exec_module(bounds)
 bpy.ops.wm.open_mainfile(filepath=str(root/'logo-studio.blend'))
 scene=bpy.context.scene
 camera=scene.camera
@@ -69,6 +72,7 @@ scene.render.image_settings.file_format='PNG'
 bpy.ops.wm.save_as_mainfile(filepath=str(root/'intro-studio.blend'))
 for f in [1,4,7,10,13,16,19,22,25,27,30,32,36,40,43]:
  scene.frame_set(f)
+ bounds.set_intro_bounds(scene, enabled=os.environ.get('INTRO_FULL_FRAME') != '1')
  scene.render.filepath=str(folder/f'{f:03}.png')
  bpy.ops.render.render(write_still=True)
  print('INTRO_FRAME',f,flush=True)
