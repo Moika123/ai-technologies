@@ -61,16 +61,17 @@ for i in range(18):
  original=tuple(o.scale)
  key(o,'scale',start,original);key(o,'scale',23,original);key(o,'scale',27,(.001,)*3)
 scene.frame_start=1;scene.frame_end=43
-scene.render.engine='CYCLES';scene.cycles.device='CPU';scene.cycles.samples=32
+scene.render.engine='CYCLES';scene.cycles.device='CPU';scene.cycles.samples=64
 scene.cycles.use_denoising=True
+scene.cycles.denoising_quality='HIGH';scene.cycles.denoising_prefilter='ACCURATE'
 # Reuse Cycles scene data across frames in this render process.
 scene.render.use_persistent_data=True
-scene.render.resolution_x=1280;scene.render.resolution_y=720;scene.render.resolution_percentage=100
+scene.render.resolution_x=1920;scene.render.resolution_y=1080;scene.render.resolution_percentage=100
 scene.render.film_transparent=True
 folder=Path.home()/'AppData'/'Local'/'Temp'/'ai-assembly-frames';folder.mkdir(parents=True,exist_ok=True)
 scene.render.image_settings.file_format='PNG'
 bpy.ops.wm.save_as_mainfile(filepath=str(root/'intro-studio.blend'))
-for f in [1,4,7,10,13,16,19,22,25,27,30,32,36,40,43]:
+for f in range(1,44):
  scene.frame_set(f)
  bounds.set_intro_bounds(scene, enabled=os.environ.get('INTRO_FULL_FRAME') != '1')
  scene.render.filepath=str(folder/f'{f:03}.png')

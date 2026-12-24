@@ -1,13 +1,14 @@
-"""Pack the Cycles assembly keyframes at 720p for the web."""
+"""Pack the full 1080p Cycles sequence for the homepage."""
 from pathlib import Path
+import os
 from PIL import Image
 root=Path(__file__).resolve().parent
-folder=Path.home()/'AppData'/'Local'/'Temp'/'ai-assembly-frames'
-frames=[1,4,7,10,13,16,19,22,25,27,30,32,36,40,43]
-# Separate images allow the browser to release each decoded frame.
-out=root/'assets/intros/assembly';out.mkdir(parents=True,exist_ok=True)
-for f in frames:
- im=Image.open(folder/f'{f:03}.png').convert('RGBA')
- if im.size!=(1280,720): raise ValueError(im.size)
- im.save(out/f'{f:03}.webp',quality=92,method=6)
-print('Packed',len(frames),'720p frames')
+folder=Path(os.environ['TEMP'])/'intro-1080-frames'
+out=root/'assets/intros/assembly'
+out.mkdir(parents=True,exist_ok=True)
+for f in range(1,44):
+ with Image.open(folder/f'{f:03}.png') as src:
+  if src.size!=(1920,1080): raise ValueError((f,src.size))
+  src.convert('RGBA').save(out/f'{f:03}.webp',quality=94,method=2)
+print('Packed 43 frames at 1080p')
+
