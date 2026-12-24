@@ -1,0 +1,17 @@
+/* Prerendered Cycles brand animations. */
+.intro-screen::before {
+  content:""; position:absolute; inset:0; background:#101115 url("assets/intros/home.webp") center 39% / min(100vw, 960px) auto no-repeat;
+  pointer-events:none;
+}
+.intro-screen[data-intro="assistant"]::before {background-image:url("assets/intros/assistant.webp")}
+.intro-screen .intro-mark,.intro-screen .intro-particle {display:none}
+.intro-screen {align-items:end;padding-bottom:max(7vh,32px)}
+.intro-screen .intro-content {animation:none}
+.intro-screen .intro-kicker {margin-top:0}
+@media(max-aspect-ratio: 4/5) {
+ .intro-screen::before {background-position:center 32%;background-size:100vw auto}
+ .intro-screen {padding-bottom:12vh}
+}
+@media(prefers-reduced-motion:reduce) {
+ .intro-screen::before {background-image:url("assets/intros/brand-master.webp");background-size:120px auto}
+}

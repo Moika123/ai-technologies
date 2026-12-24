@@ -1,16 +1,20 @@
-## Versión 0.7.89 — Cartel del catálogo
+## Version 0.7.90 - Logo e intros prerenderizadas
+
+Logo frontal de Cycles con esquinas redondeadas y estrella. Intros animadas WebP para portada y asistente.
+
+## Versión 0.7.90 — Cartel del catálogo
 
 El cartel aparece arriba y su fondo es semitransparente.
 
-## Versión 0.7.89 — Zona de juegos clásica
+## Versión 0.7.90 — Zona de juegos clásica
 
 La Zona de juegos usa Canvas 2D sin Godot ni IA. Conserva vecinos caminando y un catálogo sin juegos.
 
-## Versión 0.7.89 — Base del catálogo de juegos
+## Versión 0.7.90 — Base del catálogo de juegos
 
 Se retiraron Preguntar a la villa, Pausa y Herramientas. Se añadió una base de catálogo adaptable con espacios vacíos, sin juegos todavía.
 
-## Versión 0.7.89 — Villa navideña
+## Versión 0.7.90 — Villa navideña
 
 Paisaje de Cycles con montañas, casas y cielo renovados. Godot añade vecinos, luces, humo y sprites del sol y la luna. Se optimizó la intro de carga.
 
