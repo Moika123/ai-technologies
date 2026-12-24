@@ -14,8 +14,8 @@ for i,x in enumerate(xs):
  center=(world[i]-world[0]+1.1)*scale
  left=max(0,round(center-1.35*scale)); right=min(src.width,round(center+1.35*scale))
  tile=src.crop((left,0,right,src.height))
- tile=tile.resize((27,27),Image.Resampling.LANCZOS)
- out.alpha_composite(tile,(x-13,211))
+ tile=tile.resize((27,39),Image.Resampling.LANCZOS)
+ out.alpha_composite(tile,(x-13,193))
 out.save(root/"cabins.png")
 base=Image.open(root/"landscape.webp").convert("RGBA")
 base.alpha_composite(out)
