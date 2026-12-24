@@ -1188,7 +1188,7 @@ body {
   .feature-sparkle,
   .feature-download i,
   .step-line,
-  .chatgpt-wordmark span,
+  .brand-wordmark span,
   .welcome-orb-bob,
   .tool-card::after,
   .app-card,
@@ -5157,7 +5157,7 @@ button:hover {
   letter-spacing: 1.25px
 }
 
-.chatgpt-wordmark {
+.brand-wordmark {
   display: flex;
   align-items: center;
   gap: 7px;
@@ -5165,7 +5165,7 @@ button:hover {
   font: 500 15px var(--font-display)
 }
 
-.chatgpt-wordmark span {
+.brand-wordmark span {
   color: #b3a5ff;
   font-size: 17px;
   animation: twinkle 3s ease-in-out infinite
@@ -5217,7 +5217,7 @@ button:hover {
     display: none
   }
 
-  .chatgpt-wordmark {
+  .brand-wordmark {
     font-size: 12px
   }
 
@@ -5314,7 +5314,7 @@ button:hover {
 }
 
 @media(prefers-reduced-motion:reduce) {
-  .chatgpt-wordmark span {
+  .brand-wordmark span {
     animation: none
   }
 }
@@ -6070,7 +6070,7 @@ button:hover {
   }
 
   .creator-credit-label,
-  .chatgpt-wordmark,
+  .brand-wordmark,
   .creator-credit small {
     font-size: 12px !important;
     line-height: 1.45

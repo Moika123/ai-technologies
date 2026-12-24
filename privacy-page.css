@@ -568,7 +568,7 @@ body.apps-body {
 }
 
 .creator-copy h2,
-.creator-credit .chatgpt-wordmark {
+.creator-credit .brand-wordmark {
   color: var(--text-primary) !important;
 }
 
@@ -586,7 +586,7 @@ body.apps-body {
   color: #e2b49a !important;
 }
 
-.chatgpt-wordmark span {
+.brand-wordmark span {
   color: var(--accent-sage) !important;
 }
 
@@ -1067,7 +1067,7 @@ body.privacy-body {
   color: #24241c !important;
 }
 
-.assistant-body :where(.sidebar-link-icon, .addons-link .sidebar-link-icon, .title-spark-mini, .assistant-eyebrow > span, .welcome-section-heading > span, .assistant-content a, .assistant-footer a, .privacy-disclaimer a, .chatgpt-wordmark span) {
+.assistant-body :where(.sidebar-link-icon, .addons-link .sidebar-link-icon, .title-spark-mini, .assistant-eyebrow > span, .welcome-section-heading > span, .assistant-content a, .assistant-footer a, .privacy-disclaimer a, .brand-wordmark span) {
   color: var(--accent-sage) !important;
 }
 

@@ -5073,11 +5073,11 @@ select {
   color: #6e6e73;
 }
 
-.welcome-body .chatgpt-wordmark {
+.welcome-body .brand-wordmark {
   color: #1c1c1e;
 }
 
-.welcome-body .chatgpt-wordmark span {
+.welcome-body .brand-wordmark span {
   color: #0066cc;
 }
 
@@ -5529,11 +5529,11 @@ select {
   color: #a5afbb;
 }
 
-.welcome-body .chatgpt-wordmark {
+.welcome-body .brand-wordmark {
   color: #e4dfff;
 }
 
-.welcome-body .chatgpt-wordmark span {
+.welcome-body .brand-wordmark span {
   color: #b3a5ff;
 }
 
@@ -6059,7 +6059,7 @@ select {
   box-shadow: 0 12px 32px #438cff30;
 }
 
-.welcome-body .chatgpt-wordmark span {
+.welcome-body .brand-wordmark span {
   color: #9b8cff;
 }
 
@@ -9973,7 +9973,7 @@ body.apps-body {
 }
 
 .creator-copy h2,
-.creator-credit .chatgpt-wordmark {
+.creator-credit .brand-wordmark {
   color: var(--text-primary) !important;
 }
 
@@ -9991,7 +9991,7 @@ body.apps-body {
   color: #e2b49a !important;
 }
 
-.chatgpt-wordmark span {
+.brand-wordmark span {
   color: var(--accent-sage) !important;
 }
 
@@ -10472,7 +10472,7 @@ body.privacy-body {
   color: #24241c !important;
 }
 
-.assistant-body :where(.sidebar-link-icon, .addons-link .sidebar-link-icon, .title-spark-mini, .assistant-eyebrow > span, .welcome-section-heading > span, .assistant-content a, .assistant-footer a, .privacy-disclaimer a, .chatgpt-wordmark span) {
+.assistant-body :where(.sidebar-link-icon, .addons-link .sidebar-link-icon, .title-spark-mini, .assistant-eyebrow > span, .welcome-section-heading > span, .assistant-content a, .assistant-footer a, .privacy-disclaimer a, .brand-wordmark span) {
   color: var(--accent-sage) !important;
 }
 
