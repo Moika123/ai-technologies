@@ -1,5 +1,5 @@
 // Small batches of cached landscape blocks keep loading inexpensive.
-let ctx, image, layer, tiles=[], painted=0, target=0, shown=0, done=false, last=0, finishAt=0;
+let ctx, image, layer, mask, maskCtx, tiles=[], painted=0, target=0, shown=0, done=false, last=0, finishAt=0;
 const W=640,H=360,T=8;
 function frame(){
  const now=performance.now(), dt=Math.min(50,now-(last||now-16));last=now;
@@ -7,11 +7,18 @@ function frame(){
  if(target-shown<.001)shown=target;
  if(image){
   const count=Math.floor(shown*tiles.length);
-  if(done && shown>=.98 || reduced && done){layer.drawImage(image,0,0);painted=tiles.length;}
-  else for(let n=0;n<8 && painted<count;n++){
-   const i=painted++, x=tiles.positions[i*2], y=tiles.positions[i*2+1];layer.drawImage(image,x,y,T,T,x,y,T,T);
+  if(done && shown>=.98 || reduced && done){painted=tiles.length;}
+  else for(let n=0;n<96 && painted<count;n++){
+   const i=painted++, x=tiles.positions[i*2], y=tiles.positions[i*2+1];
+   maskCtx.fillRect(x/T,y/T,1,1);
   }
-  ctx.drawImage(layer.canvas,0,0);
+  ctx.clearRect(0,0,W,H);
+  ctx.imageSmoothingEnabled=false;
+  ctx.drawImage(mask,0,0,W,H);
+  ctx.globalCompositeOperation='source-in';
+  ctx.drawImage(image,0,0);
+  ctx.globalCompositeOperation='source-over';
+  if(painted===tiles.length)ctx.drawImage(image,0,0);
   if(!reduced && !done){
    for(let i=0;i<8;i++){
     const id=(painted+i*97)%tiles.length, px=tiles.positions[id*2], py=tiles.positions[id*2+1];
@@ -34,7 +41,8 @@ onmessage=async ({data})=>{
  if(data.type==='init'){
   try{
    data.canvas.width=W;data.canvas.height=H;ctx=data.canvas.getContext('2d');ctx.imageSmoothingEnabled=false;
-   layer=new OffscreenCanvas(W,H).getContext('2d');reduced=data.reduced;
+   layer=new OffscreenCanvas(W,H).getContext('2d');
+   mask=new OffscreenCanvas(W/T,H/T);maskCtx=mask.getContext('2d');reduced=data.reduced;
    // Entities are indices into contiguous component arrays.
    const count=(W/T)*(H/T);
    const order=Array.from({length:count},(_,i)=>i);

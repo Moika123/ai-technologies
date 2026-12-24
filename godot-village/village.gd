@@ -2,6 +2,7 @@ extends Node2D
 
 const LAND = preload("res://landscape.webp")
 const CABINS = preload("res://cabins.png")
+const TREE = preload("res://tree.png")
 const W = 640
 const H = 360
 var people: Array[Dictionary] = []
@@ -50,7 +51,12 @@ func box(color: Color, radius: int = 14) -> StyleBoxFlat:
 	style.content_margin_top = 8
 	style.content_margin_bottom = 8
 	style.border_color = Color("#b58b64")
-	style.set_border_width_all(1)
+	style.set_border_width_all(2)
+	style.border_width_top = 3
+	style.border_width_bottom = 3
+	style.shadow_color = Color("#21151e90")
+	style.shadow_size = 0
+	style.shadow_offset = Vector2(0, 2)
 	return style
 
 func button(text: String, parent: Control, action: Callable) -> Button:
@@ -316,8 +322,9 @@ func _draw() -> void:
 	draw_texture_rect(LAND,Rect2(0,0,W,H),false)
 	if not night:
 		draw_rect(Rect2(0,0,W,33),Color("#95bde2"))
-	draw_texture_rect(CABINS,Rect2(0,24,W,H),false)
-	draw_set_transform(Vector2(0,24))
+	draw_texture_rect(CABINS,Rect2(0,0,W,H),false)
+	draw_texture_rect(TREE,Rect2(0,0,W,H),false)
+	draw_set_transform(Vector2(0,0))
 	for h in homes:
 		var x := int(h.x)
 		if h.damage>=2:
@@ -349,7 +356,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		var closest := -1
 		var distance := 15.0
 		for i in range(people.size()):
-			var d := absf(people[i].x-pos.x)+absf(238-pos.y)
+			var d := absf(people[i].x-pos.x)+absf(214-pos.y)
 			if d<distance: distance=d; closest=i
 		if closest>=0:
 			if ui_tool=="Regalo":
