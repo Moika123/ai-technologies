@@ -60,6 +60,8 @@ for i in range(18):
 scene.frame_start=1;scene.frame_end=43
 scene.render.engine='CYCLES';scene.cycles.device='CPU';scene.cycles.samples=32
 scene.cycles.use_denoising=True
+# Reuse Cycles scene data across frames in this render process.
+scene.render.use_persistent_data=True
 scene.render.resolution_x=1280;scene.render.resolution_y=720;scene.render.resolution_percentage=100
 scene.render.film_transparent=True
 folder=Path.home()/'AppData'/'Local'/'Temp'/'ai-assembly-frames';folder.mkdir(parents=True,exist_ok=True)
