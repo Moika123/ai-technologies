@@ -107,7 +107,7 @@ func build_interface() -> void:
 	var row := HBoxContainer.new()
 	top.add_child(row)
 	var title := Label.new()
-	title.text = "AI technologies"
+	title.text = "Zona de juegos"
 	title.add_theme_color_override("font_color",Color("#f4ce91"))
 	title.add_theme_font_size_override("font_size",18)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -119,73 +119,53 @@ func build_interface() -> void:
 	full.tooltip_text = "Pantalla completa"
 	full.accessibility_name = "Pantalla completa"
 	full.custom_minimum_size = Vector2(46,44)
-	var bottom := HBoxContainer.new()
-	bottom.add_theme_constant_override("separation",6)
-	ui_root.add_child(bottom)
-	bottom.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	bottom.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	bottom.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	bottom.position.y -= 12
-	button("Preguntar a la villa",bottom,toggle_guide)
-	button("Herramientas",bottom,func(): tools_panel.visible = not tools_panel.visible)
-	button("Pausa",bottom,func(): paused = not paused)
-	guide_panel = PanelContainer.new()
-	guide_panel.add_theme_stylebox_override("panel",box(Color("#211a27f5")))
-	ui_root.add_child(guide_panel)
-	guide_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	guide_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	guide_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	guide_panel.position.y -= 66
-	var guide := VBoxContainer.new()
-	guide.custom_minimum_size.x = 270
-	guide_panel.add_child(guide)
-	var caption := Label.new()
-	caption.text = "Guía de la villa"
-	guide.add_child(caption)
-	command_input = LineEdit.new()
-	command_input.placeholder_text = "Ej. Repara las casas"
-	command_input.max_length = 300
-	guide.add_child(command_input)
-	command_input.text_submitted.connect(func(_s): submit_command())
-	button("Enviar orden",guide,submit_command)
-	ui_status = Label.new()
-	ui_status.text = "Escribe una orden para los vecinos."
-	ui_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	guide.add_child(ui_status)
-	guide_panel.visible = false
-	tools_panel = PanelContainer.new()
-	tools_panel.add_theme_stylebox_override("panel",box(Color("#211a27f5")))
-	ui_root.add_child(tools_panel)
-	tools_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
-	tools_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	tools_panel.position.y -= 66
-	var tools := VBoxContainer.new()
-	tools_panel.add_child(tools)
-	tool_label = Label.new()
-	tool_label.text = "Modo: Hablar"
-	tools.add_child(tool_label)
-	for name in ["Hablar","Regalo","Ayudar"]:
-		button(name,tools,select_tool.bind(name))
-	tools_panel.visible = false
 
-var tools_panel: PanelContainer
-
-func toggle_guide() -> void:
-	guide_panel.visible = not guide_panel.visible
-	if guide_panel.visible:
-		command_input.grab_focus()
-
-func select_tool(name: String) -> void:
-	ui_tool = name
-	tool_label.text = "Modo: " + name
-	tools_panel.visible = false
-	reply("Modo " + name + " activado. Toca un vecino.")
-
-func submit_command() -> void:
-	var text := command_input.text.strip_edges()
-	if text.is_empty(): return
-	command(text)
-	command_input.clear()
+	# Catalog layout with an empty data set. Slots are decorative until games exist.
+	var catalog := PanelContainer.new()
+	catalog.add_theme_stylebox_override("panel",box(Color("#211a27f5")))
+	ui_root.add_child(catalog)
+	catalog.anchor_left = 0.05
+	catalog.anchor_right = 0.95
+	catalog.anchor_top = 0.20
+	catalog.anchor_bottom = 0.91
+	var stack := VBoxContainer.new()
+	stack.add_theme_constant_override("separation",8)
+	catalog.add_child(stack)
+	var heading := Label.new()
+	heading.text = "Catálogo de juegos"
+	heading.add_theme_font_size_override("font_size",22)
+	heading.add_theme_color_override("font_color",Color("#f4ce91"))
+	stack.add_child(heading)
+	var subtitle := Label.new()
+	subtitle.text = "Tu espacio para descubrir juegos"
+	subtitle.add_theme_color_override("font_color",Color("#d3bfae"))
+	stack.add_child(subtitle)
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	grid.add_theme_constant_override("h_separation",8)
+	stack.add_child(grid)
+	for i in range(3):
+		var slot := PanelContainer.new()
+		slot.add_theme_stylebox_override("panel",box(Color("#352938")))
+		slot.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		slot.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		grid.add_child(slot)
+		var center := CenterContainer.new()
+		slot.add_child(center)
+		var mark := Label.new()
+		mark.text = "Próximamente"
+		mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		mark.add_theme_color_override("font_color",Color("#d3bfae"))
+		center.add_child(mark)
+	var note := Label.new()
+	note.text = "Todavía no hay juegos disponibles."
+	note.add_theme_color_override("font_color",Color("#fff0dc"))
+	stack.add_child(note)
+	var resize_grid := func():
+		grid.columns = 1 if get_viewport_rect().size.x < 420 else 3
+	resize_grid.call()
+	get_viewport().size_changed.connect(resize_grid)
 
 func open_page(path: String) -> void:
 	if OS.has_feature("web"):
@@ -199,11 +179,8 @@ func _web_command(args: Array) -> void:
 	if args.size() > 0:
 		command(str(args[0]))
 
-func reply(text: String) -> void:
-	if ui_status:
-		ui_status.text = text
-		if guide_panel and not guide_panel.visible:
-			guide_panel.visible = true
+func reply(_text: String) -> void:
+	pass
 
 func command(text: String) -> void:
 	var s := text.to_lower().strip_edges()
