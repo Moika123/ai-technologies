@@ -1,7 +1,0 @@
-#status { background:#151019; z-index:10; }
-#studio-loader { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; align-items:center; color:#f5dfc6; font:16px system-ui,sans-serif; }
-#pixel-loader { width:100%; height:100%; position:absolute; inset:0; object-fit:contain; image-rendering:pixelated; touch-action:pan-y; }
-#studio-loader strong, #loader-stage { position:relative; z-index:1; margin:0; padding:4px 12px; background:#19131cdd; }
-#studio-loader strong { position:absolute; top:max(12px,env(safe-area-inset-top)); left:14px; font-size:17px; }
-#loader-stage { position:absolute; bottom:32px; font-size:14px; border-radius:8px; }
-#status-progress { z-index:2; bottom:15px; width:min(240px,65%); height:5px; accent-color:#d99a65; }

@@ -1,8 +1,12 @@
-## Versión 0.7.87 — Base del catálogo de juegos
+## Versión 0.7.88 — Zona de juegos clásica
+
+La Zona de juegos usa Canvas 2D sin Godot ni IA. Conserva vecinos caminando y un catálogo sin juegos.
+
+## Versión 0.7.88 — Base del catálogo de juegos
 
 Se retiraron Preguntar a la villa, Pausa y Herramientas. Se añadió una base de catálogo adaptable con espacios vacíos, sin juegos todavía.
 
-## Versión 0.7.87 — Villa navideña
+## Versión 0.7.88 — Villa navideña
 
 Paisaje de Cycles con montañas, casas y cielo renovados. Godot añade vecinos, luces, humo y sprites del sol y la luna. Se optimizó la intro de carga.
 
