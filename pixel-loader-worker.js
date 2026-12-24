@@ -9,15 +9,17 @@ function frame(){
   const count=Math.floor(shown*tiles.length);
   if(done && shown>=.98 || reduced && done){layer.drawImage(image,0,0);painted=tiles.length;}
   else for(let n=0;n<24 && painted<count;n++){
-   const p=tiles[painted++];layer.drawImage(image,p.x,p.y,T,T,p.x,p.y,T,T);
+   const i=painted++, x=tiles.positions[i*2], y=tiles.positions[i*2+1];layer.drawImage(image,x,y,T,T,x,y,T,T);
   }
   ctx.drawImage(layer.canvas,0,0);
   if(!reduced && !done){
    for(let i=0;i<12;i++){
-    const p=tiles[(painted+i*97)%tiles.length], f=(now/900+p.r)%1, d=(1-f)**2;
-    const x=p.x+((p.side===0?-T:p.side===1?W:p.x)-p.x)*d;
-    const y=p.y+((p.side===2?-T:p.side===3?H:p.y)-p.y)*d;
-    ctx.drawImage(image,p.x,p.y,T,T,Math.round(x),Math.round(y),T,T);
+    const id=(painted+i*97)%tiles.length, px=tiles.positions[id*2], py=tiles.positions[id*2+1];
+    const side=tiles.sides[id], f=(now/900+tiles.phases[id])%1, d=(1-f)**2;
+    const x=px+((side===0?-T:side===1?W:px)-px)*d;
+    const y=py+((side===2?-T:side===3?H:py)-py)*d;
+    if(x>-T && x<W && y>-T && y<H)
+     ctx.drawImage(image,px,py,T,T,Math.round(x),Math.round(y),T,T);
    }
   }
  }
@@ -33,8 +35,18 @@ onmessage=async ({data})=>{
   try{
    data.canvas.width=W;data.canvas.height=H;ctx=data.canvas.getContext('2d');ctx.imageSmoothingEnabled=false;
    layer=new OffscreenCanvas(W,H).getContext('2d');reduced=data.reduced;
-   for(let y=0;y<H;y+=T)for(let x=0;x<W;x+=T)tiles.push({x,y,r:Math.random(),side:Math.floor(Math.random()*4)});
-   tiles.sort((a,b)=>a.r-b.r);
+   // Entities are indices into contiguous component arrays.
+   const count=(W/T)*(H/T);
+   const order=Array.from({length:count},(_,i)=>i);
+   for(let i=count-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
+   const positions=new Uint16Array(count*2), sides=new Uint8Array(count), phases=new Float32Array(count);
+   for(let i=0;i<count;i++){
+    const id=order[i];
+    positions[i*2]=(id%(W/T))*T;
+    positions[i*2+1]=Math.floor(id/(W/T))*T;
+    sides[i]=Math.floor(Math.random()*4); phases[i]=Math.random();
+   }
+   tiles={length:count,positions,sides,phases};
    const res=await fetch(data.scene);if(!res.ok)throw Error();
    image=await createImageBitmap(await res.blob());frame();
   }catch{postMessage({type:'error'});}
