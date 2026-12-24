@@ -119,6 +119,7 @@ body {
 		</div>
 
 		
+		
 		<script id="pixel-loader-script">(() => {
  const canvas=document.getElementById('pixel-loader');
  if(!canvas || !canvas.transferControlToOffscreen || !window.Worker) return;
@@ -201,6 +202,7 @@ body {
     ctx.fillStyle='#151019';ctx.fillRect(0,0,W,H);
     if(ready){
       const count=Math.floor(shown*tiles.length);
+      if(finishing && (shown>=.98 || reduced.matches)){layer.drawImage(scene,0,0);painted=tiles.length;}
       let budget=320; while(painted<count && budget-->0){
         const p=tiles[painted++];
         layer.drawImage(scene,p.x,p.y,T,TH,p.x,p.y,T,TH);
@@ -208,7 +210,7 @@ body {
       ctx.drawImage(assembled,0,0);
       if(!reduced.matches){
         // Active tiles travel from all four edges toward their final positions.
-        const active=Math.min(240,tiles.length-count);
+        const active=Math.min(120,tiles.length-count);
         for(let j=0;j<active;j++){
           const p=tiles[count+j];
           const phase=Math.min(1,Math.max(0,((now-start)*0.00065+p.delay)%1.25/1.05));

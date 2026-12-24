@@ -8,7 +8,8 @@ function frame(){
   if(target-shown<.0005) shown=target;
   ctx.fillStyle='#151019'; ctx.fillRect(0,0,W,H);
   if(picture){
-    const count=Math.floor(shown*tiles.length);
+    const count=painted;
+    if(done && !reduced && shown>=.98 || reduced && done){layer.drawImage(picture,0,0);painted=tiles.length;}
     let budget=320; while(painted<count && budget-->0){const p=tiles[painted++];layer.drawImage(picture,p.x,p.y,T,TH,p.x,p.y,T,TH);}
     ctx.drawImage(layer.canvas,0,0);
     if(!reduced){
