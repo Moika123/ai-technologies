@@ -34,3 +34,28 @@
 .assembly-intro::after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 43%,#303728 0%,#16191b 48%,#0c0e12 85%);opacity:var(--intro-backdrop,1);pointer-events:none}
 
 #assembly-video{display:block;object-fit:contain;mask-image:radial-gradient(ellipse at center,#000 54%,transparent 76%);}
+
+/* Keep the decoded video on its own layer without a costly animated mask. */
+#assembly-video{mask-image:none;display:block;object-fit:contain;background:#16191b}
+.assembly-stage{transition:opacity 180ms ease-out}
+.assembly-intro.is-revealing .assembly-stage{opacity:0}
+
+.assembly-intro{background:#16191b}
+.assembly-intro::after{display:none}
+.assembly-intro.is-revealing{background:transparent}
+
+/* Compositor-driven intro. No video decoding or per-frame canvas painting. */
+.assembly-intro{background:#16191b;isolation:isolate}
+.assembly-intro::after{display:none}
+.assembly-intro.is-revealing{background:transparent;pointer-events:none}
+.assembly-stage{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.assembly-core,.assembly-shape,.assembly-spark{position:absolute;left:50%;top:50%;pointer-events:none}
+.assembly-core{width:var(--core-size);height:var(--core-size);transform:translate(-50%,-50%);display:grid;place-items:center;will-change:transform}
+.assembly-logo{position:absolute;width:72%;height:72%;object-fit:contain;opacity:0}
+.assembly-border{position:absolute;inset:0;border:2px solid #b8d995;border-radius:12%;opacity:0}
+.assembly-shape{width:13px;height:13px;margin:-6px;background:var(--shape-color);opacity:0;will-change:transform,opacity}
+.assembly-shape.is-triangle{clip-path:polygon(50% 0,100% 100%,0 100%)}
+.assembly-shape.is-square{border-radius:3px}
+.assembly-shape.is-bar{width:17px;height:5px;border-radius:2px}
+.assembly-spark{width:5px;height:5px;margin:-2px;opacity:0}
+.assembly-intro.is-revealing .assembly-status{opacity:0}
