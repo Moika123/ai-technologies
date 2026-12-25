@@ -2,7 +2,7 @@
 // Keep downloadUrl empty until a real, trusted download destination is available.
 const apps = [
   { id: "assistant", name: "Asistente IA", category: "Ayuda", description: "Resuelve dudas, escribe y busca información en chats de WhatsApp.", symbol: "AI", theme: "purple", platforms: "En tu navegador", status: "Disponible", appUrl: "asistente.html", downloadUrl: "" },
-  { id: "arcade", name: "Zona de juegos", category: "Videojuegos", description: "Explora la Zona de juegos. Estamos preparando nuevos juegos.", symbol: "+", theme: "orange", platforms: "En tu navegador", status: "En preparación", appUrl: "arcade.html", downloadUrl: "" }
+  { id: "arcade", name: "Zona de juegos", category: "Videojuegos", description: "Un espacio para descubrir juegos. El catálogo está en preparación.", symbol: "J", theme: "orange", platforms: "En tu navegador", status: "En preparación", appUrl: "arcade.html", downloadUrl: "" }
 ];
 
 const grid = document.querySelector("#app-grid");
@@ -25,7 +25,7 @@ try { favorites = new Set(JSON.parse(localStorage.getItem(favoriteKey) || "[]"))
 favorites = new Set([...favorites].filter((id) => apps.some((app) => app.id === id)));
 
 const iconFor = (app) => app.id === "arcade"
-  ? '<img class="arcade-card-art" src="assets/arcade-card.svg" alt="" aria-hidden="true">'
+  ? '<span class="visual-icon game-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 9h12c3 0 5 3 6 8l1 5c.7 3-2 5-4 3l-5-4h-8l-5 4c-2 2-5-1-4-4l1-5c1-5 3-7 6-7Z"/><path d="M10 13v6m-3-3h6"/><circle cx="22" cy="14" r="1"/><circle cx="25" cy="17" r="1"/></svg></span>'
   : `<span class="visual-icon" aria-hidden="true">${app.symbol}</span>`;
 const normalizeSearch = (value) => value.toLocaleLowerCase("es").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 const initialQuery = new URLSearchParams(window.location.search).get("q");
@@ -43,7 +43,7 @@ function renderApps() {
 
   grid.innerHTML = visibleApps.map((app, index) => `
     <article class="app-card" style="animation-delay:${index * 70}ms" data-app-id="${app.id}">
-      <div class="card-visual visual-${app.theme}${app.id === "arcade" ? " arcade-visual" : ""}">
+      <div class="card-visual visual-${app.theme}">
         <span class="visual-label">AI TECHNOLOGIES / ${String(index + 1).padStart(2, "0")}</span>
         <button class="favorite-toggle${favorites.has(app.id) ? " is-favorite" : ""}" type="button" data-favorite="${app.id}" aria-label="${favorites.has(app.id) ? "Quitar de" : "Añadir a"} favoritas: ${app.name}" aria-pressed="${favorites.has(app.id)}">${favorites.has(app.id) ? "★" : "☆"}</button>
         <span class="visual-orbit" aria-hidden="true"></span>${iconFor(app)}

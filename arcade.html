@@ -1,6 +1,31 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#241b24"><title>Zona de juegos — AI technologies</title><link rel="icon" href="favicon.svg"><link rel="stylesheet" href="arcade-classic.css?v=0.7.94"><script src="arcade-classic.js?v=0.7.94" defer></script></head>
-<body><canvas id="village" aria-label="Paisaje navideño pixelado con vecinos caminando"></canvas>
-<header class="bar"><a class="brand" href="index.html"><img src="favicon.svg" alt="">AI technologies</a><nav aria-label="Navegación"><a href="apps.html">Catálogo</a><a href="asistente.html">Asistente</a><button id="fullscreen" type="button">Pantalla completa</button></nav></header>
-<main class="catalog"><div class="kicker">AI technologies</div><h1>Catálogo de juegos</h1><p>El catálogo está preparándose. Aquí aparecerán los juegos cuando estén disponibles.</p></main>
-</body></html>
+<html lang="es">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="theme-color" content="#151611">
+ <title>Juegos — AI technologies</title>
+ <link rel="icon" href="favicon.png">
+ <link rel="stylesheet" href="styles.css">
+ <style>
+ .games-page{min-height:100vh;background:#151611;color:#f1eee4}
+ .games-content{width:min(760px,calc(100% - 32px));margin:clamp(32px,8vh,80px) auto;padding:clamp(22px,5vw,44px);border:1px solid #45463a;border-radius:20px;background:#202119}
+ .games-content h1{font-size:clamp(30px,6vw,48px);margin:12px 0}
+ .games-content p{color:#c7c4b9;line-height:1.6}
+ .games-nav{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:16px clamp(16px,4vw,48px);border-bottom:1px solid #45463a}
+ .games-nav a{color:inherit;text-decoration:none}
+ .games-nav .brand{display:flex;align-items:center;gap:10px}
+ .games-nav img{width:36px;height:36px}
+ .games-content .button{display:inline-block;margin-top:16px}
+ </style>
+</head>
+<body class="games-page">
+ <header class="games-nav"><a class="brand" href="index.html"><img src="assets/logo-3d-96.webp" alt="">AI technologies</a><nav aria-label="Navegación"><a href="apps.html">Catálogo</a> · <a href="asistente.html">Asistente</a></nav></header>
+ <main class="games-content">
+  <div class="eyebrow">AI technologies</div>
+  <h1>Juegos</h1>
+  <p>Estamos preparando el catálogo. Los juegos aparecerán aquí cuando estén disponibles.</p>
+  <a class="button button-primary" href="apps.html">Volver a aplicaciones</a>
+ </main>
+</body>
+</html>

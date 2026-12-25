@@ -1,8 +1,8 @@
-/* Assistant intro still uses its prerendered artwork. */
+/* The assistant uses its own prerendered artwork. */
 .intro-screen::before {
-  content:"";position:absolute;inset:0;
-  background:#101115 url("assets/intros/home.webp") center 39% / min(100vw,960px) auto no-repeat;
-  pointer-events:none;
+ content:"";position:absolute;inset:0;
+ background:#101115 url("assets/intros/home.webp") center 39% / min(100vw,960px) auto no-repeat;
+ pointer-events:none;
 }
 .intro-screen[data-intro="assistant"]::before {background-image:url("assets/intros/assistant.webp")}
 .intro-screen .intro-mark,.intro-screen .intro-particle {display:none}
@@ -10,31 +10,47 @@
 .intro-screen .intro-content {animation:none}
 .intro-screen .intro-kicker {margin-top:0}
 @media(max-aspect-ratio:4/5) {
-  .intro-screen::before {background-position:center 32%;background-size:100vw auto}
-  .intro-screen {padding-bottom:12vh}
+ .intro-screen::before {background-position:center 32%;background-size:100vw auto}
+ .intro-screen {padding-bottom:12vh}
 }
-/* Home assembly: only the overlay fades. Its children remain visible during the burst. */
-.assembly-intro {padding:0;display:block;background:transparent;overflow:hidden;isolation:isolate}
+/* Home intro. Animate a few grouped layers using transform and opacity only. */
+.assembly-intro {padding:0;display:block;background:#16191b;overflow:hidden;isolation:isolate}
 .assembly-intro::before,.assembly-intro::after {display:none}
-.assembly-backdrop {position:absolute;inset:0;background:#16191b;pointer-events:none;z-index:0}
-.assembly-stage {position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}
+.assembly-stage {position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.assembly-art,.assembly-core {position:absolute;left:50%;top:50%;width:min(42vw,42vh,300px);height:min(42vw,42vh,300px);transform:translate(-50%,-50%);pointer-events:none}
+.assembly-art {width:min(72vw,72vh,520px);height:min(72vw,72vh,520px);overflow:visible}
+.assembly-orbit {position:absolute;left:50%;top:50%;width:min(72vw,72vh,520px);height:min(72vw,72vh,520px);opacity:0;animation:assembly-orbit 2.8s cubic-bezier(.22,.7,.25,1) both}
+.assembly-orbit svg {display:block;width:100%;height:100%}
+.assembly-orbit.orbit-1 {animation-delay:.35s}
+.assembly-orbit.orbit-2 {animation-delay:.7s}
+@keyframes assembly-orbit {
+ 0% {opacity:0;transform:translate(-50%,-50%) scale(1.25) rotate(-22deg)}
+ 15% {opacity:1}
+ 65% {opacity:1;transform:translate(-50%,-50%) scale(.65) rotate(12deg)}
+ 100% {opacity:0;transform:translate(-50%,-50%) scale(.12) rotate(24deg)}
+}
+.assembly-core {display:grid;place-items:center;animation:assembly-core 4.45s cubic-bezier(.25,.7,.2,1) both}
+@keyframes assembly-core {
+ 0%,66% {transform:translate(-50%,-50%) scale(1)}
+ 100% {transform:translate(calc(-50% - 50vw + 48px),calc(-50% + 50vh - 58px)) scale(.17)}
+}
+.assembly-logo,.assembly-border {position:absolute}
+.assembly-logo {width:72%;height:72%;object-fit:contain;animation:assembly-logo 3.2s ease-out both}
+@keyframes assembly-logo {0%,38%{opacity:0;transform:scale(.72)}72%{opacity:1;transform:scale(1.04)}100%{opacity:1;transform:scale(1)}}
+.assembly-border {inset:0;border:2px solid #b8d995;border-radius:12%;animation:assembly-border 2.9s ease-out both}
+@keyframes assembly-border {0%{opacity:0;transform:scale(.82)}20%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.06)}}
 .assembly-status {
-  position:absolute;bottom:max(20px,env(safe-area-inset-bottom));
-  left:max(20px,env(safe-area-inset-left));display:flex;align-items:center;
-  gap:10px;flex-wrap:wrap;max-width:calc(100% - 40px);z-index:2;
+ position:absolute;bottom:max(20px,env(safe-area-inset-bottom));left:max(20px,env(safe-area-inset-left));
+ display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:calc(100% - 40px);z-index:2;
 }
 .assembly-status .intro-status {margin:0;color:#e6e4d9;font-size:14px}
 .assembly-mini {width:32px;height:32px;background:url("assets/logo-3d-96.webp") center/contain no-repeat}
 .assembly-status .intro-skip {margin:0}
-.assembly-core,.assembly-shape,.assembly-spark {position:absolute;left:50%;top:50%;pointer-events:none}
-.assembly-core {width:var(--core-size);height:var(--core-size);transform:translate(-50%,-50%);display:grid;place-items:center}
-.assembly-logo {position:absolute;width:72%;height:72%;object-fit:contain;opacity:0}
-.assembly-border {position:absolute;inset:0;border:2px solid #b8d995;border-radius:12%;opacity:0}
-.assembly-shape {width:13px;height:13px;margin:-6px;background:var(--shape-color);opacity:0}
-.assembly-shape.is-triangle {clip-path:polygon(50% 0,100% 100%,0 100%)}
-.assembly-shape.is-square {border-radius:3px}
-.assembly-shape.is-bar {width:17px;height:5px;border-radius:2px}
-.assembly-spark {width:5px;height:5px;margin:-2px;opacity:0}
-.assembly-intro.is-revealing {pointer-events:none}
+.assembly-burst {position:absolute;left:48px;bottom:58px;width:160px;height:160px;transform:translate(-50%,50%) scale(.1);opacity:0}
+.assembly-burst svg {width:100%;height:100%}
+.assembly-intro.is-revealing {pointer-events:none;animation:assembly-exit .85s ease-out both}
+.assembly-intro.is-revealing .assembly-burst {animation:assembly-burst .85s ease-out both}
 .assembly-intro.is-revealing .assembly-status {opacity:0}
+@keyframes assembly-burst {0%{opacity:1;transform:translate(-50%,50%) scale(.1)}100%{opacity:0;transform:translate(-50%,50%) scale(4)}}
+@keyframes assembly-exit {0%{opacity:1}100%{opacity:0}}
 @media(prefers-reduced-motion:reduce) {.assembly-intro {display:none!important}}
