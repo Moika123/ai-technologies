@@ -1,24 +1,28 @@
-## Version 0.7.92 - Intro de ensamblaje
+## Versión 0.7.93 — Corrección de la intro
+
+Se corrigieron las transformaciones del logo y la explosión de partículas. La capa de fondo se desvanece por separado y se eliminaron reglas antiguas de video.
+
+## Version 0.7.93 - Intro de ensamblaje
 
 Intro de portada con 14 fotogramas renderizados en Blender Cycles a 720p, salida del logo hacia la esquina y apertura del contenido.
 
-## Version 0.7.92 - Logo e intros prerenderizadas
+## Version 0.7.93 - Logo e intros prerenderizadas
 
 Logo frontal de Cycles con esquinas redondeadas y estrella. Intros animadas WebP para portada y asistente.
 
-## Versión 0.7.92 — Cartel del catálogo
+## Versión 0.7.93 — Cartel del catálogo
 
 El cartel aparece arriba y su fondo es semitransparente.
 
-## Versión 0.7.92 — Zona de juegos clásica
+## Versión 0.7.93 — Zona de juegos clásica
 
 La Zona de juegos usa Canvas 2D sin Godot ni IA. Conserva vecinos caminando y un catálogo sin juegos.
 
-## Versión 0.7.92 — Base del catálogo de juegos
+## Versión 0.7.93 — Base del catálogo de juegos
 
 Se retiraron Preguntar a la villa, Pausa y Herramientas. Se añadió una base de catálogo adaptable con espacios vacíos, sin juegos todavía.
 
-## Versión 0.7.92 — Villa navideña
+## Versión 0.7.93 — Villa navideña
 
 Paisaje de Cycles con montañas, casas y cielo renovados. Godot añade vecinos, luces, humo y sprites del sol y la luna. Se optimizó la intro de carga.
 
