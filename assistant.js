@@ -53,7 +53,9 @@ const assistantNameKey = "aiTechnologies.assistantName";
 const countryRegionKey = "aiTechnologies.countryRegion";
 const addonPermissionKey = "aiTechnologies.addonPermissionMode.v1";
 const gemmaModelId = "gemma3-1b-int4-web";
-const sharedAiEndpoint = `${location.protocol}//${location.host}/api/chat`;
+// GitHub Pages serves static files; Cloudflare hosts the API. Other deployments use their own origin.
+const apiOrigin = location.hostname === "moika123.github.io" ? "https://ai-technologies.pages.dev" : location.origin;
+const sharedAiEndpoint = new URL("/api/chat", apiOrigin).href;
 const sharedDisclosureKey = "aiTechnologies.sharedDisclosureAccepted.v3";
 const conversationStoreKey = "aiTechnologies.conversations.v1";
 const scheduleConfirmationKey = "aiTechnologies.scheduleConfirmation.v1";
@@ -246,7 +248,7 @@ document.querySelector("#cloud-profile-delete")?.addEventListener("click", async
 document.addEventListener("ai:google-profile-changed", (event) => { googleProfileSignedIn = event.detail?.signedIn === true; updateCloudProfileControls(); });
 updateCloudProfileControls();
 const scheduledOwnerKey = "aiTechnologies.scheduledOwner.v1";
-const scheduledApiUrl = location.hostname === "moika123.github.io" ? "https://ai-technologies.pages.dev/api/scheduled" : new URL("/api/scheduled", location.origin).toString();
+const scheduledApiUrl = new URL("/api/scheduled", apiOrigin).href;
 const gemmaDbName = "aiTechnologiesLocalModels";
 const maxAttachmentBytes = 25 * 1024 * 1024;
 const maxAttachments = 4;
@@ -638,7 +640,7 @@ async function refreshSharedStatus() {
   const controller = new AbortController();
   const timeout = window.setTimeout(() => controller.abort(), 12_000);
   try {
-    const serviceUrl = location.hostname.endsWith("pages.dev") ? sharedAiEndpoint : "https://ai-technologies.pages.dev/api/chat";
+    const serviceUrl = sharedAiEndpoint;
     const response = await fetch(serviceUrl, { cache: "no-store", signal: controller.signal });
     const status = await response.json().catch(() => ({}));
     sharedApiAvailable = Boolean(response.ok && status.ready);
@@ -847,7 +849,7 @@ async function loadSharedModels() {
   sharedModelsError = "";
   sharedModelsLoading = (async () => {
     try {
-      const serviceUrl = location.hostname.endsWith("pages.dev") ? `${sharedAiEndpoint}?models=1` : "https://ai-technologies.pages.dev/api/chat?models=1";
+      const serviceUrl = `${sharedAiEndpoint}?models=1`;
       const controller = new AbortController();
       const timeout = window.setTimeout(() => controller.abort(), 15_000);
       let response;
@@ -1724,7 +1726,7 @@ async function startLiveSession() {
     if (generation !== liveGeneration) { microphone.getTracks().forEach((track) => track.stop()); return; }
     liveStream = microphone;
     liveUserCaption.textContent = "Conectando con Gemini Live…";
-    const endpoint = location.hostname.endsWith("pages.dev") ? `${location.protocol}//${location.host}/api/live-token` : "https://ai-technologies.pages.dev/api/live-token";
+    const endpoint = new URL("/api/live-token", apiOrigin).href;
     let connectedModel = null;
     let lastConnectionError = null;
     const candidates = liveModels.slice(0, 5);
@@ -2130,7 +2132,7 @@ async function askConfiguredAI(text, attachments = []) {
     const attachmentParts = await Promise.all(attachments.map(readAttachment));
     if (requestEpoch !== conversationEpoch) return;
     const userMessage = { role: "user", parts: [{ text }, ...attachmentParts] };
-    const requestEndpoint = activeProvider === "shared" && !location.hostname.endsWith("pages.dev") ? "https://ai-technologies.pages.dev/api/chat" : config.endpoint;
+    const requestEndpoint = activeProvider === "shared" ? sharedAiEndpoint : config.endpoint;
     const requestedImage = activeProvider === "shared" && /^\s*(?:por favor[,:]?\s*)?(?:genera|crea|dibuja|diseña|generar|crear)\s+(?:(?:una?|la|me\s+una?)\s+)?(?:imagen|ilustraci[oó]n|dibujo|foto|fotograf[ií]a)\b/i.test(text);
     const imageModel = requestedImage ? [...sharedModels].filter((model) => model.category === "Imágenes").sort((a, b) => modelQuality(b) - modelQuality(a))[0] : null;
     if (requestedImage && !imageModel) throw new Error("No hay un modelo de imágenes disponible ahora. Inténtalo más tarde.");

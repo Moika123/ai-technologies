@@ -2683,14 +2683,7 @@ body {
 }
 
 /* Assistant: keep the focused dark canvas, with comfortable type and controls. */
-.assistant-body {
-  --assistant-bg: #0b101a;
-  --assistant-surface: #121a27;
-  --assistant-border: #ffffff18;
-  --assistant-lime: #d0ef8c;
-  background: #0b101a;
-  font-size: 16px;
-}
+
 
 .assistant-layout {
   grid-template-columns: 276px minmax(0, 1fr);
@@ -4659,11 +4652,7 @@ select {
 }
 
 /* Dark iOS workspace for the assistant with translucent chrome and Messages-like bubbles. */
-.assistant-body {
-  --assistant-lime: #64d2ff;
-  background: #0b0b0f;
-  color: #f5f5f7;
-}
+
 
 .assistant-layout {
   background: #0b0b0f;
@@ -4817,13 +4806,9 @@ select {
   color: #0066cc;
 }
 
-.welcome-body .welcome-title-wrap h1 span {
-  background-image: linear-gradient(100deg, #3c8df5, #59bde8, #8b8cf5);
-}
 
-.welcome-body .welcome-tagline {
-  color: #0066cc;
-}
+
+
 
 .send-button.is-live {
   border-color: transparent;
@@ -5002,84 +4987,33 @@ select {
   color: #1c1c1e;
 }
 
-.welcome-body .welcome-status {
-  color: #636366;
-}
 
-.welcome-body .value-item b {
-  color: #1c1c1e;
-}
 
-.welcome-body .value-item small,
-.welcome-body .feature-index,
-.welcome-body .use-card-copy small {
-  color: #6e6e73;
-}
 
-.welcome-body .value-divider {
-  background: #3c3c4324;
-}
 
-.welcome-body .values-link,
-.welcome-body .creator-copy h2 span {
-  color: #0066cc;
-}
 
-.welcome-body .release-notes .eyebrow,
-.welcome-body .featured-app-copy .eyebrow {
-  color: #636366;
-}
 
-.welcome-body .release-notes h2,
-.welcome-body .featured-app-copy h2,
-.welcome-body .feature-heading h2,
-.welcome-body .use-heading h2,
-.welcome-body .how-heading h2 {
-  color: #1c1c1e;
-}
 
-.welcome-body .release-notes>p,
-.welcome-body .release-notes li,
-.welcome-body .featured-app-copy>p,
-.welcome-body .assistant-benefits,
-.welcome-body .feature-heading>p,
-.welcome-body .use-heading>p,
-.welcome-body .how-heading>p,
-.welcome-body .step-card p,
-.welcome-body .creator-copy p {
-  color: #636366;
-}
 
-.welcome-body .release-notes h2 span,
-.welcome-body .featured-app-copy h2 span,
-.welcome-body .feature-heading h2 span,
-.welcome-body .use-heading h2 span,
-.welcome-body .how-heading h2 span,
-.welcome-body .step-number {
-  color: #0066cc;
-}
 
-.welcome-body .release-notes li::before {
-  background: #e8f1fb;
-  color: #0066cc;
-}
 
-.welcome-body .step-line {
-  background: linear-gradient(90deg, #0066cc55, #3c3c4318 65%, transparent);
-}
 
-.welcome-body .creator-credit-label,
-.welcome-body .creator-credit small {
-  color: #6e6e73;
-}
 
-.welcome-body .brand-wordmark {
-  color: #1c1c1e;
-}
 
-.welcome-body .brand-wordmark span {
-  color: #0066cc;
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 .welcome-body .welcome-footer>span,
 .apps-body .apps-footer>span,
@@ -5176,41 +5110,21 @@ select {
   background: #eaf3ff;
 }
 
-.welcome-body .profile-dialog {
-  color: #1c1c1e;
-}
 
-.welcome-body .profile-card h2,
-.welcome-body .profile-card label {
-  color: #1c1c1e;
-}
 
-.welcome-body .profile-card h2 span {
-  color: #0066cc;
-}
 
-.welcome-body .profile-card p {
-  color: #636366;
-}
 
-.welcome-body .profile-card input {
-  border-color: #d1d1d6;
-  background: #f2f2f7;
-  color: #1c1c1e;
-}
 
-.welcome-body .profile-card input::placeholder {
-  color: #6e6e73;
-}
 
-.welcome-body .profile-card input:focus {
-  border-color: #0066cc;
-  box-shadow: 0 0 0 4px #0066cc1c;
-}
 
-.welcome-body .profile-card>small {
-  color: #636366;
-}
+
+
+
+
+
+
+
+
 
 .apps-body .app-dialog .dialog-content>p {
   color: #636366;
@@ -5294,44 +5208,21 @@ select {
   color: #0066cc;
 }
 
-.welcome-body .value-icon {
-  color: #42720e;
-  background: #e8f1df;
-}
 
-.welcome-body .value-icon-purple {
-  color: #6544b8;
-  background: #efebfa;
-}
 
-.welcome-body .value-icon-orange {
-  color: #a64d0d;
-  background: #fbefe5;
-}
 
-.welcome-body .feature-lime {
-  color: #426b0b;
-  background: #e8f1df;
-}
 
-.welcome-body .feature-violet {
-  color: #6544b8;
-  background: #efebfa;
-}
 
-.welcome-body .feature-orange {
-  color: #a64d0d;
-  background: #fbefe5;
-}
 
-.welcome-body .feature-blue {
-  color: #005ea8;
-  background: #e6f2fc;
-}
 
-.welcome-body .prototype-note {
-  color: #5e4b98;
-}
+
+
+
+
+
+
+
+
 
 .apps-body .apps-footer-home {
   color: #0066cc;
@@ -5423,119 +5314,45 @@ select {
   box-shadow: 0 20px 46px #0005;
 }
 
-.welcome-body .value-item b,
-.welcome-body .feature-card h3,
-.welcome-body .use-card-copy b,
-.welcome-body .step-card h3 {
-  color: #e8edf1;
-}
 
-.welcome-body .value-item small,
-.welcome-body .feature-index,
-.welcome-body .use-card-copy small {
-  color: #a7b2bd;
-}
 
-.welcome-body .value-divider {
-  background: #ffffff19;
-}
 
-.welcome-body .value-icon {
-  color: #d5f19e;
-  background: #c9ed7919;
-}
 
-.welcome-body .value-icon-purple {
-  color: #c9beff;
-  background: #a999ff1c;
-}
 
-.welcome-body .value-icon-orange {
-  color: #ffc69f;
-  background: #ffad791a;
-}
 
-.welcome-body .values-link {
-  color: #e1e7ec;
-}
 
-.welcome-body .values-link span {
-  color: #d0ef8c;
-}
 
-.welcome-body .release-notes,
-.welcome-body .featured-app {
-  border-color: #ffffff18;
-  background: radial-gradient(ellipse at 5% 100%, #c9ed7912, transparent 45%), linear-gradient(135deg, #171e29, #111720);
-  color: #f1f4f7;
-  box-shadow: 0 18px 55px #0004;
-}
 
-.welcome-body .release-notes .eyebrow,
-.welcome-body .featured-app-copy .eyebrow {
-  color: #bdc9b0;
-}
 
-.welcome-body .release-notes h2,
-.welcome-body .featured-app-copy h2,
-.welcome-body .feature-heading h2,
-.welcome-body .use-heading h2,
-.welcome-body .how-heading h2 {
-  color: #f1f4f7;
-}
 
-.welcome-body .release-notes h2 span,
-.welcome-body .featured-app-copy h2 span,
-.welcome-body .feature-heading h2 span,
-.welcome-body .use-heading h2 span,
-.welcome-body .how-heading h2 span,
-.welcome-body .step-number {
-  color: #d0ef8c;
-}
 
-.welcome-body .release-notes>p,
-.welcome-body .release-notes li,
-.welcome-body .featured-app-copy>p,
-.welcome-body .assistant-benefits,
-.welcome-body .feature-heading>p,
-.welcome-body .use-heading>p,
-.welcome-body .how-heading>p,
-.welcome-body .step-card p,
-.welcome-body .creator-copy p {
-  color: #c0c8d1;
-}
 
-.welcome-body .release-notes li::before {
-  background: #c9ed7917;
-  color: #d4f19b;
-}
 
-.welcome-body .step-line {
-  background: linear-gradient(90deg, #c9ed7960, #ffffff15 65%, transparent);
-}
 
-.welcome-body .creator-section {
-  border-color: #ffffff16;
-  background: linear-gradient(120deg, #172131, #17221f);
-}
 
-.welcome-body .creator-credit {
-  border-color: #a999ff24;
-  background: #a999ff08;
-}
 
-.welcome-body .creator-credit-label,
-.welcome-body .creator-credit small {
-  color: #a5afbb;
-}
 
-.welcome-body .brand-wordmark {
-  color: #e4dfff;
-}
 
-.welcome-body .brand-wordmark span {
-  color: #b3a5ff;
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 .welcome-body .welcome-footer,
 .apps-body .apps-footer {
@@ -5804,14 +5621,9 @@ select {
   background: linear-gradient(135deg, #1b2532d9, #111923d9);
 }
 
-.welcome-body .release-notes,
-.welcome-body .featured-app {
-  background: radial-gradient(ellipse at 92% 0%, #a999ff16, transparent 38%), linear-gradient(135deg, #1a2432e8, #111923e8);
-}
 
-.welcome-body .creator-section {
-  background: linear-gradient(120deg, #172536e8, #17251fe8);
-}
+
+
 
 .welcome-body .feature-card,
 .welcome-body .use-card,
@@ -5976,9 +5788,7 @@ select {
   color: #fff;
 }
 
-.welcome-body .welcome-title-wrap h1 span {
-  background-image: linear-gradient(100deg, #68dcff 0%, #8e9fff 54%, #c3a4ff 100%);
-}
+
 
 .apps-body .apps-intro {
   background: radial-gradient(ellipse at 78% 50%, #8a70ff35, transparent 35%), radial-gradient(ellipse at 10% 100%, #39c9e819, transparent 42%), linear-gradient(125deg, #101d2c, #111827 62%, #19162d);
@@ -6000,23 +5810,11 @@ select {
   box-shadow: 0 0 14px #69dfff88;
 }
 
-.welcome-body .welcome-tagline,
-.welcome-body .trust-stars,
-.welcome-body .value-icon {
-  color: #8ce5ff;
-}
 
-.welcome-body .welcome-tagline>span {
-  background: #69dfff;
-}
 
-.welcome-body .feature-lime,
-.welcome-body .feature-violet,
-.welcome-body .feature-orange,
-.welcome-body .feature-blue {
-  color: #a5dfff;
-  background: #53bfff19;
-}
+
+
+
 
 .welcome-body .feature-card:hover,
 .welcome-body .use-card:hover,
@@ -6026,42 +5824,19 @@ select {
   box-shadow: 0 20px 52px #020711a6, 0 0 28px #50c9ff12;
 }
 
-.welcome-body .value-icon-purple {
-  color: #c8b8ff;
-  background: #8b73ff24;
-}
 
-.welcome-body .value-icon-orange {
-  color: #ffca9e;
-  background: #ffac6b1b;
-}
 
-.welcome-body .release-notes h2 span,
-.welcome-body .featured-app-copy h2 span,
-.welcome-body .feature-heading h2 span,
-.welcome-body .use-heading h2 span,
-.welcome-body .how-heading h2 span {
-  color: #8ddfff;
-}
 
-.welcome-body .step-number {
-  color: #9ab8ff;
-}
 
-.welcome-body .release-notes li::before {
-  background: #53bfff1b;
-  color: #82dfff;
-}
 
-.welcome-body .creator-monogram {
-  background: linear-gradient(145deg, #68dcff, #818aff);
-  color: #101827;
-  box-shadow: 0 12px 32px #438cff30;
-}
 
-.welcome-body .brand-wordmark span {
-  color: #9b8cff;
-}
+
+
+
+
+
+
+
 
 .apps-body .search-box:focus-within {
   border-color: #66cfff99;
@@ -6124,13 +5899,7 @@ select {
   background: linear-gradient(120deg, #168dff, #686dff);
 }
 
-.assistant-body {
-  --assistant-lime: #78dafa;
-  --assistant-blue: #8fbaff;
-  --assistant-purple: #ad9aff;
-  --assistant-orange: #ffb984;
-  background: #080c13;
-}
+
 
 .assistant-main {
   background: radial-gradient(ellipse at 68% 0%, #735eff1c, transparent 38%), radial-gradient(ellipse at 9% 84%, #3ac7e80b, transparent 35%), #080c13;
@@ -6140,83 +5909,33 @@ select {
   background: linear-gradient(110deg, #101b29d9, #111521e0);
 }
 
-.assistant-body .new-chat-button,
-.assistant-body .assistant-config-button,
-.assistant-body .assistant-gemma-button {
-  border-color: #78dafa45;
-  background: linear-gradient(135deg, #51c9ee17, #7c78ff17);
-  color: #c5f2ff;
-}
 
-.assistant-body .new-chat-button:hover,
-.assistant-body .assistant-config-button:hover,
-.assistant-body .assistant-gemma-button:hover {
-  border-color: #78dafa8c;
-  background: linear-gradient(135deg, #51c9ee24, #7c78ff24);
-}
 
-.assistant-body .send-button {
-  background: linear-gradient(135deg, #62d9f4, #9c9aff);
-  color: #101725;
-  box-shadow: 0 8px 24px #60cfff32;
-}
 
-.assistant-body .send-button:not(:disabled):hover {
-  box-shadow: 0 8px 27px #60cfff70;
-}
 
-.assistant-body .send-button.is-live {
-  border-color: #b5a3ff75;
-  background: linear-gradient(135deg, #b6a3ff, #78dafa);
-  color: #111420;
-}
 
-.assistant-body .provider-preset-icon {
-  border-color: #78dafa44;
-  background: #78dafa16;
-  color: #a2eaff;
-}
 
-.assistant-body .message-avatar {
-  background: linear-gradient(145deg, #62d9f4, #9c9aff);
-  color: #111725;
-}
 
-.assistant-body .composer:focus-within {
-  border-color: #78dafa70;
-  box-shadow: 0 13px 42px #0005, 0 0 0 3px #78dafa12;
-}
 
-.assistant-body .live-dialog {
-  border-color: #a999ff60;
-  background: radial-gradient(ellipse at 50% 8%, #a999ff26, transparent 48%), linear-gradient(150deg, #171a2a, #0c111b);
-}
 
-.assistant-body .live-orb i {
-  background: linear-gradient(145deg, #78dafa, #9e91ff);
-  box-shadow: 0 0 35px #78dafa45;
-}
 
-.assistant-body .live-orb:after {
-  border-color: #78dafa6b;
-}
 
-.assistant-body .live-panel h2 span,
-.assistant-body .live-captions b {
-  color: #78dafa;
-}
 
-.assistant-body .assistant-settings,
-.assistant-body .profile-dialog {
-  border-color: #8ebaff38;
-  background: linear-gradient(145deg, #172235f2, #111722f4);
-  box-shadow: 0 32px 100px #000b, inset 0 1px #ffffff12;
-}
 
-.assistant-body .model-state.is-configured .model-indicator {
-  background: #78dafa;
-  box-shadow: 0 0 10px #78dafa99;
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 .intro-screen[data-intro="home"] {
   background: radial-gradient(ellipse at 50% 43%, #15334b, #17152e 43%, #080b12 78%);
@@ -6292,12 +6011,7 @@ select {
 }
 
 /* 2.3.5 — give the assistant a clearer hierarchy and live connection feedback. */
-.assistant-body {
-  --assistant-bg: #080c13;
-  --assistant-surface: #121b28;
-  --assistant-border: #9bbfff20;
-  --assistant-text: #f4f7fb;
-}
+
 
 .assistant-sidebar {
   background: linear-gradient(180deg, #111b2aeF, #0c121deF);
@@ -6313,230 +6027,85 @@ select {
   background: #101827;
 }
 
-.assistant-body .welcome-shell {
-  border-color: #84bdff30;
-  background: radial-gradient(ellipse at 86% 24%, #8c76ff24, transparent 39%), radial-gradient(ellipse at 8% 100%, #39c9e817, transparent 47%), linear-gradient(135deg, #172336ed, #101824ed 64%, #17162ded);
-  box-shadow: 0 28px 78px #0006, inset 0 1px #ffffff12;
-  -webkit-backdrop-filter: blur(22px) saturate(140%);
-  backdrop-filter: blur(22px) saturate(140%);
-}
 
-.assistant-body .welcome-orb-glow {
-  background: radial-gradient(circle, #67dfff44, #a999ff29 48%, transparent 72%);
-}
 
-.assistant-body .welcome-orb-core {
-  border-color: #78dafa88;
-  background: linear-gradient(145deg, #68dcff, #8b8cff);
-  color: #101725;
-  box-shadow: 0 0 45px #62cfff40, 0 13px 29px #0006;
-}
 
-.assistant-body .ring-two {
-  border-color: #78dafa33;
-}
 
-.assistant-body .orb-particle.particle-two {
-  background: #ffbd8b;
-  box-shadow: 0 0 9px #ffbd8b;
-}
 
-.assistant-body .assistant-welcome h1>span,
-.assistant-body .assistant-eyebrow>span {
-  color: #78dafa;
-}
 
-.assistant-body .assistant-eyebrow>span {
-  background: #78dafa;
-  box-shadow: 0 0 10px #78dafa99;
-}
 
-.assistant-body .welcome-benefits span {
-  border-color: #91bfff20;
-  background: #a6caff0a;
-  color: #d8e8fa;
-}
 
-.assistant-body .welcome-status-card {
-  border-color: #8bbcff28;
-  background: linear-gradient(120deg, #172438d9, #121b29dd);
-  box-shadow: 0 16px 40px #0004, inset 0 1px #ffffff0b;
-  -webkit-backdrop-filter: blur(18px) saturate(135%);
-  backdrop-filter: blur(18px) saturate(135%);
-}
 
-.assistant-body .welcome-status-icon {
-  color: #78dafa;
-  background: #78dafa19;
-}
 
-.assistant-body .welcome-status-pill {
-  border-color: #78dafa30;
-  background: #78dafa12;
-  color: #9ce9ff;
-}
 
-.assistant-body .welcome-status-card.is-unavailable .welcome-status-pill {
-  border-color: #ffb98445;
-  background: #ffb98412;
-  color: #ffd0a8;
-}
 
-.assistant-body .suggestion-card {
-  border-color: #92baff24;
-  background: linear-gradient(140deg, #b8d8ff0c, #a494ff08);
-  box-shadow: inset 0 1px #ffffff08;
-}
 
-.assistant-body .suggestion-card:hover {
-  border-color: #78dafa62;
-  background: linear-gradient(140deg, #62d9f418, #a494ff16);
-  box-shadow: 0 14px 34px #0005, 0 0 22px #62d9f40c;
-}
 
-.assistant-body .suggestion-green,
-.assistant-body .suggestion-lime {
-  color: #86e1f7;
-  background: #62d9f419;
-}
 
-.assistant-body .suggestion-violet {
-  color: #c1b3ff;
-  background: #a999ff20;
-}
 
-.assistant-body .suggestion-orange {
-  color: #ffd0a8;
-  background: #ffb9841a;
-}
 
-.assistant-body .conversation-toolbar {
-  border-color: #93baff20;
-}
 
-.assistant-body .conversation-label>span {
-  color: #78dafa;
-}
 
-.assistant-body .conversation-actions button {
-  border-color: #9bbfff24;
-  background: #152032;
-  color: #d6e5f4;
-}
 
-.assistant-body .conversation-actions button:hover {
-  border-color: #78dafa66;
-  background: #1b2b40;
-}
 
-.assistant-body .message.user .message-content {
-  border-color: #a999ff40;
-  background: linear-gradient(135deg, #9180ff22, #61d9f412);
-}
 
-.assistant-body .message-content {
-  border-color: #a8c9f519;
-  background: linear-gradient(140deg, #bcd8ff0c, #a9a6ff08);
-}
 
-.assistant-body .model-launcher {
-  border-color: #8bbcff52;
-  background: linear-gradient(125deg, #54c9ef18, #8f7aff20);
-  color: #d9eaff;
-  box-shadow: inset 0 1px #ffffff0c;
-}
 
-.assistant-body .model-launcher:hover {
-  border-color: #78dafa9c;
-  background: linear-gradient(125deg, #54c9ef27, #8f7aff2b);
-}
 
-.assistant-body .model-dialog .settings-form,
-.assistant-body #assistant-settings .settings-form {
-  border-color: #91baff2c;
-  background: radial-gradient(ellipse at 100% 0%, #8b75ff20, transparent 42%), linear-gradient(145deg, #182438f5, #111824f7);
-  box-shadow: 0 32px 100px #000b, inset 0 1px #ffffff12;
-  -webkit-backdrop-filter: blur(28px) saturate(150%);
-  backdrop-filter: blur(28px) saturate(150%);
-}
 
-.assistant-body .model-mode-buttons button,
-.assistant-body .model-choice {
-  border-color: #98bfff20;
-  background: linear-gradient(145deg, #1a2636, #131b27);
-  color: #dce7f2;
-}
 
-.assistant-body .model-mode-buttons button[aria-pressed="true"],
-.assistant-body .model-choice:hover,
-.assistant-body .model-choice[aria-pressed="true"] {
-  border-color: #78dafa80;
-  background: linear-gradient(125deg, #5bcaf01c, #9a83ff1e);
-  color: #effbff;
-  box-shadow: 0 8px 24px #0004, inset 0 1px #ffffff10;
-}
 
-.assistant-body .provider-card {
-  border-color: #8e9dff2e;
-  background: linear-gradient(125deg, #6f75ff12, #60d7ee0c);
-}
 
-.assistant-body .provider-card-icon {
-  background: #8e9dff20;
-  color: #c6b9ff;
-}
 
-.assistant-body .provider-card b {
-  color: #e3e8f6;
-}
 
-.assistant-body .provider-pending.is-online {
-  background: #78dafa;
-  box-shadow: 0 0 12px #78dafa;
-}
 
-.assistant-body .provider-pending.is-offline {
-  background: #ffb984;
-  box-shadow: 0 0 12px #ffb98488;
-}
 
-.assistant-body .composer {
-  border-color: #8db8ed30;
-  background: linear-gradient(145deg, #172337e8, #111a27ed);
-  box-shadow: 0 20px 55px #0006, inset 0 1px #ffffff0c;
-}
 
-.assistant-body .composer:focus-within {
-  border-color: #78dafa77;
-  box-shadow: 0 20px 55px #0006, 0 0 0 4px #78dafa10;
-}
 
-.assistant-body .attach-button {
-  border-color: #9bbfff28;
-  background: #b8d8ff0a;
-  color: #b5dfff;
-}
 
-.assistant-body .attach-button:hover {
-  border-color: #78dafa70;
-  background: #78dafa17;
-}
 
-.assistant-body .attachment-chip {
-  border-color: #78dafa30;
-  background: #78dafa10;
-  color: #d1f5ff;
-}
 
-.assistant-body .assistant-disclaimer,
-.assistant-body .assistant-attribution {
-  color: #8995a7;
-}
 
-.assistant-body .model-state.is-configured .model-indicator {
-  background: #78dafa;
-  box-shadow: 0 0 12px #78dafa99;
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 @media (max-width:700px) {
 
@@ -6553,108 +6122,39 @@ select {
 }
 
 /* 2.3.6 — specialist Live orb and add-on shelf. */
-.assistant-body .live-dialog {
-  overflow: hidden;
-  border: 1px solid #a999ff66;
-  border-radius: 32px;
-  background: radial-gradient(ellipse at 18% 8%, #ff63c51c, transparent 38%), radial-gradient(ellipse at 85% 18%, #6d78ff24, transparent 38%), radial-gradient(ellipse at 50% 100%, #32d9e91b, transparent 52%), linear-gradient(145deg, #181729f5, #0d111cf7);
-  box-shadow: 0 35px 110px #000b, 0 0 55px #8b6cff1b, inset 0 1px #ffffff1a;
-}
 
-.assistant-body .live-panel {
-  padding: 38px 30px 27px;
-}
 
-.assistant-body .live-orb {
-  width: 176px;
-  height: 176px;
-  margin: 10px auto 22px;
-  filter: drop-shadow(0 0 30px #8c73ff44);
-}
 
-.assistant-body .live-orb:before {
-  inset: 0;
-  border: 1px solid #81e5ff72;
-  box-shadow: 0 0 30px #48d5ff24, inset 0 0 24px #57d9ff10;
-  animation: live-orbit 8s linear infinite;
-}
 
-.assistant-body .live-orb:after {
-  inset: 13px;
-  border: 1px dashed #ff79cf9c;
-  animation: live-orbit 13s linear infinite reverse;
-}
 
-.assistant-body .live-orb span {
-  inset: 28px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 38% 34%, #ff9bdcdd 0, #a98affbb 34%, #52d8f999 64%, transparent 76%);
-  filter: blur(16px);
-  animation: live-spectrum 3.4s ease-in-out infinite alternate;
-}
 
-.assistant-body .live-orb i {
-  width: 82px;
-  height: 82px;
-  border: 1px solid #ffffff72;
-  border-radius: 50%;
-  background: radial-gradient(circle at 32% 25%, #fff2, transparent 38%), linear-gradient(145deg, #ff8ed9, #9b82ff 52%, #58dbef);
-  box-shadow: 0 0 48px #a888ff92, inset 0 2px 9px #ffffff70;
-  transform: none;
-  animation: live-float 3.6s ease-in-out infinite;
-}
 
-.assistant-body .live-orb b {
-  color: #fff;
-  text-shadow: 0 2px 12px #6336aa;
-}
 
-.assistant-body .live-panel .settings-kicker {
-  color: #c6aaff;
-}
 
-.assistant-body .live-panel h2 .live-mode {
-  color: #74e6fa;
-}
 
-.assistant-body .live-status {
-  padding: 8px 14px;
-  border: 1px solid #76e3fa2e;
-  border-radius: 999px;
-  background: #53d8ef10;
-  color: #a6f0fa;
-}
 
-.assistant-body .live-captions p {
-  border-color: #b99bff26;
-  border-radius: 16px;
-  background: linear-gradient(120deg, #af8bff12, #55dff10b);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-}
 
-.assistant-body .live-captions p:first-child b {
-  color: #ff9cdb;
-}
 
-.assistant-body .live-captions p:last-child b {
-  color: #8ce9fb;
-}
 
-.assistant-body .live-end-button {
-  border-color: #ff83c75c;
-  border-radius: 999px;
-  background: linear-gradient(120deg, #ff7bb51c, #9d7aff20);
-  color: #ffd4e8;
-}
 
-.assistant-body .live-end-button:hover {
-  background: linear-gradient(120deg, #ff7bb532, #9d7aff36);
-}
 
-.assistant-body .live-privacy-note {
-  color: #a0a6b7;
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 @keyframes live-spectrum {
   0% {
@@ -6834,175 +6334,71 @@ select {
 }
 
 /* 2.3.7 — restore readable contrast and expand accent colors. */
-.assistant-body {
-  --assistant-text: #f6f1f7;
-  --assistant-muted: #c3b8c9;
-  --assistant-lime: #a9e6a1;
-}
 
-.assistant-body .assistant-intro,
-.assistant-body .suggestion-card small,
-.assistant-body .settings-intro,
-.assistant-body .settings-hint,
-.assistant-body .settings-note,
-.assistant-body .live-intro,
-.assistant-body .live-privacy-note,
-.assistant-body .composer-note,
-.assistant-body .composer-tools small,
-.assistant-body .assistant-disclaimer,
-.assistant-body .assistant-attribution {
-  color: #c9c0cc;
-}
 
-.assistant-body .sidebar-section-label,
-.assistant-body .history-empty,
-.assistant-body .history-empty p,
-.assistant-body .sidebar-home,
-.assistant-body .model-state>span:last-child {
-  color: #b1a8b7;
-}
 
-.assistant-body .welcome-status-copy small,
-.assistant-body .model-choice-grid p,
-.assistant-body .model-picker-label {
-  color: #c9c0cc;
-}
 
-.assistant-body .live-captions span {
-  color: #f4eaf3;
-}
 
-.assistant-body .live-status {
-  color: #fff0ca;
-}
 
-.assistant-body .welcome-status-card,
-.assistant-body .suggestion-card,
-.assistant-body .model-choice,
-.assistant-body .provider-preset {
-  color: #f6f1f7;
-}
 
-.assistant-body .provider-preset small {
-  color: #c8bfce;
-}
 
-.assistant-body .provider-preset-arrow {
-  color: #e7b5ed;
-}
 
-.assistant-body .assistant-eyebrow>span,
-.assistant-body .send-button:not(.is-live) {
-  background: #a9e6a1;
-}
 
-.assistant-body .welcome-orb-core,
-.assistant-body .message-avatar {
-  background: linear-gradient(145deg, #a9e6a1, #69d8ce);
-}
 
-.assistant-body .welcome-orb-glow {
-  background: radial-gradient(circle, #a9e6a144, #f0a8d52c 48%, transparent 72%);
-}
 
-.assistant-body .assistant-welcome h1>span,
-.assistant-body .conversation-label>span {
-  color: #a9e6a1;
-}
 
-.assistant-body .sidebar-active-dot,
-.assistant-body .new-chat-button>span {
-  background: #f2b879;
-}
 
-.assistant-body .new-chat-button {
-  border-color: #f2b87955;
-  background: #f2b87915;
-  color: #ffe0b3;
-}
 
-.assistant-body .sidebar-link-icon {
-  color: #e6a8dc;
-}
 
-.assistant-body .suggestion-violet {
-  color: #f0b5e7;
-  background: #d982d51e;
-}
 
-.assistant-body .suggestion-green,
-.assistant-body .suggestion-lime {
-  color: #b7efad;
-  background: #82d87820;
-}
 
-.assistant-body .suggestion-blue {
-  color: #8ce3dc;
-  background: #4dc8bd20;
-}
 
-.assistant-body .suggestion-orange {
-  color: #ffd08f;
-  background: #f2a94b20;
-}
 
-.assistant-body .model-launcher {
-  border-color: #e6a8dc66;
-  background: linear-gradient(120deg, #d982d51e, #f2a94b14);
-  color: #f6e7f5;
-}
 
-.assistant-body .model-mode-buttons button[aria-pressed=true],
-.assistant-body .model-choice[aria-pressed=true] {
-  border-color: #e6a8dc88;
-  background: linear-gradient(120deg, #d982d52c, #f2a94b1e);
-}
 
-.assistant-body .composer:focus-within {
-  border-color: #82d87888;
-  box-shadow: 0 18px 50px #0006, 0 0 0 4px #82d87818;
-}
 
-.assistant-body .live-dialog {
-  background: radial-gradient(ellipse at 12% 8%, #f26caa2b, transparent 39%), radial-gradient(ellipse at 86% 12%, #9b78ed32, transparent 38%), radial-gradient(ellipse at 48% 100%, #36c7b52b, transparent 50%), linear-gradient(145deg, #21192a, #12151e);
-}
 
-.assistant-body .live-orb span {
-  background: radial-gradient(circle at 30% 30%, #ffe08add, #f184cacc 34%, #9c7aefbb 58%, #57d4c5aa 78%, transparent);
-}
 
-.assistant-body .live-orb i {
-  background: radial-gradient(circle at 32% 24%, #fff5, transparent 38%), linear-gradient(145deg, #ffd176, #f184b6 42%, #9b80ec 72%, #58d4c5);
-}
 
-.assistant-body .live-orb:before {
-  border-color: #ffd17699;
-}
 
-.assistant-body .live-orb:after {
-  border-color: #78dfc7bb;
-}
 
-.assistant-body .live-panel h2 .live-mode {
-  color: #f6a5cf;
-}
 
-.assistant-body .live-captions p:first-child b {
-  color: #ffd176;
-}
 
-.assistant-body .live-captions p:last-child b {
-  color: #83dfd1;
-}
 
-.assistant-body .live-status {
-  border-color: #f6a5cf45;
-  background: linear-gradient(100deg, #f184b61b, #9b80ec1b, #58d4c51b);
-}
 
-.assistant-body .addon-status {
-  color: #ffe0a6;
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /* 2.3.8 — varied palette for every page, not only the assistant. */
 .welcome-body,
@@ -7039,9 +6435,7 @@ select {
   background: linear-gradient(115deg, #efb96d, #d883b0 52%, #a78ae6);
 }
 
-.welcome-body .welcome-title-wrap h1 span {
-  background-image: linear-gradient(100deg, #ffc878, #f28ebd 48%, #ad98f3);
-}
+
 
 .welcome-body .eyebrow,
 .apps-body .eyebrow,
@@ -7055,74 +6449,31 @@ select {
   box-shadow: 0 0 13px #eaa66b99;
 }
 
-.welcome-body .welcome-values {
-  background: linear-gradient(125deg, #28352ee8, #1b2528e8, #292035e8);
-  border-color: #9fd7bd28;
-}
 
-.welcome-body .value-icon {
-  background: #a2df9c22;
-  color: #b7edaa;
-}
 
-.welcome-body .value-icon-purple {
-  background: #bd90e32a;
-  color: #ddbaff;
-}
 
-.welcome-body .value-icon-orange {
-  background: #f5a95a26;
-  color: #ffd18e;
-}
 
-.welcome-body .release-notes {
-  background: radial-gradient(ellipse at 95% 0, #a779dc20, transparent 40%), linear-gradient(130deg, #2b2130, #1b2326 58%, #28231d);
-  border-color: #d59fce35;
-}
 
-.welcome-body .featured-app {
-  background: radial-gradient(ellipse at 90% 10%, #e48fbf1c, transparent 42%), linear-gradient(130deg, #282234, #19282a 65%, #29251f);
-  border-color: #d9a5ce35;
-}
 
-.welcome-body .feature-card,
-.welcome-body .use-card,
-.welcome-body .step-card {
-  background: linear-gradient(145deg, #242c29, #272233);
-  border-color: #9cd4bc30;
-}
 
-.welcome-body .feature-card:hover,
-.welcome-body .use-card:hover,
-.welcome-body .step-card:hover {
-  background: linear-gradient(145deg, #304037, #392a3b);
-  border-color: #e2b47375;
-}
 
-.welcome-body .feature-lime {
-  color: #b5e79f;
-  background: #8ecf7526;
-}
 
-.welcome-body .feature-violet {
-  color: #dbb4ff;
-  background: #b17be52b;
-}
 
-.welcome-body .feature-orange {
-  color: #ffd08b;
-  background: #e7964029;
-}
 
-.welcome-body .feature-blue {
-  color: #86e1d1;
-  background: #41b9a52b;
-}
 
-.welcome-body .creator-section {
-  background: linear-gradient(120deg, #2b2922, #24202e 55%, #1d2b2a);
-  border-color: #eab66b35;
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 .apps-body .apps-intro {
   background: radial-gradient(ellipse at 80% 25%, #bc82e82b, transparent 40%), radial-gradient(ellipse at 10% 92%, #ecaa5a1e, transparent 42%), linear-gradient(125deg, #25202f, #1d2928 62%, #30251f);
@@ -7356,9 +6707,7 @@ select {
   animation: chip-float 4.8s ease-in-out infinite;
 }
 
-.welcome-body .chip-ready {
-  animation-delay: -2.1s;
-}
+
 
 .welcome-body .app-card,
 .apps-body .app-card,
@@ -7375,27 +6724,15 @@ select {
   filter: saturate(1.12);
 }
 
-.welcome-body .release-notes,
-.welcome-body .featured-app,
-.welcome-body .creator-section {
-  animation: section-reveal .8s cubic-bezier(.2, .8, .2, 1) both;
-}
 
-.assistant-body .assistant-welcome {
-  animation: section-reveal .8s cubic-bezier(.2, .8, .2, 1) both;
-}
 
-.assistant-body .welcome-orb-core {
-  animation: assistant-orb 5s ease-in-out infinite;
-}
 
-.assistant-body .message {
-  animation: message-soft-in .38s cubic-bezier(.2, .8, .2, 1) both;
-}
 
-.assistant-body .suggestion-card:hover {
-  transform: translateY(-4px) scale(1.015);
-}
+
+
+
+
+
 
 @keyframes intro-ambient {
   to {
@@ -7624,50 +6961,23 @@ select {
   background: linear-gradient(110deg, #f2b25c, #e7797d 35%, #ae7bd1 68%, #63bb8e);
 }
 
-.welcome-body .value-icon,
-.welcome-body .feature-lime {
-  color: #c5f5a4;
-  background: #62bb4b48;
-}
 
-.welcome-body .value-icon-orange,
-.welcome-body .feature-orange {
-  color: #ffd38f;
-  background: #e58c3e48;
-}
 
-.welcome-body .value-icon-purple,
-.welcome-body .feature-violet {
-  color: #e8baff;
-  background: #ac70d948;
-}
 
-.welcome-body .feature-blue {
-  color: #8be9d1;
-  background: #40b89448;
-}
 
-.welcome-body .welcome-values {
-  background: linear-gradient(115deg, #35472e, #39283f 38%, #432a2b 70%, #254137);
-}
 
-.welcome-body .feature-card,
-.welcome-body .use-card,
-.welcome-body .step-card {
-  background: linear-gradient(130deg, #2d402f, #382b3d 42%, #432c2a 72%, #263f36);
-}
 
-.welcome-body .release-notes {
-  background: radial-gradient(ellipse at 10% 0, #e5a14235, transparent 40%), radial-gradient(ellipse at 92% 100%, #7fd17a30, transparent 42%), linear-gradient(130deg, #392830, #263831 54%, #39283b);
-}
 
-.welcome-body .featured-app {
-  background: radial-gradient(ellipse at 0 100%, #60ca8830, transparent 42%), radial-gradient(ellipse at 100% 0, #e0718435, transparent 42%), linear-gradient(130deg, #302c3b, #382934 50%, #253b31);
-}
 
-.welcome-body .creator-section {
-  background: linear-gradient(115deg, #60412d, #51334a 38%, #294b3b 72%, #673532);
-}
+
+
+
+
+
+
+
+
+
 
 .apps-body .apps-intro {
   background: radial-gradient(ellipse at 12% 90%, #50c97938, transparent 38%), radial-gradient(ellipse at 86% 14%, #de759838, transparent 38%), radial-gradient(ellipse at 65% 82%, #e6aa5433, transparent 38%), linear-gradient(125deg, #382638, #254336 55%, #432d2e);
@@ -7732,9 +7042,7 @@ select {
   background: linear-gradient(90deg, #efb44e, #dc6b62, #ce77ba, #5bc487, #63bde0);
 }
 
-.assistant-body .live-dialog {
-  background: radial-gradient(ellipse at 15% 5%, #ee685b40, transparent 36%), radial-gradient(ellipse at 85% 15%, #bd72d345, transparent 35%), radial-gradient(ellipse at 20% 90%, #61c96840, transparent 39%), radial-gradient(ellipse at 82% 90%, #e5aa4640, transparent 39%), linear-gradient(145deg, #2b202e, #192b22);
-}
+
 
 /* 2.4.1 — replace pink-led gradients with balanced green, red, amber and violet. */
 .welcome-body::after,
@@ -7757,35 +7065,17 @@ select {
   background: linear-gradient(110deg, #f17251, #f2bf4d 32%, #81c65c 66%, #55ae96);
 }
 
-.welcome-body .welcome-values {
-  background: linear-gradient(120deg, #30462d, #292d38 36%, #573729 70%, #245040);
-}
 
-.welcome-body .feature-card,
-.welcome-body .use-card,
-.welcome-body .step-card {
-  background: linear-gradient(125deg, #315037, #363044 36%, #57372d 70%, #245143);
-  border-color: #91d07348;
-}
 
-.welcome-body .feature-card:hover,
-.welcome-body .use-card:hover,
-.welcome-body .step-card:hover {
-  background: linear-gradient(125deg, #3e6942, #453b59 36%, #6a4133 70%, #2e6954);
-  border-color: #f1c25288;
-}
 
-.welcome-body .release-notes {
-  background: radial-gradient(ellipse at 10% 0, #f1b7323a, transparent 38%), radial-gradient(ellipse at 90% 100%, #66bd5935, transparent 42%), linear-gradient(125deg, #3b382a, #263d34 56%, #453029);
-}
 
-.welcome-body .featured-app {
-  background: radial-gradient(ellipse at 0 100%, #56c4753b, transparent 42%), radial-gradient(ellipse at 100% 0, #ef6a4c35, transparent 42%), linear-gradient(125deg, #2b3930, #3c3037 53%, #493324);
-}
 
-.welcome-body .creator-section {
-  background: linear-gradient(115deg, #75472d, #394c32 34%, #49344e 67%, #71392f);
-}
+
+
+
+
+
+
 
 .apps-body .apps-intro {
   background: radial-gradient(ellipse at 10% 86%, #53c65b50, transparent 38%), radial-gradient(ellipse at 86% 12%, #f0b53742, transparent 38%), radial-gradient(ellipse at 70% 85%, #e75c493d, transparent 38%), linear-gradient(125deg, #304a31, #393144 55%, #60352f);
@@ -7837,9 +7127,7 @@ select {
   background: linear-gradient(90deg, #ed5546, #eeb83e, #67bd4f, #42b99a, #8b69c9);
 }
 
-.assistant-body .live-dialog {
-  background: radial-gradient(ellipse at 12% 5%, #e84f493d, transparent 36%), radial-gradient(ellipse at 86% 10%, #eeb53a35, transparent 35%), radial-gradient(ellipse at 16% 92%, #62bc4a3b, transparent 39%), radial-gradient(ellipse at 86% 90%, #41b9953b, transparent 39%), linear-gradient(145deg, #282e25, #262231);
-}
+
 
 /* 2.4.2 — coherent forest, jade and ember palette; remove candy-colored gradients. */
 .welcome-body,
@@ -7876,9 +7164,7 @@ select {
   background: #629b61;
 }
 
-.welcome-body .welcome-title-wrap h1 span {
-  background-image: linear-gradient(100deg, #b9df8c, #78c3a0 58%, #b6a1ce);
-}
+
 
 .welcome-body .eyebrow,
 .apps-body .eyebrow {
@@ -7891,63 +7177,23 @@ select {
   box-shadow: 0 0 10px #9acb7070;
 }
 
-.welcome-body .welcome-values,
-.welcome-body .release-notes,
-.welcome-body .featured-app,
-.welcome-body .creator-section {
-  background: #1b241d;
-  border-color: #687a6245;
-}
 
-.welcome-body .feature-card,
-.welcome-body .use-card,
-.welcome-body .step-card {
-  background: #202923;
-  border-color: #73836b4d;
-}
 
-.welcome-body .feature-card:hover,
-.welcome-body .use-card:hover,
-.welcome-body .step-card:hover {
-  background: #29362b;
-  border-color: #9bc58a88;
-}
 
-.welcome-body .value-icon,
-.welcome-body .feature-lime {
-  color: #c5e99c;
-  background: #54844855;
-}
 
-.welcome-body .value-icon-purple,
-.welcome-body .feature-violet {
-  color: #d3b9ec;
-  background: #70558c60;
-}
 
-.welcome-body .value-icon-orange,
-.welcome-body .feature-orange {
-  color: #f2c486;
-  background: #9c673f60;
-}
 
-.welcome-body .feature-blue {
-  color: #91d6c5;
-  background: #36796560;
-}
 
-.welcome-body .creator-monogram {
-  background: linear-gradient(145deg, #9bc879, #5d9c70);
-  color: #132016;
-}
 
-.welcome-body .release-notes h2 span,
-.welcome-body .featured-app-copy h2 span,
-.welcome-body .feature-heading h2 span,
-.welcome-body .use-heading h2 span,
-.welcome-body .how-heading h2 span {
-  color: #a8d184;
-}
+
+
+
+
+
+
+
+
+
 
 .apps-body .apps-intro {
   background: radial-gradient(ellipse at 78% 25%, #8065962b, transparent 39%), radial-gradient(ellipse at 10% 92%, #5d9b6424, transparent 40%), linear-gradient(125deg, #202923, #29252e 65%, #292821);
@@ -8032,9 +7278,7 @@ select {
   background: linear-gradient(90deg, #91be69, #59a587, #9a83b3, #d2a05f);
 }
 
-.assistant-body .live-dialog {
-  background: radial-gradient(ellipse at 14% 8%, #63955a28, transparent 38%), radial-gradient(ellipse at 85% 85%, #b8784625, transparent 40%), linear-gradient(145deg, #242b24, #22232a);
-}
+
 
 /* 2.4.3 — lift jade and sage greens for a fresher, brighter interface. */
 .welcome-body .live-dot,
@@ -8060,9 +7304,7 @@ select {
   background: #91c77a;
 }
 
-.welcome-body .welcome-title-wrap h1 span {
-  background-image: linear-gradient(100deg, #e8d48c, #aee28e 52%, #83cfaa);
-}
+
 
 .welcome-body .eyebrow,
 .apps-body .eyebrow,
@@ -8070,47 +7312,21 @@ select {
   color: #c5e99a;
 }
 
-.welcome-body .welcome-values {
-  background: linear-gradient(115deg, #344234, #2b302e 58%, #37302a);
-  border-color: #b4d69a55;
-}
 
-.welcome-body .feature-card,
-.welcome-body .use-card,
-.welcome-body .step-card {
-  background: linear-gradient(135deg, #303a30, #302d34 62%, #39312a);
-  border-color: #a8cd8b60;
-}
 
-.welcome-body .feature-card:hover,
-.welcome-body .use-card:hover,
-.welcome-body .step-card:hover {
-  background: linear-gradient(135deg, #3c4b36, #3b3540 62%, #49382e);
-  border-color: #c8e79a;
-}
 
-.welcome-body .value-icon,
-.welcome-body .feature-lime {
-  color: #e0f5b8;
-  background: #91c96b66;
-}
 
-.welcome-body .feature-blue {
-  color: #c7f0d8;
-  background: #64b99066;
-}
 
-.welcome-body .release-notes {
-  background: radial-gradient(ellipse at 10% 0, #d5bc7035, transparent 40%), radial-gradient(ellipse at 90% 100%, #a7d88830, transparent 42%), linear-gradient(125deg, #35372e, #2b3a31 58%, #3a3029);
-}
 
-.welcome-body .featured-app {
-  background: radial-gradient(ellipse at 0 100%, #a9db8b35, transparent 42%), radial-gradient(ellipse at 100% 0, #df977b26, transparent 42%), linear-gradient(125deg, #2b382f, #363137 53%, #39332a);
-}
 
-.welcome-body .creator-section {
-  background: linear-gradient(115deg, #8ab36b, #587d5c 38%, #645276 72%, #a77355);
-}
+
+
+
+
+
+
+
+
 
 .apps-body .apps-intro {
   background: radial-gradient(ellipse at 78% 25%, #9c81b52b, transparent 39%), radial-gradient(ellipse at 10% 92%, #a9d98545, transparent 40%), linear-gradient(125deg, #344332, #303139 65%, #39342a);
@@ -8351,19 +7567,9 @@ body {
   color: #b6d69a
 }
 
-.welcome-body .feature-blue {
-  color: #b5e5cb;
-  background: #528c6b45
-}
 
-.assistant-body {
-  --assistant-bg: #12120f;
-  --assistant-surface: #201f19;
-  --assistant-border: #ffffff1c;
-  --assistant-lime: #b9d88c;
-  background: #12120f;
-  color: #f4f0e7
-}
+
+
 
 .assistant-layout,
 .assistant-main {
@@ -8380,21 +7586,11 @@ body {
   border-color: #d4c49b35
 }
 
-.assistant-body .assistant-eyebrow>span,
-.assistant-body .send-button:not(.is-live) {
-  background: #a9c97d;
-  color: #192014
-}
 
-.assistant-body .welcome-orb-core,
-.assistant-body .message-avatar {
-  background: linear-gradient(145deg, #d9b96d, #b2cc85 52%, #d99070)
-}
 
-.assistant-body .suggestion-blue {
-  color: #b5e5cb;
-  background: #528c6b35
-}
+
+
+
 
 @media(max-width:700px) {
 
@@ -8431,14 +7627,7 @@ body {
   background: radial-gradient(ellipse at 12% 8%, #efbd5929, transparent 34%), radial-gradient(ellipse at 87% 16%, #bc718224, transparent 36%), radial-gradient(ellipse at 22% 88%, #7fbd6820, transparent 38%), radial-gradient(ellipse at 82% 82%, #d16d4921, transparent 38%)
 }
 
-.assistant-body {
-  --assistant-bg: #15130f;
-  --assistant-surface: #211f19;
-  --assistant-border: #ffffff1c;
-  --assistant-lime: #badb91;
-  background: #15130f;
-  color: #f4f0e8
-}
+
 
 .assistant-layout,
 .assistant-main {
@@ -8450,21 +7639,11 @@ body {
   border-color: #d4c39b2b
 }
 
-.assistant-body .composer {
-  background: linear-gradient(145deg, #2b2921, #211f19);
-  border-color: #d4c49b40
-}
 
-.assistant-body .welcome-orb-core,
-.assistant-body .message-avatar {
-  background: linear-gradient(145deg, #e1b66c, #bad889 54%, #db8a75)
-}
 
-.assistant-body .assistant-eyebrow>span,
-.assistant-body .send-button:not(.is-live) {
-  background: #bad889;
-  color: #202319
-}
+
+
+
 
 .assistant-body :where(.suggestion-card, .model-choice, .provider-preset, .welcome-status-card) {
   background-color: #24221c;
@@ -8513,9 +7692,7 @@ body {
   color: #b8d78d !important
 }
 
-.welcome-body .feature-blue {
-  background: #527c5945 !important
-}
+
 
 .apps-body :where(.search-box, .filter-chip) {
   background: #28261f;
@@ -8539,11 +7716,7 @@ body {
   background: #527c5938
 }
 
-.assistant-body .send-button:not(.is-live),
-.assistant-body .assistant-config-button {
-  background: #a9c77e;
-  color: #202319
-}
+
 
 /* 2.4.7 — cache-busted warm palette, removing legacy blue surfaces and accents. */
 :root {
@@ -8575,11 +7748,7 @@ body.apps-body::after {
   border-color: #c6d8a1 !important
 }
 
-.welcome-body .feature-blue,
-.assistant-body .suggestion-blue {
-  color: #b6d9bf !important;
-  background: #527c5945 !important
-}
+
 
 .apps-body .apps-intro,
 .apps-body .app-card,
@@ -8677,62 +7846,35 @@ body.apps-body::after {
   border-color: #9cbf6a55 !important
 }
 
-.welcome-body .immersive-button,
-.welcome-body .top-cta {
-  background: #35402b !important;
-  border-color: #a4c47b70 !important;
-  color: #edf3df !important
-}
 
-.welcome-body .immersive-button span,
-.welcome-body .top-cta span {
-  color: #c4e297 !important
-}
+
+
 
 /* 2.4.10 — green-led landing; remove remaining blue from canvas and artwork. */
 html:has(body.welcome-body) {
   background: #182018 !important
 }
 
-.welcome-body {
-  background: #182018 !important
-}
 
-.welcome-body .welcome-hero {
-  background: radial-gradient(ellipse at 65% 38%, #76a94b43, transparent 50%), radial-gradient(ellipse at 22% 90%, #b5ca6b27, transparent 44%), linear-gradient(128deg, #263321, #22291d 58%, #30291d) !important
-}
 
-.welcome-body .welcome-title-wrap h1 span {
-  background-image: linear-gradient(100deg, #e4dc83, #b5dc75 55%, #7bc18a) !important
-}
 
-.welcome-body .welcome-tagline {
-  color: #c6df81 !important
-}
 
-.welcome-body .panel-back {
-  background: linear-gradient(145deg, #38412b, #2c3222) !important;
-  border-color: #b5ce7d70 !important
-}
+
+
+
+
+
 
 .welcome-body .panel-back :where(.panel-icon, .panel-symbol, .panel-glow) {
   background-color: #a9ce6c !important;
   color: #24311d !important
 }
 
-.welcome-body .panel-front {
-  background: linear-gradient(145deg, #3d512e, #293823) !important
-}
 
-.welcome-body .float-chip {
-  background: #303e28 !important;
-  border-color: #b7d77b80 !important
-}
 
-.welcome-body .welcome-topbar {
-  background: rgba(28, 34, 25, .96) !important;
-  border-color: #a4be7855 !important
-}
+
+
+
 
 .welcome-body .welcome-topbar :where(.immersive-button, .top-cta) {
   background: #35452b !important;
@@ -8744,61 +7886,33 @@ html:has(body.welcome-body) {
   color: #c7e58e !important
 }
 
-.welcome-body .title-spark,
-.welcome-body .art-caption,
-.welcome-body .welcome-bottom {
-  color: #c5db91 !important
-}
+
 
 /* 2.4.11 — balanced palette: warm graphite base, modest sage, terracotta and plum. */
 html:has(body.welcome-body) {
   background: #191714 !important
 }
 
-.welcome-body {
-  background: #191714 !important
-}
 
-.welcome-body .welcome-hero {
-  background: radial-gradient(ellipse at 68% 36%, #80955320, transparent 46%), radial-gradient(ellipse at 18% 88%, #b2715520, transparent 44%), radial-gradient(ellipse at 88% 82%, #8565821a, transparent 40%), linear-gradient(128deg, #25241f, #211f1c 58%, #29221f) !important;
-  border-color: #c4ae8250 !important
-}
 
-.welcome-body .welcome-title-wrap h1 span {
-  background-image: linear-gradient(100deg, #e6c976, #bad88d 54%, #d99173) !important
-}
 
-.welcome-body .welcome-tagline,
-.welcome-body .trust-stars,
-.welcome-body .title-spark {
-  color: #d3c28d !important
-}
 
-.welcome-body .panel-front {
-  background: linear-gradient(145deg, #3d4433, #292a23) !important;
-  border-color: #b6c78a5c !important
-}
 
-.welcome-body .panel-back {
-  background: linear-gradient(145deg, #40352f, #292522) !important;
-  border-color: #c48b6d55 !important
-}
+
+
+
+
+
+
 
 .welcome-body .panel-back :where(.panel-icon, .panel-symbol, .panel-glow) {
   background-color: #b78b6d !important;
   color: #29231f !important
 }
 
-.welcome-body .float-chip {
-  background: #302b25 !important;
-  border-color: #bd9a735c !important;
-  color: #efe5d2 !important
-}
 
-.welcome-body .welcome-topbar {
-  background: rgba(29, 27, 23, .96) !important;
-  border-color: #b9a77d45 !important
-}
+
+
 
 .welcome-body .welcome-topbar :where(.immersive-button, .top-cta) {
   background: linear-gradient(110deg, #6f8050, #a9795e) !important;
@@ -8810,10 +7924,7 @@ html:has(body.welcome-body) {
   color: #fff0ce !important
 }
 
-.welcome-body .art-caption,
-.welcome-body .welcome-bottom {
-  color: #cbc2b1 !important
-}
+
 
 /* 2.5.0 — clearer catalog and assistant surfaces, with warm balanced accents. */
 .apps-body .apps-intro {
@@ -8870,20 +7981,11 @@ html:has(body.welcome-body) {
   color: #192016 !important
 }
 
-.assistant-body .assistant-topbar {
-  background: rgba(31, 29, 24, .94) !important
-}
 
-.assistant-body .assistant-config-button,
-.assistant-body .send-button:not(.is-live) {
-  background: linear-gradient(120deg, #a9c77e, #c69a6d) !important;
-  color: #222018 !important
-}
 
-.assistant-body .model-launcher {
-  border-color: #c7a27865 !important;
-  background: linear-gradient(120deg, #a9c77e20, #c17e6b18) !important
-}
+
+
+
 
 @media(max-width:680px) {
   .apps-body .apps-intro {
@@ -8926,18 +8028,11 @@ html:has(body.welcome-body) {
   border-color: #dfc37a70 !important
 }
 
-.welcome-body .welcome-hero {
-  background: radial-gradient(ellipse at 68% 35%, #789b5c24, transparent 46%), radial-gradient(ellipse at 15% 90%, #ad535321, transparent 42%), radial-gradient(ellipse at 90% 85%, #d4b76b19, transparent 40%), linear-gradient(128deg, #22271f, #24211e 58%, #2a211f) !important
-}
 
-.welcome-body .welcome-title-wrap h1 span {
-  background-image: linear-gradient(100deg, #dfc879, #a9c88a 52%, #cf7770) !important
-}
 
-.welcome-body .welcome-tagline,
-.welcome-body .trust-stars {
-  color: #dfc879 !important
-}
+
+
+
 
 .apps-body .apps-intro {
   background: radial-gradient(ellipse at 80% 20%, #b65a5526, transparent 40%), radial-gradient(ellipse at 10% 90%, #73966a2a, transparent 42%), linear-gradient(125deg, #29271f, #26221f 62%, #30231f) !important
@@ -8954,22 +8049,11 @@ html:has(body.welcome-body) {
   border-color: #88aa7770 !important
 }
 
-.assistant-body .assistant-sidebar,
-.assistant-body .assistant-main {
-  background-color: #211f19 !important
-}
 
-.assistant-body .assistant-eyebrow>span,
-.assistant-body .send-button:not(.is-live),
-.assistant-body .assistant-config-button {
-  background: linear-gradient(120deg, #73966a, #b65a55) !important;
-  color: #fff8e8 !important
-}
 
-.assistant-body .assistant-welcome h1>span,
-.assistant-body .conversation-label>span {
-  color: #a8c88a !important
-}
+
+
+
 
 /* 2.5.2 — full holiday treatment: pine green, vivid Christmas red and warm gold. */
 :root {
@@ -8998,25 +8082,11 @@ html:has(body.welcome-body) {
   border-color: #88aa7248 !important
 }
 
-.welcome-body .welcome-hero {
-  background: radial-gradient(ellipse at 72% 26%, #c628282b, transparent 44%), radial-gradient(ellipse at 20% 92%, #6f9d6438, transparent 45%), linear-gradient(128deg, #20271f, #24231d 58%, #30211e) !important;
-  border-color: #88aa725e !important
-}
 
-.welcome-body .welcome-values,
-.welcome-body .feature-card,
-.welcome-body .use-card,
-.welcome-body .step-card,
-.welcome-body .release-notes,
-.welcome-body .featured-app,
-.welcome-body .creator-section {
-  background: linear-gradient(135deg, #292d25, #30231f 55%, #28251f) !important;
-  border-color: #b89a5b55 !important
-}
 
-.welcome-body .welcome-title-wrap h1 span {
-  background-image: linear-gradient(100deg, #e6c96f, #9fbe7b 50%, #ef594b) !important
-}
+
+
+
 
 .welcome-body .top-cta,
 .welcome-body .button-primary,
@@ -9027,10 +8097,7 @@ html:has(body.welcome-body) {
   color: #fff8e8 !important
 }
 
-.welcome-body .welcome-tagline,
-.welcome-body .trust-stars {
-  color: #e3c66e !important
-}
+
 
 .apps-body .apps-intro {
   background: radial-gradient(ellipse at 82% 18%, #c6282830, transparent 42%), radial-gradient(ellipse at 12% 90%, #729b6538, transparent 42%), linear-gradient(125deg, #292c24, #2d211e 62%, #30281e) !important;
@@ -9072,30 +8139,15 @@ html:has(body.welcome-body) {
   background-color: #171915 !important
 }
 
-.assistant-body .assistant-sidebar {
-  background: linear-gradient(180deg, #252a22, #1d201b) !important
-}
 
-.assistant-body .assistant-welcome h1>span,
-.assistant-body .conversation-label>span {
-  color: #9fbe7b !important
-}
 
-.assistant-body .assistant-config-button,
-.assistant-body .send-button:not(.is-live) {
-  background: linear-gradient(120deg, #4f794a, #c62828) !important;
-  color: #fff8e8 !important
-}
 
-.assistant-body .suggestion-card {
-  background: linear-gradient(130deg, #292e27, #30221f) !important;
-  border-color: #b69b5a45 !important
-}
 
-.assistant-body .suggestion-blue {
-  color: #e6c96f !important;
-  background: #c6282822 !important
-}
+
+
+
+
+
 
 .intro-screen[data-intro="home"],
 .intro-screen[data-intro="assistant"] {
@@ -9214,9 +8266,7 @@ h3,
   border-radius: 22px
 }
 
-.assistant-body .composer {
-  border-radius: 22px
-}
+
 
 :where(p, li, .card-description, .feature-card p, .assistant-intro) {
   line-height: 1.65
@@ -9431,38 +8481,19 @@ body {
   padding-inline: 16px
 }
 
-.assistant-body .assistant-sidebar {
-  box-shadow: 10px 0 34px #0002
-}
 
-.assistant-body .conversation-toolbar {
-  min-height: 52px
-}
 
-.assistant-body .message-content {
-  font-size: 15px;
-  line-height: 1.72;
-  padding: 13px 16px;
-  border-radius: 5px 16px 16px 16px
-}
 
-.assistant-body .message.user .message-content {
-  border-radius: 16px 5px 16px 16px
-}
 
-.assistant-body .composer {
-  padding: 17px 18px 14px;
-  border-radius: 24px
-}
 
-.assistant-body .composer textarea {
-  min-height: 56px
-}
 
-.assistant-body .suggestion-card {
-  min-height: 74px;
-  padding: 15px 17px
-}
+
+
+
+
+
+
+
 
 :where(.welcome-body, .apps-body, .assistant-body) :where(a, button, input, textarea, select) {
   transition-timing-function: cubic-bezier(.2, .75, .2, 1)
@@ -9523,64 +8554,27 @@ body {
   }
 }
 
-.assistant-body .welcome-shell {
-  border-color: #c2d69a55 !important;
-  background: radial-gradient(ellipse at 82% 20%, #d29a6333, transparent 39%), radial-gradient(ellipse at 10% 94%, #a6c47c30, transparent 44%), linear-gradient(135deg, #28291f, #20231b 62%, #2c211d) !important;
-  box-shadow: 0 24px 72px #0005, inset 0 1px #fff1 !important;
-}
 
-.assistant-body .welcome-orb-glow {
-  background: radial-gradient(circle, #c8dc9a55, #e3b47735 50%, transparent 73%) !important;
-}
 
-.assistant-body .welcome-orb-core {
-  border-color: #e5c88b88 !important;
-  background: linear-gradient(145deg, #e6c77e, #b8d58e 58%, #db9974) !important;
-  color: #28251c !important;
-  box-shadow: 0 0 42px #d9b57538, 0 13px 29px #0006 !important;
-}
 
-.assistant-body .assistant-welcome h1>span:nth-child(2),
-.assistant-body .assistant-welcome h1>span,
-.assistant-body .assistant-eyebrow>span {
-  color: #c4dc96 !important;
-}
 
-.assistant-body .assistant-welcome h1 em {
-  background-image: linear-gradient(100deg, #f6eddb 0%, #d9dfb9 55%, #d8a07a 100%) !important;
-}
 
-.assistant-body .welcome-benefits>span {
-  border-color: #d7d2aa30 !important;
-  background: #d7d2aa0d !important;
-}
 
-.assistant-body .welcome-status-card {
-  border-color: #c3d39b35 !important;
-  background: linear-gradient(120deg, #303225e8, #2a2620ed) !important;
-}
 
-.assistant-body .welcome-status-icon {
-  color: #c4dc96 !important;
-  background: #c4dc961a !important;
-}
 
-.assistant-body .welcome-status-pill {
-  border-color: #c4dc9640 !important;
-  background: #c4dc9615 !important;
-  color: #e0edc5 !important;
-}
 
-.assistant-body .send-button.is-live {
-  border-color: #e4ce9d75 !important;
-  background: linear-gradient(130deg, #c6d995, #e2bd78 58%, #d98d72) !important;
-  color: #29271e !important;
-  box-shadow: 0 5px 18px #d2b47730 !important;
-}
 
-.assistant-body .send-button.is-live:not(:disabled):hover {
-  box-shadow: 0 8px 22px #d2b47750 !important;
-}
+
+
+
+
+
+
+
+
+
+
+
 
 /* Dark surfaces */
 /* 0.3.2 — one consistent dark palette across every page. */
@@ -10248,18 +9242,7 @@ body.apps-body {
   }
 }
 
-.assistant-body {
-  --assistant-bg: #151611 !important;
-  --assistant-surface: #20211b !important;
-  --assistant-border: rgba(232, 221, 190, .15) !important;
-  --assistant-lime: var(--accent-sage) !important;
-  --assistant-purple: #e0b38f !important;
-  --assistant-blue: #c5dca9 !important;
-  --assistant-orange: var(--accent-gold) !important;
-  color-scheme: dark;
-  background: var(--page-bg) !important;
-  color: var(--text-primary) !important;
-}
+
 
 .assistant-layout,
 .assistant-main {
@@ -10280,38 +9263,17 @@ body.apps-body {
   border-color: var(--line-soft) !important;
 }
 
-.assistant-body .composer {
-  border-color: rgba(232, 221, 190, .2) !important;
-  background: linear-gradient(145deg, #292a23, #20211b) !important;
-}
 
-.assistant-body .suggestion-card,
-.assistant-body .welcome-status-card {
-  border-color: var(--line-soft) !important;
-  background: linear-gradient(135deg, #25261f, #1d1e18) !important;
-}
 
-.assistant-body .suggestion-blue {
-  color: var(--accent-gold) !important;
-  background: rgba(229, 196, 119, .1) !important;
-}
 
-.assistant-body .assistant-config-button,
-.assistant-body .send-button:not(.is-live) {
-  background: linear-gradient(120deg, #b7d28e, #d8bd76) !important;
-  color: #1b1d16 !important;
-}
 
-.assistant-body .model-state,
-.assistant-body .provider-card,
-.assistant-body .file-chip,
-.assistant-body .attachment-chip {
-  border-color: var(--line-soft) !important;
-}
 
-.assistant-body .provider-card {
-  background: rgba(193, 220, 154, .07) !important;
-}
+
+
+
+
+
+
 
 .assistant-body :where(.assistant-settings, .model-picker, .assistant-dialog, .app-dialog) {
   border-color: var(--line-soft) !important;
@@ -10414,19 +9376,11 @@ body.privacy-body {
 }
 
 /* Keep decorative and interactive accents inside the same warm palette. */
-.welcome-body .tile-back {
-  border-color: rgba(227, 155, 121, .24) !important;
-  background: linear-gradient(145deg, #393128, #24231d) !important;
-}
 
-.welcome-body .tile-symbol {
-  color: #e6c477 !important;
-}
 
-.welcome-body .panel-back {
-  border-color: rgba(227, 155, 121, .28) !important;
-  background: linear-gradient(145deg, #352c24, #24231d) !important;
-}
+
+
+
 
 .welcome-body .panel-back :where(.panel-icon, .panel-symbol, .panel-glow) {
   background-color: #d5b56d !important;
@@ -10476,53 +9430,25 @@ body.privacy-body {
   color: var(--accent-sage) !important;
 }
 
-.assistant-body .addons-link:hover {
-  background: rgba(193, 220, 154, .08) !important;
-  color: var(--text-primary) !important;
-}
 
-.assistant-body .model-launcher {
-  border-color: rgba(193, 220, 154, .32) !important;
-  background: linear-gradient(120deg, rgba(193, 220, 154, .1), rgba(229, 196, 119, .08)) !important;
-  color: var(--text-primary) !important;
-}
 
-.assistant-body .model-launcher:hover,
-.assistant-body .model-mode-buttons button[aria-pressed="true"] {
-  border-color: rgba(193, 220, 154, .6) !important;
-  background: rgba(193, 220, 154, .13) !important;
-  color: var(--text-primary) !important;
-}
 
-.assistant-body .live-dialog {
-  border-color: rgba(229, 196, 119, .28) !important;
-  background: radial-gradient(ellipse at 50% 8%, rgba(193, 220, 154, .13), transparent 48%), linear-gradient(150deg, #25261f, #171813) !important;
-}
 
-.assistant-body .live-orb::before {
-  border-color: rgba(229, 196, 119, .48) !important;
-}
 
-.assistant-body .live-orb::after {
-  border-color: rgba(193, 220, 154, .48) !important;
-}
 
-.assistant-body .live-orb span {
-  background: radial-gradient(circle, rgba(193, 220, 154, .34), rgba(227, 155, 121, .22) 65%, transparent) !important;
-}
 
-.assistant-body .live-panel .settings-kicker {
-  color: var(--accent-gold) !important;
-}
 
-.assistant-body .send-button.is-loading {
-  min-width: 132px !important;
-  cursor: progress;
-}
 
-.assistant-body .send-button.is-loading .send-button-icon {
-  animation: live-loading-spin .85s linear infinite !important;
-}
+
+
+
+
+
+
+
+
+
+
 
 @keyframes live-loading-spin {
   to {
@@ -10536,23 +9462,11 @@ body.privacy-body {
   }
 }
 
-.assistant-body .model-mode-buttons button {
-  border-color: var(--line-soft) !important;
-  background: #25261f !important;
-  color: var(--text-secondary) !important;
-}
 
-.assistant-body .model-choice {
-  border-color: var(--line-soft) !important;
-  background: linear-gradient(140deg, #25261f, #1b1c17) !important;
-  color: var(--text-primary) !important;
-}
 
-.assistant-body .model-choice:hover,
-.assistant-body .model-choice[aria-pressed="true"] {
-  border-color: rgba(193, 220, 154, .55) !important;
-  background: rgba(193, 220, 154, .09) !important;
-}
+
+
+
 
 /* 0.3.2 — readable type, comfortable controls, and safe-area spacing. */
 :where(body.welcome-body, body.apps-body, body.assistant-body, body.privacy-body) {
@@ -10582,9 +9496,7 @@ body.privacy-body {
   line-height: 1.75;
 }
 
-.privacy-body .privacy-updated {
-  font-size: 14px;
-}
+
 
 :where(.welcome-body, .apps-body, .assistant-body, .privacy-body) :where(button, input, select) {
   min-height: 44px;
@@ -10619,10 +9531,7 @@ body.privacy-body {
   padding-bottom: max(24px, env(safe-area-inset-bottom));
 }
 
-.assistant-body .composer textarea {
-  min-height: 44px;
-  font-size: 16px;
-}
+
 
 .assistant-body :where(.send-button, .sidebar-toggle, .attachment-button, .file-button, .new-chat-button),
 .apps-body .favorite-toggle {
@@ -10724,10 +9633,7 @@ body.privacy-body {
   color: var(--text-tertiary) !important;
 }
 
-.welcome-body .panel-back .purple-art {
-  background-image: radial-gradient(circle at 70% 22%, rgba(255, 255, 255, .2), transparent 28%), linear-gradient(135deg, #bd865c, #625c3d) !important;
-  color: #fff0dc !important;
-}
+
 
 .welcome-body .welcome-shell,
 .apps-body .apps-shell {
@@ -11430,83 +10336,38 @@ body.privacy-body {
 }
 
 /* 0.3.4 — Keep assistant controls and links in the site's warm green palette. */
-.assistant-body .assistant-name-trigger span:last-child {
-  color: var(--accent-sage) !important;
-}
 
-.assistant-body .attach-button {
-  border-color: rgba(193, 220, 154, .35) !important;
-  background: rgba(193, 220, 154, .08) !important;
-  color: var(--accent-sage) !important;
-}
 
-.assistant-body .attach-button:hover {
-  border-color: rgba(193, 220, 154, .68) !important;
-  background: rgba(193, 220, 154, .15) !important;
-}
 
-.assistant-body .privacy-disclaimer a,
-.assistant-body .assistant-disclaimer a {
-  color: #e2c98b !important;
-  text-underline-offset: 3px;
-}
 
-.assistant-body .privacy-disclaimer a:hover,
-.assistant-body .assistant-disclaimer a:hover {
-  color: var(--accent-sage) !important;
-}
+
+
+
+
+
 
 /* 0.3.5 — Remove the last cool blue accents and give the assistant a clean phone layout. */
-.welcome-body .welcome-title-wrap h1 span {
-  color: var(--accent-sage) !important;
-  background-image: linear-gradient(100deg, #e6c976, #b9d991 54%, #d99576) !important;
-}
 
-.welcome-body #creator-title span {
-  color: var(--accent-sage) !important;
-}
 
-.welcome-body .welcome-tagline>span {
-  background: var(--accent-sage) !important;
-}
 
-.welcome-body .feature-download {
-  border-color: rgba(193, 220, 154, .3) !important;
-  background: rgba(193, 220, 154, .08) !important;
-  color: var(--accent-sage) !important;
-}
 
-.welcome-body .feature-download i {
-  background: rgba(193, 220, 154, .4) !important;
-}
 
-.welcome-body .feature-download b {
-  color: var(--accent-sage) !important;
-}
 
-.welcome-body .feature-download>span {
-  background: rgba(193, 220, 154, .16) !important;
-  color: var(--accent-sage) !important;
-}
 
-.welcome-body .feature-blue {
-  color: var(--accent-sage) !important;
-}
 
-.welcome-body .preview-prompt.prompt-left {
-  border-color: rgba(193, 220, 154, .22) !important;
-  background: rgba(193, 220, 154, .07) !important;
-}
 
-.welcome-body .preview-prompt.prompt-left>span,
-.welcome-body .use-card-icon {
-  color: var(--accent-sage) !important;
-}
 
-.welcome-body .use-card-icon {
-  background: rgba(193, 220, 154, .1) !important;
-  border-color: rgba(193, 220, 154, .2) !important;
-}
+
+
+
+
+
+
+
+
+
+
+
 
 .welcome-body .welcome-footer a:not(.brand),
 .apps-body .apps-footer a:not(.brand) {
@@ -11522,55 +10383,25 @@ body.privacy-body {
   border-color: var(--line-soft) !important;
 }
 
-.assistant-body .provider-card-icon {
-  background: rgba(193, 220, 154, .12) !important;
-  color: var(--accent-sage) !important;
-}
 
-.assistant-body .provider-pending.is-online {
-  background: var(--accent-sage) !important;
-  box-shadow: 0 0 12px rgba(193, 220, 154, .65) !important;
-}
 
-.assistant-body .orb-ring.ring-two {
-  border-color: rgba(193, 220, 154, .2) !important;
-}
 
-.assistant-body .intro-mark {
-  border-color: rgba(193, 220, 154, .4) !important;
-}
 
-.assistant-body .intro-skip {
-  border-color: rgba(193, 220, 154, .35) !important;
-  background: rgba(193, 220, 154, .1) !important;
-}
 
-.assistant-body .suggestion-violet {
-  background: rgba(217, 149, 118, .13) !important;
-  color: #e2a88b !important;
-}
 
-.assistant-body .suggestion-blue {
-  background: rgba(193, 220, 154, .12) !important;
-  color: var(--accent-sage) !important;
-}
 
-.assistant-body .model-choice-retry {
-  border-color: rgba(193, 220, 154, .3) !important;
-  background: rgba(193, 220, 154, .08) !important;
-}
 
-.assistant-body .welcome-copy>p i,
-.assistant-body .assistant-welcome h1>span {
-  color: var(--accent-sage) !important;
-}
 
-.assistant-body .welcome-benefits>span>i:not(.benefit-check),
-.assistant-body .assistant-attribution a,
-.assistant-body .privacy-footer a,
-.assistant-body footer a:not(.brand) {
-  color: var(--accent-sage) !important;
-}
+
+
+
+
+
+
+
+
+
+
 
 :where(.welcome-body, .apps-body, .assistant-body) {
   --assistant-blue: var(--accent-sage);
@@ -11578,20 +10409,10 @@ body.privacy-body {
   --violet: var(--accent-clay);
 }
 
-/* Keep the assistant sheets on the warm dark palette; legacy rules in v2-fixes.css set them blue. */
-.assistant-body .assistant-settings,
-.assistant-body .profile-dialog {
-  border-color: rgba(232, 221, 190, .2) !important;
-  background: radial-gradient(ellipse at 100% 0%, rgba(193, 220, 154, .08), transparent 44%), linear-gradient(145deg, #26271f, #191a16) !important;
-  color: var(--text-primary) !important;
-}
 
-.assistant-body .model-dialog .settings-form,
-.assistant-body #assistant-settings.assistant-settings .settings-form {
-  border: 1px solid rgba(232, 221, 190, .18) !important;
-  background: radial-gradient(ellipse at 100% 0%, rgba(193, 220, 154, .1), transparent 44%), radial-gradient(ellipse at 0% 100%, rgba(227, 155, 121, .07), transparent 48%), linear-gradient(145deg, #292a22, #1c1d18) !important;
-  box-shadow: 0 32px 100px rgba(0, 0, 0, .72), inset 0 1px rgba(255, 255, 255, .06) !important;
-}
+
+
+
 
 @media (max-width: 620px) {
   .assistant-body .assistant-topbar {
@@ -11823,24 +10644,13 @@ body.privacy-body {
   overflow-wrap: anywhere;
 }
 
-.assistant-body .conversation-toolbar {
-  align-items: flex-start;
-  gap: 8px;
-}
 
-.assistant-body .conversation-actions {
-  gap: 6px;
-}
 
-.assistant-body .conversation-actions button {
-  max-width: 100%;
-  white-space: normal;
-}
 
-.assistant-body .welcome-status-copy {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
+
+
+
+
 
 .assistant-body :where(.settings-form, .addons-panel, .live-panel, .disclosure-panel) {
   min-width: 0;
@@ -11856,19 +10666,9 @@ body.privacy-body {
   overflow-wrap: anywhere;
 }
 
-.assistant-body .google-profile-details span,
-.assistant-body .google-profile-details small {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
 
-.assistant-body .demo-toast {
-  width: min(560px, calc(100vw - 32px));
-  left: 50%;
-  bottom: max(16px, env(safe-area-inset-bottom));
-  text-align: center;
-  line-height: 1.5;
-}
+
+
 
 @media (min-width: 761px) and (max-width: 1100px) {
   .assistant-topbar {
@@ -12272,452 +11072,155 @@ body.privacy-body {
   background-color: var(--holiday-ink) !important;
 }
 
-.assistant-body .assistant-sidebar {
-  background: linear-gradient(180deg, #201e1a, #1a1916) !important;
-  border-color: #d8bd7f2c !important;
-}
-
-.assistant-body .assistant-main {
-  background:
-    radial-gradient(ellipse at 18% 88%, #bf4d3e20, transparent 38%),
-    radial-gradient(ellipse at 78% 12%, #d8bd7f17, transparent 42%),
-    radial-gradient(ellipse at 72% 75%, #c2d0a811, transparent 40%),
-    #171614 !important;
-}
-
-.assistant-body .assistant-topbar {
-  background: #1c1a17d9 !important;
-  border-color: #d8bd7f24 !important;
-}
-
-.assistant-body .welcome-shell {
-  border-color: #d8bd7f52 !important;
-  background:
-    radial-gradient(ellipse at 82% 16%, #c9483f24, transparent 42%),
-    radial-gradient(ellipse at 12% 95%, #c2d0a820, transparent 44%),
-    radial-gradient(ellipse at 52% 55%, #d8bd7f0b, transparent 60%),
-    linear-gradient(135deg, #282521e8, #211f1cf0 60%, #29211ff0) !important;
-  -webkit-backdrop-filter: blur(18px) saturate(125%);
-  backdrop-filter: blur(18px) saturate(125%);
-  box-shadow: 0 22px 64px #0005, inset 0 1px #ffffff12 !important;
-}
-
-.assistant-body .welcome-orb-glow {
-  background: radial-gradient(circle, #d8bd7f52, #c9483f25 46%, transparent 72%) !important;
-}
-
-.assistant-body .welcome-orb-core {
-  color: #29241b !important;
-  border-color: #ead49a99 !important;
-  background: linear-gradient(145deg, #f0d994, #d6b77a 58%, #ce806c) !important;
-}
-
-.assistant-body .assistant-welcome h1>span,
-.assistant-body .assistant-welcome h1 em {
-  color: #f0e7d4 !important;
-}
-
-.assistant-body .assistant-welcome h1>span:first-child {
-  color: var(--holiday-gold) !important;
-}
-
-.assistant-body .assistant-intro {
-  max-width: 490px;
-  color: #ded6c8 !important;
-  font-size: 16px !important;
-  line-height: 1.6 !important;
-}
-
-.assistant-body .assistant-eyebrow {
-  color: #e5c77f !important;
-  font-size: 10px !important;
-  letter-spacing: 1.2px !important;
-}
-
-.assistant-body .welcome-benefits {
-  display: none !important;
-}
-
-.assistant-body .welcome-orb-caption {
-  color: #eee3cd !important;
-}
-
-.assistant-body .new-chat-button {
-  min-height: 46px !important;
-  border: 1px solid #e4d4b1 !important;
-  background: linear-gradient(115deg, #f0e5cc, #d8bd7f) !important;
-  color: #28241c !important;
-  font-size: 13px !important;
-  font-weight: 650 !important;
-  box-shadow: 0 8px 20px #d8bd7f19 !important;
-}
-
-.assistant-body .new-chat-button>span {
-  display: inline !important;
-  width: auto !important;
-  height: auto !important;
-  padding: 0 !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  outline: 0 !important;
-  box-shadow: none !important;
-  background: transparent !important;
-  color: #9f372f !important;
-  line-height: 1 !important;
-}
-
-.assistant-body .new-chat-button:hover {
-  background: linear-gradient(115deg, #fff2d9, #e6ca8c) !important;
-}
-
-.assistant-body .sidebar-section-label {
-  color: #c9bfae !important;
-  font-size: 10px !important;
-  letter-spacing: 1px !important;
-}
-
-.assistant-body .sidebar-link {
-  min-height: 44px;
-  height: auto;
-  color: #eee6d8 !important;
-  font-size: 13px !important;
-}
-
-.assistant-body .sidebar-link.active {
-  background: #d8bd7f18 !important;
-}
-
-.assistant-body .sidebar-link-icon {
-  color: #e3c77e !important;
-}
-
-.assistant-body .scheduled-launch {
-  width: 100%;
-  min-height: 44px;
-  border: 0 !important;
-  background: transparent !important;
-  color: #eee6d8 !important;
-  font: inherit;
-  cursor: pointer;
-  text-align: left;
-}
-
-.assistant-body .scheduled-launch:hover {
-  background: #ffffff0b !important;
-}
-
-.assistant-body .history-empty p {
-  color: #cbc3b6 !important;
-  font-size: 12px !important;
-}
-
-.assistant-body .provider-card {
-  background: #2a2621 !important;
-  border-color: #d8bd7f38 !important;
-}
-
-.assistant-body .provider-card b {
-  color: #fff1d7 !important;
-  font-size: 12px !important;
-}
-
-.assistant-body .provider-card small {
-  color: #d4c9b5 !important;
-  font-size: 10px !important;
-}
-
-.assistant-body .provider-card-icon {
-  background: #c9483f30 !important;
-  color: #f3d894 !important;
-  font-size: 10px !important;
-  font-weight: 700;
-}
-
-.assistant-body .welcome-status-card {
-  background: #211f1bdc !important;
-  border-color: #d8bd7f42 !important;
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-}
-
-.assistant-body .welcome-status-icon {
-  background: #c9483f24 !important;
-  color: #f1d18b !important;
-  font-size: 10px !important;
-  font-weight: 700;
-}
-
-.assistant-body .welcome-status-copy b {
-  color: #fff0d7 !important;
-  font-size: 13px !important;
-}
-
-.assistant-body .welcome-status-copy small {
-  color: #d3c9b8 !important;
-  font-size: 11px !important;
-}
-
-.assistant-body .welcome-status-pill {
-  color: #dce7c3 !important;
-  border-color: #a9c08055 !important;
-  background: #a9c08019 !important;
-}
-
-.assistant-body .welcome-manage-button,
-.assistant-body .assistant-config-button,
-.assistant-body .model-launcher {
-  min-height: 42px !important;
-  border-color: #d8bd7f60 !important;
-  background: linear-gradient(120deg, #c9483f, #a9322d 62%, #b89148) !important;
-  color: #fff5e4 !important;
-}
-
-.assistant-body .topbar-app-title {
-  font-size: 13px !important;
-}
-
-.assistant-body .prototype-tag {
-  color: #e5d29b !important;
-  background: #c9483f20 !important;
-  border-color: #c9483f45 !important;
-  font-size: 9px !important;
-}
-
-.assistant-body .title-spark-mini {
-  color: #f1d18b !important;
-  font-size: 10px !important;
-}
-
-.assistant-body .suggestion-grid {
-  margin-top: 18px;
-  gap: 10px;
-}
-
-.assistant-body .suggestion-card {
-  min-height: 68px !important;
-  border-color: #d8bd7f31 !important;
-  background: linear-gradient(125deg, #292621e8, #24211ee8) !important;
-}
-
-.assistant-body .suggestion-card:hover {
-  border-color: #d8bd7f8a !important;
-  background: #302a22 !important;
-}
-
-.assistant-body .suggestion-card b {
-  color: #fff0d8 !important;
-  font-size: 13px !important;
-}
-
-.assistant-body .suggestion-card small {
-  color: #d0c6b6 !important;
-  font-size: 11px !important;
-}
-
-.assistant-body .suggestion-icon {
-  font-size: 14px !important;
-}
-
-.assistant-body .suggestion-green {
-  color: #d9e6c4 !important;
-  background: #82966c32 !important;
-}
-
-.assistant-body .suggestion-violet {
-  color: #f3d994 !important;
-  background: #c9483f2c !important;
-}
-
-.assistant-body .suggestion-lime {
-  color: #e2d39f !important;
-  background: #ac884231 !important;
-}
-
-.assistant-body .suggestion-blue {
-  color: #ecd5bd !important;
-  background: #a5483f32 !important;
-}
-
-.assistant-body .suggestion-orange {
-  color: #f2d493 !important;
-  background: #c9483f2b !important;
-}
-
-.assistant-body .conversation-label>span,
-.assistant-body .conversation-label>span:first-child {
-  color: #e3cb92 !important;
-}
-
-.assistant-body .assistant-settings .settings-form,
-.assistant-body .addons-panel,
-.assistant-body .scheduled-panel,
-.assistant-body .live-panel,
-.assistant-body .disclosure-panel {
-  background:
-    radial-gradient(ellipse at 92% 0%, #c9483f1d, transparent 42%),
-    linear-gradient(145deg, #292621f7, #211f1bf9) !important;
-  border-color: #d8bd7f4a !important;
-  color: #f5ecdb !important;
-}
-
-.assistant-body .settings-form h2,
-.assistant-body .scheduled-panel h2,
-.assistant-body .live-panel h2 {
-  color: #fff1dc !important;
-}
-
-.assistant-body .settings-intro,
-.assistant-body .settings-note,
-.assistant-body .settings-hint {
-  color: #d5cbbb !important;
-  font-size: 14px !important;
-  line-height: 1.55 !important;
-}
-
-.assistant-body .provider-preset {
-  min-height: 66px !important;
-  border-color: #d8bd7f38 !important;
-  background: #292621 !important;
-  color: #fff0d8 !important;
-}
-
-.assistant-body .provider-preset:hover,
-.assistant-body .shared-provider-preset {
-  background: linear-gradient(110deg, #9f342d45, #b7985030) !important;
-  border-color: #d8bd7f78 !important;
-}
-
-.assistant-body .provider-preset b {
-  font-size: 14px !important;
-}
-
-.assistant-body .provider-preset small {
-  color: #dbd0be !important;
-  font-size: 12px !important;
-  line-height: 1.4 !important;
-}
-
-.assistant-body .provider-preset-icon {
-  color: #f1d18b !important;
-  background: #c9483f35 !important;
-  border-color: #d8bd7f48 !important;
-  font-size: 12px !important;
-  font-weight: 700;
-}
-
-.assistant-body .advanced-model-list {
-  margin-top: 14px;
-  border: 1px solid #d8bd7f38;
-  border-radius: 13px;
-  background: #18171455;
-}
-
-.assistant-body .advanced-model-list summary {
-  min-height: 46px;
-  padding: 12px 15px;
-  color: #f0d798;
-  cursor: pointer;
-  font-size: 13px;
-  font-weight: 650;
-}
-
-.assistant-body .advanced-model-list .model-choice-grid {
-  padding: 0 12px 12px;
-}
-
-.assistant-body .model-mode-buttons {
-  gap: 10px;
-}
-
-.assistant-body .model-category-tab {
-  min-height: 48px;
-  border-color: #d8bd7f52 !important;
-  background: #292621 !important;
-  color: #f5e7c9 !important;
-  font-size: 14px !important;
-}
-
-.assistant-body .model-category-tab[aria-pressed="true"] {
-  color: #2b241a !important;
-  background: linear-gradient(120deg, #f0d994, #d8bd7f) !important;
-  border-color: #ecd49a !important;
-}
-
-.assistant-body .model-choice {
-  min-height: 48px;
-  background: #292621 !important;
-  border-color: #d8bd7f35 !important;
-  color: #f5ecdb !important;
-}
-
-.assistant-body .model-choice:hover,
-.assistant-body .model-choice[aria-pressed="true"] {
-  border-color: #d8bd7f91 !important;
-  background: #392923 !important;
-}
-
-.assistant-body .settings-advanced {
-  margin-top: 16px;
-  border: 1px solid #d8bd7f38;
-  border-radius: 14px;
-  background: #18171455;
-}
-
-.assistant-body .settings-advanced summary {
-  min-height: 48px;
-  padding: 13px 16px;
-  color: #f0d798;
-  cursor: pointer;
-  font-size: 14px;
-  font-weight: 650;
-}
-
-.assistant-body .settings-advanced> :not(summary) {
-  margin-inline: 16px;
-}
-
-.assistant-body .settings-advanced>.settings-field:first-of-type {
-  margin-top: 8px;
-}
-
-.assistant-body .settings-advanced>.settings-hint {
-  margin-bottom: 16px;
-}
-
-.assistant-body .settings-note {
-  background: #d8bd7f12 !important;
-  border-color: #d8bd7f32 !important;
-}
-
-.assistant-body .settings-actions .settings-reset {
-  color: #f0d9c3 !important;
-}
-
-.assistant-body .scheduled-dialog {
-  background: #211f1b !important;
-  border-color: #d8bd7f50 !important;
-}
-
-.assistant-body .scheduled-privacy {
-  background: #d8bd7f12 !important;
-  border-color: #d8bd7f35 !important;
-  color: #ddd1bf !important;
-  font-size: 12px !important;
-}
-
-.assistant-body .scheduled-list-heading button {
-  color: #f1d18b !important;
-}
-
-.assistant-body .scheduled-task-card {
-  background: #292621 !important;
-  border-color: #d8bd7f38 !important;
-}
-
-.assistant-body .scheduled-task-title,
-.assistant-body .scheduled-task-prompt {
-  color: #fff0d8 !important;
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 .apps-body .apps-intro {
   background:
@@ -12726,81 +11229,27 @@ body.privacy-body {
     linear-gradient(130deg, #282521, #211f1d 62%, #2a211e) !important;
 }
 
-.welcome-body .welcome-hero {
-  border-color: #d8bd7f55 !important;
-  background:
-    radial-gradient(ellipse at 84% 20%, #c9483f28, transparent 42%),
-    radial-gradient(ellipse at 13% 88%, #c2d0a81f, transparent 44%),
-    radial-gradient(ellipse at 55% 70%, #d8bd7f0c, transparent 54%),
-    linear-gradient(130deg, #292621, #211f1c 62%, #2a211f) !important;
-}
 
-.welcome-body .welcome-values,
-.welcome-body .release-notes,
-.welcome-body .featured-app,
-.welcome-body .feature-card,
-.welcome-body .use-card,
-.welcome-body .step-card,
-.welcome-body .creator-section {
-  background: linear-gradient(135deg, #27241f, #211f1b 58%, #29211e) !important;
-  border-color: #d8bd7f3c !important;
-  color: #f3eadb !important;
-}
 
-.welcome-body .release-notes h2,
-.welcome-body .featured-app-copy h2,
-.welcome-body .feature-card h3,
-.welcome-body .use-card-copy b,
-.welcome-body .step-card h3 {
-  color: #fff0d8 !important;
-}
 
-.welcome-body .release-notes>p,
-.welcome-body .release-notes li,
-.welcome-body .featured-app-copy>p,
-.welcome-body .feature-card p,
-.welcome-body .use-card-copy i,
-.welcome-body .step-card p {
-  color: #d6ccbd !important;
-}
 
-.welcome-body .release-notes h2 span,
-.welcome-body .featured-app-copy h2 span,
-.welcome-body .welcome-values .value-item b {
-  color: #e7cd8f !important;
-}
 
-.welcome-body .release-notes li::before {
-  background: #a33b353d !important;
-  color: #f1d597 !important;
-}
 
-.welcome-body .welcome-values .value-icon,
-.welcome-body .welcome-values .value-icon-purple,
-.welcome-body .welcome-values .value-icon-orange {
-  background: #c9483f27 !important;
-  color: #efcf89 !important;
-}
 
-.welcome-body .welcome-trust,
-.welcome-body .value-item small {
-  color: #d0c5b4 !important;
-}
 
-.welcome-body .welcome-footer,
-.welcome-body .welcome-footer>span {
-  color: #c6bcac !important;
-}
 
-.welcome-body .assistant-benefits {
-  color: #e2d7c6 !important;
-}
 
-.welcome-body .ai-safety-note {
-  color: #d5c7a6 !important;
-  border-color: #d8bd7f38 !important;
-  background: #d8bd7f12 !important;
-}
+
+
+
+
+
+
+
+
+
+
+
 
 .apps-body .app-card {
   background: #211f1b !important;
@@ -12948,16 +11397,9 @@ body.privacy-body {
 }
 
 /* Keep dark text surfaces soft: no hard charcoal blocks behind copy. */
-.assistant-body .assistant-sidebar,
-.assistant-body .assistant-topbar {
-  background: rgb(31 29 25 / 68%) !important;
-  -webkit-backdrop-filter: blur(20px) saturate(118%);
-  backdrop-filter: blur(20px) saturate(118%);
-}
 
-.assistant-body .assistant-sidebar {
-  border-color: rgb(216 189 127 / 14%) !important;
-}
+
+
 
 .assistant-body .welcome-shell,
 .assistant-body .welcome-status-card,
@@ -12994,27 +11436,13 @@ body.privacy-body {
   backdrop-filter: blur(16px) saturate(116%);
 }
 
-.assistant-body .message-content {
-  background-color: rgb(48 45 40 / 45%) !important;
-  border-color: rgb(216 189 127 / 22%) !important;
-}
 
-.assistant-body .message.user .message-content {
-  background-color: rgb(107 88 79 / 34%) !important;
-  border-color: rgb(216 189 127 / 26%) !important;
-}
 
-.assistant-body .composer {
-  background: rgb(39 36 31 / 72%) !important;
-  border-color: rgb(216 189 127 / 28%) !important;
-  -webkit-backdrop-filter: blur(18px) saturate(116%);
-  backdrop-filter: blur(18px) saturate(116%);
-}
 
-.assistant-body .settings-advanced,
-.assistant-body .advanced-model-list {
-  background: rgb(37 34 29 / 48%) !important;
-}
+
+
+
+
 
 .welcome-body .welcome-copy>p,
 .welcome-body .feature-card>p,
@@ -13072,51 +11500,17 @@ body.privacy-body {
 }
 
 /* Assistant interaction polish and in-app scheduling controls. */
-.assistant-body .sidebar-toggle {
-  display: flex !important;
-  flex: 0 0 44px;
-  width: 44px;
-  height: 44px;
-}
 
-.assistant-body .sidebar-toggle:focus:not(:focus-visible),
-.assistant-body #google-profile-button:focus,
-.assistant-body #google-profile-button:focus-within {
-  outline: none;
-  box-shadow: none;
-}
 
-.assistant-body #google-profile-button {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 0;
-  margin: 18px 0;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  outline: 0;
-  box-shadow: none;
-}
 
-.assistant-body #google-profile-button iframe {
-  border: 0;
-  box-shadow: none;
-  background: transparent;
-}
 
-.assistant-body .sidebar-link.scheduled-launch,
-.assistant-body .sidebar-link.addons-link {
-  border: 0 !important;
-  box-shadow: none !important;
-  border-radius: 7px;
-}
 
-.assistant-body .sidebar-link.scheduled-launch:hover,
-.assistant-body .sidebar-link.addons-link:hover {
-  background: #ffffff0b !important;
-}
+
+
+
+
+
+
 
 .assistant-layout {
   transition: grid-template-columns .24s ease;

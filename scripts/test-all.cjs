@@ -1,6 +1,6 @@
 const {spawnSync}=require("node:child_process");
 const tests=["tests/site-links.mjs","tests/site-styles.cjs","tests/arcade-smoke.mjs",
- "tests/live-connection.cjs","tests/reminders-memory.cjs","tests/service-worker.cjs"];
+ "tests/api-origin.cjs","tests/live-connection.cjs","tests/reminders-memory.cjs","tests/service-worker.cjs"];
 let failed=false;
 for(const test of tests){
  console.log("\n"+test);

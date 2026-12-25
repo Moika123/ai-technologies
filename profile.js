@@ -128,7 +128,7 @@
       fallbackTimer = window.setTimeout(() => {
         document.removeEventListener("ai:intro-finished", onIntroFinished);
         showNameDialog();
-      }, 3600);
+      }, 8000);
     } else showNameDialog();
   }
 })();

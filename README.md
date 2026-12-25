@@ -41,8 +41,10 @@ compartida requiere el secreto `GEMINI_API_KEY`. El inicio de Google requiere
 su cliente OAuth configurado y el origen autorizado de Pages. Consulta
 `docs/cloudflare.md` para los ajustes adicionales.
 
-## Versión 0.7.96
+## Versión 0.7.97
 
-Se retiraron recursos antiguos de la villa y se organizaron los estilos,
+Se retiraron reglas de otras páginas de las hojas específicas y se unificaron las rutas de la API del asistente. Se corrigió la espera del perfil durante la intro.
+
+En la versión anterior se retiraron recursos antiguos de la villa y se organizaron los estilos,
 las pruebas y la documentación. Los archivos de edición artística permanecen
 disponibles en el repositorio.
