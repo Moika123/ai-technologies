@@ -1,9 +1,10 @@
-import {readFile,access} from "node:fs/promises";
+import {readFile} from "node:fs/promises";
 import assert from "node:assert/strict";
 const html=await readFile("arcade.html","utf8");
-const js=await readFile("arcade-classic.js","utf8");
-assert.match(html,/arcade-classic\.js/);
-assert.doesNotMatch(html,/godot|village-web|Preguntar|Herramientas|Pausa/i);
-assert.doesNotMatch(js,/WebAssembly|VillageLife|villageCommand|fetch\(/);
-for(const file of ["landscape.webp","tree.png","sun-pixel.png","moon-pixel.png"]) await access("assets/village/"+file);
-console.log("Villa clasica sin Godot ni IA verificada.");
+assert.match(html,/<h1>Juegos<\/h1>/);
+assert.match(html,/href="apps\.html"/);
+assert.doesNotMatch(html,/arcade-classic|godot|<canvas|WebAssembly|assets\/village/i);
+const catalog=await readFile("app.js","utf8");
+assert.doesNotMatch(catalog,/arcade-card-art|arcade-visual|assets\/arcade-card/);
+assert.match(catalog,/game-icon/);
+console.log("Juegos usa una ficha normal y una página sin villa animada.");

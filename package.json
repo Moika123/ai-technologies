@@ -1,0 +1,9 @@
+{
+  "name": "ai-technologies",
+  "private": true,
+  "scripts": {
+    "test": "node scripts/test-all.cjs",
+    "styles:check": "python scripts/build-styles.py --check",
+    "styles:build": "python scripts/build-styles.py"
+  }
+}

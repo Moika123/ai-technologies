@@ -6,3 +6,10 @@ node_modules/
 
 __pycache__/
 **/.godot/
+
+# Local render outputs and backups
+*.blend1
+cycles-pc/
+assets/intros/assembly-frames/
+assets/intros/assembly-intro-*.mp4
+village-preview.png
