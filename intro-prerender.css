@@ -16,8 +16,8 @@
 /* Home assembly: only the overlay fades. Its children remain visible during the burst. */
 .assembly-intro {padding:0;display:block;background:transparent;overflow:hidden;isolation:isolate}
 .assembly-intro::before,.assembly-intro::after {display:none}
-.assembly-backdrop {position:absolute;inset:0;background:#16191b;pointer-events:none}
-.assembly-stage {position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.assembly-backdrop {position:absolute;inset:0;background:#16191b;pointer-events:none;z-index:0}
+.assembly-stage {position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}
 .assembly-status {
   position:absolute;bottom:max(20px,env(safe-area-inset-bottom));
   left:max(20px,env(safe-area-inset-left));display:flex;align-items:center;
